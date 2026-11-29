@@ -1,0 +1,270 @@
+import commonCrest from '../assets/crest-plates/common.png';
+import epicCrest from '../assets/crest-plates/epic.png';
+import legendaryCrest from '../assets/crest-plates/legendary.png';
+import rareCrest from '../assets/crest-plates/rare.png';
+import commonPlate from '../assets/title-plates/common.png';
+import epicPlate from '../assets/title-plates/epic.png';
+import legendaryPlate from '../assets/title-plates/legendary.png';
+import rarePlate from '../assets/title-plates/rare.png';
+import type {
+  AchievementDefinition,
+  AchievementProgress,
+  AchievementRarity,
+  ImmersionLog,
+} from '../types/immersion';
+import { getHabitStats, getTotalMinutes } from './analytics';
+
+export const RARITY_META: Record<
+  AchievementRarity,
+  {
+    label: string;
+    tierCode: string;
+    color: string;
+    lightColor: string;
+    softBg: string;
+    border: string;
+    gradient: string;
+    glow: string;
+    plateImage: string;
+    crestImage: string;
+    textGlow: string;
+  }
+> = {
+  common: {
+    label: 'Common',
+    tierCode: 'C',
+    color: '#E2E8F0',
+    lightColor: '#475569',
+    softBg: 'rgba(148, 163, 184, 0.14)',
+    border: 'rgba(148, 163, 184, 0.35)',
+    gradient: 'linear-gradient(90deg, rgba(148, 163, 184, 0.24) 0%, rgba(30, 41, 59, 0.72) 100%)',
+    glow: 'rgba(148, 163, 184, 0.45)',
+    plateImage: commonPlate,
+    crestImage: commonCrest,
+    textGlow: '0 0 8px rgba(226, 232, 240, 0.45)',
+  },
+  rare: {
+    label: 'Rare',
+    tierCode: 'R',
+    color: '#7DD3FC',
+    lightColor: '#0284C7',
+    softBg: 'rgba(56, 189, 248, 0.14)',
+    border: 'rgba(56, 189, 248, 0.4)',
+    gradient:
+      'linear-gradient(90deg, rgba(56, 189, 248, 0.30) 0%, rgba(14, 116, 144, 0.16) 65%, rgba(15, 23, 42, 0.75) 100%)',
+    glow: 'rgba(56, 189, 248, 0.55)',
+    plateImage: rarePlate,
+    crestImage: rareCrest,
+    textGlow: '0 0 10px rgba(56, 189, 248, 0.65)',
+  },
+  epic: {
+    label: 'Epic',
+    tierCode: 'E',
+    color: '#E9D5FF',
+    lightColor: '#7E22CE',
+    softBg: 'rgba(192, 132, 252, 0.14)',
+    border: 'rgba(192, 132, 252, 0.42)',
+    gradient:
+      'linear-gradient(90deg, rgba(192, 132, 252, 0.34) 0%, rgba(126, 34, 206, 0.20) 65%, rgba(15, 23, 42, 0.78) 100%)',
+    glow: 'rgba(192, 132, 252, 0.6)',
+    plateImage: epicPlate,
+    crestImage: epicCrest,
+    textGlow: '0 0 10px rgba(192, 132, 252, 0.7)',
+  },
+  legendary: {
+    label: 'Legendary',
+    tierCode: 'S',
+    color: '#FDE68A',
+    lightColor: '#B45309',
+    softBg: 'rgba(251, 191, 36, 0.16)',
+    border: 'rgba(251, 191, 36, 0.45)',
+    gradient:
+      'linear-gradient(90deg, rgba(251, 191, 36, 0.38) 0%, rgba(217, 119, 6, 0.22) 65%, rgba(28, 25, 23, 0.80) 100%)',
+    glow: 'rgba(251, 191, 36, 0.65)',
+    plateImage: legendaryPlate,
+    crestImage: legendaryCrest,
+    textGlow: '0 0 12px rgba(251, 191, 36, 0.8)',
+  },
+};
+
+export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
+  {
+    id: 'starter_wanderer',
+    name: 'Langkah Pertama',
+    title: 'Novice Wanderer',
+    description: 'Mulai perjalanan imersi bahasa di KotoLog.',
+    rarity: 'common',
+    icon: 'compass',
+    priority: 1,
+    target: 1,
+    unit: 'akun',
+  },
+  {
+    id: 'first_step',
+    name: 'Sesi Perdana',
+    title: 'Immersion Initiate',
+    description: 'Catat minimal 1 sesi imersi.',
+    rarity: 'common',
+    icon: 'spark',
+    priority: 10,
+    target: 1,
+    unit: 'sesi',
+  },
+  {
+    id: 'streak_3',
+    name: 'Api Awal',
+    title: 'Flame Keeper',
+    description: 'Pertahankan streak minimal 3 hari berturut-turut.',
+    rarity: 'common',
+    icon: 'flame',
+    priority: 20,
+    target: 3,
+    unit: 'hari',
+  },
+  {
+    id: 'streak_7',
+    name: 'Kebiasaan Baja',
+    title: 'Iron Habit',
+    description: 'Pertahankan streak minimal 7 hari berturut-turut.',
+    rarity: 'rare',
+    icon: 'shield',
+    priority: 30,
+    target: 7,
+    unit: 'hari',
+  },
+  {
+    id: 'marathon_day',
+    name: 'Penyelam Dalam',
+    title: 'Deep Diver',
+    description: 'Capai total 120 menit imersi dalam 1 hari.',
+    rarity: 'rare',
+    icon: 'trident',
+    priority: 35,
+    target: 120,
+    unit: 'menit',
+  },
+  {
+    id: 'polymath_media',
+    name: 'Penjelajah Media',
+    title: 'Media Explorer',
+    description: 'Gunakan minimal 4 jenis media yang berbeda.',
+    rarity: 'rare',
+    icon: 'prism',
+    priority: 40,
+    target: 4,
+    unit: 'media',
+  },
+  {
+    id: 'hours_10',
+    name: 'Pengumpul Input',
+    title: 'Input Adept',
+    description: 'Kumpulkan total 10 jam imersi.',
+    rarity: 'rare',
+    icon: 'tome',
+    priority: 45,
+    target: 10,
+    unit: 'jam',
+  },
+  {
+    id: 'balanced_refold',
+    name: 'Alkemis Refold',
+    title: 'Refold Alchemist',
+    description: 'Catat semua 5 kategori imersi Refold.',
+    rarity: 'epic',
+    icon: 'flask',
+    priority: 55,
+    target: 5,
+    unit: 'kategori',
+  },
+  {
+    id: 'streak_30',
+    name: 'Konsistensi Abadi',
+    title: 'Unbroken Master',
+    description: 'Pertahankan streak minimal 30 hari berturut-turut.',
+    rarity: 'epic',
+    icon: 'wings',
+    priority: 65,
+    target: 30,
+    unit: 'hari',
+  },
+  {
+    id: 'hours_50',
+    name: 'Veteran Imersi',
+    title: 'Immersion Veteran',
+    description: 'Kumpulkan total 50 jam imersi.',
+    rarity: 'epic',
+    icon: 'swords',
+    priority: 75,
+    target: 50,
+    unit: 'jam',
+  },
+  {
+    id: 'hours_100',
+    name: 'Penguasa Imersi',
+    title: 'Immersion Sovereign',
+    description: 'Kumpulkan total 100 jam imersi.',
+    rarity: 'legendary',
+    icon: 'crown',
+    priority: 100,
+    target: 100,
+    unit: 'jam',
+  },
+] as const;
+
+export function evaluateAchievements(
+  logs: readonly ImmersionLog[],
+  todayKey: string,
+  dailyGoalMinutes: number,
+): AchievementProgress[] {
+  const totalMinutes = getTotalMinutes(logs);
+  const totalHours = Math.floor(totalMinutes / 60);
+  const habit = getHabitStats(logs, todayKey, dailyGoalMinutes);
+  const uniqueMedia = new Set(logs.map((l) => l.media)).size;
+  const uniqueCategories = new Set(logs.map((l) => l.category)).size;
+
+  const progressMap: Record<string, number> = {
+    starter_wanderer: 1,
+    first_step: logs.length,
+    streak_3: habit.longestStreak,
+    streak_7: habit.longestStreak,
+    marathon_day: habit.bestDayMinutes,
+    polymath_media: uniqueMedia,
+    hours_10: totalHours,
+    balanced_refold: uniqueCategories,
+    streak_30: habit.longestStreak,
+    hours_50: totalHours,
+    hours_100: totalHours,
+  };
+
+  return ACHIEVEMENT_DEFINITIONS.map((def) => {
+    const rawCurrent = progressMap[def.id] ?? 0;
+    const current = Math.min(def.target, Math.max(0, rawCurrent));
+    const percentage = Math.min(100, Math.round((current / def.target) * 100));
+    const unlocked = rawCurrent >= def.target;
+
+    return {
+      ...def,
+      current,
+      percentage,
+      unlocked,
+    };
+  });
+}
+
+export function getActiveTitle(
+  achievements: readonly AchievementProgress[],
+  equippedTitleId: string | null,
+): AchievementProgress {
+  if (equippedTitleId) {
+    const manual = achievements.find((a) => a.id === equippedTitleId && a.unlocked);
+    if (manual) return manual;
+  }
+
+  let best = achievements[0];
+  for (const item of achievements) {
+    if (item.unlocked && (!best || !best.unlocked || item.priority > best.priority)) {
+      best = item;
+    }
+  }
+  return best;
+}

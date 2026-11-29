@@ -1,0 +1,31 @@
+{
+  "name": "@lynx-js/skill-reactlynx-best-practices",
+  "version": "0.1.4",
+  "description": "ReactLynx Best Practice SKILL",
+  "repository": {
+    "url": "https://github.com/lynx-community/skills"
+  },
+  "type": "module",
+  "files": [
+    "SKILL.md",
+    "scripts",
+    "references",
+    "examples",
+    "reference.md",
+    "examples.md",
+    "rules"
+  ],
+  "scripts": {
+    "build": "rslib build",
+    "dev": "rslib build --watch",
+    "test": "rstest"
+  },
+  "devDependencies": {
+    "@microsoft/api-extractor": "^7.60.1",
+    "@rslib/core": "catalog:rstack",
+    "@rstest/adapter-rslib": "^0.12.6",
+    "@rstest/core": "catalog:rstack",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}

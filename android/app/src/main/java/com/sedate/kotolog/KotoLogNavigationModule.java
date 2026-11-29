@@ -1,0 +1,94 @@
+package com.sedate.kotolog;
+
+import android.content.Context;
+import com.lynx.jsbridge.LynxMethod;
+import com.lynx.jsbridge.LynxModule;
+import java.lang.ref.WeakReference;
+
+public class KotoLogNavigationModule extends LynxModule {
+    public static final String PREFS_NAME = "kotolog_prefs";
+    public static final String STATE_KEY = "kotolog:state:v1";
+
+    public interface Listener {
+        void onCanGoBackChanged(boolean canGoBack);
+        void onExitApp();
+        void onSystemBarsChanged(String statusBarColor, String navigationBarColor, boolean isLight);
+        void onRequestNotificationPermission();
+        void onRequestOverlayPermission();
+        void onTimerNotificationChanged(boolean active, boolean running, int elapsedSeconds, String label);
+    }
+
+    private static volatile WeakReference<Listener> listenerRef = new WeakReference<>(null);
+    private final Context appContext;
+
+    public static void setListener(Listener listener) {
+        listenerRef = new WeakReference<>(listener);
+    }
+
+    public KotoLogNavigationModule(Context context) {
+        super(context);
+        this.appContext = context.getApplicationContext();
+    }
+
+    @LynxMethod
+    public void setStorageItem(String key, String value) {
+        if (key == null || appContext == null) {
+            return;
+        }
+        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(key, value != null ? value : "")
+            .apply();
+        if (STATE_KEY.equals(key)) {
+            KotoLogWidgetProvider.requestUpdate(appContext);
+        }
+    }
+
+    @LynxMethod
+    public void setCanGoBack(boolean canGoBack) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCanGoBackChanged(canGoBack);
+        }
+    }
+
+    @LynxMethod
+    public void exitApp() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onExitApp();
+        }
+    }
+
+    @LynxMethod
+    public void setSystemBars(String statusBarColor, String navigationBarColor, boolean isLight) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onSystemBarsChanged(statusBarColor, navigationBarColor, isLight);
+        }
+    }
+
+    @LynxMethod
+    public void requestNotificationPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onRequestNotificationPermission();
+        }
+    }
+
+    @LynxMethod
+    public void requestOverlayPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onRequestOverlayPermission();
+        }
+    }
+
+    @LynxMethod
+    public void updateTimerNotification(boolean active, boolean running, int elapsedSeconds, String label) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onTimerNotificationChanged(active, running, elapsedSeconds, label);
+        }
+    }
+}

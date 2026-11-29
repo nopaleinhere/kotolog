@@ -1,0 +1,374 @@
+package com.sedate.kotolog;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.lynx.react.bridge.JavaOnlyArray;
+import com.lynx.tasm.LynxView;
+import com.lynx.tasm.LynxViewBuilder;
+import com.lynx.tasm.TemplateData;
+import com.lynx.xelement.XElementBehaviors;
+import java.util.HashMap;
+import java.util.Map;
+
+public class MainActivity extends AppCompatActivity
+    implements KotoLogNavigationModule.Listener, TimerForegroundService.ActionListener {
+    public static final String ACTION_SHORTCUT_START_TIMER = "com.sedate.kotolog.action.SHORTCUT_START_TIMER";
+    private static final String KEY_NOTIF_PERM_ASKED = "notif_perm_asked";
+
+    private LinearLayout rootLayout;
+    private View statusBarSpacer;
+    private View navBarSpacer;
+    private LynxView lynxView;
+    private boolean awaitingNotificationSettings = false;
+    private boolean awaitingOverlaySettings = false;
+    private boolean timerActive = false;
+
+    private final ActivityResultLauncher<String> notificationPermissionLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            isGranted -> sendNotificationPermissionEvent(Boolean.TRUE.equals(isGranted))
+        );
+
+    private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            if (lynxView != null) {
+                lynxView.sendGlobalEvent("onBackPress", new JavaOnlyArray());
+            }
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdge.enable(this);
+        super.onCreate(savedInstanceState);
+
+        KotoLogNavigationModule.setListener(this);
+        TimerForegroundService.setActionListener(this);
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
+
+        rootLayout = new LinearLayout(this);
+        rootLayout.setOrientation(LinearLayout.VERTICAL);
+        rootLayout.setBackgroundColor(Color.parseColor("#0B0F17"));
+
+        statusBarSpacer = new View(this);
+        statusBarSpacer.setBackgroundColor(Color.parseColor("#0B0F17"));
+        rootLayout.addView(
+            statusBarSpacer,
+            new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0)
+        );
+
+        LynxViewBuilder builder = new LynxViewBuilder();
+        builder.addBehaviors(new XElementBehaviors().create());
+        builder.setTemplateProvider(new KotoLogTemplateProvider(this));
+        builder.registerModule("KotoLogNavigation", KotoLogNavigationModule.class);
+
+        lynxView = builder.build(this);
+        LinearLayout.LayoutParams lynxParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            0,
+            1.0f
+        );
+        rootLayout.addView(lynxView, lynxParams);
+
+        navBarSpacer = new View(this);
+        navBarSpacer.setBackgroundColor(Color.parseColor("#131A26"));
+        rootLayout.addView(
+            navBarSpacer,
+            new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0)
+        );
+
+        ViewCompat.setOnApplyWindowInsetsListener(rootLayout, (v, windowInsets) -> {
+            Insets insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
+            v.setPadding(insets.left, 0, insets.right, 0);
+
+            ViewGroup.LayoutParams topLp = statusBarSpacer.getLayoutParams();
+            if (topLp.height != insets.top) {
+                topLp.height = insets.top;
+                statusBarSpacer.setLayoutParams(topLp);
+            }
+
+            ViewGroup.LayoutParams botLp = navBarSpacer.getLayoutParams();
+            if (botLp.height != insets.bottom) {
+                botLp.height = insets.bottom;
+                navBarSpacer.setLayoutParams(botLp);
+            }
+
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        setContentView(rootLayout);
+        String savedState = getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, MODE_PRIVATE)
+            .getString(KotoLogNavigationModule.STATE_KEY, "");
+        Map<String, Object> globalProps = new HashMap<>();
+        globalProps.put("overlayPermissionGranted", isOverlayPermissionGranted());
+        Intent launchIntent = getIntent();
+        if (launchIntent != null && ACTION_SHORTCUT_START_TIMER.equals(launchIntent.getAction())) {
+            globalProps.put("initialShortcutAction", "start_timer");
+        }
+        if (savedState != null && !savedState.isEmpty()) {
+            globalProps.put("persistedState", savedState);
+        }
+        lynxView.updateGlobalProps(TemplateData.fromMap(globalProps));
+        lynxView.renderTemplateUrl("main.lynx.bundle", "");
+    }
+
+    @Override
+    public void onCanGoBackChanged(boolean canGoBack) {
+        runOnUiThread(() -> backCallback.setEnabled(canGoBack));
+    }
+
+    @Override
+    public void onExitApp() {
+        runOnUiThread(() -> {
+            backCallback.setEnabled(false);
+            finish();
+        });
+    }
+
+    @Override
+    public void onSystemBarsChanged(String statusBarColor, String navigationBarColor, boolean isLight) {
+        runOnUiThread(() -> {
+            WindowInsetsControllerCompat controller =
+                new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+            controller.setAppearanceLightStatusBars(isLight);
+            controller.setAppearanceLightNavigationBars(isLight);
+            try {
+                int parsedStatus = Color.parseColor(statusBarColor);
+                int parsedNav = Color.parseColor(navigationBarColor);
+                if (rootLayout != null) {
+                    rootLayout.setBackgroundColor(parsedStatus);
+                }
+                if (statusBarSpacer != null) {
+                    statusBarSpacer.setBackgroundColor(parsedStatus);
+                }
+                if (navBarSpacer != null) {
+                    navBarSpacer.setBackgroundColor(parsedNav);
+                }
+                getWindow().setStatusBarColor(parsedStatus);
+                getWindow().setNavigationBarColor(parsedNav);
+            } catch (IllegalArgumentException ignored) {
+                // Keep existing window bar colors if parsing fails
+            }
+        });
+    }
+
+    private boolean isNotificationPermissionGranted() {
+        boolean notificationsEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED
+                && notificationsEnabled;
+        }
+        return notificationsEnabled;
+    }
+
+    private void sendNotificationPermissionEvent(boolean granted) {
+        if (lynxView != null) {
+            JavaOnlyArray args = new JavaOnlyArray();
+            args.pushString(granted ? "granted" : "denied");
+            lynxView.sendGlobalEvent("onNotificationPermissionResult", args);
+        }
+    }
+
+    private void openAppNotificationSettings() {
+        awaitingNotificationSettings = true;
+        Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        startActivity(intent);
+    }
+
+    @Override
+    public void onRequestNotificationPermission() {
+        runOnUiThread(() -> {
+            if (isNotificationPermissionGranted()) {
+                sendNotificationPermissionEvent(true);
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                boolean askedBefore = getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, MODE_PRIVATE)
+                    .getBoolean(KEY_NOTIF_PERM_ASKED, false);
+                if (askedBefore && !ActivityCompat.shouldShowRequestPermissionRationale(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                )) {
+                    openAppNotificationSettings();
+                } else {
+                    getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .putBoolean(KEY_NOTIF_PERM_ASKED, true)
+                        .apply();
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+                }
+            } else {
+                openAppNotificationSettings();
+            }
+        });
+    }
+
+    private boolean isOverlayPermissionGranted() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            return Settings.canDrawOverlays(this);
+        }
+        return true;
+    }
+
+    private void sendOverlayPermissionEvent(boolean granted) {
+        if (lynxView != null) {
+            JavaOnlyArray args = new JavaOnlyArray();
+            args.pushString(granted ? "granted" : "denied");
+            lynxView.sendGlobalEvent("onOverlayPermissionResult", args);
+        }
+    }
+
+    @Override
+    public void onRequestOverlayPermission() {
+        runOnUiThread(() -> {
+            if (isOverlayPermissionGranted()) {
+                sendOverlayPermissionEvent(true);
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                awaitingOverlaySettings = true;
+                try {
+                    Intent intent = new Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + getPackageName())
+                    );
+                    startActivity(intent);
+                } catch (Exception ignored) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));
+                    } catch (Exception ignoredAgain) {
+                        awaitingOverlaySettings = false;
+                        sendOverlayPermissionEvent(false);
+                    }
+                }
+            } else {
+                sendOverlayPermissionEvent(true);
+            }
+        });
+    }
+
+    private void sendServiceLifecycleAction(String action) {
+        try {
+            Intent intent = new Intent(this, TimerForegroundService.class).setAction(action);
+            startService(intent);
+        } catch (Exception ignored) {
+            // Ignore if OS rejects service start from current lifecycle state
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && ACTION_SHORTCUT_START_TIMER.equals(intent.getAction()) && lynxView != null) {
+            JavaOnlyArray args = new JavaOnlyArray();
+            args.pushString("start_timer");
+            lynxView.sendGlobalEvent("onShortcutAction", args);
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (timerActive && isNotificationPermissionGranted()) {
+            sendServiceLifecycleAction(TimerForegroundService.ACTION_APP_FOREGROUND);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (awaitingNotificationSettings) {
+            awaitingNotificationSettings = false;
+            sendNotificationPermissionEvent(isNotificationPermissionGranted());
+        }
+        if (awaitingOverlaySettings) {
+            awaitingOverlaySettings = false;
+            sendOverlayPermissionEvent(isOverlayPermissionGranted());
+        }
+        KotoLogWidgetProvider.requestUpdate(this);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (timerActive && isNotificationPermissionGranted()) {
+            sendServiceLifecycleAction(TimerForegroundService.ACTION_APP_BACKGROUND);
+        }
+    }
+
+    @Override
+    public void onTimerNotificationChanged(boolean active, boolean running, int elapsedSeconds, String label) {
+        runOnUiThread(() -> {
+            try {
+                timerActive = active;
+                if (!active || !isNotificationPermissionGranted()) {
+                    stopService(new Intent(this, TimerForegroundService.class));
+                    return;
+                }
+                Intent serviceIntent = new Intent(this, TimerForegroundService.class)
+                    .setAction(TimerForegroundService.ACTION_UPDATE)
+                    .putExtra(TimerForegroundService.EXTRA_RUNNING, running)
+                    .putExtra(TimerForegroundService.EXTRA_ELAPSED_SECONDS, elapsedSeconds)
+                    .putExtra(TimerForegroundService.EXTRA_LABEL, label);
+                ContextCompat.startForegroundService(this, serviceIntent);
+            } catch (Exception ignored) {
+                // Ignore if OS blocks foreground service start from current state
+            }
+        });
+    }
+
+    @Override
+    public void onTimerNotificationAction(String action, int elapsedSeconds) {
+        runOnUiThread(() -> {
+            if ("reset".equals(action) || "save".equals(action)) {
+                timerActive = false;
+            }
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushString(action);
+                args.pushInt(elapsedSeconds);
+                lynxView.sendGlobalEvent("onTimerNotificationAction", args);
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (isFinishing() && !timerActive) {
+            stopService(new Intent(this, TimerForegroundService.class));
+        } else if (timerActive && isNotificationPermissionGranted()) {
+            sendServiceLifecycleAction(TimerForegroundService.ACTION_APP_BACKGROUND);
+        }
+        if (lynxView != null) {
+            lynxView.destroy();
+        }
+    }
+}

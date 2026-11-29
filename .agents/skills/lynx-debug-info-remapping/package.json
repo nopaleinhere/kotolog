@@ -1,0 +1,30 @@
+{
+  "name": "@lynx-js/skill-lynx-debug-info-remapping",
+  "version": "0.0.6",
+  "description": "Lynx Debug Info Remapping SKILL",
+  "repository": {
+    "url": "https://github.com/lynx-community/skills"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "LICENSE",
+    "SKILL.md",
+    "scripts",
+    "references",
+    "examples",
+    "reference.md",
+    "examples.md"
+  ],
+  "scripts": {
+    "build": "rslib build"
+  },
+  "devDependencies": {
+    "@rslib/core": "catalog:rstack",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

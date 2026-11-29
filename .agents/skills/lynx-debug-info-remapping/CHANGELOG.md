@@ -1,0 +1,25 @@
+# @lynx-js/skill-debug-info-remapping
+
+## 0.0.6
+
+### Patch Changes
+
+- Updated dependency `@rslib/core` to `^1.1.0`.
+
+## 0.0.5
+
+### Patch Changes
+
+- Run the debug-info remapping script from the installed Skill directory and include the Skill's Apache-2.0 license in its package.
+
+## 0.0.4
+
+### Patch Changes
+
+- bf6f6e8: Add `lynx-` prefix for `debug-info-remapping` skill.
+
+## 0.0.3
+
+### Patch Changes
+
+- 87fe1ff: Remove `lynx-` prefix for `debug-info-remapping` skill.

@@ -1,0 +1,82 @@
+import backIcon from '../assets/icons/back.png';
+import compassIcon from '../assets/icons/compass.png';
+import crownIcon from '../assets/icons/crown.png';
+import flameIcon from '../assets/icons/flame.png';
+import flaskIcon from '../assets/icons/flask.png';
+import historyIcon from '../assets/icons/history.png';
+import homeIcon from '../assets/icons/home.png';
+import pauseIcon from '../assets/icons/pause.png';
+import playIcon from '../assets/icons/play.png';
+import prismIcon from '../assets/icons/prism.png';
+import resetIcon from '../assets/icons/reset.png';
+import shieldIcon from '../assets/icons/shield.png';
+import sparkIcon from '../assets/icons/spark.png';
+import statsIcon from '../assets/icons/stats.png';
+import swordsIcon from '../assets/icons/swords.png';
+import timerIcon from '../assets/icons/timer.png';
+import tomeIcon from '../assets/icons/tome.png';
+import trashIcon from '../assets/icons/trash.png';
+import tridentIcon from '../assets/icons/trident.png';
+import wingsIcon from '../assets/icons/wings.png';
+
+export type IconName =
+  | 'home'
+  | 'timer'
+  | 'history'
+  | 'stats'
+  | 'flame'
+  | 'crown'
+  | 'compass'
+  | 'spark'
+  | 'shield'
+  | 'trident'
+  | 'prism'
+  | 'tome'
+  | 'flask'
+  | 'wings'
+  | 'swords'
+  | 'back'
+  | 'trash'
+  | 'play'
+  | 'pause'
+  | 'reset';
+
+const ICON_ASSETS: Record<IconName, string> = {
+  home: homeIcon,
+  timer: timerIcon,
+  history: historyIcon,
+  stats: statsIcon,
+  flame: flameIcon,
+  crown: crownIcon,
+  compass: compassIcon,
+  spark: sparkIcon,
+  shield: shieldIcon,
+  trident: tridentIcon,
+  prism: prismIcon,
+  tome: tomeIcon,
+  flask: flaskIcon,
+  wings: wingsIcon,
+  swords: swordsIcon,
+  back: backIcon,
+  trash: trashIcon,
+  play: playIcon,
+  pause: pauseIcon,
+  reset: resetIcon,
+};
+
+interface IconProps {
+  name: IconName;
+  size?: number;
+  color?: string;
+}
+
+export function Icon({ name, size = 22, color = '#94a3b8' }: IconProps) {
+  return (
+    <image
+      src={ICON_ASSETS[name]}
+      mode="aspectFit"
+      tint-color={color}
+      style={{ width: `${size}px`, height: `${size}px` }}
+    />
+  );
+}

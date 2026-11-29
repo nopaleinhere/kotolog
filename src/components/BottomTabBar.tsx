@@ -1,0 +1,54 @@
+import type { AppTheme, TabId } from '../types/immersion';
+import { Icon, type IconName } from './Icon';
+
+interface BottomTabBarProps {
+  activeTab: TabId;
+  onSelectTab: (tab: TabId) => void;
+  isTimerRunning: boolean;
+  theme?: AppTheme;
+}
+
+const TABS: readonly { id: TabId; label: string; icon: IconName }[] = [
+  { id: 'dashboard', label: 'Beranda', icon: 'home' },
+  { id: 'track', label: 'Catat', icon: 'timer' },
+  { id: 'history', label: 'Riwayat', icon: 'history' },
+  { id: 'stats', label: 'Statistik', icon: 'stats' },
+] as const;
+
+export function BottomTabBar({
+  activeTab,
+  onSelectTab,
+  isTimerRunning,
+  theme = 'dark',
+}: BottomTabBarProps) {
+  const activeColor = theme === 'light' ? '#0284c7' : '#38bdf8';
+  const inactiveColor = theme === 'light' ? '#64748b' : '#94a3b8';
+
+  return (
+    <view className="TabBar">
+      {TABS.map((tab) => {
+        const active = tab.id === activeTab;
+        const showLiveDot = tab.id === 'track' && isTimerRunning;
+        return (
+          <view
+            key={tab.id}
+            className={active ? 'TabBar__item TabBar__item--active' : 'TabBar__item'}
+            bindtap={() => onSelectTab(tab.id)}
+          >
+            <view className="TabBar__iconWrap">
+              <Icon
+                name={tab.icon}
+                size={22}
+                color={active ? activeColor : inactiveColor}
+              />
+              {showLiveDot && <view className="TabBar__liveDot" />}
+            </view>
+            <text className={active ? 'TabBar__label TabBar__label--active' : 'TabBar__label'}>
+              {tab.label}
+            </text>
+          </view>
+        );
+      })}
+    </view>
+  );
+}

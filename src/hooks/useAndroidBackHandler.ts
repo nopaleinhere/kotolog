@@ -1,0 +1,337 @@
+import { useEffect, useRef } from '@lynx-js/react';
+
+import type { AppTheme, TabId } from '../types/immersion';
+
+export type ProfileView = 'none' | 'profile' | 'edit-profile' | 'achievements';
+
+export interface BackResolution {
+  handled: boolean;
+  nextProfileView: ProfileView;
+  nextTab: TabId;
+}
+
+export interface SystemBarsConfig {
+  statusBarColor: string;
+  navigationBarColor: string;
+  isLight: boolean;
+}
+
+export function getSystemBarsConfig(theme: AppTheme): SystemBarsConfig {
+  if (theme === 'light') {
+    return {
+      statusBarColor: '#F1F5F9',
+      navigationBarColor: '#FFFFFF',
+      isLight: true,
+    };
+  }
+  if (theme === 'midnight') {
+    return {
+      statusBarColor: '#050811',
+      navigationBarColor: '#0C1222',
+      isLight: false,
+    };
+  }
+  return {
+    statusBarColor: '#0B0F17',
+    navigationBarColor: '#131A26',
+    isLight: false,
+  };
+}
+
+/**
+ * Pure navigation stack resolver for Android hardware/gesture back presses:
+ * AchievementsModal -> Profile -> active tab -> Beranda -> allow OS exit.
+ */
+export function resolveBackStep(profileView: ProfileView, activeTab: TabId): BackResolution {
+  if (profileView === 'achievements' || profileView === 'edit-profile') {
+    return { handled: true, nextProfileView: 'profile', nextTab: activeTab };
+  }
+  if (profileView === 'profile') {
+    return { handled: true, nextProfileView: 'none', nextTab: activeTab };
+  }
+  if (activeTab !== 'dashboard') {
+    return { handled: true, nextProfileView: 'none', nextTab: 'dashboard' };
+  }
+  return { handled: false, nextProfileView: 'none', nextTab: 'dashboard' };
+}
+
+interface KotoLogNavigationNativeModule {
+  setCanGoBack?: (canGoBack: boolean) => void;
+  exitApp?: () => void;
+  setSystemBars?: (statusBarColor: string, navigationBarColor: string, isLight: boolean) => void;
+  requestNotificationPermission?: () => void;
+  requestOverlayPermission?: () => void;
+  updateTimerNotification?: (
+    active: boolean,
+    running: boolean,
+    elapsedSeconds: number,
+    label: string,
+  ) => void;
+}
+
+function getNavigationModule(): KotoLogNavigationNativeModule | undefined {
+  if (typeof NativeModules === 'undefined') return undefined;
+  return NativeModules?.KotoLogNavigation as KotoLogNavigationNativeModule | undefined;
+}
+
+/**
+ * Syncs Android status bar & navigation bar colors and icon appearance with the active app theme.
+ */
+export function useSystemBars(theme: AppTheme): void {
+  useEffect(() => {
+    try {
+      const cfg = getSystemBarsConfig(theme);
+      getNavigationModule()?.setSystemBars?.(
+        cfg.statusBarColor,
+        cfg.navigationBarColor,
+        cfg.isLight,
+      );
+    } catch {
+      // No-op when running inside hosts without KotoLogNavigation (e.g. Lynx Explorer)
+    }
+  }, [theme]);
+}
+
+/**
+ * Subscribes to Lynx's `GlobalEventEmitter` `onBackPress` event emitted by Android's
+ * `OnBackPressedDispatcher` and syncs `canGoBack` for predictive back support.
+ */
+export function useAndroidBackHandler(canGoBack: boolean, onBackPress: () => boolean): void {
+  const handlerRef = useRef(onBackPress);
+  handlerRef.current = onBackPress;
+
+  useEffect(() => {
+    try {
+      getNavigationModule()?.setCanGoBack?.(canGoBack);
+    } catch {
+      // No-op when running in hosts without KotoLogNavigation (e.g. Lynx Explorer)
+    }
+  }, [canGoBack]);
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+
+    const listener = () => {
+      const handled = handlerRef.current();
+      if (!handled) {
+        try {
+          getNavigationModule()?.exitApp?.();
+        } catch {
+          // Ignore when native module is absent
+        }
+      }
+    };
+
+    emitter.addListener('onBackPress', listener);
+    return () => {
+      emitter.removeListener('onBackPress', listener);
+    };
+  }, []);
+}
+
+/**
+ * Triggers Android's native system notification permission dialog when running in the Android host.
+ * Returns true if the native call was dispatched, or false if unavailable (e.g. unit tests/web).
+ */
+export function requestSystemNotificationPermission(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.requestNotificationPermission === 'function') {
+      mod.requestNotificationPermission();
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+/**
+ * Listens for native Android `onNotificationPermissionResult` events (`'granted'` | `'denied'`).
+ */
+export function useNotificationPermissionListener(onResult: (granted: boolean) => void): void {
+  const handlerRef = useRef(onResult);
+  handlerRef.current = onResult;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+
+    const listener = (...args: unknown[]) => {
+      handlerRef.current(args[0] === 'granted');
+    };
+
+    emitter.addListener('onNotificationPermissionResult', listener);
+    return () => {
+      emitter.removeListener('onNotificationPermissionResult', listener);
+    };
+  }, []);
+}
+
+/**
+ * Reads initial overlay permission state injected via Lynx globalProps on launch.
+ */
+export function getInitialOverlayPermission(): boolean {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      return (lynx.__globalProps as Record<string, unknown>).overlayPermissionGranted === true;
+    }
+  } catch {
+    // Fallback to false when running outside Android native host
+  }
+  return false;
+}
+
+/**
+ * Opens Android's "Display over other apps" settings page for KotoLog.
+ */
+export function requestSystemOverlayPermission(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.requestOverlayPermission === 'function') {
+      mod.requestOverlayPermission();
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+/**
+ * Listens for native Android `onOverlayPermissionResult` events (`'granted'` | `'denied'`).
+ */
+export function useOverlayPermissionListener(onResult: (granted: boolean) => void): void {
+  const handlerRef = useRef(onResult);
+  handlerRef.current = onResult;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+
+    const listener = (...args: unknown[]) => {
+      handlerRef.current(args[0] === 'granted');
+    };
+
+    emitter.addListener('onOverlayPermissionResult', listener);
+    return () => {
+      emitter.removeListener('onOverlayPermissionResult', listener);
+    };
+  }, []);
+}
+
+/**
+ * Reads initial Android launcher shortcut action injected via globalProps on cold launch.
+ */
+export function getInitialShortcutAction(): string | null {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      const val = (lynx.__globalProps as Record<string, unknown>).initialShortcutAction;
+      return typeof val === 'string' && val.length > 0 ? val : null;
+    }
+  } catch {
+    // Fallback to null outside native host
+  }
+  return null;
+}
+
+/**
+ * Listens for warm launcher shortcut intents forwarded as `onShortcutAction` global events.
+ */
+export function useShortcutActionListener(onAction: (action: string) => void): void {
+  const handlerRef = useRef(onAction);
+  handlerRef.current = onAction;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+
+    const listener = (...args: unknown[]) => {
+      if (typeof args[0] === 'string' && args[0].length > 0) {
+        handlerRef.current(args[0]);
+      }
+    };
+
+    emitter.addListener('onShortcutAction', listener);
+    return () => {
+      emitter.removeListener('onShortcutAction', listener);
+    };
+  }, []);
+}
+
+/**
+ * Syncs the live immersion timer status-bar notification with Android's Foreground Service.
+ */
+export function syncTimerNotification(
+  active: boolean,
+  running: boolean,
+  elapsedSeconds: number,
+  label: string,
+): void {
+  try {
+    getNavigationModule()?.updateTimerNotification?.(active, running, elapsedSeconds, label);
+  } catch {
+    // No-op when running outside Android native host
+  }
+}
+
+export type TimerNotificationAction = 'toggle' | 'reset' | 'save';
+
+/**
+ * Listens for action button taps (`Jeda`/`Lanjut`, `Reset`, `Simpan`) from the timer notification.
+ */
+export function useTimerNotificationActionListener(
+  onAction: (action: TimerNotificationAction, elapsedSeconds: number) => void,
+): void {
+  const handlerRef = useRef(onAction);
+  handlerRef.current = onAction;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+
+    const listener = (...args: unknown[]) => {
+      const action = args[0];
+      const elapsedSeconds = typeof args[1] === 'number' ? args[1] : Number(args[1]) || 0;
+      if (action === 'toggle' || action === 'reset' || action === 'save') {
+        handlerRef.current(action, elapsedSeconds);
+      }
+    };
+
+    emitter.addListener('onTimerNotificationAction', listener);
+    return () => {
+      emitter.removeListener('onTimerNotificationAction', listener);
+    };
+  }, []);
+}

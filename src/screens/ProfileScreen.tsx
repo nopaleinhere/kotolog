@@ -1,0 +1,415 @@
+import { useState } from '@lynx-js/react';
+
+import avatarDefault from '../assets/avatar-default.png';
+import { Icon } from '../components/Icon';
+import { DAILY_GOAL_OPTIONS } from '../constants/immersion';
+import {
+  getInitialOverlayPermission,
+  requestSystemNotificationPermission,
+  requestSystemOverlayPermission,
+  useNotificationPermissionListener,
+  useOverlayPermissionListener,
+} from '../hooks/useAndroidBackHandler';
+import { RARITY_META } from '../services/achievements';
+import { formatDuration } from '../services/analytics';
+import type { KotoLogStore } from '../state/useKotoLogStore';
+import type { AchievementProgress, AppTheme } from '../types/immersion';
+
+interface ProfileScreenProps {
+  store: KotoLogStore;
+  activeTitle: AchievementProgress;
+  unlockedCount: number;
+  totalAchievements: number;
+  onBack: () => void;
+  onOpenEditProfile: () => void;
+  onOpenAchievements: () => void;
+}
+
+const NOTIFICATION_TIMES = ['19:00', '20:00', '21:00', '22:00'] as const;
+
+const THEME_OPTIONS: readonly { id: AppTheme; label: string }[] = [
+  { id: 'dark', label: 'Dark' },
+  { id: 'midnight', label: 'Midnight' },
+  { id: 'light', label: 'Light' },
+] as const;
+
+const END_OF_DAY_OPTIONS = [
+  { hour: 0, label: '00:00' },
+  { hour: 2, label: '02:00' },
+  { hour: 4, label: '04:00' },
+  { hour: 6, label: '06:00' },
+] as const;
+
+export function ProfileScreen({
+  store,
+  activeTitle,
+  unlockedCount,
+  totalAchievements,
+  onBack,
+  onOpenEditProfile,
+  onOpenAchievements,
+}: ProfileScreenProps) {
+  const [showPermissionPrompt, setShowPermissionPrompt] = useState(false);
+  const [permissionNotice, setPermissionNotice] = useState<string | null>(null);
+  const [overlayGranted, setOverlayGranted] = useState<boolean>(() => getInitialOverlayPermission());
+  const [overlayNotice, setOverlayNotice] = useState<string | null>(null);
+
+  const rarityMeta = RARITY_META[activeTitle.rarity];
+  const { settings, updateSettings } = store;
+  const isLight = settings.theme === 'light';
+  const backIconColor = isLight ? '#0f172a' : '#f8fafc';
+  const permissionGranted = settings.notificationPermission === 'granted';
+
+  const handleNotificationSwitchTap = () => {
+    if (!permissionGranted) {
+      if (requestSystemNotificationPermission()) {
+        setPermissionNotice(null);
+      } else {
+        setShowPermissionPrompt(true);
+        setPermissionNotice(null);
+      }
+    } else {
+      // Cannot be turned off in-app once OS permission is granted
+      setPermissionNotice('Izin aktif. Matikan melalui Pengaturan sistem perangkat.');
+    }
+  };
+
+  useNotificationPermissionListener((granted) => {
+    if (granted) {
+      updateSettings({ notificationPermission: 'granted' });
+      setPermissionNotice(null);
+    } else {
+      updateSettings({ notificationPermission: 'denied' });
+      setPermissionNotice('Izin notifikasi belum diberikan.');
+    }
+  });
+
+  useOverlayPermissionListener((granted) => {
+    setOverlayGranted(granted);
+    setOverlayNotice(granted ? null : 'Izin tampil di atas aplikasi lain belum diaktifkan.');
+  });
+
+  const handleOverlaySwitchTap = () => {
+    if (!overlayGranted) {
+      if (requestSystemOverlayPermission()) {
+        setOverlayNotice(null);
+      } else {
+        setOverlayNotice('Pengaturan kapsul mengambang hanya tersedia di aplikasi Android.');
+      }
+    } else {
+      setOverlayNotice('Izin aktif. Matikan melalui Pengaturan "Tampilkan di atas aplikasi lain".');
+    }
+  };
+
+  const handleAllowPermission = () => {
+    updateSettings({ notificationPermission: 'granted' });
+    setShowPermissionPrompt(false);
+    setPermissionNotice(null);
+  };
+
+  return (
+    <view className="SubScreen">
+      <view className="SubHeader">
+        <view className="IconButton" data-testid="profile-back-btn" bindtap={onBack}>
+          <Icon name="back" size={22} color={backIconColor} />
+        </view>
+        <text className="SubHeader__title">Profil</text>
+        <view className="SubHeader__spacer" />
+      </view>
+
+      <scroll-view scroll-orientation="vertical" className="ScreenScroll">
+        <view className="ScreenContent">
+          {/* Kolom Profile: Avatar, Nama, Title Plate + Column Buttons */}
+          <view className="Card ProfileCard">
+            <view className="ProfileAvatarFrame ProfileAvatarFrame--lg">
+              <view
+                className="ProfileAvatarWrap ProfileAvatarWrap--lg"
+                style={{ borderColor: rarityMeta.color }}
+              >
+                <image src={avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+              </view>
+              <view
+                className="ProfileTierBadge ProfileTierBadge--lg"
+                style={{ backgroundColor: rarityMeta.color }}
+              >
+                <text className="ProfileTierBadge__text">{rarityMeta.tierCode}</text>
+              </view>
+            </view>
+
+            <text className="ProfileCard__name">{store.userName}</text>
+
+            <view className="EpicTitleBanner EpicTitleBanner--lg">
+              <image
+                src={rarityMeta.plateImage}
+                mode="scaleToFill"
+                className="EpicTitleBanner__bg"
+              />
+              <view className="EpicTitleBanner__content">
+                <Icon name={activeTitle.icon} size={13} color={rarityMeta.color} />
+                <text
+                  className="EpicTitleBanner__text"
+                  style={{ color: rarityMeta.color, textShadow: rarityMeta.textGlow }}
+                >
+                  {activeTitle.title.toUpperCase()}
+                </text>
+              </view>
+            </view>
+
+            <view className="ProfileActionsCol">
+              <view className="SecondaryButton ProfileActionBtn" bindtap={onOpenEditProfile}>
+                <text className="SecondaryButton__text">Edit Profile</text>
+              </view>
+              <view className="PrimaryButton ProfileActionBtn" bindtap={onOpenAchievements}>
+                <text className="PrimaryButton__text">
+                  {`Achievement (${unlockedCount}/${totalAchievements})`}
+                </text>
+              </view>
+            </view>
+          </view>
+
+          {/* Card Target Harian */}
+          <view className="Card">
+            <view className="RowBetween">
+              <text className="SectionTitle">Target Harian</text>
+              <text className="AccentText">{formatDuration(store.dailyGoalMinutes)}</text>
+            </view>
+            <text className="MutedText">
+              Target durasi imersi harian untuk streak dan peta habit
+            </text>
+            <view className="SpacerSm" />
+            <view className="SoftSegment">
+              {DAILY_GOAL_OPTIONS.map((goal) => {
+                const selected = store.dailyGoalMinutes === goal;
+                return (
+                  <view
+                    key={goal}
+                    className={
+                      selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
+                    }
+                    bindtap={() => store.setDailyGoalMinutes(goal)}
+                  >
+                    <text
+                      className={
+                        selected ? 'SoftSegment__text SoftSegment__text--active' : 'SoftSegment__text'
+                      }
+                    >
+                      {formatDuration(goal)}
+                    </text>
+                  </view>
+                );
+              })}
+            </view>
+          </view>
+
+          {/* List App Settings (Simple & Minimalist) */}
+          <view className="Card">
+            <text className="SectionTitle">Pengaturan Aplikasi</text>
+
+            {/* Notifikasi (Background Timer + Pengingat) */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">Notifikasi</text>
+                  <text className="MutedText">
+                    {permissionGranted
+                      ? 'Timer latar belakang & pengingat aktif'
+                      : 'Aktifkan izin untuk timer latar belakang & pengingat'}
+                  </text>
+                </view>
+                <view
+                  data-testid="notification-permission-switch"
+                  className={
+                    permissionGranted
+                      ? 'SwitchTrack SwitchTrack--on SwitchTrack--locked'
+                      : 'SwitchTrack'
+                  }
+                  bindtap={handleNotificationSwitchTap}
+                >
+                  <view className={permissionGranted ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
+                </view>
+              </view>
+
+              {permissionNotice && (
+                <text className="PermissionNotice">{permissionNotice}</text>
+              )}
+
+              {permissionGranted && (
+                <>
+                  <view className="SettingSubRow">
+                    <view className="SettingBlock__info">
+                      <text className="SettingSubRow__label">Pengingat Harian</text>
+                      <text className="MutedText">Kirim pengingat jika belum imersi</text>
+                    </view>
+                    <view
+                      data-testid="daily-reminder-switch"
+                      className={
+                        settings.dailyReminderEnabled
+                          ? 'SwitchTrack SwitchTrack--on'
+                          : 'SwitchTrack'
+                      }
+                      bindtap={() =>
+                        updateSettings({ dailyReminderEnabled: !settings.dailyReminderEnabled })
+                      }
+                    >
+                      <view
+                        className={
+                          settings.dailyReminderEnabled
+                            ? 'SwitchThumb SwitchThumb--on'
+                            : 'SwitchThumb'
+                        }
+                      />
+                    </view>
+                  </view>
+
+                  {settings.dailyReminderEnabled && (
+                    <view className="SoftSegment">
+                      {NOTIFICATION_TIMES.map((time) => {
+                        const selected = settings.notificationTime === time;
+                        return (
+                          <view
+                            key={time}
+                            className={
+                              selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
+                            }
+                            bindtap={() => updateSettings({ notificationTime: time })}
+                          >
+                            <text
+                              className={
+                                selected
+                                  ? 'SoftSegment__text SoftSegment__text--active'
+                                  : 'SoftSegment__text'
+                              }
+                            >
+                              {time}
+                            </text>
+                          </view>
+                        );
+                      })}
+                    </view>
+                  )}
+                </>
+              )}
+            </view>
+
+            {/* Kapsul Timer Mengambang */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">Kapsul Timer Mengambang</text>
+                  <text className="MutedText">
+                    {overlayGranted
+                      ? 'Aktif • Tampilkan pil timer mengambang saat aplikasi diminimize'
+                      : 'Tampilkan pil timer mengambang saat aplikasi diminimize'}
+                  </text>
+                </view>
+                <view
+                  data-testid="overlay-permission-switch"
+                  className={
+                    overlayGranted ? 'SwitchTrack SwitchTrack--on SwitchTrack--locked' : 'SwitchTrack'
+                  }
+                  bindtap={handleOverlaySwitchTap}
+                >
+                  <view className={overlayGranted ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
+                </view>
+              </view>
+
+              {overlayNotice && <text className="PermissionNotice">{overlayNotice}</text>}
+            </view>
+
+            {/* Tema */}
+            <view className="SettingBlock">
+              <view className="SettingBlock__info">
+                <text className="SettingBlock__label">Tema</text>
+                <text className="MutedText">Nuansa warna tampilan aplikasi</text>
+              </view>
+              <view className="SoftSegment">
+                {THEME_OPTIONS.map((opt) => {
+                  const selected = settings.theme === opt.id;
+                  return (
+                    <view
+                      key={opt.id}
+                      className={
+                        selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
+                      }
+                      bindtap={() => updateSettings({ theme: opt.id })}
+                    >
+                      <text
+                        className={
+                          selected
+                            ? 'SoftSegment__text SoftSegment__text--active'
+                            : 'SoftSegment__text'
+                        }
+                      >
+                        {opt.label}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            </view>
+
+            {/* End of Day */}
+            <view className="SettingBlock">
+              <view className="SettingBlock__info">
+                <text className="SettingBlock__label">Akhir Hari (End of Day)</text>
+                <text className="MutedText">Batas pergantian hari untuk streak & log</text>
+              </view>
+              <view className="SoftSegment">
+                {END_OF_DAY_OPTIONS.map((opt) => {
+                  const selected = settings.endOfDayHour === opt.hour;
+                  return (
+                    <view
+                      key={opt.hour}
+                      className={
+                        selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
+                      }
+                      bindtap={() => updateSettings({ endOfDayHour: opt.hour })}
+                    >
+                      <text
+                        className={
+                          selected
+                            ? 'SoftSegment__text SoftSegment__text--active'
+                            : 'SoftSegment__text'
+                        }
+                      >
+                        {opt.label}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            </view>
+          </view>
+
+          <view className="ProfileFooter">
+            <text className="ProfileFooter__brand">KotoLog</text>
+            <text className="ProfileFooter__tagline">Language Immersion Tracker</text>
+            <text className="ProfileFooter__version">Versi 1.0.0</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      {showPermissionPrompt && (
+        <view className="ModalBackdrop">
+          <view className="PermissionDialog">
+            <text className="SectionTitle">Izinkan Notifikasi KotoLog?</text>
+            <text className="MutedText">
+              Diperlukan untuk menampilkan notifikasi timer imersi yang sedang berjalan di latar belakang serta pengingat harian.
+            </text>
+            <view className="ButtonRow">
+              <view
+                className="SecondaryButton ButtonFlex"
+                bindtap={() => setShowPermissionPrompt(false)}
+              >
+                <text className="SecondaryButton__text">Tolak</text>
+              </view>
+              <view className="PrimaryButton ButtonFlex" bindtap={handleAllowPermission}>
+                <text className="PrimaryButton__text">Izinkan</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      )}
+    </view>
+  );
+}

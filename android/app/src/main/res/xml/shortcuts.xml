@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_timer"
+        android:shortcutId="start_timer"
+        android:shortcutLongLabel="@string/shortcut_start_timer_long"
+        android:shortcutShortLabel="@string/shortcut_start_timer_short">
+        <intent
+            android:action="com.sedate.kotolog.action.SHORTCUT_START_TIMER"
+            android:targetClass="com.sedate.kotolog.MainActivity"
+            android:targetPackage="com.sedate.kotolog" />
+    </shortcut>
+</shortcuts>

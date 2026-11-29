@@ -1,0 +1,74 @@
+[
+  {
+    "query": "Help me write a ReactLynx card page with CSS layout, spacing, and text wrapping.",
+    "should_trigger": true
+  },
+  {
+    "query": "I need to migrate Web HTML and CSS to Lynx TSX. Which patterns cannot be copied directly?",
+    "should_trigger": true
+  },
+  {
+    "query": "Why do Lynx flex items shrink more than Web flex items? How should I set min-width?",
+    "should_trigger": true
+  },
+  {
+    "query": "Help me diagnose why fixed elements have different positions in Lynx and the Web preview.",
+    "should_trigger": true
+  },
+  {
+    "query": "Does Lynx CSS support attribute selectors, ::before, and :has()? Give me alternatives.",
+    "should_trigger": true
+  },
+  {
+    "query": "Migrate a Web animation using scale3d, rotate3d, and steps(4) to Lynx.",
+    "should_trigger": true
+  },
+  {
+    "query": "Percentage height has no effect in a ReactLynx page whose parent has auto height. How should I change the layout?",
+    "should_trigger": true
+  },
+  {
+    "query": "Where should I look up Lynx pageConfig and compilerOptions? Help me verify a configuration option.",
+    "should_trigger": true
+  },
+  {
+    "query": "Review the element usage and CSS in this Lynx TSX file for platform compatibility.",
+    "should_trigger": true
+  },
+  {
+    "query": "When migrating a Web body background to Lynx, should I put it on page or a regular view?",
+    "should_trigger": true
+  },
+  {
+    "query": "Help me write a regular browser HTML page using div and CSS Grid.",
+    "should_trigger": false
+  },
+  {
+    "query": "How do I implement Flex layout and shadows with React Native StyleSheet?",
+    "should_trigger": false
+  },
+  {
+    "query": "How do I encapsulate form validation in a Vue 3 composable?",
+    "should_trigger": false
+  },
+  {
+    "query": "My rspeedy build fails. Help me check the webpack configuration.",
+    "should_trigger": false
+  },
+  {
+    "query": "Help me analyze performance bottlenecks and thread timings in this Lynx trace file.",
+    "should_trigger": false
+  },
+  {
+    "query": "How do TypeScript conditional types and infer implement Pick?",
+    "should_trigger": false
+  },
+  {
+    "query": "What are the CSS margin collapsing rules in Chrome? Discuss only Web standards.",
+    "should_trigger": false
+  },
+  {
+    "query": "Help me configure GitHub Actions to run Node project tests automatically.",
+    "should_trigger": false
+  }
+]

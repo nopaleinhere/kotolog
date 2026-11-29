@@ -1,0 +1,156 @@
+{
+  "skill_name": "reactlynx-best-practices",
+  "description": "End-to-end task evals for the reactlynx-best-practices skill. These evals cover thread-boundary review, event propagation, main-thread scripts, lifecycle, component-library packaging, lynx.__globalProps update mode, code splitting, and profiling guidance.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "review-background-only-render-violation",
+      "prompt": "帮我 review 这段 ReactLynx 代码：\n\n```tsx\nexport function App() {\n  const module = lynx.getJSModule('GlobalEventEmitter');\n  NativeModules.Analytics.track('page_view');\n\n  return <view>Hello</view>;\n}\n```\n\n有没有双线程问题？",
+      "expected_output": "A review identifying that `lynx.getJSModule` and `NativeModules` are called in render scope, which can run on the main thread, and suggesting moving them into `useEffect`, event handlers, or a `'background only'` function.",
+      "expectations": [
+        "The response identifies `lynx.getJSModule('GlobalEventEmitter')` in the component render body as a violation.",
+        "The response identifies `NativeModules.Analytics.track('page_view')` in the component render body as a violation.",
+        "The response explains that render code may run on the main thread in ReactLynx.",
+        "The response references `detect-background-only` or describes the background-only API rule.",
+        "The response suggests moving the calls to `useEffect`, an event handler, or a `'background only'` function."
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "catchtap-propagation-fix",
+      "prompt": "ReactLynx 里我点击内部删除按钮，外层卡片的 `bindtap` 也触发了跳详情。内部现在也是 `bindtap={handleDeleteTap}`，应该怎么修？",
+      "expected_output": "A fix changing the inner delete element from `bindtap` to `catchtap`, with an explanation that `catchtap` stops propagation while event handlers remain background-thread contexts.",
+      "expectations": [
+        "The response explains that `bindtap` bubbles to parent handlers.",
+        "The response recommends changing the inner delete handler to `catchtap={handleDeleteTap}`.",
+        "The response references `proper-event-handlers` or the bindtap/catchtap distinction.",
+        "The response says regular event handlers run on the background thread and can call `NativeModules` or `lynx.getJSModule`.",
+        "The response does not present `event.stopPropagation()` as the primary fix."
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "main-thread-scroll-animation",
+      "prompt": "我要做 ReactLynx 滚动联动动画：scrollTop 从 0 到 200 时 header opacity 从 1 到 0，要求跟手不卡。请给最佳实践写法。",
+      "expected_output": "A ReactLynx example using `main-thread:global-bindscroll` or `main-thread:bindscroll`, a handler whose first statement is `'main thread'`, and `setStyleProperty` to update opacity directly on the main thread.",
+      "expectations": [
+        "The example uses a `main-thread:` event prefix such as `main-thread:global-bindscroll` or `main-thread:bindscroll`.",
+        "The scroll handler includes `'main thread'` as its first statement.",
+        "The handler calculates opacity from `event.detail.scrollTop` and clamps or bounds it between 0 and 1.",
+        "The handler uses `setStyleProperty` or a main-thread ref to update opacity directly on the main thread.",
+        "The explanation says main-thread handling avoids background-to-main thread communication delay for smooth animation."
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "avoid-use-layout-effect",
+      "prompt": "Tooltip 里用了 `useLayoutEffect` 读 ref 的布局高度，ReactLynx 首屏还是闪。这个 hook 能像 React DOM 一样同步测量吗？应该换什么？",
+      "expected_output": "A response saying ReactLynx does not support React DOM-style synchronous `useLayoutEffect`; use `useEffect` for background side effects or `main-thread:bindlayoutchange` / `main-thread:ref` for layout reads on the main thread.",
+      "expectations": [
+        "The response states that ReactLynx does not support React DOM-style `useLayoutEffect` semantics.",
+        "The response explains that lifecycle hooks run asynchronously on the background thread.",
+        "The response says `useLayoutEffect` cannot synchronously measure before paint like React DOM.",
+        "The response suggests `useEffect` for ordinary background side effects.",
+        "The response suggests `main-thread:bindlayoutchange` or `main-thread:ref` when layout must be read on the main thread."
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "code-splitting-heavy-panel",
+      "prompt": "商品详情面板很重，只有用户点开时才展示。ReactLynx 里怎么用 `lazy` 和 `Suspense` 做代码分割？顺便提醒容易踩的坑。",
+      "expected_output": "A render-gated `lazy(() => import(...))` example wrapped in `<Suspense fallback=...>`, noting default exports, CSS bundle scope, and error handling for important lazy chunks.",
+      "expectations": [
+        "The code imports `lazy` and `Suspense` from `@lynx-js/react`.",
+        "The lazy component is created with `lazy(() => import(...))`.",
+        "The answer notes that lazy modules should default export the component.",
+        "The lazy boundary is render-gated so the chunk downloads only when the panel is shown.",
+        "The answer mentions CSS bundle scope or ErrorBoundary/error handling for important lazy chunks."
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "profiling-diff-no-patch",
+      "prompt": "ReactLynx Profile 里反复出现 `ReactLynx::diffFinishNoPatch` 和 `ReactLynx::render::FeedItem`，界面却没变化。应该怎么定位和优化？",
+      "expected_output": "Profiling guidance explaining no-patch diffs, following flow IDs from setState through diff/commit/patch, keeping displayName readable, and applying memoization or narrower state ownership based on trace evidence.",
+      "expectations": [
+        "The response explains that repeated `ReactLynx::diffFinishNoPatch` often means render/diff work produced no UI patch.",
+        "The response suggests following flow IDs from `ReactLynx::setState` through diff, commit, and patch.",
+        "The response suggests keeping readable `displayName` values for hot components.",
+        "The response recommends profiling-driven optimizations such as narrower state ownership, stable props, `React.memo`, or `useMemo`.",
+        "The response warns against guessing optimizations without trace evidence."
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "global-props-mode-event-migration",
+      "prompt": "我准备在一个已有 ReactLynx 项目里把 Rspeedy 配置从默认行为改成：\n\n```ts\npluginReactLynx({\n  globalPropsMode: 'event',\n})\n```\n\n项目里有不少地方直接读 `lynx.__globalProps.appTheme` / `lynx.__globalProps.locale`。review 这个改动时应该重点检查什么？",
+      "expected_output": "A review explaining that `lynx.__globalProps` is cross-page/global data injected by the Host Environment and updated through `updateGlobalProps`, while `globalPropsMode` controls the rendering update mode for that data. It should explain that changing from omitted/default reactive behavior to `globalPropsMode: 'event'` requires scanning all `lynx.__globalProps` usages, classifying which reads need to respond to later `UpdateGlobalProps`, and migrating update-sensitive reads to `useGlobalPropsChanged`; it should also explain that `useGlobalPropsChanged` can respond in either mode, while direct reads lose framework `forceUpdate` re-renders from the root component in event mode.",
+      "expectations": [
+        "The response explains that `lynx.__globalProps` is cross-page/global data injected by the Host Environment.",
+        "The response explains that `globalPropsMode` controls the rendering update mode for `lynx.__globalProps`.",
+        "The response identifies this as a migration from default or `reactive` behavior to `globalPropsMode: 'event'`.",
+        "The response says to scan all `lynx.__globalProps` usages, for example with `rg \"lynx\\\\.__globalProps\"`.",
+        "The response says each usage should be classified by whether it needs to respond to later `UpdateGlobalProps` calls.",
+        "The response recommends using `useGlobalPropsChanged` for `lynx.__globalProps`-derived state that must respond to updates.",
+        "The response states that `useGlobalPropsChanged` can respond to `lynx.__globalProps` changes regardless of `globalPropsMode`.",
+        "The response explains that direct `lynx.__globalProps` reads not backed by `useGlobalPropsChanged` will no longer get framework `forceUpdate` re-renders from the root component after switching to `'event'`.",
+        "The response says existing projects may keep the default `reactive` behavior if they are not intentionally migrating update semantics."
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "name": "component-library-preserve-jsx",
+      "prompt": "我在发布一个 ReactLynx 组件库，现在用 `tsc` 把 `src/index.ts` 和组件 `.tsx` 编译到 `dist`，tsconfig 配了 `\"jsx\": \"react\"`，产物里出现了 `React.createElement(...)`。这个库应该怎么导出和编译？",
+      "expected_output": "Guidance that publishes type-erased ESM whose JSX-bearing files preserve JSX as `.jsx`, plus matching declarations, while exporting the actual `.js` or `.jsx` entry emitted by the build and exposing TS/TSX source only through an explicit source field or supported condition. It should configure TypeScript or Rslib to preserve JSX, verify positive JSX syntax in the packed artifact, detect classic, automatic, and custom-factory lowering, and explain the version and optimization tradeoffs of generated `React.createElement` output.",
+      "expectations": [
+        "The response identifies this as a reusable ReactLynx component-library packaging concern rather than an application-entry JSX configuration question.",
+        "The response recommends type-erased `dist` ESM with matching `.d.ts` declarations and keeps JSX-bearing component files as `.jsx`.",
+        "The response keeps TS/TSX source optional through `jsnext:source` or an explicitly supported package condition instead of making raw source the universal default entry.",
+        "The response explains that the consuming ReactLynx toolchain should own the JSX transform.",
+        "The response says to set `jsx` to `preserve` if `tsc` emits executable files.",
+        "The response notes that preserved `.tsx` input emits as `.jsx`, plain `.ts` input emits as `.js`, and package exports must target the real output path.",
+        "For Rslib, the response configures `swcReactOptions.runtime` as `preserve`, uses `bundle: false`, and emits `[name].jsx` filenames.",
+        "The response positively verifies that authored JSX syntax remains in the packed runtime artifact.",
+        "The response checks for classic `React.createElement`, automatic `_jsx` / `_jsxs` / `_jsxDEV` / `jsxDEV` helpers or `jsx-runtime` imports, and configured custom factories.",
+        "The response explains that intentional `React.createElement` is supported by `@lynx-js/react` 0.121.0 and newer, while generated calls can exclude older peers and prevent consumer-side JSX-specific transforms.",
+        "The response recommends validating the packed package in a small ReactLynx consumer."
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "name": "cross-thread-runonbackground-state-update",
+      "prompt": "ReactLynx 里我在 `main-thread:bindtap` 的 `'main thread'` 处理函数里直接调了 `setCount(c => c + 1)`，还想读一个 `NativeModules` 的值，结果报错。主线程函数里到底能不能更新 React state、调 background-only API？正确写法是什么？",
+      "expected_output": "Guidance that a `'main thread'` function cannot directly call background-thread work such as React `setState` or `NativeModules`; it must hop back with `runOnBackground()`, and conversely background code reaches the main thread with `runOnMainThread()`. The answer should show a corrected example wrapping the state update / native call in `runOnBackground(() => { ... })()`.",
+      "expectations": [
+        "The response explains that a `'main thread'` function runs on the main thread and cannot directly run background-thread work like React `setState` or `NativeModules`.",
+        "The response recommends wrapping the state update and native call in `runOnBackground(() => { ... })()` from `@lynx-js/react`.",
+        "The response notes that `runOnBackground` returns a promise that can be awaited from the main-thread handler.",
+        "The response mentions the symmetric direction: background code calls `runOnMainThread()` to run a `'main thread'` function.",
+        "The response references `main-thread-scripts-guide` or the cross-thread call rule."
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "name": "hoist-static-jsx-recreated-element",
+      "prompt": "帮我 review 这段 ReactLynx 代码，列表项很多时感觉 render 有点重：\n\n```tsx\nfunction Row() {\n  return <view className=\"h-20 bg-gray-200 animate-pulse\" />;\n}\n\nfunction List({ items, loading }) {\n  return (\n    <view>\n      {items.map((it) => <Item key={it.id} data={it} />)}\n      {loading && <Row />}\n    </view>\n  );\n}\n```\n\n有没有可以减少重复创建的地方？",
+      "expected_output": "A review pointing out that the static `<Row />` placeholder JSX is recreated on every render and can be hoisted to a module-level constant element, with a note that this matters most for large static subtrees (e.g. SVG) and is unnecessary when React Compiler is enabled.",
+      "expectations": [
+        "The response identifies that the static loading placeholder element is recreated on every render.",
+        "The response recommends hoisting the static JSX into a module-level constant element and referencing it instead of re-creating it.",
+        "The response references `hoist-static-jsx` or the static-JSX hoisting rule.",
+        "The response notes hoisting matters most for large/static subtrees such as SVG nodes.",
+        "The response notes manual hoisting is unnecessary when React Compiler is enabled."
+      ],
+      "files": []
+    }
+  ]
+}

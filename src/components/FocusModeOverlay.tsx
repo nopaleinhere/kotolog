@@ -1,0 +1,292 @@
+import { useEffect, useRef, useState } from '@lynx-js/react';
+
+import { CATEGORIES, CATEGORY_MAP, MEDIA_TYPES } from '../constants/immersion';
+import { formatTimer } from '../services/analytics';
+import type { KotoLogStore } from '../state/useKotoLogStore';
+import { Icon } from './Icon';
+
+const EXIT_MS = 220;
+
+interface FocusModeOverlayProps {
+  visible: boolean;
+  store: KotoLogStore;
+  onExit: () => void;
+}
+
+type ToastTone = 'success' | 'error';
+
+interface ToastState {
+  id: number;
+  message: string;
+  tone: ToastTone;
+}
+
+const MEDIA_LABEL_MAP = Object.fromEntries(MEDIA_TYPES.map((m) => [m.id, m.label]));
+
+export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayProps) {
+  const [mounted, setMounted] = useState(visible);
+  const [closing, setClosing] = useState(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const [isDimmed, setIsDimmed] = useState(false);
+  const dimTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const [toastExiting, setToastExiting] = useState(false);
+  const toastTimersRef = useRef<{
+    exit?: ReturnType<typeof setTimeout>;
+    hide?: ReturnType<typeof setTimeout>;
+  }>({});
+
+  const clearDimTimer = () => {
+    if (dimTimerRef.current !== null) {
+      clearTimeout(dimTimerRef.current);
+      dimTimerRef.current = null;
+    }
+  };
+
+  const scheduleDim = (delayMs: number) => {
+    clearDimTimer();
+    dimTimerRef.current = setTimeout(() => {
+      setIsDimmed(true);
+      dimTimerRef.current = null;
+    }, delayMs);
+  };
+
+  const clearToastTimers = () => {
+    if (toastTimersRef.current.exit !== undefined) {
+      clearTimeout(toastTimersRef.current.exit);
+    }
+    if (toastTimersRef.current.hide !== undefined) {
+      clearTimeout(toastTimersRef.current.hide);
+    }
+    toastTimersRef.current = {};
+  };
+
+  const dismissToast = () => {
+    clearToastTimers();
+    setToast(null);
+    setToastExiting(false);
+  };
+
+  const showToast = (message: string, tone: ToastTone) => {
+    clearToastTimers();
+    setToastExiting(false);
+    setToast({ id: Date.now(), message, tone });
+    toastTimersRef.current.exit = setTimeout(() => {
+      setToastExiting(true);
+    }, 2600);
+    toastTimersRef.current.hide = setTimeout(() => {
+      setToast(null);
+      setToastExiting(false);
+      toastTimersRef.current = {};
+    }, 2820);
+  };
+
+  useEffect(() => {
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+
+    if (visible) {
+      setClosing(false);
+      setMounted(true);
+    } else if (mounted) {
+      setClosing(true);
+      setCategoryDropdownOpen(false);
+      clearDimTimer();
+      setIsDimmed(false);
+      dismissToast();
+      closeTimerRef.current = setTimeout(() => {
+        setMounted(false);
+        setClosing(false);
+        closeTimerRef.current = null;
+      }, EXIT_MS);
+    }
+
+    return () => {
+      if (closeTimerRef.current !== null) {
+        clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
+  }, [visible, mounted]);
+
+  useEffect(() => {
+    if (visible && store.isTimerRunning) {
+      setCategoryDropdownOpen(false);
+      scheduleDim(600);
+    } else {
+      clearDimTimer();
+      setIsDimmed(false);
+    }
+
+    return () => {
+      clearDimTimer();
+    };
+  }, [visible, store.isTimerRunning]);
+
+  useEffect(() => {
+    return () => {
+      clearToastTimers();
+      clearDimTimer();
+    };
+  }, []);
+
+  if (!mounted) {
+    return null;
+  }
+
+  const canChangeCategory = !store.isTimerRunning && store.timerSeconds === 0;
+
+  const handleWakeFromDim = () => {
+    setIsDimmed(false);
+    if (store.isTimerRunning) {
+      scheduleDim(5000);
+    }
+  };
+
+  const handleExit = () => {
+    if (!closing) {
+      onExit();
+    }
+  };
+
+  const handleSave = () => {
+    const saved = store.saveTimerSession();
+    if (saved) {
+      showToast('Sesi timer berhasil disimpan!', 'success');
+    } else {
+      showToast('Jalankan timer terlebih dahulu sebelum menyimpan.', 'error');
+    }
+  };
+
+  const category = CATEGORY_MAP[store.selectedCategory];
+  const mediaLabel = MEDIA_LABEL_MAP[store.selectedMedia] ?? store.selectedMedia;
+
+  const overlayClass = [
+    'FocusOverlay',
+    closing ? 'FocusOverlay--exit' : 'FocusOverlay--enter',
+    isDimmed ? 'FocusOverlay--dimmed' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const dimClass = isDimmed ? 'FocusDimTarget FocusDimTarget--dimmed' : 'FocusDimTarget';
+
+  return (
+    <view className={overlayClass}>
+      <view className={`FocusTopBar ${dimClass}`}>
+        <view className="FocusStatusChip">
+          <view className={store.isTimerRunning ? 'FocusStatusDot FocusStatusDot--running' : 'FocusStatusDot'} />
+          <text className="FocusStatusChip__text">Mode Fokus</text>
+        </view>
+        <view className="FocusExitBtn" bindtap={handleExit}>
+          <text className="FocusExitBtn__text">Keluar</text>
+        </view>
+      </view>
+
+      <view className="FocusCenter">
+        <view className={`FocusCategoryWrap ${dimClass}`}>
+          <view
+            className={canChangeCategory ? 'FocusMetaPill FocusMetaPill--interactive' : 'FocusMetaPill'}
+            bindtap={() => {
+              if (canChangeCategory) {
+                setCategoryDropdownOpen((prev) => !prev);
+              }
+            }}
+          >
+            <view className="Badge__dot" style={{ backgroundColor: category.color }} />
+            <text className="FocusMetaPill__text">{`${category.label} • ${mediaLabel}`}</text>
+            {canChangeCategory && (
+              <text className="FocusMetaPill__chevron">{categoryDropdownOpen ? '▴' : '▾'}</text>
+            )}
+          </view>
+        </view>
+
+        <text className={isDimmed ? 'FocusTimerDigits FocusTimerDigits--dimmed' : 'FocusTimerDigits'}>
+          {formatTimer(store.timerSeconds)}
+        </text>
+
+        <text className={`FocusHint ${dimClass}`}>
+          {store.isTimerRunning
+            ? 'Tetap fokus pada imersimu'
+            : store.timerSeconds > 0
+              ? 'Timer dijeda'
+              : 'Tekan Mulai untuk memulai sesi fokus'}
+        </text>
+
+        <view className={`FocusIconControls ${dimClass}`}>
+          <view className="FocusPlayBtn" bindtap={store.toggleTimer}>
+            <Icon name={store.isTimerRunning ? 'pause' : 'play'} size={24} color="#082f49" />
+          </view>
+          <view
+            className="FocusResetBtn"
+            bindtap={() => {
+              store.resetTimer();
+              dismissToast();
+            }}
+          >
+            <Icon name="reset" size={22} color="#f87171" />
+          </view>
+        </view>
+      </view>
+
+      <view className={`FocusBottomBar ${dimClass}`}>
+        <view className="SuccessButton" bindtap={handleSave}>
+          <text className="SuccessButton__text">Simpan Sesi</text>
+        </view>
+      </view>
+
+      {categoryDropdownOpen && canChangeCategory && (
+        <view className="FocusDropdownBackdrop" bindtap={() => setCategoryDropdownOpen(false)}>
+          <view className="FocusDropdownSheet ConfirmDialog--enter" catchtap={() => {}}>
+            <text className="FocusDropdownSheet__title">Pilih Kategori</text>
+            <view className="FocusDropdownSheet__list">
+              {CATEGORIES.map((cat) => {
+                const selected = store.selectedCategory === cat.id;
+                return (
+                  <view
+                    key={cat.id}
+                    className={
+                      selected ? 'FocusDropdown__item FocusDropdown__item--active' : 'FocusDropdown__item'
+                    }
+                    bindtap={() => {
+                      store.setSelectedCategory(cat.id);
+                      setCategoryDropdownOpen(false);
+                    }}
+                  >
+                    <view className="FocusDropdown__left">
+                      <view className="Badge__dot" style={{ backgroundColor: cat.color }} />
+                      <text className="FocusDropdown__text">{cat.label}</text>
+                    </view>
+                    {selected && <text className="FocusDropdown__check">✓</text>}
+                  </view>
+                );
+              })}
+            </view>
+          </view>
+        </view>
+      )}
+
+      {toast && (
+        <view
+          key={toast.id}
+          className={`BottomToast BottomToast--${toast.tone} ${
+            toastExiting ? 'BottomToast--exit' : 'BottomToast--enter'
+          }`}
+          bindtap={dismissToast}
+        >
+          <view className={`BottomToast__dot BottomToast__dot--${toast.tone}`} />
+          <text className={`BottomToast__text BottomToast__text--${toast.tone}`}>
+            {toast.message}
+          </text>
+        </view>
+      )}
+
+      {isDimmed && <view className="FocusWakeShield" catchtap={handleWakeFromDim} />}
+    </view>
+  );
+}
