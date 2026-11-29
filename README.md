@@ -5,6 +5,7 @@
 ![Version](https://img.shields.io/badge/version-1.0.0-0EA5E9?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-Android%20(SDK%2024%E2%80%9336)-34D399?style=flat-square)
 ![Package](https://img.shields.io/badge/package-com.sedate.kotolog-818CF8?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-A855F7?style=flat-square)
 ![Stack](https://img.shields.io/badge/stack-ReactLynx%20%7C%20TypeScript%20%7C%20Java-F59E0B?style=flat-square)
 
 ---
@@ -130,3 +131,9 @@ gradle assembleRelease
 ```
 
 Output release APK berada di `android/app/build/outputs/apk/release/app-release.apk`.
+
+---
+
+## Lisensi
+
+Proyek ini dilisensikan di bawah **MIT License** — lihat file [LICENSE](LICENSE) untuk detail lengkap.
