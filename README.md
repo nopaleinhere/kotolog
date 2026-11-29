@@ -4,7 +4,7 @@
 
 # KotoLog
 
-**Bangun kebiasaan imersi bahasa setiap hari — konsisten, terukur, dan bebas gangguan.**
+**Bikin habit belajar bahasa tiap hari jadi seru, konsisten, dan anti ribet.**
 
 <p>
   <img src="https://img.shields.io/badge/Version-1.0.0-0EA5E9?style=for-the-badge" alt="Version 1.0.0" />
@@ -20,56 +20,56 @@
 </p>
 
 <p>
-  <a href="#fitur-utama">Fitur Utama</a> •
-  <a href="#sistem-gelar">Sistem Gelar</a> •
-  <a href="#cara-instalasi">Cara Instalasi</a> •
-  <a href="#tips-penggunaan">Tips Penggunaan</a>
+  <a href="#fitur-andalan">Fitur Andalan</a> •
+  <a href="#koleksi-gelar">Koleksi Gelar</a> •
+  <a href="#cara-pasang">Cara Pasang</a> •
+  <a href="#trik-biar-makin-enak">Trik Biar Makin Enak</a>
 </p>
 
 </div>
 
 ---
 
-## Fitur Utama
+## Fitur Andalan
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>⏱️ Timer &amp; Catat Cepat</h3>
-      <p>Catat sesi belajar lewat timer real-time maupun input cepat berdasarkan kategori (<b>Active Listening</b>, <b>Passive Listening</b>, <b>Reading</b>, <b>Anki / SRS</b>, <b>Output</b>) serta beragam jenis media seperti Anime, YouTube, Podcast, Manga, dan Novel.</p>
+      <h3>⏱️ Timer Live &amp; Catat Sat-Set</h3>
+      <p>Tinggal nyalain timer pas lagi belajar atau langsung input manual kalau lupa. Pilih aja kategorinya (<b>Active Listening</b>, <b>Passive Listening</b>, <b>Reading</b>, <b>Anki / SRS</b>, <b>Output</b>) dan medianya—mulai dari Anime, YouTube, Podcast, Manga, sampai Novel.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>🌙 Mode Fokus Bebas Gangguan</h3>
-      <p>Layar timer layar penuh dengan pilihan kategori via dropdown. Saat sesi berjalan, kontrol otomatis meredup setelah <b>5 detik</b> agar perhatian tertuju pada waktu belajar, dan kembali terang cukup dengan mengetuk layar.</p>
+      <h3>🌙 Mode Fokus Anti Distraksi</h3>
+      <p>Pengen fokus penuh? Masuk Mode Fokus aja. Tinggal pilih kategori lewat dropdown, terus setelah <b>5 detik</b> layar otomatis meredup biar mata adem dan nggak kepencet-pencet. Mau balik terang? Tinggal tap layarnya.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <h3>🫧 Kapsul Mengambang &amp; Notifikasi</h3>
-      <p>Timer tetap berjalan meski aplikasi diminimize atau ditutup. Pil timer mengambang yang bisa digeser dapat diketuk untuk membuka kartu kontrol (<b>Jeda / Lanjut</b> dan <b>Simpan</b>) tanpa meninggalkan aplikasi lain.</p>
+      <p>Keluar aplikasi buat buka YouTube atau baca manga? Tenang, timernya tetap jalan di notifikasi dan muncul jadi kapsul mengambang yang bisa digeser-geser. Tap kapsulnya buat langsung <b>Jeda / Lanjut</b> atau <b>Simpan</b> sesi.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>📱 Widget Layar Utama (2 Pilihan)</h3>
-      <p><b>KotoLog Imersi (4×2)</b> menampilkan progres harian, streak, strip habit 7 hari, dan total waktu. <b>KotoLog Timer (4×1)</b> memungkinkan Anda memulai, menjeda, mereset, dan menyimpan sesi langsung dari home screen.</p>
+      <h3>📱 2 Widget Kece di Home Screen</h3>
+      <p><b>KotoLog Imersi (4×2)</b> buat ngintip progres harian, streak, sama habit 7 hari terakhir. <b>KotoLog Timer (4×1)</b> biar kamu bisa mulai, jeda, reset, atau simpan timer langsung dari home screen tanpa buka app.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>⚡ Pintasan Cepat Launcher</h3>
-      <p>Tekan lama ikon aplikasi <b>KotoLog</b> di layar utama lalu ketuk <b>Mulai Timer</b> untuk langsung masuk dan menjalankan timer sesi imersi dalam satu langkah.</p>
+      <h3>⚡ Jalan Pintas Sekali Tap</h3>
+      <p>Lagi buru-buru? Tekan lama ikon <b>KotoLog</b> di HP kamu terus pilih <b>Mulai Timer</b>—aplikasi langsung kebuka dan timernya otomatis jalan.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>📊 Statistik, Streak &amp; Habit</h3>
-      <p>Pantau ritme belajar lewat peta habit 30 hari, ringkasan mingguan, distribusi kategori &amp; media, serta jenjang pencapaian menuju target jangka panjang.</p>
+      <h3>📊 Peta Habit, Streak &amp; Statistik</h3>
+      <p>Liat konsistensi kamu lewat peta habit 30 hari, ringkasan mingguan, dan seberapa sering kamu pakai tiap media. Biar progres belajarnya kelihatan nyata!</p>
     </td>
   </tr>
 </table>
 
 ---
 
-## Sistem Gelar
+## Koleksi Gelar
 
-Raih berbagai pencapaian imersi dan buka **11 gelar eksklusif** beserta ikon unik dan crest profilnya:
+Makin rajin ngumpulin jam imersi, makin banyak **11 gelar keren** (lengkap sama ikon &amp; crest uniknya) yang kebuka buat dipajang di profil kamu:
 
 | Rarity | Tier | Contoh Gelar |
 | :--- | :---: | :--- |
@@ -78,51 +78,51 @@ Raih berbagai pencapaian imersi dan buka **11 gelar eksklusif** beserta ikon uni
 | ![Epic](https://img.shields.io/badge/Epic-C084FC?style=flat-square) | **E** | *Refold Alchemist*, *Unbroken Master*, *Immersion Veteran* |
 | ![Legendary](https://img.shields.io/badge/Legendary-FBBF24?style=flat-square) | **S** | *Immersion Sovereign* |
 
-> Gunakan menu **Edit Profil** untuk mengganti nama tampilan dan memasang gelar favorit yang sudah Anda buka.
+> Bosen sama gelar yang itu-itu aja? Ganti nama atau pilih gelar favorit kamu kapan aja di menu **Edit Profil**.
 
 ---
 
-## Personalisasi & Privasi
+## Nyaman & Aman Dipakai
 
-- 🎨 **3 Pilihan Tema**: **Dark**, **Midnight**, dan **Light** yang otomatis menyesuaikan tampilan bar sistem.
-- 🕓 **Batas Akhir Hari (*End of Day*)**: Atur jam pergantian hari (`00:00`–`06:00`) agar sesi belajar larut malam tetap terhitung ke hari belajar yang sama.
-- 🔒 **100% Offline & Privat**: Tanpa akun, tanpa iklan, dan seluruh riwayat belajar Anda tersimpan langsung di perangkat.
-
----
-
-## Cara Instalasi
-
-1. Buka halaman [**Releases**](https://github.com/nopaleinhere/kotolog/releases/tag/v1.0.0) dan unduh **`kotolog-v1.0.0-release.apk`**.
-2. Ketuk file APK yang sudah diunduh pada perangkat Android Anda, lalu izinkan pemasangan aplikasi jika diminta oleh sistem.
-3. Buka **KotoLog**, tentukan nama serta target imersi harian Anda, dan mulai catat sesi pertama!
+- 🎨 **3 Tema Cakep**: Ada tema **Dark**, **Midnight**, dan **Light** yang warna bar sistemnya ikut nyatu rapi.
+- 🕓 **Jam Pergantian Hari (*End of Day*)**: Suka belajar sampai lewat tengah malam? Atur aja batas harinya (`00:00`–`06:00`) biar sesi begadangmu nggak kepecah ke hari besok.
+- 🔒 **Full Offline & Anti Drama**: Nggak perlu bikin akun, bebas iklan, dan semua catatan belajarmu aman tersimpan langsung di HP sendiri.
 
 ---
 
-## Tips Penggunaan
+## Cara Pasang
+
+1. Download file **`kotolog-v1.0.0-release.apk`** dari halaman [**Releases**](https://github.com/nopaleinhere/kotolog/releases/tag/v1.0.0).
+2. Buka file APK-nya di HP Android kamu, terus izinin instalasi aplikasi kalau diminta.
+3. Buka **KotoLog**, isi nama panggilan sama target harianmu, dan gas mulai sesi pertama!
+
+---
+
+## Trik Biar Makin Enak
 
 <details>
-<summary><b>Cara memasang Widget di Layar Utama</b></summary>
+<summary><b>Cara pasang Widget di layar utama</b></summary>
 
-1. Tekan lama area kosong di layar utama (Home Screen) perangkat Android Anda.
-2. Pilih menu **Widget**, lalu cari **KotoLog**.
-3. Pilih **KotoLog Imersi** (ringkasan harian &amp; habit 7 hari) atau **KotoLog Timer** (kontrol timer langsung), lalu seret ke layar utama.
+1. Tekan lama area kosong di layar utama (Home Screen) HP kamu.
+2. Buka menu **Widget**, lalu cari **KotoLog**.
+3. Pilih **KotoLog Imersi** (buat mantau target &amp; habit 7 hari) atau **KotoLog Timer** (buat kontrol timer langsung), lalu taruh di layar utama.
 
 </details>
 
 <details>
-<summary><b>Cara mengaktifkan Kapsul Timer Mengambang</b></summary>
+<summary><b>Cara aktifin Kapsul Timer Mengambang</b></summary>
 
-1. Buka tab utama lalu ketuk profil Anda di pojok kiri atas untuk masuk ke **Profil**.
-2. Pada bagian **Pengaturan Aplikasi**, aktifkan izin **Notifikasi** dan **Kapsul Timer Mengambang** (*Tampilkan di atas aplikasi lain*).
-3. Saat timer berjalan dan Anda keluar atau meminimalkan aplikasi, kapsul timer otomatis muncul di bagian atas layar.
+1. Tap profil kamu di pojok kiri atas buat masuk ke menu **Profil**.
+2. Di bagian **Pengaturan Aplikasi**, aktifin izin **Notifikasi** sama **Kapsul Timer Mengambang** (*Tampilkan di atas aplikasi lain*).
+3. Beres! Setiap kamu keluar app pas timer lagi jalan, kapsul timer-nya bakal langsung nongol di atas layar.
 
 </details>
 
 <details>
-<summary><b>Cara menggunakan Pintasan Cepat Mulai Timer</b></summary>
+<summary><b>Cara pakai pintasan Mulai Timer</b></summary>
 
-1. Tekan lama ikon aplikasi **KotoLog** di layar utama atau laci aplikasi.
-2. Ketuk **Mulai Timer** (Anda juga dapat menyeret opsi tersebut ke home screen sebagai pintasan terpisah).
+1. Tekan lama ikon **KotoLog** di launcher atau menu aplikasi.
+2. Tap **Mulai Timer** (atau seret sekalian ke home screen kalau mau dijadiin tombol pintasan terpisah).
 
 </details>
 
@@ -130,6 +130,6 @@ Raih berbagai pencapaian imersi dan buka **11 gelar eksklusif** beserta ikon uni
 
 <div align="center">
 
-Dilisensikan di bawah [**MIT License**](LICENSE) • Dibuat untuk para pembelajar bahasa dengan **KotoLog**
+Pakai lisensi [**MIT License**](LICENSE) • Dibuat buat nemenin perjalanan belajarmu bareng **KotoLog**
 
 </div>
