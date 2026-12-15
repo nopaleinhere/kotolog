@@ -22,7 +22,7 @@ ringkas, dan sesuai arsitektur ReactLynx + Android (`com.sedate.kotolog`).
   1. **Mulai (`To Do` -> `In Progress`):**
      - Baca deskripsi tiket & estimasi `Mandays (MD)` dari Trello.
      - Pindahkan card ke `In Progress` dan set `Due Date` sesuai `MD` (jam 17:00 WIB dalam UTC ISO 8601).
-     - Buat branch baru dari `main`: `feat/KTL-XXX-<slug-singkat>` (atau `fix/KTL-XXX-...`).
+     - Buat branch baru dari `staging`: `feat/KTL-XXX-<slug-singkat>` (atau `fix/KTL-XXX-...`).
   2. **Implementasi & Testing:**
      - Lakukan perubahan hanya pada ruang lingkup tiket (hindari refactor melebar).
      - Tambahkan/perbarui unit test atau UI test di `src/__tests__/`.
@@ -32,11 +32,12 @@ ringkas, dan sesuai arsitektur ReactLynx + Android (`com.sedate.kotolog`).
        3) `npm run build` (`rsbuild build`)
   3. **Review (`In Progress` -> `In Review`):**
      - Commit dengan pesan jelas: `feat(KTL-XXX): ...` atau `fix(KTL-XXX): ...`.
-     - Push branch ke `origin` (otomatis memicu `.github/workflows/ci.yml` yang mengetes Lynx bundle + build `devDebug APK`).
-     - Pindahkan card Trello ke `In Review` dan tambahkan komentar berisi link PR, ringkasan perubahan, dan hasil cek lokal.
-  4. **Revisi / Selesai:**
+     - Push branch ke `origin` (otomatis memicu `.github/workflows/ci.yml`: test Lynx bundle, build `devDebug APK`, dan publish ke Pre-Release `dev-latest` untuk Obtainium).
+     - Buat PR ke `staging` terlebih dahulu (bukan langsung ke `main`).
+     - Pindahkan card Trello ke `In Review` dan tambahkan komentar berisi link PR ke `staging`, ringkasan perubahan, dan hasil cek lokal.
+  4. **Revisi / Merge ke `staging` -> `main` -> Selesai:**
      - Jika ada note saat manual review di device, perbaiki di branch yang sama lalu push ulang.
-     - Setelah PR di-merge ke `main`, pindahkan card ke `Done` (dan beri label `Released` saat rilis versi).
+     - Setelah PR di-merge ke `staging` dan terverifikasi aman, buat PR dari `staging` ke `main` untuk rilis produksi, lalu pindahkan card ke `Done` (dan beri label `Released` saat rilis versi).
 
 ---
 
