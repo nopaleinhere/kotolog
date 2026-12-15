@@ -483,7 +483,9 @@ export function ProfileScreen({
             <text className="ProfileFooter__brand">KotoLog</text>
             <text className="ProfileFooter__tagline">Language Immersion Tracker</text>
             <text className="ProfileFooter__version">
-              {appEnv === 'production' ? 'Versi 1.5.0' : `Versi 1.5.0 (${appEnv.toUpperCase()})`}
+              {appEnv === 'production'
+                ? 'Versi 1.6.0-rc.1'
+                : `Versi 1.6.0-rc.1 (${appEnv.toUpperCase()})`}
             </text>
           </view>
         </view>

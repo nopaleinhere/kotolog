@@ -25,7 +25,7 @@ export function SplashScreen({ exiting = false }: SplashScreenProps) {
         </view>
       </view>
 
-      <text className="SplashFooterVersion">Versi 1.5.0</text>
+      <text className="SplashFooterVersion">Versi 1.6.0-rc.1</text>
     </view>
   );
 }
