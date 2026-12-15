@@ -71,7 +71,11 @@ jobs:
           java-version: "17"
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          SDK_MANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK_MANAGER" --licenses > /dev/null || true
+          "$SDK_MANAGER" "platform-tools" "build-tools;36.0.0" "platforms;android-36"
+          "$SDK_MANAGER" "platforms;android-37" || "$SDK_MANAGER" --channel=3 "platforms;android-37" || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
