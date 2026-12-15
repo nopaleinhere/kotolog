@@ -4884,38 +4884,69 @@ text {
   gap: 8px;
 }
 
-.EditLogTitleInput {
-  width: 100%;
-  height: 40px;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text-primary);
-  background-color: transparent;
-  border: none;
-  padding: 0;
+.EditLogMetaRight {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
 }
 
-.AppShell--light .EditLogTitleInput {
+.EditLogCounter {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.EditLogClearText {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f87171;
+}
+
+.EditLogTitleField {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.AppShell--midnight .EditLogTitleField {
+  background-color: #141e33;
+}
+
+.AppShell--light .EditLogTitleField {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.1);
   color: #0f172a;
 }
 
-.EditLogNotesInput {
+.EditLogNotesArea {
   width: 100%;
-  min-height: 64px;
+  height: 98px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
   font-size: 14px;
   line-height: 20px;
   color: var(--text-primary);
-  background-color: rgba(15, 23, 42, 0.32);
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  padding: 10px 12px;
-  box-sizing: border-box;
 }
 
-.AppShell--light .EditLogNotesInput {
-  color: #0f172a;
-  background-color: #f8fafc;
+.AppShell--midnight .EditLogNotesArea {
+  background-color: #141e33;
+}
+
+.AppShell--light .EditLogNotesArea {
+  background-color: #f1f5f9;
   border-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
 }
 
 .EditLogDivider {

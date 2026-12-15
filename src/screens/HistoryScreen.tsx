@@ -38,10 +38,12 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
   const [editDurationText, setEditDurationText] = useState('');
   const [editDurationKey, setEditDurationKey] = useState(0);
   const [editTitle, setEditTitle] = useState('');
+  const [editTitleKey, setEditTitleKey] = useState(0);
   const [editCategory, setEditCategory] = useState<ImmersionCategory>('listening_active');
   const [editMedia, setEditMedia] = useState<MediaType>('anime');
   const [editActivity, setEditActivity] = useState('');
   const [editNotes, setEditNotes] = useState('');
+  const [editNotesKey, setEditNotesKey] = useState(0);
   const [editOpenPicker, setEditOpenPicker] = useState<'category' | 'media' | 'activity' | null>(
     null,
   );
@@ -778,29 +780,58 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                   {/* Materi & Catatan */}
                   <view className="EditLogCard">
                     <view className="EditLogField">
-                      <text className="CardLabel">Judul Materi</text>
+                      <view className="RowBetween">
+                        <text className="CardLabel">Judul Materi</text>
+                        <view className="EditLogMetaRight">
+                          {editTitle.length > 0 && (
+                            <view
+                              bindtap={() => {
+                                setEditTitle('');
+                                setEditTitleKey((prev) => prev + 1);
+                              }}
+                            >
+                              <text className="EditLogClearText">Hapus</text>
+                            </view>
+                          )}
+                          <text className="EditLogCounter">{`${editTitle.length}/80`}</text>
+                        </view>
+                      </view>
                       <input
-                        key={`edit-title-${editingLog.id}`}
+                        key={`edit-title-${editingLog.id}-${editTitleKey}`}
                         data-testid="edit-log-title-input"
-                        className="EditLogTitleInput"
+                        className="EditLogTitleField"
                         default-value={editTitle}
-                        placeholder="Tulis judul anime, buku, atau podcast..."
+                        placeholder="Contoh: Vinland Saga Ep 12, Podcast NHK..."
                         maxlength={80}
                         bindinput={(e) => setEditTitle(e.detail.value)}
                       />
                     </view>
 
-                    <view className="EditLogDivider" />
-
                     <view className="EditLogField">
-                      <text className="CardLabel">Catatan Sesi</text>
-                      <input
-                        key={`edit-notes-${editingLog.id}`}
+                      <view className="RowBetween">
+                        <text className="CardLabel">Catatan Sesi</text>
+                        <view className="EditLogMetaRight">
+                          {editNotes.length > 0 && (
+                            <view
+                              bindtap={() => {
+                                setEditNotes('');
+                                setEditNotesKey((prev) => prev + 1);
+                              }}
+                            >
+                              <text className="EditLogClearText">Bersihkan</text>
+                            </view>
+                          )}
+                          <text className="EditLogCounter">{`${editNotes.length}/320`}</text>
+                        </view>
+                      </view>
+                      <textarea
+                        key={`edit-notes-${editingLog.id}-${editNotesKey}`}
                         data-testid="edit-log-notes-input"
-                        className="EditLogNotesInput"
+                        className="EditLogNotesArea"
                         default-value={editNotes}
-                        placeholder="Refleksi pemahaman, kosakata baru, atau momen menarik..."
-                        maxlength={240}
+                        placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi di sini..."
+                        maxlength={320}
+                        maxlines={4}
                         bindinput={(e) => setEditNotes(e.detail.value)}
                       />
                     </view>
