@@ -393,13 +393,6 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                                     {formatDuration(log.durationMinutes)}
                                   </text>
                                   <view
-                                    data-testid="history-edit-btn"
-                                    className="EditIconButton"
-                                    bindtap={() => openEditModal(log)}
-                                  >
-                                    <text className="EditIconButton__text">Edit</text>
-                                  </view>
-                                  <view
                                     data-testid="history-delete-btn"
                                     className="DeleteIconButton"
                                     bindtap={() => setPendingDelete(log)}
@@ -431,6 +424,15 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                                       <text className="HistoryDetailNotes__text">{log.notes}</text>
                                     </view>
                                   )}
+                                  <view className="HistoryDetailActions">
+                                    <view
+                                      data-testid="history-edit-btn"
+                                      className="HistoryDetailEditBtn"
+                                      bindtap={() => openEditModal(log)}
+                                    >
+                                      <text className="HistoryDetailEditBtn__text">Edit Sesi</text>
+                                    </view>
+                                  </view>
                                 </view>
                               )}
                             </view>
@@ -657,169 +659,267 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
         </view>
       )}
 
-      {editingLog && (
-        <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
-          <view className="BottomSheetDismissArea" bindtap={() => setEditingLog(null)} />
-          <view className="FilterBottomSheet ModalSheet--enter" catchtap={() => {}}>
-            <view className="BottomSheetHandle" />
+      {editingLog && (() => {
+        const parsedPreview = Number.parseInt(editDurationText.trim(), 10);
+        const previewMinutes =
+          Number.isFinite(parsedPreview) && parsedPreview > 0
+            ? parsedPreview
+            : editingLog.durationMinutes;
+        const editCatMeta = CATEGORY_MAP[editCategory];
+        const editMediaLabel = MEDIA_MAP[editMedia]?.label ?? editMedia;
 
-            <view className="RowBetween">
-              <text className="SectionTitle">Edit Sesi Imersi</text>
-              <view className="ModalCloseBtn" bindtap={() => setEditingLog(null)}>
-                <text className="ModalCloseBtn__text">Tutup</text>
+        const stepDuration = (delta: number) => {
+          const next = Math.max(1, previewMinutes + delta);
+          setEditDurationText(String(next));
+          setEditDurationKey((prev) => prev + 1);
+        };
+
+        return (
+          <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
+            <view className="BottomSheetDismissArea" bindtap={() => setEditingLog(null)} />
+            <view className="EditLogSheet ModalSheet--enter" catchtap={() => {}}>
+              <view className="BottomSheetHandle" />
+
+              <view className="EditLogHeader">
+                <view className="EditLogHeader__left">
+                  <view
+                    className="EditLogHeader__dot"
+                    style={{ backgroundColor: editCatMeta.color }}
+                  />
+                  <view className="EditLogHeader__titles">
+                    <text className="SectionTitle">Edit Sesi Imersi</text>
+                    <text className="MutedText">
+                      {`${formatReadableDate(editingLog.dateKey, todayKey)} • ${formatLogClockTime(editingLog.createdAt)}`}
+                    </text>
+                  </view>
+                </view>
+                <view className="ModalCloseBtn" bindtap={() => setEditingLog(null)}>
+                  <text className="ModalCloseBtn__text">Tutup</text>
+                </view>
               </view>
-            </view>
 
-            <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
-              <view className="FilterBottomSheet__content">
-                <view className="FilterSection">
-                  <text className="CardLabel">Durasi (Menit)</text>
-                  <view className="ChipRow">
-                    {QUICK_DURATION_PRESETS.map((preset) => {
-                      const active = Number.parseInt(editDurationText, 10) === preset;
-                      return (
-                        <view
-                          key={preset}
-                          className={active ? 'Chip Chip--active' : 'Chip'}
-                          bindtap={() => {
-                            setEditDurationText(String(preset));
-                            setEditDurationKey((prev) => prev + 1);
-                          }}
-                        >
-                          <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                            {formatDuration(preset)}
-                          </text>
-                        </view>
-                      );
-                    })}
-                  </view>
-                  <input
-                    key={`edit-dur-${editingLog.id}-${editDurationKey}`}
-                    data-testid="edit-log-duration-input"
-                    className="TextInput"
-                    type="number"
-                    default-value={editDurationText}
-                    placeholder="Durasi dalam menit (contoh: 45)"
-                    bindinput={(e) => setEditDurationText(e.detail.value)}
-                  />
-                </view>
-
-                <view className="FilterSection">
-                  <text className="CardLabel">Judul Materi</text>
-                  <input
-                    key={`edit-title-${editingLog.id}`}
-                    data-testid="edit-log-title-input"
-                    className="TextInput"
-                    default-value={editTitle}
-                    placeholder="Contoh: Vinland Saga Ep 12"
-                    maxlength={80}
-                    bindinput={(e) => setEditTitle(e.detail.value)}
-                  />
-                </view>
-
-                <view className="FilterSection">
-                  <text className="CardLabel">Kategori Refold</text>
-                  <view className="ChipRow">
-                    {CATEGORIES.map((cat) => {
-                      const active = editCategory === cat.id;
-                      return (
-                        <view
-                          key={cat.id}
-                          data-testid={`edit-cat-${cat.id}`}
-                          className={active ? 'Chip Chip--active' : 'Chip'}
-                          bindtap={() => setEditCategory(cat.id)}
-                        >
-                          <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                            {cat.shortLabel}
-                          </text>
-                        </view>
-                      );
-                    })}
-                  </view>
-                </view>
-
-                <view className="FilterSection">
-                  <text className="CardLabel">Jenis Media</text>
-                  <view className="ChipRow">
-                    {MEDIA_TYPES.map((media) => {
-                      const active = editMedia === media.id;
-                      return (
-                        <view
-                          key={media.id}
-                          data-testid={`edit-media-${media.id}`}
-                          className={active ? 'Chip Chip--active' : 'Chip'}
-                          bindtap={() => setEditMedia(media.id)}
-                        >
-                          <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                            {media.label}
-                          </text>
-                        </view>
-                      );
-                    })}
-                  </view>
-                </view>
-
-                <view className="FilterSection">
-                  <text className="CardLabel">Aktivitas</text>
-                  <view className="ChipRow">
-                    <view
-                      className={editActivity === '' ? 'Chip Chip--active' : 'Chip'}
-                      bindtap={() => setEditActivity('')}
-                    >
-                      <text className={editActivity === '' ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                        Tanpa Aktivitas
-                      </text>
+              <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
+                <view className="EditLogSheet__content">
+                  {/* Hero Durasi */}
+                  <view className="EditLogCard EditLogDurationCard">
+                    <view className="RowBetween">
+                      <text className="CardLabel">Durasi Sesi</text>
+                      <view className="EditLogDurationPill">
+                        <text className="EditLogDurationPill__text">
+                          {formatDuration(previewMinutes)}
+                        </text>
+                      </view>
                     </view>
-                    {ACTIVITY_PRESETS.map((act) => {
-                      const active = editActivity === act;
-                      return (
+
+                    <view className="EditLogStepper">
+                      <view
+                        className="EditLogStepBtn"
+                        bindtap={() => stepDuration(-5)}
+                      >
+                        <text className="EditLogStepBtn__text">-5m</text>
+                      </view>
+                      <view className="EditLogDurationInputWrap">
+                        <input
+                          key={`edit-dur-${editingLog.id}-${editDurationKey}`}
+                          data-testid="edit-log-duration-input"
+                          className="EditLogDurationInput"
+                          type="number"
+                          default-value={editDurationText}
+                          placeholder="30"
+                          bindinput={(e) => setEditDurationText(e.detail.value)}
+                        />
+                        <text className="EditLogDurationUnit">menit</text>
+                      </view>
+                      <view
+                        className="EditLogStepBtn"
+                        bindtap={() => stepDuration(5)}
+                      >
+                        <text className="EditLogStepBtn__text">+5m</text>
+                      </view>
+                    </view>
+
+                    <view className="ChipRow">
+                      {QUICK_DURATION_PRESETS.map((preset) => {
+                        const active = previewMinutes === preset;
+                        return (
+                          <view
+                            key={preset}
+                            className={active ? 'Chip Chip--active' : 'Chip'}
+                            bindtap={() => {
+                              setEditDurationText(String(preset));
+                              setEditDurationKey((prev) => prev + 1);
+                            }}
+                          >
+                            <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                              {formatDuration(preset)}
+                            </text>
+                          </view>
+                        );
+                      })}
+                    </view>
+                  </view>
+
+                  {/* Materi & Catatan */}
+                  <view className="EditLogCard">
+                    <view className="EditLogField">
+                      <text className="CardLabel">Judul Materi</text>
+                      <input
+                        key={`edit-title-${editingLog.id}`}
+                        data-testid="edit-log-title-input"
+                        className="EditLogTitleInput"
+                        default-value={editTitle}
+                        placeholder="Tulis judul anime, buku, atau podcast..."
+                        maxlength={80}
+                        bindinput={(e) => setEditTitle(e.detail.value)}
+                      />
+                    </view>
+
+                    <view className="EditLogDivider" />
+
+                    <view className="EditLogField">
+                      <text className="CardLabel">Catatan Sesi</text>
+                      <input
+                        key={`edit-notes-${editingLog.id}`}
+                        data-testid="edit-log-notes-input"
+                        className="EditLogNotesInput"
+                        default-value={editNotes}
+                        placeholder="Refleksi pemahaman, kosakata baru, atau momen menarik..."
+                        maxlength={240}
+                        bindinput={(e) => setEditNotes(e.detail.value)}
+                      />
+                    </view>
+                  </view>
+
+                  {/* Kategori Refold */}
+                  <view className="EditLogCard">
+                    <view className="RowBetween">
+                      <text className="CardLabel">Kategori Refold</text>
+                      <CategoryBadge category={editCategory} compact />
+                    </view>
+                    <view className="ChipRow">
+                      {CATEGORIES.map((cat) => {
+                        const active = editCategory === cat.id;
+                        return (
+                          <view
+                            key={cat.id}
+                            data-testid={`edit-cat-${cat.id}`}
+                            className={active ? 'EditCatChip EditCatChip--active' : 'EditCatChip'}
+                            style={
+                              active
+                                ? { backgroundColor: cat.softBg, borderColor: cat.color }
+                                : undefined
+                            }
+                            bindtap={() => setEditCategory(cat.id)}
+                          >
+                            <view
+                              className="EditCatDot"
+                              style={{ backgroundColor: cat.color }}
+                            />
+                            <text
+                              className="EditCatChip__text"
+                              style={active ? { color: cat.color } : undefined}
+                            >
+                              {cat.shortLabel}
+                            </text>
+                          </view>
+                        );
+                      })}
+                    </view>
+                  </view>
+
+                  {/* Media & Aktivitas */}
+                  <view className="EditLogCard">
+                    <view className="EditLogField">
+                      <view className="RowBetween">
+                        <text className="CardLabel">Jenis Media</text>
+                        <text className="EditLogSelectedHint">{editMediaLabel}</text>
+                      </view>
+                      <view className="ChipRow">
+                        {MEDIA_TYPES.map((media) => {
+                          const active = editMedia === media.id;
+                          return (
+                            <view
+                              key={media.id}
+                              data-testid={`edit-media-${media.id}`}
+                              className={active ? 'Chip Chip--active' : 'Chip'}
+                              bindtap={() => setEditMedia(media.id)}
+                            >
+                              <text
+                                className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                              >
+                                {media.label}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
+                    </view>
+
+                    <view className="EditLogDivider" />
+
+                    <view className="EditLogField">
+                      <view className="RowBetween">
+                        <text className="CardLabel">Aktivitas</text>
+                        <text className="EditLogSelectedHint">
+                          {editActivity || 'Tidak ditentukan'}
+                        </text>
+                      </view>
+                      <view className="ChipRow">
                         <view
-                          key={act}
-                          className={active ? 'Chip Chip--active' : 'Chip'}
-                          bindtap={() => setEditActivity(active ? '' : act)}
+                          className={editActivity === '' ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => setEditActivity('')}
                         >
-                          <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                            {act}
+                          <text
+                            className={
+                              editActivity === '' ? 'Chip__text Chip__text--active' : 'Chip__text'
+                            }
+                          >
+                            Tanpa Aktivitas
                           </text>
                         </view>
-                      );
-                    })}
+                        {ACTIVITY_PRESETS.map((act) => {
+                          const active = editActivity === act;
+                          return (
+                            <view
+                              key={act}
+                              className={active ? 'Chip Chip--active' : 'Chip'}
+                              bindtap={() => setEditActivity(active ? '' : act)}
+                            >
+                              <text
+                                className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                              >
+                                {act}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
+                    </view>
                   </view>
                 </view>
+              </scroll-view>
 
-                <view className="FilterSection">
-                  <text className="CardLabel">Catatan Sesi</text>
-                  <input
-                    key={`edit-notes-${editingLog.id}`}
-                    data-testid="edit-log-notes-input"
-                    className="TextInput"
-                    default-value={editNotes}
-                    placeholder="Tambahkan catatan refleksi atau kosakata..."
-                    maxlength={240}
-                    bindinput={(e) => setEditNotes(e.detail.value)}
-                  />
+              <view className="EditLogFooter">
+                <view className="ButtonRow">
+                  <view
+                    className="SecondaryButton ButtonFlex"
+                    bindtap={() => setEditingLog(null)}
+                  >
+                    <text className="SecondaryButton__text">Batal</text>
+                  </view>
+                  <view
+                    data-testid="edit-log-save-btn"
+                    className="PrimaryButton ButtonFlex"
+                    bindtap={handleSaveEdit}
+                  >
+                    <text className="PrimaryButton__text">Simpan Perubahan</text>
+                  </view>
                 </view>
-              </view>
-            </scroll-view>
-
-            <view className="ButtonRow">
-              <view
-                className="SecondaryButton ButtonFlex"
-                bindtap={() => setEditingLog(null)}
-              >
-                <text className="SecondaryButton__text">Batal</text>
-              </view>
-              <view
-                data-testid="edit-log-save-btn"
-                className="PrimaryButton ButtonFlex"
-                bindtap={handleSaveEdit}
-              >
-                <text className="PrimaryButton__text">Simpan</text>
               </view>
             </view>
           </view>
-        </view>
-      )}
+        );
+      })()}
 
       {pendingDelete && (
         <view

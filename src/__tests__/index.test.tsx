@@ -222,6 +222,9 @@ test('allows editing saved history logs and configuring per-language daily goals
   }
 
   fireEvent.tap(await findByText('Riwayat'));
+  // Edit button is inside expanded details, not crowding the collapsed row
+  expect(queryByText('Edit Sesi')).not.toBeInTheDocument();
+  fireEvent.tap(await findByText('Detail ▾'));
   fireEvent.tap(await findByTestId('history-edit-btn'));
   expect(await findByText('Edit Sesi Imersi')).toBeInTheDocument();
 
