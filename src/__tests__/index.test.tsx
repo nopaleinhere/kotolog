@@ -222,15 +222,19 @@ test('allows editing saved history logs and configuring per-language daily goals
   }
 
   fireEvent.tap(await findByText('Riwayat'));
-  // Edit button is inside expanded details, not crowding the collapsed row
+  // Edit button is inside expanded details, and noisy "Detail"/"Ketuk untuk lihat rincian" text is removed
   expect(queryByText('Edit Sesi')).not.toBeInTheDocument();
-  fireEvent.tap(await findByText('Detail ▾'));
+  expect(queryByText('Detail ▾')).not.toBeInTheDocument();
+  expect(queryByText('Ketuk untuk lihat rincian')).not.toBeInTheDocument();
+  fireEvent.tap(await findByText('Active Listening — Anime'));
   fireEvent.tap(await findByTestId('history-edit-btn'));
   expect(await findByText('Edit Sesi Imersi')).toBeInTheDocument();
 
   fireLynxInput(await findByTestId('edit-log-duration-input'), '45');
   fireLynxInput(await findByTestId('edit-log-title-input'), 'Yotsuba Vol 2');
+  fireEvent.tap(await findByTestId('edit-picker-category'));
   fireEvent.tap(await findByTestId('edit-cat-reading'));
+  fireEvent.tap(await findByTestId('edit-picker-media'));
   fireEvent.tap(await findByTestId('edit-media-manga'));
   fireLynxInput(await findByTestId('edit-log-notes-input'), 'Bab 8-9 lancar');
   fireEvent.tap(await findByTestId('edit-log-save-btn'));

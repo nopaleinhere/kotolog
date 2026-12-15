@@ -212,7 +212,7 @@ export function ProfileScreen({
               Atur target durasi imersi harian khusus untuk setiap bahasa
             </text>
             <view className="SpacerSm" />
-            <view className="ChipRow">
+            <view className="GoalLangGrid">
               {LANGUAGES.map((lang) => {
                 const isSelectedLang = goalLanguage === lang.id;
                 const langGoal = store.getDailyGoalForLanguage(lang.id);
@@ -220,14 +220,29 @@ export function ProfileScreen({
                   <view
                     key={lang.id}
                     data-testid={`goal-lang-${lang.id}`}
-                    className={isSelectedLang ? 'Chip Chip--active' : 'Chip'}
+                    className={
+                      isSelectedLang ? 'GoalLangTile GoalLangTile--active' : 'GoalLangTile'
+                    }
                     bindtap={() => setGoalLanguage(lang.id)}
                   >
-                    <image src={lang.flag} mode="aspectFill" className="LangFlagTiny" />
+                    <image src={lang.flag} mode="aspectFill" className="GoalLangTile__flag" />
                     <text
-                      className={isSelectedLang ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                      className={
+                        isSelectedLang
+                          ? 'GoalLangTile__name GoalLangTile__name--active'
+                          : 'GoalLangTile__name'
+                      }
                     >
-                      {`${lang.label} (${formatDuration(langGoal)})`}
+                      {lang.label}
+                    </text>
+                    <text
+                      className={
+                        isSelectedLang
+                          ? 'GoalLangTile__goal GoalLangTile__goal--active'
+                          : 'GoalLangTile__goal'
+                      }
+                    >
+                      {formatDuration(langGoal)}
                     </text>
                   </view>
                 );

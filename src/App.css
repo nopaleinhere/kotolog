@@ -4637,8 +4637,8 @@ text {
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 86%;
-  background-color: var(--bg-canvas);
+  height: 84%;
+  background-color: #111827;
   border-top: 1px solid rgba(148, 163, 184, 0.24);
   border-top-left-radius: 26px;
   border-top-right-radius: 26px;
@@ -4921,6 +4921,199 @@ text {
 
 .AppShell--light .EditLogFooter {
   border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.HistorySessionItem__chevron {
+  font-size: 11px;
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+.EditLogPickerCard {
+  gap: 0px;
+  padding: 4px 14px;
+}
+
+.EditLogPickerRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 0;
+  gap: 10px;
+}
+
+.EditLogPickerRow__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.AppShell--light .EditLogPickerRow__label {
+  color: #475569;
+}
+
+.EditLogPickerRow__right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.EditLogPickerRow__value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .EditLogPickerRow__value {
+  color: #0f172a;
+}
+
+.EditLogPickerRow__chevron {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.EditLogPickerGrid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 8px;
+  padding: 4px 0 12px 0;
+}
+
+.EditLogPickerOption {
+  width: 48%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+}
+
+.AppShell--light .EditLogPickerOption {
+  background-color: #f1f5f9;
+}
+
+.EditLogPickerOption--active {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.AppShell--light .EditLogPickerOption--active {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.4);
+}
+
+.EditLogPickerOption__text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.AppShell--light .EditLogPickerOption__text {
+  color: #1e293b;
+}
+
+.EditLogPickerOption__text--active {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.AppShell--light .EditLogPickerOption__text--active {
+  color: #0284c7;
+}
+
+/* ===== Target Harian per Bahasa (Symmetrical 4x2 Grid) ===== */
+
+.GoalLangGrid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  width: 100%;
+  row-gap: 8px;
+}
+
+.GoalLangTile {
+  width: 23.5%;
+  padding: 10px 4px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .GoalLangTile {
+  background-color: #141e33;
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+.AppShell--light .GoalLangTile {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.GoalLangTile--active {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: #38bdf8;
+}
+
+.AppShell--light .GoalLangTile--active {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: #0284c7;
+}
+
+.GoalLangTile__flag {
+  width: 24px;
+  height: 17px;
+  border-radius: 4px;
+}
+
+.GoalLangTile__name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .GoalLangTile__name {
+  color: #0f172a;
+}
+
+.GoalLangTile__name--active {
+  color: #38bdf8;
+}
+
+.AppShell--light .GoalLangTile__name--active {
+  color: #0284c7;
+}
+
+.GoalLangTile__goal {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.GoalLangTile__goal--active {
+  color: #7dd3fc;
+}
+
+.AppShell--light .GoalLangTile__goal--active {
+  color: #0369a1;
 }
 
 /* ===== Statistik Streak Hero & Flag Breakdown ===== */

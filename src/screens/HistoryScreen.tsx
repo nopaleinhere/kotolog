@@ -42,6 +42,9 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
   const [editMedia, setEditMedia] = useState<MediaType>('anime');
   const [editActivity, setEditActivity] = useState('');
   const [editNotes, setEditNotes] = useState('');
+  const [editOpenPicker, setEditOpenPicker] = useState<'category' | 'media' | 'activity' | null>(
+    null,
+  );
 
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [dateFilter, setDateFilter] = useState<DateFilterValue>('all');
@@ -72,6 +75,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
     setEditMedia(log.media);
     setEditActivity(log.activity ?? '');
     setEditNotes(log.notes ?? '');
+    setEditOpenPicker(null);
   };
 
   const handleSaveEdit = () => {
@@ -351,8 +355,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                         if (hasNotes && !itemExpanded) {
                           subParts.push('Ada catatan');
                         }
-                        const subtitleLine =
-                          subParts.length > 0 ? subParts.join(' • ') : 'Ketuk untuk lihat rincian';
+                        const subtitleLine = subParts.join(' • ');
 
                         return (
                           <view
@@ -372,17 +375,20 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                             <view className="HistorySessionItem__body">
                               <view className="HistorySessionItem__mainRow">
                                 <view
+                                  data-testid={`history-item-toggle-${log.id}`}
                                   className="HistorySessionItem__info"
                                   bindtap={() => toggleItemExpanded(log.id)}
                                 >
                                   <view className="HistorySessionItem__timeRow">
                                     <text className="HistorySessionItem__clock">{clockTime}</text>
-                                    <text className="HistorySessionItem__expandHint">
-                                      {itemExpanded ? 'Tutup detail ▴' : 'Detail ▾'}
+                                    <text className="HistorySessionItem__chevron">
+                                      {itemExpanded ? '▴' : '▾'}
                                     </text>
                                   </view>
                                   <text className="HistorySessionItem__title">{primaryTitle}</text>
-                                  <text className="HistorySessionItem__sub">{subtitleLine}</text>
+                                  {subtitleLine.length > 0 && (
+                                    <text className="HistorySessionItem__sub">{subtitleLine}</text>
+                                  )}
                                 </view>
 
                                 <view className="HistorySessionItem__actions">
@@ -790,62 +796,107 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                     </view>
                   </view>
 
-                  {/* Kategori Refold */}
-                  <view className="EditLogCard">
-                    <view className="RowBetween">
-                      <text className="CardLabel">Kategori Refold</text>
-                      <CategoryBadge category={editCategory} compact />
-                    </view>
-                    <view className="ChipRow">
-                      {CATEGORIES.map((cat) => {
-                        const active = editCategory === cat.id;
-                        return (
-                          <view
-                            key={cat.id}
-                            data-testid={`edit-cat-${cat.id}`}
-                            className={active ? 'EditCatChip EditCatChip--active' : 'EditCatChip'}
-                            style={
-                              active
-                                ? { backgroundColor: cat.softBg, borderColor: cat.color }
-                                : undefined
-                            }
-                            bindtap={() => setEditCategory(cat.id)}
-                          >
-                            <view
-                              className="EditCatDot"
-                              style={{ backgroundColor: cat.color }}
-                            />
-                            <text
-                              className="EditCatChip__text"
-                              style={active ? { color: cat.color } : undefined}
-                            >
-                              {cat.shortLabel}
-                            </text>
-                          </view>
-                        );
-                      })}
-                    </view>
-                  </view>
-
-                  {/* Media & Aktivitas */}
-                  <view className="EditLogCard">
-                    <view className="EditLogField">
-                      <view className="RowBetween">
-                        <text className="CardLabel">Jenis Media</text>
-                        <text className="EditLogSelectedHint">{editMediaLabel}</text>
+                  {/* Klasifikasi Sesi (Dropdown Picker Rapih) */}
+                  <view className="EditLogCard EditLogPickerCard">
+                    {/* Picker 1: Kategori Refold */}
+                    <view
+                      data-testid="edit-picker-category"
+                      className="EditLogPickerRow"
+                      bindtap={() =>
+                        setEditOpenPicker(editOpenPicker === 'category' ? null : 'category')
+                      }
+                    >
+                      <text className="EditLogPickerRow__label">Kategori Refold</text>
+                      <view className="EditLogPickerRow__right">
+                        <CategoryBadge category={editCategory} compact />
+                        <text className="EditLogPickerRow__chevron">
+                          {editOpenPicker === 'category' ? '▴' : '▾'}
+                        </text>
                       </view>
-                      <view className="ChipRow">
+                    </view>
+
+                    {editOpenPicker === 'category' && (
+                      <view className="EditLogPickerGrid">
+                        {CATEGORIES.map((cat) => {
+                          const active = editCategory === cat.id;
+                          return (
+                            <view
+                              key={cat.id}
+                              data-testid={`edit-cat-${cat.id}`}
+                              className={
+                                active
+                                  ? 'EditLogPickerOption EditLogPickerOption--active'
+                                  : 'EditLogPickerOption'
+                              }
+                              style={
+                                active
+                                  ? { backgroundColor: cat.softBg, borderColor: cat.color }
+                                  : undefined
+                              }
+                              bindtap={() => {
+                                setEditCategory(cat.id);
+                                setEditOpenPicker(null);
+                              }}
+                            >
+                              <view
+                                className="EditCatDot"
+                                style={{ backgroundColor: cat.color }}
+                              />
+                              <text
+                                className="EditLogPickerOption__text"
+                                style={active ? { color: cat.color } : undefined}
+                              >
+                                {cat.shortLabel}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
+                    )}
+
+                    <view className="EditLogDivider" />
+
+                    {/* Picker 2: Jenis Media */}
+                    <view
+                      data-testid="edit-picker-media"
+                      className="EditLogPickerRow"
+                      bindtap={() =>
+                        setEditOpenPicker(editOpenPicker === 'media' ? null : 'media')
+                      }
+                    >
+                      <text className="EditLogPickerRow__label">Jenis Media</text>
+                      <view className="EditLogPickerRow__right">
+                        <text className="EditLogPickerRow__value">{editMediaLabel}</text>
+                        <text className="EditLogPickerRow__chevron">
+                          {editOpenPicker === 'media' ? '▴' : '▾'}
+                        </text>
+                      </view>
+                    </view>
+
+                    {editOpenPicker === 'media' && (
+                      <view className="EditLogPickerGrid">
                         {MEDIA_TYPES.map((media) => {
                           const active = editMedia === media.id;
                           return (
                             <view
                               key={media.id}
                               data-testid={`edit-media-${media.id}`}
-                              className={active ? 'Chip Chip--active' : 'Chip'}
-                              bindtap={() => setEditMedia(media.id)}
+                              className={
+                                active
+                                  ? 'EditLogPickerOption EditLogPickerOption--active'
+                                  : 'EditLogPickerOption'
+                              }
+                              bindtap={() => {
+                                setEditMedia(media.id);
+                                setEditOpenPicker(null);
+                              }}
                             >
                               <text
-                                className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                                className={
+                                  active
+                                    ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
+                                    : 'EditLogPickerOption__text'
+                                }
                               >
                                 {media.label}
                               </text>
@@ -853,25 +904,47 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                           );
                         })}
                       </view>
-                    </view>
+                    )}
 
                     <view className="EditLogDivider" />
 
-                    <view className="EditLogField">
-                      <view className="RowBetween">
-                        <text className="CardLabel">Aktivitas</text>
-                        <text className="EditLogSelectedHint">
+                    {/* Picker 3: Aktivitas */}
+                    <view
+                      data-testid="edit-picker-activity"
+                      className="EditLogPickerRow"
+                      bindtap={() =>
+                        setEditOpenPicker(editOpenPicker === 'activity' ? null : 'activity')
+                      }
+                    >
+                      <text className="EditLogPickerRow__label">Aktivitas</text>
+                      <view className="EditLogPickerRow__right">
+                        <text className="EditLogPickerRow__value">
                           {editActivity || 'Tidak ditentukan'}
                         </text>
+                        <text className="EditLogPickerRow__chevron">
+                          {editOpenPicker === 'activity' ? '▴' : '▾'}
+                        </text>
                       </view>
-                      <view className="ChipRow">
+                    </view>
+
+                    {editOpenPicker === 'activity' && (
+                      <view className="EditLogPickerGrid">
                         <view
-                          className={editActivity === '' ? 'Chip Chip--active' : 'Chip'}
-                          bindtap={() => setEditActivity('')}
+                          className={
+                            editActivity === ''
+                              ? 'EditLogPickerOption EditLogPickerOption--active'
+                              : 'EditLogPickerOption'
+                          }
+                          bindtap={() => {
+                            setEditActivity('');
+                            setEditOpenPicker(null);
+                          }}
                         >
                           <text
                             className={
-                              editActivity === '' ? 'Chip__text Chip__text--active' : 'Chip__text'
+                              editActivity === ''
+                                ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
+                                : 'EditLogPickerOption__text'
                             }
                           >
                             Tanpa Aktivitas
@@ -882,11 +955,22 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                           return (
                             <view
                               key={act}
-                              className={active ? 'Chip Chip--active' : 'Chip'}
-                              bindtap={() => setEditActivity(active ? '' : act)}
+                              className={
+                                active
+                                  ? 'EditLogPickerOption EditLogPickerOption--active'
+                                  : 'EditLogPickerOption'
+                              }
+                              bindtap={() => {
+                                setEditActivity(active ? '' : act);
+                                setEditOpenPicker(null);
+                              }}
                             >
                               <text
-                                className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                                className={
+                                  active
+                                    ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
+                                    : 'EditLogPickerOption__text'
+                                }
                               >
                                 {act}
                               </text>
@@ -894,7 +978,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                           );
                         })}
                       </view>
-                    </view>
+                    )}
                   </view>
                 </view>
               </scroll-view>
