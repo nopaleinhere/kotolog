@@ -2,7 +2,7 @@ import { useState } from '@lynx-js/react';
 
 import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
-import { DAILY_GOAL_OPTIONS } from '../constants/immersion';
+import { DAILY_GOAL_OPTIONS, LANGUAGES, LANGUAGE_MAP } from '../constants/immersion';
 import { getAppEnvironment } from '../config/firebase';
 import {
   getInitialBatteryOptimizationIgnored,
@@ -17,7 +17,7 @@ import {
 import { RARITY_META } from '../services/achievements';
 import { formatDuration } from '../services/analytics';
 import type { KotoLogStore } from '../state/useKotoLogStore';
-import type { AchievementProgress, AppTheme } from '../types/immersion';
+import type { AchievementProgress, AppTheme, LanguageCode } from '../types/immersion';
 
 interface ProfileScreenProps {
   store: KotoLogStore;
@@ -61,7 +61,10 @@ export function ProfileScreen({
     getInitialBatteryOptimizationIgnored(),
   );
   const [batteryNotice, setBatteryNotice] = useState<string | null>(null);
+  const [goalLanguage, setGoalLanguage] = useState<LanguageCode>(store.selectedLanguage);
   const appEnv = getAppEnvironment();
+  const activeGoalMinutes = store.getDailyGoalForLanguage(goalLanguage);
+  const goalLangMeta = LANGUAGE_MAP[goalLanguage];
 
   const rarityMeta = RARITY_META[activeTitle.rarity];
   const { settings, updateSettings } = store;
@@ -197,26 +200,66 @@ export function ProfileScreen({
             </view>
           </view>
 
-          {/* Card Target Harian */}
+          {/* Card Target Harian per Bahasa */}
           <view className="Card">
             <view className="RowBetween">
-              <text className="SectionTitle">Target Harian</text>
-              <text className="AccentText">{formatDuration(store.dailyGoalMinutes)}</text>
+              <text className="SectionTitle">Target Harian per Bahasa</text>
+              <text className="AccentText" data-testid="profile-goal-value">
+                {`${goalLangMeta.label} • ${formatDuration(activeGoalMinutes)}`}
+              </text>
             </view>
             <text className="MutedText">
-              Target durasi imersi harian untuk streak dan peta habit
+              Atur target durasi imersi harian khusus untuk setiap bahasa
             </text>
+            <view className="SpacerSm" />
+            <view className="GoalLangGrid">
+              {LANGUAGES.map((lang) => {
+                const isSelectedLang = goalLanguage === lang.id;
+                const langGoal = store.getDailyGoalForLanguage(lang.id);
+                return (
+                  <view
+                    key={lang.id}
+                    data-testid={`goal-lang-${lang.id}`}
+                    className={
+                      isSelectedLang ? 'GoalLangTile GoalLangTile--active' : 'GoalLangTile'
+                    }
+                    bindtap={() => setGoalLanguage(lang.id)}
+                  >
+                    <image src={lang.flag} mode="aspectFill" className="GoalLangTile__flag" />
+                    <text
+                      className={
+                        isSelectedLang
+                          ? 'GoalLangTile__name GoalLangTile__name--active'
+                          : 'GoalLangTile__name'
+                      }
+                    >
+                      {lang.label}
+                    </text>
+                    <text
+                      className={
+                        isSelectedLang
+                          ? 'GoalLangTile__goal GoalLangTile__goal--active'
+                          : 'GoalLangTile__goal'
+                      }
+                    >
+                      {formatDuration(langGoal)}
+                    </text>
+                  </view>
+                );
+              })}
+            </view>
             <view className="SpacerSm" />
             <view className="SoftSegment">
               {DAILY_GOAL_OPTIONS.map((goal) => {
-                const selected = store.dailyGoalMinutes === goal;
+                const selected = activeGoalMinutes === goal;
                 return (
                   <view
                     key={goal}
+                    data-testid={`goal-option-${goal}`}
                     className={
                       selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
                     }
-                    bindtap={() => store.setDailyGoalMinutes(goal)}
+                    bindtap={() => store.setDailyGoalMinutes(goal, goalLanguage)}
                   >
                     <text
                       className={

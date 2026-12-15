@@ -11,6 +11,7 @@ import { getLocalDateKey } from '../services/analytics';
 import { loadPersistedState, savePersistedState } from '../services/storage';
 import type {
   AppSettings,
+  DailyGoalByLanguage,
   ImmersionCategory,
   ImmersionLog,
   LanguageCode,
@@ -19,12 +20,22 @@ import type {
   TimerMode,
 } from '../types/immersion';
 
+export interface UpdateLogInput {
+  durationMinutes?: number;
+  category?: ImmersionCategory;
+  media?: MediaType;
+  title?: string;
+  activity?: string;
+  notes?: string;
+}
+
 const MIN_COUNTDOWN_MINUTES = 1;
 const MAX_COUNTDOWN_MINUTES = 360;
 
 export interface KotoLogStore {
   logs: ImmersionLog[];
   dailyGoalMinutes: number;
+  dailyGoalsByLanguage: DailyGoalByLanguage;
   userName: string;
   equippedTitleId: string | null;
   selectedLanguage: LanguageCode;
@@ -61,8 +72,10 @@ export interface KotoLogStore {
     durationMinutes: number,
     meta?: SessionMetaInput,
   ) => void;
+  updateLog: (id: string, patch: UpdateLogInput) => void;
   deleteLog: (id: string) => void;
-  setDailyGoalMinutes: (minutes: number) => void;
+  getDailyGoalForLanguage: (language?: LanguageCode) => number;
+  setDailyGoalMinutes: (minutes: number, language?: LanguageCode) => void;
   setUserName: (name: string) => void;
   setEquippedTitleId: (titleId: string | null) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
@@ -98,7 +111,10 @@ export function useKotoLogStore(): KotoLogStore {
   const initialRunning = Boolean(liveSnapshot?.running && !initialCompleted);
 
   const [logs, setLogs] = useState<ImmersionLog[]>(initial.logs);
-  const [dailyGoalMinutes, setDailyGoalState] = useState<number>(initial.dailyGoalMinutes);
+  const [baseDailyGoalMinutes, setBaseDailyGoalState] = useState<number>(initial.dailyGoalMinutes);
+  const [dailyGoalsByLanguage, setDailyGoalsByLanguage] = useState<DailyGoalByLanguage>(
+    initial.dailyGoalsByLanguage ?? {},
+  );
   const [userName, setUserNameState] = useState<string>(initial.userName);
   const [equippedTitleId, setEquippedTitleIdState] = useState<string | null>(initial.equippedTitleId);
   const [selectedLanguage, setSelectedLanguageState] = useState<LanguageCode>(initialLang);
@@ -132,7 +148,8 @@ export function useKotoLogStore(): KotoLogStore {
   useEffect(() => {
     savePersistedState({
       logs,
-      dailyGoalMinutes,
+      dailyGoalMinutes: baseDailyGoalMinutes,
+      dailyGoalsByLanguage,
       userName,
       equippedTitleId,
       selectedLanguage,
@@ -141,7 +158,8 @@ export function useKotoLogStore(): KotoLogStore {
     });
   }, [
     logs,
-    dailyGoalMinutes,
+    baseDailyGoalMinutes,
+    dailyGoalsByLanguage,
     userName,
     equippedTitleId,
     selectedLanguage,
@@ -219,6 +237,33 @@ export function useKotoLogStore(): KotoLogStore {
     ],
   );
 
+  const updateLog = useCallback((id: string, patch: UpdateLogInput) => {
+    setLogs((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const nextDuration =
+          typeof patch.durationMinutes === 'number' && Number.isFinite(patch.durationMinutes)
+            ? Math.max(1, Math.round(patch.durationMinutes))
+            : item.durationMinutes;
+        const nextTitle =
+          patch.title !== undefined ? patch.title.trim() || undefined : item.title;
+        const nextActivity =
+          patch.activity !== undefined ? patch.activity.trim() || undefined : item.activity;
+        const nextNotes =
+          patch.notes !== undefined ? patch.notes.trim() || undefined : item.notes;
+        return {
+          ...item,
+          durationMinutes: nextDuration,
+          category: patch.category ?? item.category,
+          media: patch.media ?? item.media,
+          title: nextTitle,
+          activity: nextActivity,
+          notes: nextNotes,
+        };
+      }),
+    );
+  }, []);
+
   const deleteLog = useCallback((id: string) => {
     setLogs((prev) => prev.filter((item) => item.id !== id));
   }, []);
@@ -227,11 +272,31 @@ export function useKotoLogStore(): KotoLogStore {
     setSelectedLanguageState(language);
   }, []);
 
-  const setDailyGoalMinutes = useCallback((minutes: number) => {
-    if (minutes > 0) {
-      setDailyGoalState(minutes);
-    }
-  }, []);
+  const getDailyGoalForLanguage = useCallback(
+    (language?: LanguageCode) => {
+      const targetLang = language ?? selectedLanguage;
+      return dailyGoalsByLanguage[targetLang] ?? baseDailyGoalMinutes;
+    },
+    [dailyGoalsByLanguage, baseDailyGoalMinutes, selectedLanguage],
+  );
+
+  const dailyGoalMinutes = dailyGoalsByLanguage[selectedLanguage] ?? baseDailyGoalMinutes;
+
+  const setDailyGoalMinutes = useCallback(
+    (minutes: number, language?: LanguageCode) => {
+      const safeMinutes = Math.round(minutes);
+      if (safeMinutes <= 0) return;
+      const targetLang = language ?? selectedLanguage;
+      setDailyGoalsByLanguage((prev) => ({
+        ...prev,
+        [targetLang]: safeMinutes,
+      }));
+      if (!language) {
+        setBaseDailyGoalState(safeMinutes);
+      }
+    },
+    [selectedLanguage],
+  );
 
   const setUserName = useCallback((name: string) => {
     const trimmed = name.trim();
@@ -349,6 +414,7 @@ export function useKotoLogStore(): KotoLogStore {
   return {
     logs,
     dailyGoalMinutes,
+    dailyGoalsByLanguage,
     userName,
     equippedTitleId,
     selectedLanguage,
@@ -380,7 +446,9 @@ export function useKotoLogStore(): KotoLogStore {
     saveTimerSession,
     syncTimerFromNotification,
     addLog,
+    updateLog,
     deleteLog,
+    getDailyGoalForLanguage,
     setDailyGoalMinutes,
     setUserName,
     setEquippedTitleId,

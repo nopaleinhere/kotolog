@@ -6,6 +6,7 @@ import {
 import type {
   AppSettings,
   AppTheme,
+  DailyGoalByLanguage,
   LanguageCode,
   NotificationPermissionState,
   PersistedState,
@@ -52,6 +53,7 @@ export function loadPersistedState(): PersistedState {
   const fallback: PersistedState = {
     logs: [],
     dailyGoalMinutes: DEFAULT_DAILY_GOAL_MINUTES,
+    dailyGoalsByLanguage: {},
     userName: DEFAULT_USER_NAME,
     equippedTitleId: DEFAULT_EQUIPPED_TITLE_ID,
     selectedLanguage: DEFAULT_LANGUAGE,
@@ -74,6 +76,14 @@ export function loadPersistedState(): PersistedState {
       typeof parsed.dailyGoalMinutes === 'number' && parsed.dailyGoalMinutes > 0
         ? parsed.dailyGoalMinutes
         : DEFAULT_DAILY_GOAL_MINUTES;
+    const dailyGoalsByLanguage: DailyGoalByLanguage = {};
+    if (parsed.dailyGoalsByLanguage && typeof parsed.dailyGoalsByLanguage === 'object') {
+      for (const [key, val] of Object.entries(parsed.dailyGoalsByLanguage)) {
+        if (isValidLanguageCode(key) && typeof val === 'number' && val > 0) {
+          dailyGoalsByLanguage[key] = Math.round(val);
+        }
+      }
+    }
     const userName =
       typeof parsed.userName === 'string' && parsed.userName.trim().length > 0
         ? parsed.userName.trim()
@@ -125,6 +135,7 @@ export function loadPersistedState(): PersistedState {
     return {
       logs,
       dailyGoalMinutes,
+      dailyGoalsByLanguage,
       userName,
       equippedTitleId,
       selectedLanguage,

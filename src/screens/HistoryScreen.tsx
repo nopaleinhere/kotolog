@@ -3,7 +3,14 @@ import { useEffect, useState } from '@lynx-js/react';
 import emptyHistoryImg from '../assets/empty-history.png';
 import { CategoryBadge } from '../components/CategoryBadge';
 import { Icon } from '../components/Icon';
-import { CATEGORIES, CATEGORY_MAP, MEDIA_MAP, MEDIA_TYPES } from '../constants/immersion';
+import {
+  ACTIVITY_PRESETS,
+  CATEGORIES,
+  CATEGORY_MAP,
+  MEDIA_MAP,
+  MEDIA_TYPES,
+  QUICK_DURATION_PRESETS,
+} from '../constants/immersion';
 import {
   filterLogsByLanguage,
   formatDuration,
@@ -27,6 +34,19 @@ type ActivityFilterValue = 'all' | '__none__' | string;
 
 export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
   const [pendingDelete, setPendingDelete] = useState<ImmersionLog | null>(null);
+  const [editingLog, setEditingLog] = useState<ImmersionLog | null>(null);
+  const [editDurationText, setEditDurationText] = useState('');
+  const [editDurationKey, setEditDurationKey] = useState(0);
+  const [editTitle, setEditTitle] = useState('');
+  const [editTitleKey, setEditTitleKey] = useState(0);
+  const [editCategory, setEditCategory] = useState<ImmersionCategory>('listening_active');
+  const [editMedia, setEditMedia] = useState<MediaType>('anime');
+  const [editActivity, setEditActivity] = useState('');
+  const [editNotes, setEditNotes] = useState('');
+  const [editNotesKey, setEditNotesKey] = useState(0);
+  const [editOpenPicker, setEditOpenPicker] = useState<'category' | 'media' | 'activity' | null>(
+    null,
+  );
 
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [dateFilter, setDateFilter] = useState<DateFilterValue>('all');
@@ -43,9 +63,40 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
     setMediaFilter('all');
     setActivityFilter('all');
     setFilterSheetOpen(false);
+    setPendingDelete(null);
+    setEditingLog(null);
     setExpandedDates({});
     setExpandedItems({});
   }, [store.selectedLanguage]);
+
+  const openEditModal = (log: ImmersionLog) => {
+    setEditingLog(log);
+    setEditDurationText(String(log.durationMinutes));
+    setEditTitle(log.title ?? '');
+    setEditCategory(log.category);
+    setEditMedia(log.media);
+    setEditActivity(log.activity ?? '');
+    setEditNotes(log.notes ?? '');
+    setEditOpenPicker(null);
+  };
+
+  const handleSaveEdit = () => {
+    if (!editingLog) return;
+    const parsedMinutes = Number.parseInt(editDurationText.trim(), 10);
+    const safeMinutes =
+      Number.isFinite(parsedMinutes) && parsedMinutes > 0
+        ? parsedMinutes
+        : editingLog.durationMinutes;
+    store.updateLog(editingLog.id, {
+      durationMinutes: safeMinutes,
+      title: editTitle,
+      category: editCategory,
+      media: editMedia,
+      activity: editActivity,
+      notes: editNotes,
+    });
+    setEditingLog(null);
+  };
 
   const langLogs = filterLogsByLanguage(store.logs, store.selectedLanguage);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
@@ -306,8 +357,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                         if (hasNotes && !itemExpanded) {
                           subParts.push('Ada catatan');
                         }
-                        const subtitleLine =
-                          subParts.length > 0 ? subParts.join(' • ') : 'Ketuk untuk lihat rincian';
+                        const subtitleLine = subParts.join(' • ');
 
                         return (
                           <view
@@ -327,17 +377,20 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                             <view className="HistorySessionItem__body">
                               <view className="HistorySessionItem__mainRow">
                                 <view
+                                  data-testid={`history-item-toggle-${log.id}`}
                                   className="HistorySessionItem__info"
                                   bindtap={() => toggleItemExpanded(log.id)}
                                 >
                                   <view className="HistorySessionItem__timeRow">
                                     <text className="HistorySessionItem__clock">{clockTime}</text>
-                                    <text className="HistorySessionItem__expandHint">
-                                      {itemExpanded ? 'Tutup detail ▴' : 'Detail ▾'}
+                                    <text className="HistorySessionItem__chevron">
+                                      {itemExpanded ? '▴' : '▾'}
                                     </text>
                                   </view>
                                   <text className="HistorySessionItem__title">{primaryTitle}</text>
-                                  <text className="HistorySessionItem__sub">{subtitleLine}</text>
+                                  {subtitleLine.length > 0 && (
+                                    <text className="HistorySessionItem__sub">{subtitleLine}</text>
+                                  )}
                                 </view>
 
                                 <view className="HistorySessionItem__actions">
@@ -379,6 +432,15 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                                       <text className="HistoryDetailNotes__text">{log.notes}</text>
                                     </view>
                                   )}
+                                  <view className="HistoryDetailActions">
+                                    <view
+                                      data-testid="history-edit-btn"
+                                      className="HistoryDetailEditBtn"
+                                      bindtap={() => openEditModal(log)}
+                                    >
+                                      <text className="HistoryDetailEditBtn__text">Edit Sesi</text>
+                                    </view>
+                                  </view>
                                 </view>
                               )}
                             </view>
@@ -604,6 +666,385 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
           </view>
         </view>
       )}
+
+      {editingLog && (() => {
+        const parsedPreview = Number.parseInt(editDurationText.trim(), 10);
+        const previewMinutes =
+          Number.isFinite(parsedPreview) && parsedPreview > 0
+            ? parsedPreview
+            : editingLog.durationMinutes;
+        const editCatMeta = CATEGORY_MAP[editCategory];
+        const editMediaLabel = MEDIA_MAP[editMedia]?.label ?? editMedia;
+
+        const stepDuration = (delta: number) => {
+          const next = Math.max(1, previewMinutes + delta);
+          setEditDurationText(String(next));
+          setEditDurationKey((prev) => prev + 1);
+        };
+
+        return (
+          <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
+            <view className="BottomSheetDismissArea" bindtap={() => setEditingLog(null)} />
+            <view className="EditLogSheet ModalSheet--enter" catchtap={() => {}}>
+              <view className="BottomSheetHandle" />
+
+              <view className="EditLogHeader">
+                <view className="EditLogHeader__left">
+                  <view
+                    className="EditLogHeader__dot"
+                    style={{ backgroundColor: editCatMeta.color }}
+                  />
+                  <view className="EditLogHeader__titles">
+                    <text className="SectionTitle">Edit Sesi Imersi</text>
+                    <text className="MutedText">
+                      {`${formatReadableDate(editingLog.dateKey, todayKey)} • ${formatLogClockTime(editingLog.createdAt)}`}
+                    </text>
+                  </view>
+                </view>
+                <view className="ModalCloseBtn" bindtap={() => setEditingLog(null)}>
+                  <text className="ModalCloseBtn__text">Tutup</text>
+                </view>
+              </view>
+
+              <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
+                <view className="EditLogSheet__content">
+                  {/* Hero Durasi */}
+                  <view className="EditLogCard EditLogDurationCard">
+                    <view className="RowBetween">
+                      <text className="CardLabel">Durasi Sesi</text>
+                      <view className="EditLogDurationPill">
+                        <text className="EditLogDurationPill__text">
+                          {formatDuration(previewMinutes)}
+                        </text>
+                      </view>
+                    </view>
+
+                    <view className="EditLogStepper">
+                      <view
+                        className="EditLogStepBtn"
+                        bindtap={() => stepDuration(-5)}
+                      >
+                        <text className="EditLogStepBtn__text">-5m</text>
+                      </view>
+                      <view className="EditLogDurationInputWrap">
+                        <input
+                          key={`edit-dur-${editingLog.id}-${editDurationKey}`}
+                          data-testid="edit-log-duration-input"
+                          className="EditLogDurationInput"
+                          type="number"
+                          default-value={editDurationText}
+                          placeholder="30"
+                          bindinput={(e) => setEditDurationText(e.detail.value)}
+                        />
+                        <text className="EditLogDurationUnit">menit</text>
+                      </view>
+                      <view
+                        className="EditLogStepBtn"
+                        bindtap={() => stepDuration(5)}
+                      >
+                        <text className="EditLogStepBtn__text">+5m</text>
+                      </view>
+                    </view>
+
+                    <view className="EditLogPresetBar">
+                      {QUICK_DURATION_PRESETS.map((preset) => {
+                        const active = previewMinutes === preset;
+                        return (
+                          <view
+                            key={preset}
+                            className={
+                              active
+                                ? 'EditLogPresetBar__item EditLogPresetBar__item--active'
+                                : 'EditLogPresetBar__item'
+                            }
+                            bindtap={() => {
+                              setEditDurationText(String(preset));
+                              setEditDurationKey((prev) => prev + 1);
+                            }}
+                          >
+                            <text
+                              className={
+                                active
+                                  ? 'EditLogPresetBar__text EditLogPresetBar__text--active'
+                                  : 'EditLogPresetBar__text'
+                              }
+                            >
+                              {formatDuration(preset)}
+                            </text>
+                          </view>
+                        );
+                      })}
+                    </view>
+                  </view>
+
+                  {/* Materi & Catatan */}
+                  <view className="EditLogCard">
+                    <view className="EditLogField">
+                      <view className="RowBetween">
+                        <text className="CardLabel">Judul Materi</text>
+                        <view className="EditLogMetaRight">
+                          {editTitle.length > 0 && (
+                            <view
+                              bindtap={() => {
+                                setEditTitle('');
+                                setEditTitleKey((prev) => prev + 1);
+                              }}
+                            >
+                              <text className="EditLogClearText">Hapus</text>
+                            </view>
+                          )}
+                          <text className="EditLogCounter">{`${editTitle.length}/80`}</text>
+                        </view>
+                      </view>
+                      <input
+                        key={`edit-title-${editingLog.id}-${editTitleKey}`}
+                        data-testid="edit-log-title-input"
+                        className="EditLogTitleField"
+                        default-value={editTitle}
+                        placeholder="Contoh: Vinland Saga Ep 12, Podcast NHK..."
+                        maxlength={80}
+                        bindinput={(e) => setEditTitle(e.detail.value)}
+                      />
+                    </view>
+
+                    <view className="EditLogField">
+                      <view className="RowBetween">
+                        <text className="CardLabel">Catatan Sesi</text>
+                        <view className="EditLogMetaRight">
+                          {editNotes.length > 0 && (
+                            <view
+                              bindtap={() => {
+                                setEditNotes('');
+                                setEditNotesKey((prev) => prev + 1);
+                              }}
+                            >
+                              <text className="EditLogClearText">Bersihkan</text>
+                            </view>
+                          )}
+                          <text className="EditLogCounter">{`${editNotes.length}/320`}</text>
+                        </view>
+                      </view>
+                      <textarea
+                        key={`edit-notes-${editingLog.id}-${editNotesKey}`}
+                        data-testid="edit-log-notes-input"
+                        className="EditLogNotesArea"
+                        default-value={editNotes}
+                        placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi di sini..."
+                        maxlength={320}
+                        maxlines={4}
+                        bindinput={(e) => setEditNotes(e.detail.value)}
+                      />
+                    </view>
+                  </view>
+
+                  {/* Klasifikasi Sesi (Dropdown Picker Rapih) */}
+                  <view className="EditLogCard EditLogPickerCard">
+                    {/* Picker 1: Kategori Refold */}
+                    <view
+                      data-testid="edit-picker-category"
+                      className="EditLogPickerRow"
+                      bindtap={() =>
+                        setEditOpenPicker(editOpenPicker === 'category' ? null : 'category')
+                      }
+                    >
+                      <text className="EditLogPickerRow__label">Kategori Refold</text>
+                      <view className="EditLogPickerRow__right">
+                        <CategoryBadge category={editCategory} compact />
+                        <text className="EditLogPickerRow__chevron">
+                          {editOpenPicker === 'category' ? '▴' : '▾'}
+                        </text>
+                      </view>
+                    </view>
+
+                    {editOpenPicker === 'category' && (
+                      <view className="EditLogPickerGrid">
+                        {CATEGORIES.map((cat) => {
+                          const active = editCategory === cat.id;
+                          return (
+                            <view
+                              key={cat.id}
+                              data-testid={`edit-cat-${cat.id}`}
+                              className={
+                                active
+                                  ? 'EditLogPickerOption EditLogPickerOption--active'
+                                  : 'EditLogPickerOption'
+                              }
+                              style={
+                                active
+                                  ? { backgroundColor: cat.softBg, borderColor: cat.color }
+                                  : undefined
+                              }
+                              bindtap={() => {
+                                setEditCategory(cat.id);
+                                setEditOpenPicker(null);
+                              }}
+                            >
+                              <view
+                                className="EditCatDot"
+                                style={{ backgroundColor: cat.color }}
+                              />
+                              <text
+                                className="EditLogPickerOption__text"
+                                style={active ? { color: cat.color } : undefined}
+                              >
+                                {cat.shortLabel}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
+                    )}
+
+                    <view className="EditLogDivider" />
+
+                    {/* Picker 2: Jenis Media */}
+                    <view
+                      data-testid="edit-picker-media"
+                      className="EditLogPickerRow"
+                      bindtap={() =>
+                        setEditOpenPicker(editOpenPicker === 'media' ? null : 'media')
+                      }
+                    >
+                      <text className="EditLogPickerRow__label">Jenis Media</text>
+                      <view className="EditLogPickerRow__right">
+                        <text className="EditLogPickerRow__value">{editMediaLabel}</text>
+                        <text className="EditLogPickerRow__chevron">
+                          {editOpenPicker === 'media' ? '▴' : '▾'}
+                        </text>
+                      </view>
+                    </view>
+
+                    {editOpenPicker === 'media' && (
+                      <view className="EditLogPickerGrid">
+                        {MEDIA_TYPES.map((media) => {
+                          const active = editMedia === media.id;
+                          return (
+                            <view
+                              key={media.id}
+                              data-testid={`edit-media-${media.id}`}
+                              className={
+                                active
+                                  ? 'EditLogPickerOption EditLogPickerOption--active'
+                                  : 'EditLogPickerOption'
+                              }
+                              bindtap={() => {
+                                setEditMedia(media.id);
+                                setEditOpenPicker(null);
+                              }}
+                            >
+                              <text
+                                className={
+                                  active
+                                    ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
+                                    : 'EditLogPickerOption__text'
+                                }
+                              >
+                                {media.label}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
+                    )}
+
+                    <view className="EditLogDivider" />
+
+                    {/* Picker 3: Aktivitas */}
+                    <view
+                      data-testid="edit-picker-activity"
+                      className="EditLogPickerRow"
+                      bindtap={() =>
+                        setEditOpenPicker(editOpenPicker === 'activity' ? null : 'activity')
+                      }
+                    >
+                      <text className="EditLogPickerRow__label">Aktivitas</text>
+                      <view className="EditLogPickerRow__right">
+                        <text className="EditLogPickerRow__value">
+                          {editActivity || 'Tidak ditentukan'}
+                        </text>
+                        <text className="EditLogPickerRow__chevron">
+                          {editOpenPicker === 'activity' ? '▴' : '▾'}
+                        </text>
+                      </view>
+                    </view>
+
+                    {editOpenPicker === 'activity' && (
+                      <view className="EditLogPickerGrid">
+                        <view
+                          className={
+                            editActivity === ''
+                              ? 'EditLogPickerOption EditLogPickerOption--active'
+                              : 'EditLogPickerOption'
+                          }
+                          bindtap={() => {
+                            setEditActivity('');
+                            setEditOpenPicker(null);
+                          }}
+                        >
+                          <text
+                            className={
+                              editActivity === ''
+                                ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
+                                : 'EditLogPickerOption__text'
+                            }
+                          >
+                            Tanpa Aktivitas
+                          </text>
+                        </view>
+                        {ACTIVITY_PRESETS.map((act) => {
+                          const active = editActivity === act;
+                          return (
+                            <view
+                              key={act}
+                              className={
+                                active
+                                  ? 'EditLogPickerOption EditLogPickerOption--active'
+                                  : 'EditLogPickerOption'
+                              }
+                              bindtap={() => {
+                                setEditActivity(active ? '' : act);
+                                setEditOpenPicker(null);
+                              }}
+                            >
+                              <text
+                                className={
+                                  active
+                                    ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
+                                    : 'EditLogPickerOption__text'
+                                }
+                              >
+                                {act}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
+                    )}
+                  </view>
+                </view>
+              </scroll-view>
+
+              <view className="EditLogFooter">
+                <view className="ButtonRow">
+                  <view
+                    className="SecondaryButton ButtonFlex"
+                    bindtap={() => setEditingLog(null)}
+                  >
+                    <text className="SecondaryButton__text">Batal</text>
+                  </view>
+                  <view
+                    data-testid="edit-log-save-btn"
+                    className="PrimaryButton ButtonFlex"
+                    bindtap={handleSaveEdit}
+                  >
+                    <text className="PrimaryButton__text">Simpan Perubahan</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        );
+      })()}
 
       {pendingDelete && (
         <view
