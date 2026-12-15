@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 
 test('renders onboarding welcome & goal dialogs, profile daily goal card, and quick log flow', async () => {
-  const { findByText, findByTestId, queryByText } = render(<App skipSplash />);
+  const { findByText, findAllByText, findByTestId, queryByText } = render(<App skipSplash />);
 
   // Onboarding: Welcome Dialog -> Target Harian Dialog
   expect(await findByText('Selamat Datang di KotoLog!')).toBeInTheDocument();
@@ -57,7 +57,7 @@ test('renders onboarding welcome & goal dialogs, profile daily goal card, and qu
   // Tap profile header to open dedicated Profile screen with Target Harian & App Settings
   fireEvent.tap(await findByText('Naufal'));
   expect(await findByText('Profil')).toBeInTheDocument();
-  expect(await findByText('Target Harian')).toBeInTheDocument();
+  expect(await findByText('Target Harian per Bahasa')).toBeInTheDocument();
   expect(await findByText('Edit Profile')).toBeInTheDocument();
   expect(await findByText('Pengaturan Aplikasi')).toBeInTheDocument();
   expect(await findByText('Notifikasi')).toBeInTheDocument();
@@ -114,7 +114,7 @@ test('renders onboarding welcome & goal dialogs, profile daily goal card, and qu
 });
 
 test('supports countdown adjustment, focus mode inline title/notes, activity dropdown, expandable multi-filter history, and global stats', async () => {
-  const { findByText, findByTestId, queryByText } = render(<App skipSplash />);
+  const { findByText, findAllByText, findByTestId, queryByText } = render(<App skipSplash />);
 
   // Complete onboarding quickly
   fireEvent.tap(await findByText('Lanjut'));
@@ -183,4 +183,65 @@ test('supports countdown adjustment, focus mode inline title/notes, activity dro
   expect(await findByText('Hari ini tercatat')).toBeInTheDocument();
   expect(await findByText('Distribusi Bahasa')).toBeInTheDocument();
   expect(await findByText('Jepang')).toBeInTheDocument();
+});
+
+test('allows editing saved history logs and configuring per-language daily goals', async () => {
+  const { findByText, findAllByText, findByTestId, queryByText } = render(<App skipSplash />);
+
+  // Complete onboarding with default 1j goal
+  fireEvent.tap(await findByText('Lanjut'));
+  fireEvent.tap(await findByText('Mulai Imersi'));
+
+  // Open Profile and set English daily goal to 30m while keeping Japanese at 1j
+  fireEvent.tap(await findByText('Naufal'));
+  expect(await findByText('Target Harian per Bahasa')).toBeInTheDocument();
+  fireEvent.tap(await findByTestId('goal-lang-en'));
+  fireEvent.tap(await findByTestId('goal-option-30'));
+  expect(await findByTestId('profile-goal-value')).toHaveTextContent('Inggris • 30m');
+
+  fireEvent.tap(await findByTestId('profile-back-btn'));
+  await waitFor(() => {
+    expect(queryByText('Target Harian per Bahasa')).not.toBeInTheDocument();
+  });
+
+  // Dashboard shows Japanese 1j, then switches to English 30m
+  expect(await findByText('Target harian: 1j')).toBeInTheDocument();
+  fireEvent.tap(await findByTestId('header-language-btn'));
+  fireEvent.tap(await findByTestId('lang-option-en'));
+  expect(await findByText('Target harian: 30m')).toBeInTheDocument();
+
+  // Switch back to Japanese, log a quick session, and edit it in Riwayat
+  fireEvent.tap(await findByTestId('header-language-btn'));
+  fireEvent.tap(await findByTestId('lang-option-ja'));
+  fireEvent.tap(await findByText('Catat'));
+  fireEvent.tap(await findByText('Quick Log'));
+  fireEvent.tap(await findByText('Catat Imersi'));
+
+  if (queryByText('Gelar Baru Terbuka!')) {
+    fireEvent.tap(await findByText('Nanti'));
+  }
+
+  fireEvent.tap(await findByText('Riwayat'));
+  // Edit button is inside expanded details, and noisy "Detail"/"Ketuk untuk lihat rincian" text is removed
+  expect(queryByText('Edit Sesi')).not.toBeInTheDocument();
+  expect(queryByText('Detail ▾')).not.toBeInTheDocument();
+  expect(queryByText('Ketuk untuk lihat rincian')).not.toBeInTheDocument();
+  fireEvent.tap(await findByText('Active Listening — Anime'));
+  fireEvent.tap(await findByTestId('history-edit-btn'));
+  expect(await findByText('Edit Sesi Imersi')).toBeInTheDocument();
+
+  fireLynxInput(await findByTestId('edit-log-duration-input'), '45');
+  fireLynxInput(await findByTestId('edit-log-title-input'), 'Yotsuba Vol 2');
+  fireEvent.tap(await findByTestId('edit-picker-category'));
+  fireEvent.tap(await findByTestId('edit-cat-reading'));
+  fireEvent.tap(await findByTestId('edit-picker-media'));
+  fireEvent.tap(await findByTestId('edit-media-manga'));
+  fireLynxInput(await findByTestId('edit-log-notes-input'), 'Bab 8-9 lancar');
+  fireEvent.tap(await findByTestId('edit-log-save-btn'));
+
+  await waitFor(() => {
+    expect(queryByText('Edit Sesi Imersi')).not.toBeInTheDocument();
+  });
+  expect(await findByText('Yotsuba Vol 2')).toBeInTheDocument();
+  expect((await findAllByText('45m')).length).toBeGreaterThanOrEqual(1);
 });

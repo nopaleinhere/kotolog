@@ -59,24 +59,26 @@ describe('achievements', () => {
     expect(byId.hours_50.unlocked).toBe(false);
     expect(byId.hours_100.unlocked).toBe(false);
 
-    // Auto mode selects highest-priority unlocked title (balanced_refold, priority 55)
-    expect(getActiveTitle(achievements, null).id).toBe('balanced_refold');
-    expect(getActiveTitle(achievements, null).title).toBe('Refold Alchemist');
+    // Newly unlocked achievements are NOT auto-equipped; defaults to starter title until equipped
+    expect(getActiveTitle(achievements, null).id).toBe('starter_wanderer');
+    expect(getActiveTitle(achievements, null).title).toBe('Novice Wanderer');
 
     // Manual equip works if unlocked
     expect(getActiveTitle(achievements, 'streak_7').title).toBe('Iron Habit');
 
-    // Manual equip falls back to auto if target is still locked
-    expect(getActiveTitle(achievements, 'hours_100').id).toBe('balanced_refold');
+    // Manual equip falls back to starter title if target is still locked
+    expect(getActiveTitle(achievements, 'hours_100').id).toBe('starter_wanderer');
   });
 
-  test('unlocks Immersion Sovereign at 100 hours', () => {
+  test('unlocks Immersion Sovereign at 100 hours without auto-equipping', () => {
     const logs = [makeLog('1', '2026-11-29', 6000, 'listening_active', 'anime')];
     const achievements = evaluateAchievements(logs, '2026-11-29', 60);
-    const active = getActiveTitle(achievements, null);
-    expect(active.id).toBe('hours_100');
-    expect(active.title).toBe('Immersion Sovereign');
-    expect(active.rarity).toBe('legendary');
+    expect(getActiveTitle(achievements, null).id).toBe('starter_wanderer');
+
+    const equipped = getActiveTitle(achievements, 'hours_100');
+    expect(equipped.id).toBe('hours_100');
+    expect(equipped.title).toBe('Immersion Sovereign');
+    expect(equipped.rarity).toBe('legendary');
   });
 
   test('assigns a unique icon to every title and reserves crown for Immersion Sovereign', () => {
