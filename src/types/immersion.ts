@@ -2,10 +2,42 @@ export type ImmersionCategory =
   | 'listening_active'
   | 'listening_passive'
   | 'reading'
+  | 'reading_intensive'
+  | 'sentence_mining'
   | 'anki'
+  | 'grammar_vocab'
+  | 'shadowing'
   | 'output';
 
-export type MediaType = 'anime' | 'youtube' | 'podcast' | 'manga' | 'novel' | 'srs' | 'other';
+export type MediaType =
+  | 'anime'
+  | 'drama_movie'
+  | 'youtube'
+  | 'livestream'
+  | 'podcast'
+  | 'audiobook'
+  | 'music'
+  | 'manga'
+  | 'novel'
+  | 'article'
+  | 'visual_novel'
+  | 'game'
+  | 'srs'
+  | 'conversation'
+  | 'other';
+
+export type LanguageCode = 'ja' | 'en' | 'ko' | 'zh' | 'es' | 'de' | 'fr' | 'ar';
+
+export interface LanguageMeta {
+  id: LanguageCode;
+  label: string;
+  flag: string;
+  nativeLabel: string;
+  color: string;
+  softBg: string;
+}
+
+export type TimerMode = 'stopwatch' | 'countdown';
 
 export type TabId = 'dashboard' | 'track' | 'history' | 'stats';
 
@@ -17,6 +49,21 @@ export interface ImmersionLog {
   createdAt: string;
   /** Local date key in YYYY-MM-DD format */
   dateKey: string;
+  /** Target language code (defaults to 'ja' for legacy logs) */
+  language?: LanguageCode;
+  /** Content / material title (e.g. episode, book, channel) */
+  title?: string;
+  /** Specific learning activity (e.g. No Subtitle, Sentence Mining) */
+  activity?: string;
+  /** Session notes / reflections */
+  notes?: string;
+}
+
+export interface SessionMetaInput {
+  title?: string;
+  activity?: string;
+  notes?: string;
+  language?: LanguageCode;
 }
 
 export interface CategoryMeta {
@@ -88,6 +135,7 @@ export interface PersistedState {
   dailyGoalMinutes: number;
   userName: string;
   equippedTitleId: string | null;
+  selectedLanguage: LanguageCode;
   settings: AppSettings;
   onboardingCompleted: boolean;
 }

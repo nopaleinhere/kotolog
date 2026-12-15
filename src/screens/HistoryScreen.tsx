@@ -1,33 +1,68 @@
-import { useState } from '@lynx-js/react';
+import { useEffect, useState } from '@lynx-js/react';
 
 import emptyHistoryImg from '../assets/empty-history.png';
 import { CategoryBadge } from '../components/CategoryBadge';
 import { Icon } from '../components/Icon';
-import { MEDIA_MAP } from '../constants/immersion';
-import { formatDuration, getLocalDateKey, groupLogsByDate } from '../services/analytics';
+import { CATEGORIES, CATEGORY_MAP, MEDIA_MAP, MEDIA_TYPES } from '../constants/immersion';
+import {
+  filterLogsByLanguage,
+  formatDuration,
+  formatLogClockTime,
+  formatReadableDate,
+  getLocalDateKey,
+  getTotalMinutes,
+  groupLogsByDate,
+  shiftDateKey,
+} from '../services/analytics';
 import type { KotoLogStore } from '../state/useKotoLogStore';
-import type { ImmersionLog, TabId } from '../types/immersion';
+import type { ImmersionCategory, ImmersionLog, MediaType, TabId } from '../types/immersion';
 
 interface HistoryScreenProps {
   store: KotoLogStore;
-  onNavigate?: (tab: TabId) => void;
+  onNavigate?: (tab: TabId, trackMode?: 'timer' | 'quick') => void;
 }
+
+type DateFilterValue = 'all' | 'today' | '7d' | '30d' | string;
+type ActivityFilterValue = 'all' | '__none__' | string;
 
 export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
   const [pendingDelete, setPendingDelete] = useState<ImmersionLog | null>(null);
-  const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
-  const grouped = groupLogsByDate(store.logs);
 
-  if (grouped.length === 0) {
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>('all');
+  const [categoryFilter, setCategoryFilter] = useState<ImmersionCategory | 'all'>('all');
+  const [mediaFilter, setMediaFilter] = useState<MediaType | 'all'>('all');
+  const [activityFilter, setActivityFilter] = useState<ActivityFilterValue>('all');
+
+  const [expandedDates, setExpandedDates] = useState<Record<string, boolean>>({});
+  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setDateFilter('all');
+    setCategoryFilter('all');
+    setMediaFilter('all');
+    setActivityFilter('all');
+    setFilterSheetOpen(false);
+    setExpandedDates({});
+    setExpandedItems({});
+  }, [store.selectedLanguage]);
+
+  const langLogs = filterLogsByLanguage(store.logs, store.selectedLanguage);
+  const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
+
+  if (langLogs.length === 0) {
     return (
       <view className="EmptyStateScreen">
         <image src={emptyHistoryImg} mode="aspectFit" className="EmptyState__image" />
         <text className="EmptyTitle">Riwayat Masih Kosong</text>
         <text className="EmptyState__desc">
-          Setiap sesi yang kamu simpan dari tab Catat akan muncul di sini berdasarkan tanggal.
+          Belum ada sesi imersi yang tersimpan. Mulai timer atau catat sesi manual lewat tab Catat.
         </text>
         {onNavigate && (
-          <view className="PrimaryButton EmptyState__cta" bindtap={() => onNavigate('track')}>
+          <view
+            className="PrimaryButton EmptyState__cta"
+            bindtap={() => onNavigate('track', 'timer')}
+          >
             <text className="PrimaryButton__text">+ Mulai Catat Imersi</text>
           </view>
         )}
@@ -35,44 +70,540 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
     );
   }
 
+  const minKey7d = shiftDateKey(todayKey, -6);
+  const minKey30d = shiftDateKey(todayKey, -29);
+
+  const filteredLogs = langLogs.filter((log) => {
+    if (dateFilter === 'today' && log.dateKey !== todayKey) return false;
+    if (dateFilter === '7d' && (log.dateKey < minKey7d || log.dateKey > todayKey)) return false;
+    if (dateFilter === '30d' && (log.dateKey < minKey30d || log.dateKey > todayKey)) return false;
+    if (
+      dateFilter !== 'all' &&
+      dateFilter !== 'today' &&
+      dateFilter !== '7d' &&
+      dateFilter !== '30d' &&
+      log.dateKey !== dateFilter
+    ) {
+      return false;
+    }
+
+    if (categoryFilter !== 'all' && log.category !== categoryFilter) return false;
+    if (mediaFilter !== 'all' && log.media !== mediaFilter) return false;
+
+    if (activityFilter === '__none__') {
+      if (log.activity && log.activity.trim().length > 0) return false;
+    } else if (activityFilter !== 'all') {
+      if ((log.activity ?? '').trim() !== activityFilter) return false;
+    }
+
+    return true;
+  });
+
+  const activeFilterCount =
+    (dateFilter !== 'all' ? 1 : 0) +
+    (categoryFilter !== 'all' ? 1 : 0) +
+    (mediaFilter !== 'all' ? 1 : 0) +
+    (activityFilter !== 'all' ? 1 : 0);
+
+  const hasActiveFilter = activeFilterCount > 0;
+
+  const resetAllFilters = () => {
+    setDateFilter('all');
+    setCategoryFilter('all');
+    setMediaFilter('all');
+    setActivityFilter('all');
+  };
+
+  const totalAllMinutes = getTotalMinutes(langLogs);
+  const totalFilteredMinutes = getTotalMinutes(filteredLogs);
+  const grouped = groupLogsByDate(filteredLogs);
+
+  const uniqueDates = Array.from(new Set(langLogs.map((l) => l.dateKey))).sort((a, b) =>
+    a < b ? 1 : -1,
+  );
+  const categoryCounts = new Map<ImmersionCategory, number>();
+  const mediaCounts = new Map<MediaType, number>();
+  const activityCounts = new Map<string, number>();
+  let noActivityCount = 0;
+
+  for (const log of langLogs) {
+    categoryCounts.set(log.category, (categoryCounts.get(log.category) ?? 0) + 1);
+    mediaCounts.set(log.media, (mediaCounts.get(log.media) ?? 0) + 1);
+    const act = (log.activity ?? '').trim();
+    if (act.length > 0) {
+      activityCounts.set(act, (activityCounts.get(act) ?? 0) + 1);
+    } else {
+      noActivityCount += 1;
+    }
+  }
+
+  const availableCategories = CATEGORIES.filter((c) => (categoryCounts.get(c.id) ?? 0) > 0);
+  const availableMedia = MEDIA_TYPES.filter((m) => (mediaCounts.get(m.id) ?? 0) > 0);
+  const availableActivities = Array.from(activityCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([act]) => act);
+
+  const activeFilterLabels: string[] = [];
+  if (dateFilter !== 'all') {
+    activeFilterLabels.push(
+      dateFilter === 'today'
+        ? 'Hari Ini'
+        : dateFilter === '7d'
+          ? '7 Hari Terakhir'
+          : dateFilter === '30d'
+            ? '30 Hari Terakhir'
+            : formatReadableDate(dateFilter, todayKey),
+    );
+  }
+  if (categoryFilter !== 'all') {
+    activeFilterLabels.push(CATEGORY_MAP[categoryFilter].label);
+  }
+  if (mediaFilter !== 'all') {
+    activeFilterLabels.push(MEDIA_MAP[mediaFilter].label);
+  }
+  if (activityFilter !== 'all') {
+    activeFilterLabels.push(activityFilter === '__none__' ? 'Tanpa Aktivitas' : activityFilter);
+  }
+
+  const toggleDateExpanded = (dateKey: string, currentlyExpanded: boolean) => {
+    setExpandedDates((prev) => ({
+      ...prev,
+      [dateKey]: !currentlyExpanded,
+    }));
+  };
+
+  const toggleItemExpanded = (logId: string) => {
+    setExpandedItems((prev) => ({
+      ...prev,
+      [logId]: !prev[logId],
+    }));
+  };
+
+  const pendingMediaLabel = pendingDelete
+    ? (MEDIA_MAP[pendingDelete.media]?.label ?? pendingDelete.media)
+    : '';
+  const pendingDisplayTitle = pendingDelete?.title?.trim()
+    ? pendingDelete.title.trim()
+    : pendingMediaLabel;
+
   return (
     <>
       <scroll-view scroll-orientation="vertical" className="ScreenScroll">
         <view className="ScreenContent">
-          {grouped.map((group) => (
-            <view key={group.dateKey} className="Card">
-              <view className="RowBetween">
+          {/* Ringkasan & Satu Tombol Filter */}
+          <view className="Card HistoryFilterCard">
+            <view className="RowBetween">
+              <view className="HistorySummaryCard__left">
                 <text className="SectionTitle">
-                  {group.dateKey === todayKey ? `Hari Ini (${group.dateKey})` : group.dateKey}
+                  {formatDuration(hasActiveFilter ? totalFilteredMinutes : totalAllMinutes)}
                 </text>
-                <text className="AccentText">{formatDuration(group.totalMinutes)}</text>
+                <text className="MutedText">
+                  {hasActiveFilter
+                    ? `Menampilkan ${filteredLogs.length} dari ${langLogs.length} sesi`
+                    : `${langLogs.length} total sesi tercatat`}
+                </text>
               </view>
-              <view className="LogList">
-                {group.items.map((log) => (
-                  <view key={log.id} className="LogRow">
-                    <view className="LogRow__left">
-                      <CategoryBadge category={log.category} compact />
-                      <text className="LogRow__media">{MEDIA_MAP[log.media].label}</text>
-                    </view>
-                    <view className="LogRow__right">
-                      <text className="LogRow__duration">
-                        {formatDuration(log.durationMinutes)}
-                      </text>
-                      <view
-                        data-testid="history-delete-btn"
-                        className="DeleteIconButton"
-                        bindtap={() => setPendingDelete(log)}
-                      >
-                        <Icon name="trash" size={16} color="#f87171" />
-                      </view>
-                    </view>
-                  </view>
-                ))}
+
+              <view
+                data-testid="history-filter-open-btn"
+                className={
+                  hasActiveFilter
+                    ? 'FilterTriggerButton FilterTriggerButton--active'
+                    : 'FilterTriggerButton'
+                }
+                bindtap={() => setFilterSheetOpen(true)}
+              >
+                <text
+                  className={
+                    hasActiveFilter
+                      ? 'FilterTriggerButton__text FilterTriggerButton__text--active'
+                      : 'FilterTriggerButton__text'
+                  }
+                >
+                  {hasActiveFilter ? `Filter (${activeFilterCount})` : 'Filter'}
+                </text>
               </view>
             </view>
-          ))}
+
+            {hasActiveFilter && (
+              <view className="ActiveFilterBar">
+                <view className="ActiveFilterBar__tags">
+                  {activeFilterLabels.map((lbl) => (
+                    <view key={lbl} className="ActiveFilterTag">
+                      <text className="ActiveFilterTag__text">{lbl}</text>
+                    </view>
+                  ))}
+                </view>
+                <view data-testid="history-filter-reset" bindtap={resetAllFilters}>
+                  <text className="LinkText">Reset</text>
+                </view>
+              </view>
+            )}
+          </view>
+
+          {grouped.length === 0 ? (
+            <view className="Card EmptyState">
+              <text className="EmptyTitle">Tidak Ada Sesi yang Cocok</text>
+              <text className="EmptyState__desc">
+                Tidak ditemukan riwayat dengan kombinasi filter yang dipilih.
+              </text>
+              <view className="SecondaryButton" bindtap={resetAllFilters}>
+                <text className="SecondaryButton__text">Reset Semua Filter</text>
+              </view>
+            </view>
+          ) : (
+            grouped.map((group, groupIndex) => {
+              const isDateExpanded = expandedDates[group.dateKey] ?? groupIndex === 0;
+
+              return (
+                <view key={group.dateKey} className="Card HistoryDateCard">
+                  <view
+                    data-testid={`history-date-header-${group.dateKey}`}
+                    className="HistoryDateCard__header"
+                    bindtap={() => toggleDateExpanded(group.dateKey, isDateExpanded)}
+                  >
+                    <view className="HistoryDateCard__titleCol">
+                      <text className="SectionTitle">
+                        {formatReadableDate(group.dateKey, todayKey)}
+                      </text>
+                      <text className="MutedText">{`${group.items.length} sesi imersi`}</text>
+                    </view>
+
+                    <view className="HistoryDateCard__right">
+                      <view className="HistoryDateTotalPill">
+                        <text className="HistoryDateTotalPill__text">
+                          {formatDuration(group.totalMinutes)}
+                        </text>
+                      </view>
+                      <text className="HistoryDateCard__chevron">
+                        {isDateExpanded ? '▴' : '▾'}
+                      </text>
+                    </view>
+                  </view>
+
+                  {isDateExpanded && (
+                    <view className="HistorySessionList">
+                      {group.items.map((log) => {
+                        const catMeta = CATEGORY_MAP[log.category];
+                        const mediaLabel = MEDIA_MAP[log.media]?.label ?? log.media;
+                        const hasCustomTitle = Boolean(log.title && log.title.trim().length > 0);
+                        const primaryTitle = hasCustomTitle
+                          ? (log.title?.trim() ?? mediaLabel)
+                          : `${catMeta.label} — ${mediaLabel}`;
+                        const hasNotes = Boolean(log.notes && log.notes.trim().length > 0);
+                        const hasActivity = Boolean(log.activity && log.activity.trim().length > 0);
+                        const clockTime = formatLogClockTime(log.createdAt);
+                        const itemExpanded = Boolean(expandedItems[log.id]);
+
+                        const subParts: string[] = [];
+                        if (hasCustomTitle) {
+                          subParts.push(catMeta.shortLabel);
+                          subParts.push(mediaLabel);
+                        }
+                        if (hasActivity && log.activity) {
+                          subParts.push(log.activity.trim());
+                        }
+                        if (hasNotes && !itemExpanded) {
+                          subParts.push('Ada catatan');
+                        }
+                        const subtitleLine =
+                          subParts.length > 0 ? subParts.join(' • ') : 'Ketuk untuk lihat rincian';
+
+                        return (
+                          <view
+                            key={log.id}
+                            data-testid={`history-item-${log.id}`}
+                            className={
+                              itemExpanded
+                                ? 'HistorySessionItem HistorySessionItem--expanded'
+                                : 'HistorySessionItem'
+                            }
+                          >
+                            <view
+                              className="HistorySessionItem__accent"
+                              style={{ backgroundColor: catMeta.color }}
+                            />
+
+                            <view className="HistorySessionItem__body">
+                              <view className="HistorySessionItem__mainRow">
+                                <view
+                                  className="HistorySessionItem__info"
+                                  bindtap={() => toggleItemExpanded(log.id)}
+                                >
+                                  <view className="HistorySessionItem__timeRow">
+                                    <text className="HistorySessionItem__clock">{clockTime}</text>
+                                    <text className="HistorySessionItem__expandHint">
+                                      {itemExpanded ? 'Tutup detail ▴' : 'Detail ▾'}
+                                    </text>
+                                  </view>
+                                  <text className="HistorySessionItem__title">{primaryTitle}</text>
+                                  <text className="HistorySessionItem__sub">{subtitleLine}</text>
+                                </view>
+
+                                <view className="HistorySessionItem__actions">
+                                  <text
+                                    className="HistorySessionItem__duration"
+                                    bindtap={() => toggleItemExpanded(log.id)}
+                                  >
+                                    {formatDuration(log.durationMinutes)}
+                                  </text>
+                                  <view
+                                    data-testid="history-delete-btn"
+                                    className="DeleteIconButton"
+                                    bindtap={() => setPendingDelete(log)}
+                                  >
+                                    <Icon name="trash" size={15} color="#f87171" />
+                                  </view>
+                                </view>
+                              </view>
+
+                              {itemExpanded && (
+                                <view className="HistorySessionItem__details">
+                                  <view className="HistoryDetailRow">
+                                    <text className="HistoryDetailRow__label">Kategori</text>
+                                    <CategoryBadge category={log.category} compact />
+                                  </view>
+                                  <view className="HistoryDetailRow">
+                                    <text className="HistoryDetailRow__label">Jenis Media</text>
+                                    <text className="HistoryDetailRow__value">{mediaLabel}</text>
+                                  </view>
+                                  <view className="HistoryDetailRow">
+                                    <text className="HistoryDetailRow__label">Aktivitas</text>
+                                    <text className="HistoryDetailRow__value">
+                                      {hasActivity ? log.activity : 'Tidak ditentukan'}
+                                    </text>
+                                  </view>
+                                  {hasNotes && (
+                                    <view className="HistoryDetailNotes">
+                                      <text className="HistoryDetailRow__label">Catatan Sesi</text>
+                                      <text className="HistoryDetailNotes__text">{log.notes}</text>
+                                    </view>
+                                  )}
+                                </view>
+                              )}
+                            </view>
+                          </view>
+                        );
+                      })}
+                    </view>
+                  )}
+                </view>
+              );
+            })
+          )}
         </view>
       </scroll-view>
+
+      {/* Bottom Sheet Semua Filter (Tanggal, Kategori, Jenis Media, Aktivitas) */}
+      {filterSheetOpen && (
+        <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
+          <view
+            className="BottomSheetDismissArea"
+            bindtap={() => setFilterSheetOpen(false)}
+          />
+          <view className="FilterBottomSheet ModalSheet--enter">
+            <view className="BottomSheetHandle" />
+
+            <view className="RowBetween">
+              <text className="SectionTitle">Filter Riwayat</text>
+              <view className="FilterBottomSheet__headerRight">
+                {hasActiveFilter && (
+                  <view bindtap={resetAllFilters}>
+                    <text className="LinkText">Reset</text>
+                  </view>
+                )}
+                <view className="ModalCloseBtn" bindtap={() => setFilterSheetOpen(false)}>
+                  <text className="ModalCloseBtn__text">Tutup</text>
+                </view>
+              </view>
+            </view>
+
+            <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
+              <view className="FilterBottomSheet__content">
+                {/* 1. Tanggal */}
+                <view className="FilterSection">
+                  <text className="FilterSection__title">Tanggal</text>
+                  <view className="ChipGrid">
+                    {[
+                      { id: 'all', label: 'Semua' },
+                      { id: 'today', label: 'Hari Ini' },
+                      { id: '7d', label: '7 Hari Terakhir' },
+                      { id: '30d', label: '30 Hari Terakhir' },
+                      ...uniqueDates.map((dk) => ({
+                        id: dk,
+                        label: formatReadableDate(dk, todayKey),
+                      })),
+                    ].map((opt) => {
+                      const active = dateFilter === opt.id;
+                      return (
+                        <view
+                          key={opt.id}
+                          data-testid={`filter-date-${opt.id}`}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => setDateFilter(opt.id)}
+                        >
+                          <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                            {opt.label}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </view>
+
+                {/* 2. Kategori */}
+                <view className="FilterSection">
+                  <text className="FilterSection__title">Kategori Refold</text>
+                  <view className="ChipGrid">
+                    <view
+                      data-testid="filter-cat-all"
+                      className={categoryFilter === 'all' ? 'Chip Chip--active' : 'Chip'}
+                      bindtap={() => setCategoryFilter('all')}
+                    >
+                      <text
+                        className={
+                          categoryFilter === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'
+                        }
+                      >
+                        Semua
+                      </text>
+                    </view>
+                    {availableCategories.map((cat) => {
+                      const active = categoryFilter === cat.id;
+                      return (
+                        <view
+                          key={cat.id}
+                          data-testid={`filter-cat-${cat.id}`}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          style={
+                            active
+                              ? { borderColor: cat.color, backgroundColor: cat.softBg }
+                              : undefined
+                          }
+                          bindtap={() => setCategoryFilter(active ? 'all' : cat.id)}
+                        >
+                          <view className="Badge__dot" style={{ backgroundColor: cat.color }} />
+                          <text
+                            className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                            style={active ? { color: cat.color } : undefined}
+                          >
+                            {cat.label}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </view>
+
+                {/* 3. Jenis Media */}
+                <view className="FilterSection">
+                  <text className="FilterSection__title">Jenis Media</text>
+                  <view className="ChipGrid">
+                    <view
+                      data-testid="filter-media-all"
+                      className={mediaFilter === 'all' ? 'Chip Chip--active' : 'Chip'}
+                      bindtap={() => setMediaFilter('all')}
+                    >
+                      <text
+                        className={
+                          mediaFilter === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'
+                        }
+                      >
+                        Semua
+                      </text>
+                    </view>
+                    {availableMedia.map((media) => {
+                      const active = mediaFilter === media.id;
+                      return (
+                        <view
+                          key={media.id}
+                          data-testid={`filter-media-${media.id}`}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => setMediaFilter(active ? 'all' : media.id)}
+                        >
+                          <text
+                            className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                          >
+                            {media.label}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </view>
+
+                {/* 4. Aktivitas */}
+                <view className="FilterSection">
+                  <text className="FilterSection__title">Aktivitas</text>
+                  <view className="ChipGrid">
+                    <view
+                      data-testid="filter-activity-all"
+                      className={activityFilter === 'all' ? 'Chip Chip--active' : 'Chip'}
+                      bindtap={() => setActivityFilter('all')}
+                    >
+                      <text
+                        className={
+                          activityFilter === 'all'
+                            ? 'Chip__text Chip__text--active'
+                            : 'Chip__text'
+                        }
+                      >
+                        Semua
+                      </text>
+                    </view>
+                    {availableActivities.map((act) => {
+                      const active = activityFilter === act;
+                      return (
+                        <view
+                          key={act}
+                          data-testid={`filter-activity-${act}`}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => setActivityFilter(active ? 'all' : act)}
+                        >
+                          <text
+                            className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                          >
+                            {act}
+                          </text>
+                        </view>
+                      );
+                    })}
+                    {noActivityCount > 0 && (
+                      <view
+                        data-testid="filter-activity-none"
+                        className={activityFilter === '__none__' ? 'Chip Chip--active' : 'Chip'}
+                        bindtap={() =>
+                          setActivityFilter(activityFilter === '__none__' ? 'all' : '__none__')
+                        }
+                      >
+                        <text
+                          className={
+                            activityFilter === '__none__'
+                              ? 'Chip__text Chip__text--active'
+                              : 'Chip__text'
+                          }
+                        >
+                          Tanpa Aktivitas
+                        </text>
+                      </view>
+                    )}
+                  </view>
+                </view>
+              </view>
+            </scroll-view>
+
+            <view
+              data-testid="filter-sheet-apply-btn"
+              className="PrimaryButton"
+              bindtap={() => setFilterSheetOpen(false)}
+            >
+              <text className="PrimaryButton__text">
+                {`Terapkan (${filteredLogs.length} Sesi)`}
+              </text>
+            </view>
+          </view>
+        </view>
+      )}
 
       {pendingDelete && (
         <view
@@ -82,7 +613,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
           <view className="PermissionDialog ConfirmDialog--enter" catchtap={() => {}}>
             <text className="ConfirmDialog__title">Hapus Sesi Imersi?</text>
             <text className="ConfirmDialog__desc">
-              {`Sesi ${MEDIA_MAP[pendingDelete.media].label} (${formatDuration(pendingDelete.durationMinutes)}) pada ${pendingDelete.dateKey} akan dihapus dari riwayat.`}
+              {`Sesi "${pendingDisplayTitle}" (${formatDuration(pendingDelete.durationMinutes)}) pada ${formatReadableDate(pendingDelete.dateKey, todayKey)} akan dihapus permanen dari riwayat.`}
             </text>
             <view className="ButtonRow">
               <view

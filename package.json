@@ -1,17 +1,22 @@
 {
   "name": "kotolog",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "rsbuild build",
+    "build:dev": "rsbuild build --env-mode development",
+    "build:prod": "rsbuild build --env-mode production",
     "dev": "rsbuild dev",
+    "dev:dev": "rsbuild dev --env-mode development",
+    "dev:prod": "rsbuild dev --env-mode production",
     "preview": "rsbuild preview",
     "test": "rstest run"
   },
   "dependencies": {
-    "@lynx-js/react": "^0.129.3"
+    "@lynx-js/react": "^0.129.3",
+    "firebase": "^13.5.0"
   },
   "devDependencies": {
     "@lynx-js/preact-devtools": "^5.0.1-20260827072047-5f77e12",

@@ -1,5 +1,32 @@
-import { CATEGORIES, MEDIA_TYPES, REFOLD_MILESTONES } from '../constants/immersion';
-import type { ImmersionCategory, ImmersionLog, MediaType, Milestone } from '../types/immersion';
+import {
+  CATEGORIES,
+  DEFAULT_LANGUAGE,
+  LANGUAGE_MAP,
+  LANGUAGES,
+  MEDIA_TYPES,
+  REFOLD_MILESTONES,
+} from '../constants/immersion';
+import type {
+  ImmersionCategory,
+  ImmersionLog,
+  LanguageCode,
+  MediaType,
+  Milestone,
+} from '../types/immersion';
+
+export function getLogLanguage(log: ImmersionLog): LanguageCode {
+  if (log.language && Object.prototype.hasOwnProperty.call(LANGUAGE_MAP, log.language)) {
+    return log.language;
+  }
+  return DEFAULT_LANGUAGE;
+}
+
+export function filterLogsByLanguage(
+  logs: readonly ImmersionLog[],
+  language: LanguageCode,
+): ImmersionLog[] {
+  return logs.filter((log) => getLogLanguage(log) === language);
+}
 
 export function getLocalDateKey(date: Date = new Date(), endOfDayHour = 0): string {
   const effective =
@@ -15,6 +42,50 @@ export function shiftDateKey(dateKey: string, deltaDays: number): string {
   const dt = new Date(y, (m ?? 1) - 1, d ?? 1);
   dt.setDate(dt.getDate() + deltaDays);
   return getLocalDateKey(dt);
+}
+
+const SHORT_MONTHS_ID = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+] as const;
+
+export function formatReadableDate(dateKey: string, todayKey?: string): string {
+  const parts = dateKey.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) {
+    return dateKey;
+  }
+  const [y, m, d] = parts;
+  const monthName = SHORT_MONTHS_ID[(m ?? 1) - 1] ?? String(m);
+  const formatted = `${d} ${monthName} ${y}`;
+
+  if (todayKey) {
+    if (dateKey === todayKey) {
+      return `Hari Ini • ${formatted}`;
+    }
+    if (dateKey === shiftDateKey(todayKey, -1)) {
+      return `Kemarin • ${formatted}`;
+    }
+  }
+  const dt = new Date(y, (m ?? 1) - 1, d ?? 1);
+  return `${SHORT_WEEKDAYS[dt.getDay()]}, ${formatted}`;
+}
+
+export function formatLogClockTime(isoString: string): string {
+  const dt = new Date(isoString);
+  if (Number.isNaN(dt.getTime())) return '--:--';
+  const hh = String(dt.getHours()).padStart(2, '0');
+  const mm = String(dt.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
 }
 
 export function formatDuration(totalMinutes: number): string {
@@ -54,7 +125,6 @@ export function getCurrentStreak(logs: readonly ImmersionLog[], todayKey: string
     }
   }
 
-  // If user has logged today, count backwards from today; otherwise allow yesterday's streak to stay alive
   let cursor = activeDays.has(todayKey) ? todayKey : shiftDateKey(todayKey, -1);
   if (!activeDays.has(cursor)) return 0;
 
@@ -76,40 +146,76 @@ export interface CategoryBreakdownItem {
 }
 
 export function getCategoryBreakdown(logs: readonly ImmersionLog[]): CategoryBreakdownItem[] {
-  const totals: Record<ImmersionCategory, number> = {
-    listening_active: 0,
-    listening_passive: 0,
-    reading: 0,
-    anki: 0,
-    output: 0,
-  };
-  const counts: Record<ImmersionCategory, number> = {
-    listening_active: 0,
-    listening_passive: 0,
-    reading: 0,
-    anki: 0,
-    output: 0,
-  };
+  const totals = new Map<ImmersionCategory, number>();
+  const counts = new Map<ImmersionCategory, number>();
 
   for (const log of logs) {
-    totals[log.category] += log.durationMinutes;
-    counts[log.category] += 1;
+    totals.set(log.category, (totals.get(log.category) ?? 0) + log.durationMinutes);
+    counts.set(log.category, (counts.get(log.category) ?? 0) + 1);
   }
 
-  const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
+  let grandTotal = 0;
+  for (const mins of totals.values()) {
+    grandTotal += mins;
+  }
 
   return CATEGORIES.map((cat) => {
-    const minutes = totals[cat.id];
+    const minutes = totals.get(cat.id) ?? 0;
     const percentage = grandTotal > 0 ? Math.round((minutes / grandTotal) * 100) : 0;
     return {
       category: cat.id,
       label: cat.label,
       color: cat.color,
       minutes,
-      sessions: counts[cat.id],
+      sessions: counts.get(cat.id) ?? 0,
       percentage,
     };
   });
+}
+
+export interface LanguageBreakdownItem {
+  language: LanguageCode;
+  label: string;
+  flag: string;
+  nativeLabel: string;
+  color: string;
+  softBg: string;
+  minutes: number;
+  sessions: number;
+  percentage: number;
+}
+
+export function getLanguageBreakdown(logs: readonly ImmersionLog[]): LanguageBreakdownItem[] {
+  const totals = new Map<LanguageCode, number>();
+  const counts = new Map<LanguageCode, number>();
+
+  for (const log of logs) {
+    const lang = getLogLanguage(log);
+    totals.set(lang, (totals.get(lang) ?? 0) + log.durationMinutes);
+    counts.set(lang, (counts.get(lang) ?? 0) + 1);
+  }
+
+  let grandTotal = 0;
+  for (const mins of totals.values()) {
+    grandTotal += mins;
+  }
+
+  return LANGUAGES.map((lang) => {
+    const minutes = totals.get(lang.id) ?? 0;
+    return {
+      language: lang.id,
+      label: lang.label,
+      flag: lang.flag,
+      nativeLabel: lang.nativeLabel,
+      color: lang.color,
+      softBg: lang.softBg,
+      minutes,
+      sessions: counts.get(lang.id) ?? 0,
+      percentage: grandTotal > 0 ? Math.round((minutes / grandTotal) * 100) : 0,
+    };
+  })
+    .filter((item) => item.minutes > 0)
+    .sort((a, b) => b.minutes - a.minutes);
 }
 
 export interface DailySummaryItem {
@@ -204,39 +310,29 @@ export interface MediaBreakdownItem {
 }
 
 export function getMediaBreakdown(logs: readonly ImmersionLog[]): MediaBreakdownItem[] {
-  const totals: Record<MediaType, number> = {
-    anime: 0,
-    youtube: 0,
-    podcast: 0,
-    manga: 0,
-    novel: 0,
-    srs: 0,
-    other: 0,
-  };
-  const counts: Record<MediaType, number> = {
-    anime: 0,
-    youtube: 0,
-    podcast: 0,
-    manga: 0,
-    novel: 0,
-    srs: 0,
-    other: 0,
-  };
+  const totals = new Map<MediaType, number>();
+  const counts = new Map<MediaType, number>();
 
   for (const log of logs) {
-    totals[log.media] += log.durationMinutes;
-    counts[log.media] += 1;
+    totals.set(log.media, (totals.get(log.media) ?? 0) + log.durationMinutes);
+    counts.set(log.media, (counts.get(log.media) ?? 0) + 1);
   }
 
-  const grandTotal = Object.values(totals).reduce((a, b) => a + b, 0);
+  let grandTotal = 0;
+  for (const mins of totals.values()) {
+    grandTotal += mins;
+  }
 
-  return MEDIA_TYPES.map((m) => ({
-    media: m.id,
-    label: m.label,
-    minutes: totals[m.id],
-    sessions: counts[m.id],
-    percentage: grandTotal > 0 ? Math.round((totals[m.id] / grandTotal) * 100) : 0,
-  }))
+  return MEDIA_TYPES.map((m) => {
+    const minutes = totals.get(m.id) ?? 0;
+    return {
+      media: m.id,
+      label: m.label,
+      minutes,
+      sessions: counts.get(m.id) ?? 0,
+      percentage: grandTotal > 0 ? Math.round((minutes / grandTotal) * 100) : 0,
+    };
+  })
     .filter((item) => item.minutes > 0)
     .sort((a, b) => b.minutes - a.minutes);
 }
@@ -314,7 +410,6 @@ export function getHabitStats(
   const loggedToday = (dayTotals.get(todayKey) ?? 0) > 0;
   const totalActiveDays = dayTotals.size;
 
-  // 7-day rolling window
   let activeDays7d = 0;
   let goalHitDays7d = 0;
   let totalMinutes7d = 0;
@@ -326,7 +421,6 @@ export function getHabitStats(
     if (mins >= dailyGoalMinutes) goalHitDays7d += 1;
   }
 
-  // 30-day rolling window
   let activeDays30d = 0;
   let goalHitDays30d = 0;
   let totalMinutes30d = 0;
@@ -338,7 +432,6 @@ export function getHabitStats(
     if (mins >= dailyGoalMinutes) goalHitDays30d += 1;
   }
 
-  // 28-day (4-week) heatmap
   const heatmap28d: HabitHeatmapCell[] = [];
   for (let offset = -27; offset <= 0; offset += 1) {
     const dateKey = shiftDateKey(todayKey, offset);
@@ -361,7 +454,6 @@ export function getHabitStats(
     });
   }
 
-  // Best single day & best weekday
   let bestDayDateKey: string | null = null;
   let bestDayMinutes = 0;
   const weekdayTotals = [0, 0, 0, 0, 0, 0, 0];

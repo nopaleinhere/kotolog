@@ -1648,7 +1648,9 @@ text {
 .ModalHeader__titleWrap {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
 }
 
 .ModalCloseBtn {
@@ -1656,6 +1658,7 @@ text {
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
   padding: 6px 12px;
+  flex-shrink: 0;
 }
 
 .ModalCloseBtn__text {
@@ -2170,36 +2173,73 @@ text {
   width: 100%;
   height: 100%;
   z-index: 100;
-  background-color: #0b0f17;
+  background-color: #070d19;
+  background-image: linear-gradient(155deg, #070d19 0%, #0f213d 50%, #091220 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   padding: 32px;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .AppShell--midnight .SplashScreen {
-  background-color: #050811;
+  background-color: #030712;
+  background-image: linear-gradient(155deg, #02050d 0%, #0a162c 52%, #030712 100%);
 }
 
 .AppShell--light .SplashScreen {
-  background-color: #f1f5f9;
+  background-color: #e0f2fe;
+  background-image: linear-gradient(155deg, #f8fafc 0%, #e0f2fe 50%, #ede9fe 100%);
 }
 
-.AppShell--light .SplashLogoRing {
-  background-color: #ffffff;
+.SplashOrb {
+  position: absolute;
+  border-radius: 999px;
+}
+
+.SplashOrb--1 {
+  top: -80px;
+  left: -70px;
+  width: 260px;
+  height: 260px;
+  background-color: rgba(56, 189, 248, 0.14);
+}
+
+.SplashOrb--2 {
+  bottom: -90px;
+  right: -70px;
+  width: 280px;
+  height: 280px;
+  background-color: rgba(129, 140, 248, 0.14);
+}
+
+.AppShell--light .SplashOrb--1 {
+  background-color: rgba(2, 132, 199, 0.14);
+}
+
+.AppShell--light .SplashOrb--2 {
+  background-color: rgba(99, 102, 241, 0.13);
+}
+
+.SplashCenter {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 @keyframes splashLogoIn {
   from {
     opacity: 0;
-    transform: scale(0.88);
+    transform: translateY(10px) scale(0.86);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0px) scale(1);
   }
 }
 
@@ -2227,15 +2267,39 @@ text {
   animation: splashExit 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-.SplashLogoRing {
-  width: 96px;
-  height: 96px;
-  border-radius: 999px;
-  border: 3px solid #38bdf8;
+.SplashLogoHalo {
+  width: 118px;
+  height: 118px;
+  border-radius: 34px;
+  background-color: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  animation: splashLogoIn 0.44s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
+}
+
+.AppShell--light .SplashLogoHalo {
+  background-color: rgba(2, 132, 199, 0.14);
+  border-color: rgba(2, 132, 199, 0.32);
+}
+
+.SplashLogoBox {
+  width: 94px;
+  height: 94px;
+  border-radius: 25px;
+  border: 2px solid #38bdf8;
   overflow: hidden;
-  background-color: #131a26;
-  margin-bottom: 6px;
-  animation: splashLogoIn 0.42s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
+  background-color: #0b111e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--light .SplashLogoBox {
+  background-color: #0b111e;
+  border-color: #0284c7;
 }
 
 .SplashLogo {
@@ -2244,24 +2308,29 @@ text {
 }
 
 .SplashTitle {
-  font-size: 28px;
-  font-weight: 700;
+  font-size: 30px;
+  font-weight: 800;
   color: var(--text-primary);
-  letter-spacing: 0.6px;
+  letter-spacing: 0.8px;
 }
 
 .SplashSubtitle {
   font-size: 13px;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
 .SplashBar {
-  width: 120px;
+  width: 136px;
   height: 4px;
   border-radius: 999px;
-  background-color: rgba(148, 163, 184, 0.2);
+  background-color: rgba(148, 163, 184, 0.24);
   overflow: hidden;
   margin-top: 14px;
+}
+
+.AppShell--light .SplashBar {
+  background-color: rgba(15, 23, 42, 0.12);
 }
 
 .SplashBar__fill {
@@ -2270,6 +2339,24 @@ text {
   border-radius: 999px;
   background-color: #38bdf8;
   animation: splashBarFill 0.9s ease-out forwards;
+}
+
+.AppShell--light .SplashBar__fill {
+  background-color: #0284c7;
+}
+
+.SplashFooterVersion {
+  position: absolute;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  opacity: 0.72;
+  letter-spacing: 0.4px;
+}
+
+.AppShell--light .SplashFooterVersion {
+  color: #475569;
 }
 
 .ModalBackdrop--center {
@@ -3553,4 +3640,1132 @@ text {
 
 .SubFooter__btn {
   height: 44px;
+}
+
+/* ===== v1.1.0: Flag Language Selector, Inline Editable Text, Multi-Filter History & Stats ===== */
+
+.LanguagePill {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 5px 11px 5px 6px;
+}
+
+.AppShell--midnight .LanguagePill {
+  background-color: #0c1222;
+}
+
+.AppShell--light .LanguagePill {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.LanguagePill__flag {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.LanguagePill__label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .LanguagePill__label {
+  color: #0f172a;
+}
+
+.LanguagePill__chevron {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.LanguageDialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 360px;
+  background-color: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 20px;
+  padding: 18px;
+  box-sizing: border-box;
+  gap: 14px;
+}
+
+.AppShell--midnight .LanguageDialog {
+  background-color: #0c1222;
+}
+
+.AppShell--light .LanguageDialog {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.LanguageDialog__header {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+.LanguageList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 7px;
+}
+
+.LanguageOption {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--bg-elevated);
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.AppShell--midnight .LanguageOption {
+  background-color: #141e33;
+}
+
+.AppShell--light .LanguageOption {
+  background-color: #f1f5f9;
+}
+
+.LanguageOption--active {
+  border-width: 1.5px;
+}
+
+.LanguageOption__left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+}
+
+.LanguageOption__flag {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.LanguageOption__names {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.LanguageOption__label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .LanguageOption__label {
+  color: #0f172a;
+}
+
+.LanguageOption__check {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.TimerCard__status {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.TimerModeSegment {
+  margin-top: 12px;
+}
+
+.InlineTitleInput {
+  width: 100%;
+  height: 48px;
+  box-sizing: border-box;
+  margin-top: 12px;
+  padding: 0 6px;
+  background-color: transparent;
+  border-width: 0;
+  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.AppShell--light .InlineTitleInput {
+  color: #0f172a;
+}
+
+.InlineNoteArea {
+  width: 100%;
+  height: 92px;
+  box-sizing: border-box;
+  margin: 4px 0 14px 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.AppShell--midnight .InlineNoteArea {
+  background-color: #141e33;
+}
+
+.AppShell--light .InlineNoteArea {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+
+.InlineDropdownRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .InlineDropdownRow {
+  background-color: #141e33;
+}
+
+.AppShell--light .InlineDropdownRow {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.InlineDropdownRow__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.AppShell--light .InlineDropdownRow__label {
+  color: #475569;
+}
+
+.InlineDropdownRow__right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.InlineDropdownRow__value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.InlineDropdownRow__value--selected {
+  color: var(--accent-primary);
+}
+
+.AppShell--light .InlineDropdownRow__value {
+  color: #64748b;
+}
+
+.AppShell--light .InlineDropdownRow__value--selected {
+  color: #0284c7;
+}
+
+.InlineDropdownRow__chevron {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.AppShell--light .InlineDropdownRow__chevron {
+  color: #0284c7;
+}
+
+.FocusInlineTitleInput {
+  width: 310px;
+  height: 50px;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 0 8px;
+  background-color: transparent;
+  border-width: 0;
+  color: var(--text-primary);
+  font-size: 24px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.AppShell--light .FocusInlineTitleInput {
+  color: #0f172a;
+}
+
+.FocusInlineNoteArea {
+  width: 100%;
+  height: 92px;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.AppShell--midnight .FocusInlineNoteArea {
+  background-color: #0e1627;
+}
+
+.AppShell--light .FocusInlineNoteArea {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+.FocusDropdownSheet__scroll {
+  width: 100%;
+  max-height: 280px;
+}
+
+.PickerDialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 350px;
+  background-color: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 20px;
+  padding: 16px;
+  box-sizing: border-box;
+  gap: 12px;
+}
+
+.AppShell--midnight .PickerDialog {
+  background-color: #0c1222;
+}
+
+.AppShell--light .PickerDialog {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.PickerDialog__scroll {
+  width: 100%;
+  max-height: 320px;
+}
+
+.PickerDialog__list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 6px;
+}
+
+.PickerOption {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--bg-elevated);
+  border: 1px solid transparent;
+  border-radius: 11px;
+  padding: 10px 13px;
+  gap: 10px;
+}
+
+.AppShell--midnight .PickerOption {
+  background-color: #141e33;
+}
+
+.AppShell--light .PickerOption {
+  background-color: #f1f5f9;
+}
+
+.PickerOption--active {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.AppShell--light .PickerOption--active {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.4);
+}
+
+.PickerOption__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.PickerOption__text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.PickerOption__text--active {
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.AppShell--light .PickerOption__text {
+  color: #0f172a;
+}
+
+.AppShell--light .PickerOption__text--active {
+  color: #0284c7;
+}
+
+.PickerOption__check {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent-primary);
+}
+
+.AppShell--light .PickerOption__check {
+  color: #0284c7;
+}
+
+.CountdownBlock {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.CountdownSetup {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.CountdownStepperRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+.StepButton--compact {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+}
+
+.CountdownMinutesBadge {
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .CountdownMinutesBadge {
+  color: #0f172a;
+}
+
+.CountdownPresetRow {
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.CountdownIncrementBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.AppShell--light .CountdownIncrementBar {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.CountdownIncrementChips {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.IncrementPill {
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+
+.IncrementPill__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.AppShell--light .IncrementPill {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+.AppShell--light .IncrementPill__text {
+  color: #0284c7;
+}
+
+.HeroCard__label {
+  margin-bottom: 0;
+}
+
+/* ===== History Multi-Filter & Expandable Date/Session Cards ===== */
+
+.HistoryFilterCard {
+  gap: 10px;
+}
+
+.HistorySummaryCard__left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.FilterTriggerButton {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 11px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.AppShell--midnight .FilterTriggerButton {
+  background-color: #141e33;
+}
+
+.AppShell--light .FilterTriggerButton {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.FilterTriggerButton--active {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.AppShell--light .FilterTriggerButton--active {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.45);
+}
+
+.FilterTriggerButton__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.FilterTriggerButton__text--active {
+  color: var(--accent-primary);
+}
+
+.AppShell--light .FilterTriggerButton__text {
+  color: #0f172a;
+}
+
+.AppShell--light .FilterTriggerButton__text--active {
+  color: #0284c7;
+}
+
+.ActiveFilterBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.AppShell--light .ActiveFilterBar {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.ActiveFilterBar__tags {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ActiveFilterTag {
+  background-color: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.ActiveFilterTag__text {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.AppShell--light .ActiveFilterTag {
+  background-color: rgba(2, 132, 199, 0.09);
+  border-color: rgba(2, 132, 199, 0.28);
+}
+
+.AppShell--light .ActiveFilterTag__text {
+  color: #0284c7;
+}
+
+.ModalBackdrop--sheet {
+  padding: 0;
+  justify-content: flex-end;
+}
+
+.BottomSheetDismissArea {
+  flex: 1;
+  width: 100%;
+}
+
+.FilterBottomSheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 78%;
+  background-color: var(--bg-card);
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom)) 18px;
+  box-sizing: border-box;
+  gap: 12px;
+}
+
+.AppShell--midnight .FilterBottomSheet {
+  background-color: #0c1222;
+}
+
+.AppShell--light .FilterBottomSheet {
+  background-color: #ffffff;
+  border-top-color: rgba(15, 23, 42, 0.12);
+}
+
+.BottomSheetHandle {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.35);
+  align-self: center;
+  margin-bottom: 2px;
+}
+
+.FilterBottomSheet__headerRight {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.FilterBottomSheet__scroll {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.FilterBottomSheet__content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 16px;
+  padding-bottom: 8px;
+}
+
+.FilterSection {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.FilterSection__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .FilterSection__title {
+  color: #0f172a;
+}
+
+.HistoryDateCard {
+  gap: 0;
+  padding: 14px 15px;
+}
+
+.HistoryDateCard__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px;
+}
+
+.HistoryDateCard__titleCol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.HistoryDateCard__right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.HistoryDateTotalPill {
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.HistoryDateTotalPill__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.AppShell--light .HistoryDateTotalPill {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.28);
+}
+
+.AppShell--light .HistoryDateTotalPill__text {
+  color: #0284c7;
+}
+
+.HistoryDateCard__chevron {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.HistorySessionList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 12px;
+  gap: 9px;
+}
+
+.HistorySessionItem {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: rgba(148, 163, 184, 0.07);
+  border: 1px solid var(--border-subtle);
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.HistorySessionItem--expanded {
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.AppShell--midnight .HistorySessionItem {
+  background-color: #111a2e;
+}
+
+.AppShell--light .HistorySessionItem {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.AppShell--light .HistorySessionItem--expanded {
+  border-color: rgba(2, 132, 199, 0.35);
+}
+
+.HistorySessionItem__accent {
+  width: 4px;
+  flex-shrink: 0;
+}
+
+.HistorySessionItem__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 11px 12px;
+  gap: 9px;
+  box-sizing: border-box;
+}
+
+.HistorySessionItem__mainRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px;
+}
+
+.HistorySessionItem__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.HistorySessionItem__timeRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.HistorySessionItem__clock {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.AppShell--light .HistorySessionItem__clock {
+  color: #0284c7;
+}
+
+.HistorySessionItem__expandHint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.AppShell--light .HistorySessionItem__expandHint {
+  color: #64748b;
+}
+
+.HistorySessionItem__title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--text-primary);
+}
+
+.AppShell--light .HistorySessionItem__title {
+  color: #0f172a;
+}
+
+.HistorySessionItem__sub {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-secondary);
+}
+
+.AppShell--light .HistorySessionItem__sub {
+  color: #475569;
+}
+
+.HistorySessionItem__actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.HistorySessionItem__duration {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.AppShell--light .HistorySessionItem__duration {
+  color: #0f172a;
+}
+
+.HistorySessionItem__details {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-subtle);
+  gap: 7px;
+}
+
+.AppShell--light .HistorySessionItem__details {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.HistoryDetailRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+
+.HistoryDetailRow__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.AppShell--light .HistoryDetailRow__label {
+  color: #64748b;
+}
+
+.HistoryDetailRow__value {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .HistoryDetailRow__value {
+  color: #0f172a;
+}
+
+.HistoryDetailNotes {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background-color: rgba(15, 23, 42, 0.32);
+  box-sizing: border-box;
+}
+
+.AppShell--light .HistoryDetailNotes {
+  background-color: #eef2f6;
+}
+
+.HistoryDetailNotes__text {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-primary);
+}
+
+.AppShell--light .HistoryDetailNotes__text {
+  color: #1e293b;
+}
+
+/* ===== Statistik Streak Hero & Flag Breakdown ===== */
+
+.StatsStreakHero {
+  gap: 14px;
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
+.StatsStreakHero--lit {
+  background-color: #1b1710;
+  background-image: linear-gradient(145deg, #1f1a12 0%, #131a26 100%);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.AppShell--midnight .StatsStreakHero--lit {
+  background-color: #16120c;
+  background-image: linear-gradient(145deg, #1a140c 0%, #0c1222 100%);
+}
+
+.AppShell--light .StatsStreakHero--lit {
+  background-color: #fffbeb;
+  background-image: linear-gradient(145deg, #ffffff 0%, #fef3c7 100%);
+  border-color: rgba(217, 119, 6, 0.3);
+}
+
+.StatsStreakHero__top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px;
+}
+
+.StatsStreakHero__left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.StatsStreakHero__flameBox {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.StatsStreakHero__flameBox--lit {
+  background-color: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.42);
+}
+
+.AppShell--light .StatsStreakHero__flameBox--lit {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+.StatsStreakHero__main {
+  display: flex;
+  flex-direction: column;
+}
+
+.StatsStreakHero__main .CardLabel {
+  margin-bottom: 2px;
+}
+
+.StatsStreakHero__value {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.AppShell--light .StatsStreakHero__value {
+  color: #0f172a;
+}
+
+.StatsStreakStatus {
+  background-color: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+
+.StatsStreakStatus--done {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+.StatsStreakStatus__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.StatsStreakStatus__text--done {
+  color: #34d399;
+}
+
+.AppShell--light .StatsStreakStatus--done {
+  background-color: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.32);
+}
+
+.AppShell--light .StatsStreakStatus__text--done {
+  color: #059669;
+}
+
+.StatsStreakHero__pills {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 8px;
+}
+
+.StatsMiniStat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background-color: rgba(15, 23, 42, 0.36);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 11px;
+  padding: 8px 10px;
+}
+
+.AppShell--light .StatsMiniStat {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.StatsMiniStat__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.AppShell--light .StatsMiniStat__label {
+  color: #64748b;
+}
+
+.StatsMiniStat__value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .StatsMiniStat__value {
+  color: #0f172a;
+}
+
+.StatsEmptyNote {
+  margin-top: 8px;
+  line-height: 18px;
+}
+
+.LangBreakdownLeft {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+}
+
+.LangBreakdownFlag {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  flex-shrink: 0;
 }

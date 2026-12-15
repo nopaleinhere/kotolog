@@ -23,3 +23,10 @@ android/local.properties
 android/app/src/main/assets/main.lynx.bundle
 android/kotolog-release.jks
 android/keystore.properties
+
+# Firebase secrets (per environment: dev, prod)
+**/google-services.json
+.env.development
+.env.production
+.env.local
+.env.*.local

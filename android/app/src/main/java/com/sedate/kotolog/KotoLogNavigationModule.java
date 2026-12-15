@@ -15,7 +15,14 @@ public class KotoLogNavigationModule extends LynxModule {
         void onSystemBarsChanged(String statusBarColor, String navigationBarColor, boolean isLight);
         void onRequestNotificationPermission();
         void onRequestOverlayPermission();
-        void onTimerNotificationChanged(boolean active, boolean running, int elapsedSeconds, String label);
+        void onRequestBatteryOptimizationExemption();
+        void onTimerNotificationChanged(
+            boolean active,
+            boolean running,
+            int elapsedSeconds,
+            String label,
+            String metaJson
+        );
     }
 
     private static volatile WeakReference<Listener> listenerRef = new WeakReference<>(null);
@@ -85,10 +92,30 @@ public class KotoLogNavigationModule extends LynxModule {
     }
 
     @LynxMethod
-    public void updateTimerNotification(boolean active, boolean running, int elapsedSeconds, String label) {
+    public void requestBatteryOptimizationExemption() {
         Listener listener = listenerRef.get();
         if (listener != null) {
-            listener.onTimerNotificationChanged(active, running, elapsedSeconds, label);
+            listener.onRequestBatteryOptimizationExemption();
+        }
+    }
+
+    @LynxMethod
+    public void updateTimerNotification(
+        boolean active,
+        boolean running,
+        int elapsedSeconds,
+        String label,
+        String metaJson
+    ) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onTimerNotificationChanged(
+                active,
+                running,
+                elapsedSeconds,
+                label,
+                metaJson != null ? metaJson : ""
+            );
         }
     }
 }

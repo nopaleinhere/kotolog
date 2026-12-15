@@ -10,7 +10,9 @@ import { OnboardingDialogs } from './components/OnboardingDialogs';
 import { PageTransitionLayer } from './components/PageTransitionLayer';
 import { SplashScreen } from './components/SplashScreen';
 import { TitleUnlockCelebration } from './components/TitleUnlockCelebration';
+import { CATEGORY_MAP, LANGUAGE_MAP, LANGUAGES, MEDIA_MAP } from './constants/immersion';
 import {
+  getInitialActiveLiveTimer,
   getInitialShortcutAction,
   type ProfileView,
   resolveBackStep,
@@ -26,9 +28,8 @@ import { HistoryScreen } from './screens/HistoryScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { StatsScreen } from './screens/StatsScreen';
 import { TrackScreen } from './screens/TrackScreen';
-import { CATEGORY_MAP, MEDIA_MAP } from './constants/immersion';
 import { evaluateAchievements, getActiveTitle, RARITY_META } from './services/achievements';
-import { getCurrentStreak, getLocalDateKey } from './services/analytics';
+import { getLocalDateKey } from './services/analytics';
 import { useKotoLogStore } from './state/useKotoLogStore';
 import type { AchievementProgress, TabId } from './types/immersion';
 
@@ -46,14 +47,18 @@ interface AppProps {
 export function App({ skipSplash = false }: AppProps) {
   const store = useKotoLogStore();
   const initialShortcutRef = useRef<string | null>(getInitialShortcutAction());
+  const [resumedLiveTimer] = useState(() => getInitialActiveLiveTimer() !== null);
   const handledColdShortcutRef = useRef(false);
   const startFromShortcut = initialShortcutRef.current === 'start_timer';
+  const jumpDirectlyToTimer = startFromShortcut || resumedLiveTimer;
 
-  const [activeTab, setActiveTab] = useState<TabId>(startFromShortcut ? 'track' : 'dashboard');
+  const [activeTab, setActiveTab] = useState<TabId>(jumpDirectlyToTimer ? 'track' : 'dashboard');
+  const [requestedTrackMode, setRequestedTrackMode] = useState<'timer' | 'quick'>('timer');
   const [tabDirection, setTabDirection] = useState<'none' | 'forward' | 'backward'>('none');
   const [profileView, setProfileView] = useState<ProfileView>('none');
+  const [languageModalOpen, setLanguageModalOpen] = useState(false);
   const [splashPhase, setSplashPhase] = useState<'visible' | 'exiting' | 'done'>(
-    skipSplash || startFromShortcut ? 'done' : 'visible',
+    skipSplash || jumpDirectlyToTimer ? 'done' : 'visible',
   );
   const [onboardingStep, setOnboardingStep] = useState<'welcome' | 'goal' | 'done'>(() =>
     store.onboardingCompleted ? 'done' : 'welcome',
@@ -61,14 +66,17 @@ export function App({ skipSplash = false }: AppProps) {
   const [unlockQueue, setUnlockQueue] = useState<AchievementProgress[]>([]);
   const [focusMode, setFocusMode] = useState(false);
 
-  const handleSelectTab = (nextTab: TabId) => {
+  const handleSelectTab = (nextTab: TabId, trackMode?: 'timer' | 'quick') => {
+    if (trackMode) {
+      setRequestedTrackMode(trackMode);
+    }
     if (nextTab === activeTab) return;
     setTabDirection(TAB_ORDER[nextTab] > TAB_ORDER[activeTab] ? 'forward' : 'backward');
     setActiveTab(nextTab);
   };
 
   useEffect(() => {
-    if (skipSplash || startFromShortcut) return;
+    if (skipSplash || jumpDirectlyToTimer) return;
     const exitTimer = setTimeout(() => {
       setSplashPhase('exiting');
     }, 950);
@@ -79,23 +87,50 @@ export function App({ skipSplash = false }: AppProps) {
       clearTimeout(exitTimer);
       clearTimeout(doneTimer);
     };
-  }, [skipSplash]);
+  }, [skipSplash, jumpDirectlyToTimer]);
 
   const canGoBack =
-    profileView !== 'none' || activeTab !== 'dashboard' || unlockQueue.length > 0 || focusMode;
+    profileView !== 'none' ||
+    activeTab !== 'dashboard' ||
+    unlockQueue.length > 0 ||
+    focusMode ||
+    languageModalOpen;
 
   useSystemBars(store.settings.theme);
 
+  const activeLanguage = LANGUAGE_MAP[store.selectedLanguage];
   const hasTimerElapsed = store.timerSeconds > 0;
+
   useEffect(() => {
     const active = store.isTimerRunning || hasTimerElapsed;
-    const label = `${CATEGORY_MAP[store.selectedCategory].label} • ${MEDIA_MAP[store.selectedMedia].label}`;
-    syncTimerNotification(active, store.isTimerRunning, store.timerSeconds, label);
+    const titlePart = store.sessionTitle.trim();
+    const label = titlePart
+      ? `${titlePart} • ${MEDIA_MAP[store.selectedMedia].label}`
+      : `${CATEGORY_MAP[store.selectedCategory].label} • ${MEDIA_MAP[store.selectedMedia].label}`;
+    const metaJson = active
+      ? JSON.stringify({
+          language: store.selectedLanguage,
+          category: store.selectedCategory,
+          media: store.selectedMedia,
+          title: titlePart,
+          activity: store.sessionActivity.trim(),
+          notes: store.sessionNotes.trim(),
+          timerMode: store.timerMode,
+          countdownTargetSeconds: store.countdownTargetSeconds,
+        })
+      : '';
+    syncTimerNotification(active, store.isTimerRunning, store.timerSeconds, label, metaJson);
   }, [
     store.isTimerRunning,
     hasTimerElapsed,
+    store.selectedLanguage,
     store.selectedCategory,
     store.selectedMedia,
+    store.sessionTitle,
+    store.sessionActivity,
+    store.sessionNotes,
+    store.timerMode,
+    store.countdownTargetSeconds,
     store.settings.notificationPermission,
   ]);
 
@@ -112,7 +147,11 @@ export function App({ skipSplash = false }: AppProps) {
   useEffect(() => {
     if (handledColdShortcutRef.current) return;
     handledColdShortcutRef.current = true;
-    if (initialShortcutRef.current === 'start_timer' && store.onboardingCompleted && !store.isTimerRunning) {
+    if (
+      initialShortcutRef.current === 'start_timer' &&
+      store.onboardingCompleted &&
+      !store.isTimerRunning
+    ) {
       store.toggleTimer();
     }
   }, [store]);
@@ -121,6 +160,8 @@ export function App({ skipSplash = false }: AppProps) {
     if (action !== 'start_timer') return;
     setSplashPhase('done');
     setProfileView('none');
+    setLanguageModalOpen(false);
+    setRequestedTrackMode('timer');
     setActiveTab('track');
     if (onboardingStep === 'done' && !store.isTimerRunning) {
       store.toggleTimer();
@@ -133,6 +174,10 @@ export function App({ skipSplash = false }: AppProps) {
     }
     if (unlockQueue.length > 0) {
       setUnlockQueue((q) => q.slice(1));
+      return true;
+    }
+    if (languageModalOpen) {
+      setLanguageModalOpen(false);
       return true;
     }
     if (focusMode) {
@@ -149,25 +194,6 @@ export function App({ skipSplash = false }: AppProps) {
   });
 
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
-  const streak = getCurrentStreak(store.logs, todayKey);
-  const prevStreakRef = useRef<number>(streak);
-  const [streakBurstKey, setStreakBurstKey] = useState(0);
-  const [isStreakIgniting, setIsStreakIgniting] = useState(false);
-
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    if (streak > prevStreakRef.current) {
-      setStreakBurstKey((k) => k + 1);
-      setIsStreakIgniting(true);
-      timer = setTimeout(() => {
-        setIsStreakIgniting(false);
-      }, 1050);
-    }
-    prevStreakRef.current = streak;
-    return () => {
-      if (timer !== null) clearTimeout(timer);
-    };
-  }, [streak]);
   const achievements = evaluateAchievements(store.logs, todayKey, store.dailyGoalMinutes);
   const prevUnlockedIdsRef = useRef<Set<string>>(
     new Set(achievements.filter((a) => a.unlocked).map((a) => a.id)),
@@ -194,7 +220,7 @@ export function App({ skipSplash = false }: AppProps) {
   const appContentClass =
     splashPhase === 'visible'
       ? 'AppContent AppContent--hidden'
-      : !skipSplash
+      : !skipSplash && !jumpDirectlyToTimer
         ? 'AppContent AppContent--reveal'
         : 'AppContent';
 
@@ -236,56 +262,15 @@ export function App({ skipSplash = false }: AppProps) {
               </text>
             </view>
           </view>
+
           <view
-            className={
-              isStreakIgniting
-                ? 'StreakPill StreakPill--lit StreakPill--ignite'
-                : streak > 0
-                  ? 'StreakPill StreakPill--lit'
-                  : 'StreakPill'
-            }
+            data-testid="header-language-btn"
+            className="LanguagePill"
+            bindtap={() => setLanguageModalOpen(true)}
           >
-            <view className="StreakFlameWrap">
-              {streak > 0 && (
-                <view
-                  className={
-                    isStreakIgniting ? 'StreakFlameGlow StreakFlameGlow--ignite' : 'StreakFlameGlow'
-                  }
-                />
-              )}
-              <view
-                key={`flame-${streakBurstKey}`}
-                className={
-                  isStreakIgniting
-                    ? 'StreakFlameIcon StreakFlameIcon--ignite'
-                    : streak > 0
-                      ? 'StreakFlameIcon StreakFlameIcon--lit'
-                      : 'StreakFlameIcon StreakFlameIcon--idle'
-                }
-              >
-                <Icon name="flame" size={14} color={streak > 0 ? '#fbbf24' : '#94a3b8'} />
-              </view>
-              {isStreakIgniting && (
-                <view key={`sparks-${streakBurstKey}`} className="StreakSparks">
-                  <view className="StreakSpark StreakSpark--1" />
-                  <view className="StreakSpark StreakSpark--2" />
-                  <view className="StreakSpark StreakSpark--3" />
-                </view>
-              )}
-            </view>
-            <text
-              key={`streak-txt-${streakBurstKey}`}
-              className={
-                isStreakIgniting ? 'StreakPill__text StreakPill__text--ignite' : 'StreakPill__text'
-              }
-            >
-              {`${streak} hari`}
-            </text>
-            {isStreakIgniting && (
-              <text key={`plus-${streakBurstKey}`} className="StreakPlusOne">
-                +1
-              </text>
-            )}
+            <image src={activeLanguage.flag} mode="aspectFit" className="LanguagePill__flag" />
+            <text className="LanguagePill__label">{activeLanguage.label}</text>
+            <text className="LanguagePill__chevron">▾</text>
           </view>
         </view>
 
@@ -298,7 +283,11 @@ export function App({ skipSplash = false }: AppProps) {
               <DashboardScreen store={store} onNavigate={handleSelectTab} />
             )}
             {activeTab === 'track' && (
-              <TrackScreen store={store} onEnterFocusMode={() => setFocusMode(true)} />
+              <TrackScreen
+                store={store}
+                initialMode={requestedTrackMode}
+                onEnterFocusMode={() => setFocusMode(true)}
+              />
             )}
             {activeTab === 'history' && (
               <HistoryScreen store={store} onNavigate={handleSelectTab} />
@@ -314,6 +303,71 @@ export function App({ skipSplash = false }: AppProps) {
           theme={store.settings.theme}
         />
       </view>
+
+      {languageModalOpen && (
+        <view
+          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
+          bindtap={() => setLanguageModalOpen(false)}
+        >
+          <view className="LanguageDialog ConfirmDialog--enter" catchtap={() => {}}>
+            <view className="LanguageDialog__header">
+              <view className="ModalHeader__titleWrap">
+                <text className="SectionTitle">Pilih Bahasa</text>
+                <text className="MutedText">
+                  Beranda, Catat, dan Riwayat mengikuti bahasa ini
+                </text>
+              </view>
+              <view className="ModalCloseBtn" bindtap={() => setLanguageModalOpen(false)}>
+                <text className="ModalCloseBtn__text">Tutup</text>
+              </view>
+            </view>
+
+            <view className="LanguageList">
+              {LANGUAGES.map((lang) => {
+                const selected = store.selectedLanguage === lang.id;
+                return (
+                  <view
+                    key={lang.id}
+                    data-testid={`lang-option-${lang.id}`}
+                    className={
+                      selected
+                        ? 'LanguageOption LanguageOption--active'
+                        : 'LanguageOption'
+                    }
+                    style={
+                      selected
+                        ? { borderColor: lang.color, backgroundColor: lang.softBg }
+                        : undefined
+                    }
+                    bindtap={() => {
+                      store.setSelectedLanguage(lang.id);
+                      setLanguageModalOpen(false);
+                    }}
+                  >
+                    <view className="LanguageOption__left">
+                      <image src={lang.flag} mode="aspectFit" className="LanguageOption__flag" />
+                      <view className="LanguageOption__names">
+                        <text
+                          className="LanguageOption__label"
+                          style={selected ? { color: isLight ? '#0f172a' : lang.color } : undefined}
+                        >
+                          {lang.label}
+                        </text>
+                        <text className="MutedText">{lang.nativeLabel}</text>
+                      </view>
+                    </view>
+                    {selected && (
+                      <text className="LanguageOption__check" style={{ color: lang.color }}>
+                        ✓
+                      </text>
+                    )}
+                  </view>
+                );
+              })}
+            </view>
+          </view>
+        </view>
+      )}
 
       <PageTransitionLayer visible={profileView !== 'none'} zIndex={20}>
         <ProfileScreen

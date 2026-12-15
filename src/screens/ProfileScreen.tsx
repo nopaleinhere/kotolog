@@ -3,10 +3,14 @@ import { useState } from '@lynx-js/react';
 import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
 import { DAILY_GOAL_OPTIONS } from '../constants/immersion';
+import { getAppEnvironment } from '../config/firebase';
 import {
+  getInitialBatteryOptimizationIgnored,
   getInitialOverlayPermission,
+  requestSystemBatteryOptimizationExemption,
   requestSystemNotificationPermission,
   requestSystemOverlayPermission,
+  useBatteryOptimizationListener,
   useNotificationPermissionListener,
   useOverlayPermissionListener,
 } from '../hooks/useAndroidBackHandler';
@@ -53,6 +57,11 @@ export function ProfileScreen({
   const [permissionNotice, setPermissionNotice] = useState<string | null>(null);
   const [overlayGranted, setOverlayGranted] = useState<boolean>(() => getInitialOverlayPermission());
   const [overlayNotice, setOverlayNotice] = useState<string | null>(null);
+  const [batteryExempt, setBatteryExempt] = useState<boolean>(() =>
+    getInitialBatteryOptimizationIgnored(),
+  );
+  const [batteryNotice, setBatteryNotice] = useState<string | null>(null);
+  const appEnv = getAppEnvironment();
 
   const rarityMeta = RARITY_META[activeTitle.rarity];
   const { settings, updateSettings } = store;
@@ -89,6 +98,15 @@ export function ProfileScreen({
     setOverlayNotice(granted ? null : 'Izin tampil di atas aplikasi lain belum diaktifkan.');
   });
 
+  useBatteryOptimizationListener((granted) => {
+    setBatteryExempt(granted);
+    setBatteryNotice(
+      granted
+        ? null
+        : 'Aktifkan izin latar belakang di pengaturan sistem agar notifikasi timer tidak terhenti.',
+    );
+  });
+
   const handleOverlaySwitchTap = () => {
     if (!overlayGranted) {
       if (requestSystemOverlayPermission()) {
@@ -98,6 +116,18 @@ export function ProfileScreen({
       }
     } else {
       setOverlayNotice('Izin aktif. Matikan melalui Pengaturan "Tampilkan di atas aplikasi lain".');
+    }
+  };
+
+  const handleBatterySwitchTap = () => {
+    if (!batteryExempt) {
+      if (requestSystemBatteryOptimizationExemption()) {
+        setBatteryNotice(null);
+      } else {
+        setBatteryNotice('Pengaturan izin latar belakang hanya tersedia di aplikasi Android.');
+      }
+    } else {
+      setBatteryNotice('Izin aktif. Ubah melalui Pengaturan Baterai / Aplikasi di perangkat.');
     }
   };
 
@@ -316,6 +346,31 @@ export function ProfileScreen({
               {overlayNotice && <text className="PermissionNotice">{overlayNotice}</text>}
             </view>
 
+            {/* Izin Latar Belakang / Bebas Pembatasan Baterai */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">Jalankan di Latar Belakang</text>
+                  <text className="MutedText">
+                    {batteryExempt
+                      ? 'Aktif • Notifikasi timer tetap berjalan meski ditutup dari Recent Apps'
+                      : 'Bebaskan pembatasan baterai agar timer tetap hidup saat ditutup dari Recent Apps'}
+                  </text>
+                </view>
+                <view
+                  data-testid="battery-exemption-switch"
+                  className={
+                    batteryExempt ? 'SwitchTrack SwitchTrack--on SwitchTrack--locked' : 'SwitchTrack'
+                  }
+                  bindtap={handleBatterySwitchTap}
+                >
+                  <view className={batteryExempt ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
+                </view>
+              </view>
+
+              {batteryNotice && <text className="PermissionNotice">{batteryNotice}</text>}
+            </view>
+
             {/* Tema */}
             <view className="SettingBlock">
               <view className="SettingBlock__info">
@@ -384,7 +439,9 @@ export function ProfileScreen({
           <view className="ProfileFooter">
             <text className="ProfileFooter__brand">KotoLog</text>
             <text className="ProfileFooter__tagline">Language Immersion Tracker</text>
-            <text className="ProfileFooter__version">Versi 1.0.0</text>
+            <text className="ProfileFooter__version">
+              {appEnv === 'production' ? 'Versi 1.5.0' : `Versi 1.5.0 (${appEnv.toUpperCase()})`}
+            </text>
           </view>
         </view>
       </scroll-view>

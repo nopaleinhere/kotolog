@@ -1,9 +1,10 @@
-import { CategoryBadge } from '../components/CategoryBadge';
 import { ProgressBar } from '../components/ProgressBar';
-import { MEDIA_MAP } from '../constants/immersion';
+import { CATEGORY_MAP, MEDIA_MAP } from '../constants/immersion';
 import {
+  filterLogsByLanguage,
   formatDuration,
-  getCurrentStreak,
+  formatLogClockTime,
+  formatReadableDate,
   getLocalDateKey,
   getNextMilestone,
   getTodayMinutes,
@@ -14,93 +15,146 @@ import type { TabId } from '../types/immersion';
 
 interface DashboardScreenProps {
   store: KotoLogStore;
-  onNavigate: (tab: TabId) => void;
+  onNavigate: (tab: TabId, trackMode?: 'timer' | 'quick') => void;
 }
 
 export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
+  const langLogs = filterLogsByLanguage(store.logs, store.selectedLanguage);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
-  const todayMinutes = getTodayMinutes(store.logs, todayKey);
-  const totalMinutes = getTotalMinutes(store.logs);
-  const streak = getCurrentStreak(store.logs, todayKey);
+  const todayMinutes = getTodayMinutes(langLogs, todayKey);
+  const totalMinutes = getTotalMinutes(langLogs);
   const milestone = getNextMilestone(totalMinutes);
   const dailyPercent = Math.min(100, Math.round((todayMinutes / store.dailyGoalMinutes) * 100));
-  const recentLogs = store.logs.slice(0, 3);
+  const remainingMinutes = Math.max(0, store.dailyGoalMinutes - todayMinutes);
+  const recentLogs = langLogs.slice(0, 4);
+  const hasActiveTimer = store.isTimerRunning || store.timerSeconds > 0;
 
   return (
     <scroll-view scroll-orientation="vertical" className="ScreenScroll">
       <view className="ScreenContent">
         <view className="Card HeroCard">
           <view className="RowBetween">
-            <text className="CardLabel">Imersi Hari Ini</text>
+            <text className="CardLabel HeroCard__label">Progres Imersi Hari Ini</text>
             <text className="AccentText">{`${dailyPercent}%`}</text>
           </view>
+
           <text className="HeroValue">{formatDuration(todayMinutes)}</text>
-          <text className="MutedText">
-            {`Target harian: ${formatDuration(store.dailyGoalMinutes)}`}
-          </text>
+
+          <view className="RowBetween">
+            <text className="MutedText">
+              {`Target harian: ${formatDuration(store.dailyGoalMinutes)}`}
+            </text>
+            <text className="MutedText">
+              {remainingMinutes === 0
+                ? 'Target tercapai!'
+                : `Sisa ${formatDuration(remainingMinutes)}`}
+            </text>
+          </view>
+
           <view className="SpacerSm" />
           <ProgressBar
             percentage={dailyPercent}
             color={dailyPercent >= 100 ? '#34D399' : '#38BDF8'}
           />
           <view className="SpacerMd" />
-          <view className="PrimaryButton" bindtap={() => onNavigate('track')}>
-            <text className="PrimaryButton__text">
-              {store.isTimerRunning ? 'Lanjutkan Timer Aktif' : '+ Mulai Sesi Imersi'}
-            </text>
-          </view>
+
+          {hasActiveTimer ? (
+            <view className="PrimaryButton" bindtap={() => onNavigate('track', 'timer')}>
+              <text className="PrimaryButton__text">
+                {store.isTimerRunning ? 'Lanjutkan Timer Aktif' : 'Lanjutkan Sesi Dijeda'}
+              </text>
+            </view>
+          ) : (
+            <view className="ButtonRow">
+              <view
+                className="PrimaryButton ButtonFlex"
+                bindtap={() => onNavigate('track', 'timer')}
+              >
+                <text className="PrimaryButton__text">+ Mulai Timer</text>
+              </view>
+              <view
+                className="SecondaryButton"
+                bindtap={() => onNavigate('track', 'quick')}
+              >
+                <text className="SecondaryButton__text">Catat Cepat</text>
+              </view>
+            </view>
+          )}
         </view>
 
         <view className="MetricGrid">
           <view className="Card MetricCard">
-            <text className="CardLabel">Streak</text>
-            <text className="MetricValue">{`${streak} hari`}</text>
-            <text className="MutedText">Konsistensi harian</text>
+            <text className="CardLabel">Total Waktu Imersi</text>
+            <text className="MetricValue">{formatDuration(totalMinutes)}</text>
+            <text className="MutedText">{`${langLogs.length} sesi selesai`}</text>
           </view>
           <view className="Card MetricCard">
-            <text className="CardLabel">Total Kumulatif</text>
-            <text className="MetricValue">{formatDuration(totalMinutes)}</text>
-            <text className="MutedText">{`${store.logs.length} sesi tercatat`}</text>
+            <text className="CardLabel">Tahap Refold</text>
+            <text className="MetricValue">{`${milestone.currentHours} / ${milestone.next.hours}j`}</text>
+            <text className="MutedText">{milestone.next.stage}</text>
           </view>
-        </view>
-
-        <view className="Card">
-          <view className="RowBetween">
-            <text className="CardLabel">{`Milestone Berikutnya (${milestone.next.stage})`}</text>
-            <text className="AccentText">{`${milestone.currentHours} / ${milestone.next.hours} jam`}</text>
-          </view>
-          <text className="SectionTitle">{milestone.next.title}</text>
-          <view className="SpacerSm" />
-          <ProgressBar percentage={milestone.percentage} color="#818CF8" />
         </view>
 
         <view className="Card">
           <view className="RowBetween">
             <text className="SectionTitle">Sesi Terbaru</text>
-            {store.logs.length > 0 && (
+            {langLogs.length > 0 && (
               <view bindtap={() => onNavigate('history')}>
                 <text className="LinkText">Lihat Semua</text>
               </view>
             )}
           </view>
+
           {recentLogs.length === 0 ? (
             <view className="EmptyState EmptyState--card">
               <text className="EmptyTitle">Belum ada sesi imersi</text>
               <text className="EmptyState__desc">
-                Catat sesi pertama lewat Live Timer atau Quick Log untuk mulai membangun streak.
+                Mulai sesi pertamamu lewat tombol Mulai Timer atau Catat Cepat di atas.
               </text>
             </view>
           ) : (
-            <view className="LogList">
-              {recentLogs.map((log) => (
-                <view key={log.id} className="LogRow">
-                  <view className="LogRow__left">
-                    <CategoryBadge category={log.category} compact />
-                    <text className="LogRow__media">{MEDIA_MAP[log.media].label}</text>
+            <view className="HistorySessionList">
+              {recentLogs.map((log) => {
+                const catMeta = CATEGORY_MAP[log.category];
+                const mediaLabel = MEDIA_MAP[log.media]?.label ?? log.media;
+                const hasCustomTitle = Boolean(log.title && log.title.trim().length > 0);
+                const displayTitle = hasCustomTitle
+                  ? (log.title?.trim() ?? mediaLabel)
+                  : `${catMeta.label} — ${mediaLabel}`;
+
+                const metaParts: string[] = [
+                  log.dateKey === todayKey
+                    ? formatLogClockTime(log.createdAt)
+                    : formatReadableDate(log.dateKey, todayKey),
+                ];
+                if (hasCustomTitle) {
+                  metaParts.push(catMeta.shortLabel);
+                  metaParts.push(mediaLabel);
+                }
+                if (log.activity && log.activity.trim().length > 0) {
+                  metaParts.push(log.activity.trim());
+                }
+
+                return (
+                  <view key={log.id} className="HistorySessionItem">
+                    <view
+                      className="HistorySessionItem__accent"
+                      style={{ backgroundColor: catMeta.color }}
+                    />
+                    <view className="HistorySessionItem__body">
+                      <view className="HistorySessionItem__mainRow">
+                        <view className="HistorySessionItem__info">
+                          <text className="HistorySessionItem__title">{displayTitle}</text>
+                          <text className="HistorySessionItem__sub">{metaParts.join(' • ')}</text>
+                        </view>
+                        <text className="HistorySessionItem__duration">
+                          {formatDuration(log.durationMinutes)}
+                        </text>
+                      </view>
+                    </view>
                   </view>
-                  <text className="LogRow__duration">{formatDuration(log.durationMinutes)}</text>
-                </view>
-              ))}
+                );
+              })}
             </view>
           )}
         </view>

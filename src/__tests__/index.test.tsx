@@ -1,9 +1,21 @@
 import '@testing-library/jest-dom';
-import { fireEvent, render, waitFor } from '@lynx-js/react/testing-library';
+import { act, createEvent, fireEvent, render, waitFor } from '@lynx-js/react/testing-library';
 import { beforeEach, expect, test } from '@rstest/core';
 
 import { App } from '../App';
 import { resetMemoryStorageForTest } from '../services/storage';
+
+function fireLynxInput(element: HTMLElement, value: string) {
+  const event = createEvent('bindEvent:input', element);
+  Object.assign(event, {
+    eventType: 'bindEvent',
+    eventName: 'input',
+    detail: { value },
+  });
+  act(() => {
+    element.dispatchEvent(event);
+  });
+}
 
 beforeEach(() => {
   resetMemoryStorageForTest();
@@ -94,7 +106,81 @@ test('renders onboarding welcome & goal dialogs, profile daily goal card, and qu
 
   // Verify Stats tab renders habit & milestones WITHOUT Target Harian or Gelar & Achievement
   fireEvent.tap(await findByText('Statistik'));
+  expect(await findByText('Streak Imersi')).toBeInTheDocument();
+  expect(await findByText('Distribusi Bahasa')).toBeInTheDocument();
   expect(await findByText('Refold Milestones')).toBeInTheDocument();
   expect(queryByText('Target Harian')).not.toBeInTheDocument();
   expect(queryByText('Gelar & Achievement')).not.toBeInTheDocument();
+});
+
+test('supports countdown adjustment, focus mode inline title/notes, activity dropdown, expandable multi-filter history, and global stats', async () => {
+  const { findByText, findByTestId, queryByText } = render(<App skipSplash />);
+
+  // Complete onboarding quickly
+  fireEvent.tap(await findByText('Lanjut'));
+  fireEvent.tap(await findByText('Mulai Imersi'));
+
+  // Open Catat tab, switch to Countdown mode and adjust minutes
+  fireEvent.tap(await findByText('Catat'));
+  fireEvent.tap(await findByTestId('timer-mode-countdown'));
+  expect(await findByText('25 menit')).toBeInTheDocument();
+  expect(await findByText('00:25:00')).toBeInTheDocument();
+  fireEvent.tap(await findByTestId('countdown-plus-5'));
+  expect(await findByText('30 menit')).toBeInTheDocument();
+  expect(await findByText('00:30:00')).toBeInTheDocument();
+
+  // Edit Title & Notes inside Mode Fokus, then exit Focus Mode
+  fireEvent.tap(await findByText('Mode Fokus'));
+  fireLynxInput(await findByTestId('focus-title-input'), 'Sousou no Frieren Ep 10');
+  fireLynxInput(await findByTestId('focus-notes-input'), 'Paham 85% dialog utama');
+  fireEvent.tap(await findByText('Keluar'));
+  await waitFor(() => {
+    expect(queryByText('Keluar')).not.toBeInTheDocument();
+  });
+
+  // Select Activity from dropdown, pick Refold Category & Media, and log via Quick Log
+  fireEvent.tap(await findByTestId('activity-dropdown-trigger'));
+  fireEvent.tap(await findByTestId('activity-option-Tanpa Subtitle'));
+  expect(await findByText('Tanpa Subtitle')).toBeInTheDocument();
+
+  fireEvent.tap(await findByText('Intensive Reading'));
+  fireEvent.tap(await findByText('Visual Novel'));
+  fireEvent.tap(await findByText('Quick Log'));
+  fireEvent.tap(await findByText('Catat Imersi'));
+
+  // Dismiss achievement celebration if shown
+  if (queryByText('Gelar Baru Terbuka!')) {
+    fireEvent.tap(await findByText('Nanti'));
+  }
+
+  // Verify Riwayat renders single Filter button opening bottom sheet, expandable item card with notes
+  fireEvent.tap(await findByText('Riwayat'));
+  expect(await findByTestId('history-filter-open-btn')).toBeInTheDocument();
+  expect(await findByText('Sousou no Frieren Ep 10')).toBeInTheDocument();
+
+  // Tap item to expand full details including Catatan Sesi
+  fireEvent.tap(await findByText('Sousou no Frieren Ep 10'));
+  expect(await findByText('Catatan Sesi')).toBeInTheDocument();
+  expect(await findByText('Paham 85% dialog utama')).toBeInTheDocument();
+
+  // Open single Filter bottom sheet, select Activity filter, and apply
+  fireEvent.tap(await findByTestId('history-filter-open-btn'));
+  expect(await findByText('Filter Riwayat')).toBeInTheDocument();
+  fireEvent.tap(await findByTestId('filter-activity-Tanpa Subtitle'));
+  fireEvent.tap(await findByTestId('filter-sheet-apply-btn'));
+  expect(await findByText('Filter (1)')).toBeInTheDocument();
+  expect(await findByText('Menampilkan 1 dari 1 sesi')).toBeInTheDocument();
+
+  // Change active language to Inggris from top header -> Riwayat changes to empty for Inggris
+  fireEvent.tap(await findByTestId('header-language-btn'));
+  fireEvent.tap(await findByTestId('lang-option-en'));
+  expect(await findByText('Riwayat Masih Kosong')).toBeInTheDocument();
+  expect(queryByText('Sousou no Frieren Ep 10')).not.toBeInTheDocument();
+
+  // Statistik remains global across languages (shows Jepang breakdown & Streak)
+  fireEvent.tap(await findByText('Statistik'));
+  expect(await findByText('Streak Imersi')).toBeInTheDocument();
+  expect(await findByText('Hari ini tercatat')).toBeInTheDocument();
+  expect(await findByText('Distribusi Bahasa')).toBeInTheDocument();
+  expect(await findByText('Jepang')).toBeInTheDocument();
 });

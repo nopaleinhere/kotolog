@@ -1,10 +1,12 @@
 package com.sedate.kotolog;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
@@ -33,7 +35,17 @@ public class TimerForegroundService extends Service {
     public static final String CHANNEL_ID = "kotolog_timer_live_v2";
     public static final int NOTIFICATION_ID = 1001;
 
+    private static final String LIVE_TIMER_PREFS = "kotolog_live_timer_prefs";
+    private static final String KEY_ACTIVE = "active";
+    private static final String KEY_RUNNING = "running";
+    private static final String KEY_ACCUMULATED_SEC = "accumulated_sec";
+    private static final String KEY_START_ELAPSED_MS = "start_elapsed_ms";
+    private static final String KEY_START_WALL_MS = "start_wall_ms";
+    private static final String KEY_LABEL = "label";
+    private static final String KEY_META_JSON = "meta_json";
+
     public static final String ACTION_UPDATE = "com.sedate.kotolog.action.TIMER_UPDATE";
+    public static final String ACTION_RESTORE = "com.sedate.kotolog.action.TIMER_RESTORE";
     public static final String ACTION_STOP = "com.sedate.kotolog.action.TIMER_STOP";
     public static final String ACTION_TOGGLE_PAUSE = "com.sedate.kotolog.action.TIMER_TOGGLE_PAUSE";
     public static final String ACTION_RESET = "com.sedate.kotolog.action.TIMER_RESET";
@@ -44,6 +56,7 @@ public class TimerForegroundService extends Service {
     public static final String EXTRA_RUNNING = "extra_running";
     public static final String EXTRA_ELAPSED_SECONDS = "extra_elapsed_seconds";
     public static final String EXTRA_LABEL = "extra_label";
+    public static final String EXTRA_META_JSON = "extra_meta_json";
     public static final String EXTRA_FROM_WIDGET = "extra_from_widget";
 
     public interface ActionListener {
@@ -59,6 +72,75 @@ public class TimerForegroundService extends Service {
 
     public static void setActionListener(ActionListener listener) {
         actionListenerRef = new WeakReference<>(listener);
+    }
+
+    public static void clearActionListener(ActionListener expected) {
+        if (actionListenerRef.get() == expected) {
+            actionListenerRef = new WeakReference<>(null);
+        }
+    }
+
+    public static void hydrateStaticStateFromPrefs(Context context) {
+        if (context == null) {
+            return;
+        }
+        SharedPreferences prefs = context.getApplicationContext()
+            .getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE);
+        boolean active = prefs.getBoolean(KEY_ACTIVE, false);
+        if (!active) {
+            liveActive = false;
+            liveRunning = false;
+            liveAccumulatedSeconds = 0;
+            liveStartElapsedRealtimeMs = 0L;
+            return;
+        }
+        boolean running = prefs.getBoolean(KEY_RUNNING, false);
+        int acc = Math.max(0, prefs.getInt(KEY_ACCUMULATED_SEC, 0));
+        long savedElapsedMs = prefs.getLong(KEY_START_ELAPSED_MS, 0L);
+        long savedWallMs = prefs.getLong(KEY_START_WALL_MS, 0L);
+        String label = prefs.getString(KEY_LABEL, "Sesi Imersi");
+
+        long nowElapsed = SystemClock.elapsedRealtime();
+        long resolvedStartElapsed = nowElapsed;
+        if (running) {
+            if (savedElapsedMs > 0L && nowElapsed >= savedElapsedMs) {
+                resolvedStartElapsed = savedElapsedMs;
+            } else if (savedWallMs > 0L) {
+                long wallDeltaMs = Math.max(0L, System.currentTimeMillis() - savedWallMs);
+                resolvedStartElapsed = nowElapsed - wallDeltaMs;
+            }
+        }
+
+        liveActive = true;
+        liveRunning = running;
+        liveAccumulatedSeconds = acc;
+        liveStartElapsedRealtimeMs = resolvedStartElapsed;
+        liveLabel = (label == null || label.trim().isEmpty()) ? "Sesi Imersi" : label;
+    }
+
+    public static String getActiveTimerSnapshotJson(Context context) {
+        if (context == null) {
+            return null;
+        }
+        hydrateStaticStateFromPrefs(context);
+        if (!liveActive) {
+            return null;
+        }
+        SharedPreferences prefs = context.getApplicationContext()
+            .getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE);
+        String metaJson = prefs.getString(KEY_META_JSON, "");
+        try {
+            JSONObject obj = (metaJson != null && !metaJson.isEmpty())
+                ? new JSONObject(metaJson)
+                : new JSONObject();
+            obj.put("active", true);
+            obj.put("running", liveRunning);
+            obj.put("elapsedSeconds", getCurrentLiveElapsedSeconds());
+            obj.put("label", liveLabel);
+            return obj.toString();
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     public static boolean isTimerActive() {
@@ -96,11 +178,14 @@ public class TimerForegroundService extends Service {
     }
 
     private boolean timerActive = false;
+    private boolean stoppedExplicitly = false;
     private boolean appInForeground = true;
     private boolean isRunning = false;
     private int accumulatedSeconds = 0;
     private long startElapsedRealtimeMs = 0L;
+    private long startWallTimeMs = 0L;
     private String currentLabel = "Sesi Imersi";
+    private String currentMetaJson = "";
     private TimerOverlayController overlayController;
 
     @Override
@@ -123,8 +208,14 @@ public class TimerForegroundService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
-        if (intent == null || ACTION_STOP.equals(action)) {
+
+        if (ACTION_STOP.equals(action)) {
+            stoppedExplicitly = true;
             timerActive = false;
+            isRunning = false;
+            accumulatedSeconds = 0;
+            clearLiveTimerPrefs(true);
+            cancelKeepAliveWakeup();
             hideOverlay();
             syncLiveSnapshotAndWidget();
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -132,7 +223,28 @@ public class TimerForegroundService extends Service {
             return START_NOT_STICKY;
         }
 
+        // Restored by Android (START_STICKY with null intent) or keep-alive alarm after Recents swipe
+        if (intent == null || ACTION_RESTORE.equals(action)) {
+            if (restoreStateFromPrefs()) {
+                stoppedExplicitly = false;
+                appInForeground = false;
+                showOrUpdateNotification();
+                syncOverlay();
+                syncLiveSnapshotAndWidget();
+                return START_STICKY;
+            } else {
+                stoppedExplicitly = true;
+                hideOverlay();
+                stopForeground(STOP_FOREGROUND_REMOVE);
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+        }
+
         if (ACTION_APP_FOREGROUND.equals(action)) {
+            if (!timerActive) {
+                restoreStateFromPrefs();
+            }
             appInForeground = true;
             syncOverlay();
             syncLiveSnapshotAndWidget();
@@ -140,13 +252,23 @@ public class TimerForegroundService extends Service {
         }
 
         if (ACTION_APP_BACKGROUND.equals(action)) {
+            if (!timerActive) {
+                restoreStateFromPrefs();
+            }
             appInForeground = false;
+            if (timerActive) {
+                persistLiveTimerToPrefs(false);
+                showOrUpdateNotification();
+            }
             syncOverlay();
             syncLiveSnapshotAndWidget();
             return timerActive ? START_STICKY : START_NOT_STICKY;
         }
 
         if (ACTION_TOGGLE_PAUSE.equals(action)) {
+            if (!timerActive) {
+                restoreStateFromPrefs();
+            }
             handleTogglePause();
             return START_STICKY;
         }
@@ -157,6 +279,9 @@ public class TimerForegroundService extends Service {
         }
 
         if (ACTION_SAVE.equals(action)) {
+            if (!timerActive) {
+                restoreStateFromPrefs();
+            }
             handleSave();
             return START_NOT_STICKY;
         }
@@ -165,13 +290,32 @@ public class TimerForegroundService extends Service {
         if (fromWidget) {
             appInForeground = false;
         }
-        timerActive = true;
-        isRunning = intent.getBooleanExtra(EXTRA_RUNNING, false);
-        accumulatedSeconds = Math.max(0, intent.getIntExtra(EXTRA_ELAPSED_SECONDS, 0));
-        startElapsedRealtimeMs = SystemClock.elapsedRealtime();
-        String label = intent.getStringExtra(EXTRA_LABEL);
-        currentLabel = (label == null || label.trim().isEmpty()) ? "Sesi Imersi" : label;
 
+        boolean incomingRunning = intent.getBooleanExtra(EXTRA_RUNNING, false);
+        int incomingElapsed = Math.max(0, intent.getIntExtra(EXTRA_ELAPSED_SECONDS, 0));
+        String label = intent.getStringExtra(EXTRA_LABEL);
+        String metaJson = intent.getStringExtra(EXTRA_META_JSON);
+
+        boolean alreadySameRunning =
+            timerActive
+            && isRunning
+            && incomingRunning
+            && Math.abs(getCurrentElapsedSeconds() - incomingElapsed) <= 2;
+
+        stoppedExplicitly = false;
+        timerActive = true;
+        isRunning = incomingRunning;
+        if (!alreadySameRunning) {
+            accumulatedSeconds = incomingElapsed;
+            startElapsedRealtimeMs = SystemClock.elapsedRealtime();
+            startWallTimeMs = System.currentTimeMillis();
+        }
+        currentLabel = (label == null || label.trim().isEmpty()) ? "Sesi Imersi" : label;
+        if (metaJson != null && !metaJson.isEmpty()) {
+            currentMetaJson = metaJson;
+        }
+
+        persistLiveTimerToPrefs(false);
         showOrUpdateNotification();
         syncOverlay();
         syncLiveSnapshotAndWidget();
@@ -181,11 +325,130 @@ public class TimerForegroundService extends Service {
         return START_STICKY;
     }
 
+    private boolean restoreStateFromPrefs() {
+        SharedPreferences prefs = getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE);
+        boolean active = prefs.getBoolean(KEY_ACTIVE, false);
+        if (!active) {
+            return false;
+        }
+        boolean running = prefs.getBoolean(KEY_RUNNING, false);
+        int acc = Math.max(0, prefs.getInt(KEY_ACCUMULATED_SEC, 0));
+        long savedElapsedMs = prefs.getLong(KEY_START_ELAPSED_MS, 0L);
+        long savedWallMs = prefs.getLong(KEY_START_WALL_MS, 0L);
+        String label = prefs.getString(KEY_LABEL, "Sesi Imersi");
+        String metaJson = prefs.getString(KEY_META_JSON, "");
+
+        long nowElapsed = SystemClock.elapsedRealtime();
+        long nowWall = System.currentTimeMillis();
+        long resolvedStartElapsed = nowElapsed;
+        long resolvedStartWall = nowWall;
+
+        if (running) {
+            if (savedElapsedMs > 0L && nowElapsed >= savedElapsedMs) {
+                resolvedStartElapsed = savedElapsedMs;
+                resolvedStartWall = savedWallMs > 0L ? savedWallMs : (nowWall - (nowElapsed - savedElapsedMs));
+            } else if (savedWallMs > 0L) {
+                long wallDelta = Math.max(0L, nowWall - savedWallMs);
+                resolvedStartElapsed = nowElapsed - wallDelta;
+                resolvedStartWall = savedWallMs;
+            }
+        }
+
+        timerActive = true;
+        isRunning = running;
+        accumulatedSeconds = acc;
+        startElapsedRealtimeMs = resolvedStartElapsed;
+        startWallTimeMs = resolvedStartWall;
+        currentLabel = (label == null || label.trim().isEmpty()) ? "Sesi Imersi" : label;
+        currentMetaJson = metaJson != null ? metaJson : "";
+        return true;
+    }
+
+    private void persistLiveTimerToPrefs(boolean synchronous) {
+        SharedPreferences.Editor editor = getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_ACTIVE, timerActive)
+            .putBoolean(KEY_RUNNING, isRunning)
+            .putInt(KEY_ACCUMULATED_SEC, accumulatedSeconds)
+            .putLong(KEY_START_ELAPSED_MS, startElapsedRealtimeMs)
+            .putLong(KEY_START_WALL_MS, startWallTimeMs)
+            .putString(KEY_LABEL, currentLabel)
+            .putString(KEY_META_JSON, currentMetaJson);
+        if (synchronous) {
+            editor.commit();
+        } else {
+            editor.apply();
+        }
+    }
+
+    private void clearLiveTimerPrefs(boolean synchronous) {
+        SharedPreferences.Editor editor = getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE)
+            .edit()
+            .clear();
+        if (synchronous) {
+            editor.commit();
+        } else {
+            editor.apply();
+        }
+    }
+
+    private boolean isSavedTimerActiveInPrefs() {
+        return getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE).getBoolean(KEY_ACTIVE, false);
+    }
+
+    private PendingIntent buildRestoreAlarmIntent() {
+        Intent restoreIntent = new Intent(this, TimerForegroundService.class).setAction(ACTION_RESTORE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            return PendingIntent.getForegroundService(
+                this,
+                99,
+                restoreIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+        }
+        return PendingIntent.getService(
+            this,
+            99,
+            restoreIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+    }
+
+    private void scheduleKeepAliveWakeup() {
+        try {
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (am != null) {
+                long triggerAt = SystemClock.elapsedRealtime() + 450L;
+                am.setWindow(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                    triggerAt,
+                    500L,
+                    buildRestoreAlarmIntent()
+                );
+            }
+        } catch (Exception ignored) {
+            // Ignore if AlarmManager scheduling is restricted
+        }
+    }
+
+    private void cancelKeepAliveWakeup() {
+        try {
+            AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (am != null) {
+                am.cancel(buildRestoreAlarmIntent());
+            }
+        } catch (Exception ignored) {
+            // Ignore
+        }
+    }
+
     private void handleTogglePause() {
         int elapsed = getCurrentElapsedSeconds();
         isRunning = !isRunning;
         accumulatedSeconds = elapsed;
         startElapsedRealtimeMs = SystemClock.elapsedRealtime();
+        startWallTimeMs = System.currentTimeMillis();
+        persistLiveTimerToPrefs(false);
         showOrUpdateNotification();
         syncOverlay();
         syncLiveSnapshotAndWidget();
@@ -193,9 +456,12 @@ public class TimerForegroundService extends Service {
     }
 
     private void handleReset() {
+        stoppedExplicitly = true;
         timerActive = false;
         isRunning = false;
         accumulatedSeconds = 0;
+        clearLiveTimerPrefs(true);
+        cancelKeepAliveWakeup();
         hideOverlay();
         syncLiveSnapshotAndWidget();
         notifyActionListener("reset", 0);
@@ -205,23 +471,27 @@ public class TimerForegroundService extends Service {
 
     private void handleSave() {
         int elapsed = getCurrentElapsedSeconds();
+        String savedMetaSnapshot = currentMetaJson;
+        stoppedExplicitly = true;
         timerActive = false;
         isRunning = false;
         accumulatedSeconds = 0;
+        clearLiveTimerPrefs(true);
+        cancelKeepAliveWakeup();
         hideOverlay();
         syncLiveSnapshotAndWidget();
         ActionListener listener = actionListenerRef.get();
         if (listener != null) {
             listener.onTimerNotificationAction("save", elapsed);
         } else if (elapsed > 0) {
-            persistLogDirectly(elapsed);
+            persistLogDirectly(elapsed, savedMetaSnapshot);
             KotoLogWidgetProvider.requestUpdate(this);
         }
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();
     }
 
-    private void persistLogDirectly(int elapsedSeconds) {
+    private void persistLogDirectly(int elapsedSeconds, String metaSnapshotJson) {
         if (elapsedSeconds <= 0) {
             return;
         }
@@ -239,6 +509,28 @@ public class TimerForegroundService extends Service {
                 int parsed = settings.optInt("endOfDayHour", 4);
                 if (parsed >= 0 && parsed <= 12) {
                     endOfDayHour = parsed;
+                }
+            }
+
+            String defaultLang = state.optString("selectedLanguage", "ja");
+            String category = "listening_active";
+            String media = "anime";
+            String language = (defaultLang != null && !defaultLang.isEmpty()) ? defaultLang : "ja";
+            String title = "";
+            String activity = "";
+            String notes = "";
+
+            if (metaSnapshotJson != null && !metaSnapshotJson.isEmpty()) {
+                try {
+                    JSONObject meta = new JSONObject(metaSnapshotJson);
+                    category = meta.optString("category", category);
+                    media = meta.optString("media", media);
+                    language = meta.optString("language", language);
+                    title = meta.optString("title", "").trim();
+                    activity = meta.optString("activity", "").trim();
+                    notes = meta.optString("notes", "").trim();
+                } catch (Exception ignoredMeta) {
+                    // Use fallback defaults if meta JSON fails to parse
                 }
             }
 
@@ -264,11 +556,21 @@ public class TimerForegroundService extends Service {
 
             JSONObject entry = new JSONObject();
             entry.put("id", "log-" + System.currentTimeMillis() + "-" + UUID.randomUUID().toString().substring(0, 6));
-            entry.put("category", "listening_active");
-            entry.put("media", "anime");
+            entry.put("category", category);
+            entry.put("media", media);
+            entry.put("language", language);
             entry.put("durationMinutes", minutes);
             entry.put("createdAt", createdAt);
             entry.put("dateKey", dateKey);
+            if (!title.isEmpty()) {
+                entry.put("title", title);
+            }
+            if (!activity.isEmpty()) {
+                entry.put("activity", activity);
+            }
+            if (!notes.isEmpty()) {
+                entry.put("notes", notes);
+            }
 
             JSONArray updatedLogs = new JSONArray();
             updatedLogs.put(entry);
@@ -279,7 +581,7 @@ public class TimerForegroundService extends Service {
 
             prefs.edit()
                 .putString(KotoLogNavigationModule.STATE_KEY, state.toString())
-                .apply();
+                .commit();
         } catch (Exception ignored) {
             // Keep service shutdown safe even if JSON storage cannot be updated
         }
@@ -318,20 +620,31 @@ public class TimerForegroundService extends Service {
 
     @Override
     public void onTaskRemoved(Intent rootIntent) {
-        if (timerActive) {
+        if (timerActive || isSavedTimerActiveInPrefs()) {
+            if (!timerActive) {
+                restoreStateFromPrefs();
+            }
             appInForeground = false;
+            persistLiveTimerToPrefs(true);
+            showOrUpdateNotification();
             syncOverlay();
+            syncLiveSnapshotAndWidget();
+            scheduleKeepAliveWakeup();
         }
         super.onTaskRemoved(rootIntent);
     }
 
     @Override
     public void onDestroy() {
-        timerActive = false;
-        isRunning = false;
-        accumulatedSeconds = 0;
         hideOverlay();
-        syncLiveSnapshotAndWidget();
+        if (!stoppedExplicitly && isSavedTimerActiveInPrefs()) {
+            scheduleKeepAliveWakeup();
+        } else {
+            timerActive = false;
+            isRunning = false;
+            accumulatedSeconds = 0;
+            syncLiveSnapshotAndWidget();
+        }
         super.onDestroy();
     }
 
@@ -352,7 +665,11 @@ public class TimerForegroundService extends Service {
 
     private void showOrUpdateNotification() {
         Intent launchIntent = new Intent(this, MainActivity.class);
-        launchIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        launchIntent.addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP
+        );
         PendingIntent openIntent = PendingIntent.getActivity(
             this,
             0,
@@ -387,12 +704,12 @@ public class TimerForegroundService extends Service {
         PendingIntent resetPendingIntent,
         PendingIntent savePendingIntent
     ) {
-        String pausedTime = formatSeconds(accumulatedSeconds);
+        String pausedTime = formatSeconds(getCurrentElapsedSeconds());
         RemoteViews views = new RemoteViews(getPackageName(), R.layout.notification_timer);
         views.setTextViewText(R.id.notification_timer_label, currentLabel);
 
         if (isRunning) {
-            long base = SystemClock.elapsedRealtime() - (long) accumulatedSeconds * 1000L;
+            long base = startElapsedRealtimeMs - (long) accumulatedSeconds * 1000L;
             views.setChronometer(R.id.notification_timer_chronometer, base, null, true);
             views.setViewVisibility(R.id.notification_timer_chronometer, View.VISIBLE);
             views.setViewVisibility(R.id.notification_timer_paused, View.GONE);
@@ -425,7 +742,9 @@ public class TimerForegroundService extends Service {
             .setCustomContentView(views)
             .setCustomBigContentView(views)
             .setContentIntent(openIntent)
-            .setOngoing(isRunning)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setRequestPromotedOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)

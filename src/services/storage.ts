@@ -1,7 +1,12 @@
-import { DEFAULT_DAILY_GOAL_MINUTES } from '../constants/immersion';
+import {
+  DEFAULT_DAILY_GOAL_MINUTES,
+  DEFAULT_LANGUAGE,
+  LANGUAGE_MAP,
+} from '../constants/immersion';
 import type {
   AppSettings,
   AppTheme,
+  LanguageCode,
   NotificationPermissionState,
   PersistedState,
 } from '../types/immersion';
@@ -39,12 +44,17 @@ function getWebStorage(): SimpleStorage | null {
   return null;
 }
 
+export function isValidLanguageCode(value: unknown): value is LanguageCode {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(LANGUAGE_MAP, value);
+}
+
 export function loadPersistedState(): PersistedState {
   const fallback: PersistedState = {
     logs: [],
     dailyGoalMinutes: DEFAULT_DAILY_GOAL_MINUTES,
     userName: DEFAULT_USER_NAME,
     equippedTitleId: DEFAULT_EQUIPPED_TITLE_ID,
+    selectedLanguage: DEFAULT_LANGUAGE,
     settings: { ...DEFAULT_SETTINGS },
     onboardingCompleted: false,
   };
@@ -72,6 +82,9 @@ export function loadPersistedState(): PersistedState {
       typeof parsed.equippedTitleId === 'string' && parsed.equippedTitleId.length > 0
         ? parsed.equippedTitleId
         : DEFAULT_EQUIPPED_TITLE_ID;
+    const selectedLanguage: LanguageCode = isValidLanguageCode(parsed.selectedLanguage)
+      ? parsed.selectedLanguage
+      : DEFAULT_LANGUAGE;
     const onboardingCompleted =
       typeof parsed.onboardingCompleted === 'boolean'
         ? parsed.onboardingCompleted
@@ -109,7 +122,15 @@ export function loadPersistedState(): PersistedState {
           : DEFAULT_SETTINGS.endOfDayHour,
     };
 
-    return { logs, dailyGoalMinutes, userName, equippedTitleId, settings, onboardingCompleted };
+    return {
+      logs,
+      dailyGoalMinutes,
+      userName,
+      equippedTitleId,
+      selectedLanguage,
+      settings,
+      onboardingCompleted,
+    };
   } catch {
     return fallback;
   }

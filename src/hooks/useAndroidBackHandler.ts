@@ -1,6 +1,13 @@
 import { useEffect, useRef } from '@lynx-js/react';
 
-import type { AppTheme, TabId } from '../types/immersion';
+import type {
+  AppTheme,
+  ImmersionCategory,
+  LanguageCode,
+  MediaType,
+  TabId,
+  TimerMode,
+} from '../types/immersion';
 
 export type ProfileView = 'none' | 'profile' | 'edit-profile' | 'achievements';
 
@@ -61,11 +68,13 @@ interface KotoLogNavigationNativeModule {
   setSystemBars?: (statusBarColor: string, navigationBarColor: string, isLight: boolean) => void;
   requestNotificationPermission?: () => void;
   requestOverlayPermission?: () => void;
+  requestBatteryOptimizationExemption?: () => void;
   updateTimerNotification?: (
     active: boolean,
     running: boolean,
     elapsedSeconds: number,
     label: string,
+    metaJson: string,
   ) => void;
 }
 
@@ -240,6 +249,64 @@ export function useOverlayPermissionListener(onResult: (granted: boolean) => voi
 }
 
 /**
+ * Reads initial battery optimization exemption state injected via Lynx globalProps on launch.
+ */
+export function getInitialBatteryOptimizationIgnored(): boolean {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      return (lynx.__globalProps as Record<string, unknown>).batteryOptimizationIgnored === true;
+    }
+  } catch {
+    // Fallback to false when running outside Android native host
+  }
+  return false;
+}
+
+/**
+ * Requests Android battery optimization exemption so background timer notifications survive Recents swipe.
+ */
+export function requestSystemBatteryOptimizationExemption(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.requestBatteryOptimizationExemption === 'function') {
+      mod.requestBatteryOptimizationExemption();
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+/**
+ * Listens for native Android `onBatteryOptimizationResult` events (`'granted'` | `'denied'`).
+ */
+export function useBatteryOptimizationListener(onResult: (granted: boolean) => void): void {
+  const handlerRef = useRef(onResult);
+  handlerRef.current = onResult;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+
+    const listener = (...args: unknown[]) => {
+      handlerRef.current(args[0] === 'granted');
+    };
+
+    emitter.addListener('onBatteryOptimizationResult', listener);
+    return () => {
+      emitter.removeListener('onBatteryOptimizationResult', listener);
+    };
+  }, []);
+}
+
+/**
  * Reads initial Android launcher shortcut action injected via globalProps on cold launch.
  */
 export function getInitialShortcutAction(): string | null {
@@ -284,6 +351,56 @@ export function useShortcutActionListener(onAction: (action: string) => void): v
   }, []);
 }
 
+export interface ActiveLiveTimerSnapshot {
+  active: boolean;
+  running: boolean;
+  elapsedSeconds: number;
+  language?: LanguageCode;
+  category?: ImmersionCategory;
+  media?: MediaType;
+  title?: string;
+  activity?: string;
+  notes?: string;
+  timerMode?: TimerMode;
+  countdownTargetSeconds?: number;
+}
+
+/**
+ * Reads an active background timer snapshot injected by Android when re-opening
+ * the app after it was closed/swiped from Recent Apps.
+ */
+export function getInitialActiveLiveTimer(): ActiveLiveTimerSnapshot | null {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      const raw = (lynx.__globalProps as Record<string, unknown>).activeLiveTimer;
+      if (typeof raw === 'string' && raw.length > 0) {
+        const parsed = JSON.parse(raw) as Partial<ActiveLiveTimerSnapshot>;
+        if (parsed && parsed.active === true) {
+          return {
+            active: true,
+            running: parsed.running === true,
+            elapsedSeconds: Math.max(0, Number(parsed.elapsedSeconds) || 0),
+            language: parsed.language,
+            category: parsed.category,
+            media: parsed.media,
+            title: typeof parsed.title === 'string' ? parsed.title : '',
+            activity: typeof parsed.activity === 'string' ? parsed.activity : '',
+            notes: typeof parsed.notes === 'string' ? parsed.notes : '',
+            timerMode: parsed.timerMode === 'countdown' ? 'countdown' : 'stopwatch',
+            countdownTargetSeconds:
+              typeof parsed.countdownTargetSeconds === 'number' && parsed.countdownTargetSeconds > 0
+                ? parsed.countdownTargetSeconds
+                : undefined,
+          };
+        }
+      }
+    }
+  } catch {
+    // Fallback to null outside Android native host
+  }
+  return null;
+}
+
 /**
  * Syncs the live immersion timer status-bar notification with Android's Foreground Service.
  */
@@ -292,9 +409,16 @@ export function syncTimerNotification(
   running: boolean,
   elapsedSeconds: number,
   label: string,
+  metaJson = '',
 ): void {
   try {
-    getNavigationModule()?.updateTimerNotification?.(active, running, elapsedSeconds, label);
+    getNavigationModule()?.updateTimerNotification?.(
+      active,
+      running,
+      elapsedSeconds,
+      label,
+      metaJson,
+    );
   } catch {
     // No-op when running outside Android native host
   }

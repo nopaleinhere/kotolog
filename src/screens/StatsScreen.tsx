@@ -1,9 +1,11 @@
+import { Icon } from '../components/Icon';
 import { ProgressBar } from '../components/ProgressBar';
 import { REFOLD_MILESTONES } from '../constants/immersion';
 import {
   formatDuration,
   getCategoryBreakdown,
   getHabitStats,
+  getLanguageBreakdown,
   getLast7DaysSummary,
   getLocalDateKey,
   getMediaBreakdown,
@@ -26,7 +28,9 @@ const HEATMAP_LEVEL_BG: Record<0 | 1 | 2 | 3, string> = {
 export function StatsScreen({ store }: StatsScreenProps) {
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const totalMinutes = getTotalMinutes(store.logs);
-  const breakdown = getCategoryBreakdown(store.logs);
+  const languageBreakdown = getLanguageBreakdown(store.logs);
+  const categoryBreakdown = getCategoryBreakdown(store.logs);
+  const activeCategories = categoryBreakdown.filter((item) => item.minutes > 0);
   const mediaBreakdown = getMediaBreakdown(store.logs);
   const last7Days = getLast7DaysSummary(store.logs, todayKey);
   const habit = getHabitStats(store.logs, todayKey, store.dailyGoalMinutes);
@@ -40,157 +44,119 @@ export function StatsScreen({ store }: StatsScreenProps) {
     habit.heatmap28d.slice(21, 28),
   ];
 
-  const trendText =
-    habit.avgMinutes7d > habit.avgMinutes30d
-      ? 'Naik dibanding rata-rata 30 hari'
-      : habit.avgMinutes7d < habit.avgMinutes30d
-        ? 'Turun dibanding rata-rata 30 hari'
-        : 'Stabil dibanding rata-rata 30 hari';
-
-  const topMedia = mediaBreakdown[0] ?? null;
+  const streakLit = habit.currentStreak > 0;
 
   return (
     <scroll-view scroll-orientation="vertical" className="ScreenScroll">
       <view className="ScreenContent">
-        {/* Ringkasan Statistik Habit (2x2 Grid) */}
-        <view className="MetricGrid">
-          <view className="Card MetricCard">
-            <text className="CardLabel">Streak Aktif</text>
-            <text className="MetricValue">{`${habit.currentStreak} hari`}</text>
-            <text className="MutedText">
-              {habit.loggedToday ? 'Sudah imersi hari ini' : 'Belum catat hari ini'}
-            </text>
+        {/* Streak Hero Card */}
+        <view className={streakLit ? 'Card StatsStreakHero StatsStreakHero--lit' : 'Card StatsStreakHero'}>
+          <view className="StatsStreakHero__top">
+            <view className="StatsStreakHero__left">
+              <view
+                className={
+                  streakLit
+                    ? 'StatsStreakHero__flameBox StatsStreakHero__flameBox--lit'
+                    : 'StatsStreakHero__flameBox'
+                }
+              >
+                <Icon name="flame" size={24} color={streakLit ? '#fbbf24' : '#94a3b8'} />
+              </view>
+              <view className="StatsStreakHero__main">
+                <text className="CardLabel">Streak Imersi</text>
+                <text className="StatsStreakHero__value">{`${habit.currentStreak} hari`}</text>
+              </view>
+            </view>
+
+            <view
+              className={
+                habit.loggedToday
+                  ? 'StatsStreakStatus StatsStreakStatus--done'
+                  : 'StatsStreakStatus'
+              }
+            >
+              <text
+                className={
+                  habit.loggedToday
+                    ? 'StatsStreakStatus__text StatsStreakStatus__text--done'
+                    : 'StatsStreakStatus__text'
+                }
+              >
+                {habit.loggedToday ? 'Hari ini tercatat' : 'Belum imersi hari ini'}
+              </text>
+            </view>
           </view>
-          <view className="Card MetricCard">
-            <text className="CardLabel">Rekor Streak</text>
-            <text className="MetricValue">{`${habit.longestStreak} hari`}</text>
-            <text className="MutedText">{`${habit.totalActiveDays} total hari aktif`}</text>
+
+          <view className="StatsStreakHero__pills">
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Rekor Terbaik</text>
+              <text className="StatsMiniStat__value">{`${habit.longestStreak} hari`}</text>
+            </view>
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Hari Aktif</text>
+              <text className="StatsMiniStat__value">{`${habit.totalActiveDays} hari`}</text>
+            </view>
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Konsistensi</text>
+              <text className="StatsMiniStat__value">{`${habit.consistencyRate30d}%`}</text>
+            </view>
           </view>
         </view>
 
+        {/* Ringkasan Global Lintas Bahasa */}
         <view className="MetricGrid">
           <view className="Card MetricCard">
-            <text className="CardLabel">Konsistensi 30 Hari</text>
-            <text className="MetricValue">{`${habit.consistencyRate30d}%`}</text>
-            <text className="MutedText">{`${habit.activeDays30d}/30 hari aktif`}</text>
+            <text className="CardLabel">Total Lintas Bahasa</text>
+            <text className="MetricValue">{formatDuration(totalMinutes)}</text>
+            <text className="MutedText">{`${store.logs.length} total sesi`}</text>
           </view>
           <view className="Card MetricCard">
-            <text className="CardLabel">Target Tercapai</text>
-            <text className="MetricValue">{`${habit.goalHitDays30d} hari`}</text>
-            <text className="MutedText">{`${habit.goalHitRate30d}% dalam 30 hari`}</text>
+            <text className="CardLabel">Rata-rata Harian</text>
+            <text className="MetricValue">{formatDuration(habit.avgMinutes7d)}</text>
+            <text className="MutedText">Dalam 7 hari terakhir</text>
           </view>
         </view>
 
-        {/* Peta Kebiasaan 28 Hari (Habit Heatmap) */}
+        {/* Distribusi Bahasa (Global dengan Bendera) */}
         <view className="Card">
           <view className="RowBetween">
-            <text className="SectionTitle">Peta Habit 28 Hari</text>
-            <text className="AccentText">{`${habit.activeDays7d}/7 minggu ini`}</text>
+            <text className="SectionTitle">Distribusi Bahasa</text>
+            <text className="AccentText">
+              {languageBreakdown.length > 0
+                ? `${languageBreakdown.length} bahasa dipelajari`
+                : 'Semua bahasa'}
+            </text>
           </view>
-          <text className="MutedText">
-            {`4 minggu terakhir • Target harian ${formatDuration(store.dailyGoalMinutes)}`}
-          </text>
-          <view className="HeatmapGrid">
-            {heatmapWeeks.map((week, wIdx) => (
-              <view key={wIdx} className="HeatmapRow">
-                {week.map((cell) => (
-                  <view
-                    key={cell.dateKey}
-                    className={cell.isToday ? 'HeatmapCell HeatmapCell--today' : 'HeatmapCell'}
-                    style={{ backgroundColor: HEATMAP_LEVEL_BG[cell.level] }}
-                  >
-                    <text
-                      className={
-                        cell.level >= 2 ? 'HeatmapCell__text HeatmapCell__text--dark' : 'HeatmapCell__text'
-                      }
-                    >
-                      {String(cell.dayNumber)}
+
+          {languageBreakdown.length === 0 ? (
+            <text className="MutedText StatsEmptyNote">
+              Belum ada data sesi. Waktu imersi dari semua bahasa akan terakumulasi di sini.
+            </text>
+          ) : (
+            <view className="BreakdownList">
+              {languageBreakdown.map((item) => (
+                <view key={item.language} className="BreakdownItem">
+                  <view className="RowBetween">
+                    <view className="LangBreakdownLeft">
+                      <image src={item.flag} mode="aspectFit" className="LangBreakdownFlag" />
+                      <text className="BreakdownItem__label">{item.label}</text>
+                    </view>
+                    <text className="MutedText">
+                      {`${formatDuration(item.minutes)} • ${item.sessions} sesi (${item.percentage}%)`}
                     </text>
                   </view>
-                ))}
-              </view>
-            ))}
-          </view>
-          <view className="HeatmapLegend">
-            <text className="MutedText">Kosong</text>
-            <view className="HeatmapLegend__swatches">
-              <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[0] }} />
-              <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[1] }} />
-              <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[2] }} />
-              <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[3] }} />
+                  <ProgressBar percentage={item.percentage} color={item.color} />
+                </view>
+              ))}
             </view>
-            <text className="MutedText">Target Tercapai</text>
-          </view>
+          )}
         </view>
 
-        {/* Insight Kebiasaan Lengkap */}
+        {/* Grafik 7 Hari Terakhir */}
         <view className="Card">
           <view className="RowBetween">
-            <text className="SectionTitle">Insight Habit</text>
-            <text className="AccentText">{`${store.logs.length} sesi`}</text>
-          </view>
-          <view className="InsightList">
-            <view className="InsightRow">
-              <view className="InsightRow__left">
-                <text className="InsightRow__label">Rata-rata Harian (7h / 30h)</text>
-                <text className="MutedText">{trendText}</text>
-              </view>
-              <text className="InsightRow__value">
-                {`${formatDuration(habit.avgMinutes7d)} / ${formatDuration(habit.avgMinutes30d)}`}
-              </text>
-            </view>
-
-            <view className="InsightRow">
-              <view className="InsightRow__left">
-                <text className="InsightRow__label">Rata-rata per Sesi</text>
-                <text className="MutedText">Durasi efektif setiap sesi</text>
-              </view>
-              <text className="InsightRow__value">{formatDuration(habit.avgSessionMinutes)}</text>
-            </view>
-
-            <view className="InsightRow">
-              <view className="InsightRow__left">
-                <text className="InsightRow__label">Hari Paling Produktif</text>
-                <text className="MutedText">Rata-rata tertinggi per hari</text>
-              </view>
-              <text className="InsightRow__value">
-                {habit.bestWeekdayLabel
-                  ? `${habit.bestWeekdayLabel} (${formatDuration(habit.bestWeekdayAvgMinutes)})`
-                  : '-'}
-              </text>
-            </view>
-
-            <view className="InsightRow">
-              <view className="InsightRow__left">
-                <text className="InsightRow__label">Rekor Harian Tertinggi</text>
-                <text className="MutedText">{habit.bestDayDateKey ?? 'Belum ada data'}</text>
-              </view>
-              <text className="InsightRow__value">
-                {habit.bestDayMinutes > 0 ? formatDuration(habit.bestDayMinutes) : '-'}
-              </text>
-            </view>
-
-            <view className="InsightRow">
-              <view className="InsightRow__left">
-                <text className="InsightRow__label">Media Favorit</text>
-                <text className="MutedText">
-                  {topMedia ? `${topMedia.sessions} sesi (${topMedia.percentage}%)` : 'Belum ada data'}
-                </text>
-              </view>
-              <text className="InsightRow__value">
-                {topMedia ? `${topMedia.label} • ${formatDuration(topMedia.minutes)}` : '-'}
-              </text>
-            </view>
-          </view>
-        </view>
-
-        {/* 7 Hari Terakhir */}
-        <view className="Card">
-          <view className="RowBetween">
-            <text className="SectionTitle">7 Hari Terakhir</text>
-            <text className="AccentText">
-              {`${formatDuration(habit.totalMinutes7d)} • ${habit.goalHitDays7d}/7 target`}
-            </text>
+            <text className="SectionTitle">Grafik 7 Hari Terakhir</text>
+            <text className="AccentText">{`Total ${formatDuration(habit.totalMinutes7d)}`}</text>
           </view>
           <view className="BarChart">
             {last7Days.map((day) => {
@@ -201,7 +167,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
               return (
                 <view key={day.dateKey} className="BarChart__col">
                   <text className="BarChart__value">
-                    {day.minutes > 0 ? `${day.minutes}m` : '-'}
+                    {day.minutes > 0 ? formatDuration(day.minutes) : '-'}
                   </text>
                   <view className="BarChart__track">
                     <view
@@ -224,33 +190,82 @@ export function StatsScreen({ store }: StatsScreenProps) {
           </view>
         </view>
 
-        {/* Distribusi Kategori */}
+        {/* Kalender Habit 28 Hari */}
         <view className="Card">
           <view className="RowBetween">
-            <text className="SectionTitle">Distribusi Kategori</text>
-            <text className="AccentText">{formatDuration(totalMinutes)}</text>
+            <text className="SectionTitle">Kalender Habit 28 Hari</text>
+            <text className="AccentText">{`${habit.goalHitDays30d} hari capai target`}</text>
           </view>
-          <view className="BreakdownList">
-            {breakdown.map((item) => (
-              <view key={item.category} className="BreakdownItem">
-                <view className="RowBetween">
-                  <text className="BreakdownItem__label">{item.label}</text>
-                  <text className="MutedText">
-                    {`${formatDuration(item.minutes)} • ${item.sessions} sesi (${item.percentage}%)`}
-                  </text>
-                </view>
-                <ProgressBar percentage={item.percentage} color={item.color} />
+          <view className="HeatmapGrid">
+            {heatmapWeeks.map((week, wIdx) => (
+              <view key={wIdx} className="HeatmapRow">
+                {week.map((cell) => (
+                  <view
+                    key={cell.dateKey}
+                    className={cell.isToday ? 'HeatmapCell HeatmapCell--today' : 'HeatmapCell'}
+                    style={{ backgroundColor: HEATMAP_LEVEL_BG[cell.level] }}
+                  >
+                    <text
+                      className={
+                        cell.level >= 2
+                          ? 'HeatmapCell__text HeatmapCell__text--dark'
+                          : 'HeatmapCell__text'
+                      }
+                    >
+                      {String(cell.dayNumber)}
+                    </text>
+                  </view>
+                ))}
               </view>
             ))}
           </view>
+          <view className="HeatmapLegend">
+            <text className="MutedText">Kosong</text>
+            <view className="HeatmapLegend__swatches">
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[0] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[1] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[2] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[3] }} />
+            </view>
+            <text className="MutedText">Target tercapai</text>
+          </view>
+        </view>
+
+        {/* Distribusi Kategori Refold */}
+        <view className="Card">
+          <view className="RowBetween">
+            <text className="SectionTitle">Distribusi Kategori Refold</text>
+            <text className="AccentText">
+              {activeCategories.length > 0 ? `${activeCategories.length} kategori` : 'Belum ada'}
+            </text>
+          </view>
+          {activeCategories.length === 0 ? (
+            <text className="MutedText StatsEmptyNote">
+              Rincian kategori Refold akan tampil setelah kamu mencatat sesi imersi.
+            </text>
+          ) : (
+            <view className="BreakdownList">
+              {activeCategories.map((item) => (
+                <view key={item.category} className="BreakdownItem">
+                  <view className="RowBetween">
+                    <text className="BreakdownItem__label">{item.label}</text>
+                    <text className="MutedText">
+                      {`${formatDuration(item.minutes)} • ${item.sessions} sesi (${item.percentage}%)`}
+                    </text>
+                  </view>
+                  <ProgressBar percentage={item.percentage} color={item.color} />
+                </view>
+              ))}
+            </view>
+          )}
         </view>
 
         {/* Distribusi Media */}
         {mediaBreakdown.length > 0 && (
           <view className="Card">
             <view className="RowBetween">
-              <text className="SectionTitle">Distribusi Media</text>
-              <text className="AccentText">{`${mediaBreakdown.length} jenis`}</text>
+              <text className="SectionTitle">Distribusi Jenis Media</text>
+              <text className="AccentText">{`${mediaBreakdown.length} jenis media`}</text>
             </view>
             <view className="BreakdownList">
               {mediaBreakdown.map((item) => (
@@ -273,7 +288,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view className="RowBetween">
             <text className="SectionTitle">Refold Milestones</text>
             <text className="AccentText">
-              {`${milestone.completedCount}/${REFOLD_MILESTONES.length} tercapai`}
+              {`${milestone.completedCount} dari ${REFOLD_MILESTONES.length} selesai`}
             </text>
           </view>
           <view className="MilestoneList">
@@ -282,13 +297,21 @@ export function StatsScreen({ store }: StatsScreenProps) {
               return (
                 <view key={item.hours} className="MilestoneRow">
                   <view className="MilestoneRow__left">
-                    <text className={reached ? 'MilestoneTitle MilestoneTitle--done' : 'MilestoneTitle'}>
-                      {`${item.hours}j — ${item.title}`}
+                    <text
+                      className={
+                        reached ? 'MilestoneTitle MilestoneTitle--done' : 'MilestoneTitle'
+                      }
+                    >
+                      {`${item.hours} Jam — ${item.title}`}
                     </text>
                     <text className="MutedText">{item.stage}</text>
                   </view>
-                  <text className={reached ? 'MilestoneStatus MilestoneStatus--done' : 'MilestoneStatus'}>
-                    {reached ? 'Tercapai' : 'Aktif'}
+                  <text
+                    className={
+                      reached ? 'MilestoneStatus MilestoneStatus--done' : 'MilestoneStatus'
+                    }
+                  >
+                    {reached ? 'Tercapai' : 'Belum'}
                   </text>
                 </view>
               );

@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,6 +43,7 @@ public class MainActivity extends AppCompatActivity
     private LynxView lynxView;
     private boolean awaitingNotificationSettings = false;
     private boolean awaitingOverlaySettings = false;
+    private boolean awaitingBatterySettings = false;
     private boolean timerActive = false;
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
@@ -123,14 +125,24 @@ public class MainActivity extends AppCompatActivity
         setContentView(rootLayout);
         String savedState = getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, MODE_PRIVATE)
             .getString(KotoLogNavigationModule.STATE_KEY, "");
+        String activeTimerSnapshot = TimerForegroundService.getActiveTimerSnapshotJson(this);
+        if (activeTimerSnapshot != null && !activeTimerSnapshot.isEmpty()) {
+            timerActive = true;
+        }
         Map<String, Object> globalProps = new HashMap<>();
         globalProps.put("overlayPermissionGranted", isOverlayPermissionGranted());
+        globalProps.put("batteryOptimizationIgnored", isBatteryOptimizationIgnored());
+        globalProps.put("appEnv", BuildConfig.APP_ENV);
+        globalProps.put("firebaseInitialized", KotoLogApplication.isFirebaseInitialized());
         Intent launchIntent = getIntent();
         if (launchIntent != null && ACTION_SHORTCUT_START_TIMER.equals(launchIntent.getAction())) {
             globalProps.put("initialShortcutAction", "start_timer");
         }
         if (savedState != null && !savedState.isEmpty()) {
             globalProps.put("persistedState", savedState);
+        }
+        if (activeTimerSnapshot != null && !activeTimerSnapshot.isEmpty()) {
+            globalProps.put("activeLiveTimer", activeTimerSnapshot);
         }
         lynxView.updateGlobalProps(TemplateData.fromMap(globalProps));
         lynxView.renderTemplateUrl("main.lynx.bundle", "");
@@ -273,10 +285,63 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
+    private boolean isBatteryOptimizationIgnored() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+        }
+        return true;
+    }
+
+    private void sendBatteryOptimizationEvent(boolean granted) {
+        if (lynxView != null) {
+            JavaOnlyArray args = new JavaOnlyArray();
+            args.pushString(granted ? "granted" : "denied");
+            lynxView.sendGlobalEvent("onBatteryOptimizationResult", args);
+        }
+    }
+
+    @Override
+    public void onRequestBatteryOptimizationExemption() {
+        runOnUiThread(() -> {
+            if (isBatteryOptimizationIgnored()) {
+                sendBatteryOptimizationEvent(true);
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                awaitingBatterySettings = true;
+                try {
+                    Intent intent = new Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:" + getPackageName())
+                    );
+                    startActivity(intent);
+                } catch (Exception ignored) {
+                    try {
+                        Intent details = new Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:" + getPackageName())
+                        );
+                        startActivity(details);
+                    } catch (Exception ignoredAgain) {
+                        awaitingBatterySettings = false;
+                        sendBatteryOptimizationEvent(false);
+                    }
+                }
+            } else {
+                sendBatteryOptimizationEvent(true);
+            }
+        });
+    }
+
     private void sendServiceLifecycleAction(String action) {
         try {
             Intent intent = new Intent(this, TimerForegroundService.class).setAction(action);
-            startService(intent);
+            if (TimerForegroundService.ACTION_APP_BACKGROUND.equals(action) && timerActive) {
+                ContextCompat.startForegroundService(this, intent);
+            } else {
+                startService(intent);
+            }
         } catch (Exception ignored) {
             // Ignore if OS rejects service start from current lifecycle state
         }
@@ -312,6 +377,10 @@ public class MainActivity extends AppCompatActivity
             awaitingOverlaySettings = false;
             sendOverlayPermissionEvent(isOverlayPermissionGranted());
         }
+        if (awaitingBatterySettings) {
+            awaitingBatterySettings = false;
+            sendBatteryOptimizationEvent(isBatteryOptimizationIgnored());
+        }
         KotoLogWidgetProvider.requestUpdate(this);
     }
 
@@ -324,19 +393,28 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
-    public void onTimerNotificationChanged(boolean active, boolean running, int elapsedSeconds, String label) {
+    public void onTimerNotificationChanged(
+        boolean active,
+        boolean running,
+        int elapsedSeconds,
+        String label,
+        String metaJson
+    ) {
         runOnUiThread(() -> {
             try {
                 timerActive = active;
                 if (!active || !isNotificationPermissionGranted()) {
-                    stopService(new Intent(this, TimerForegroundService.class));
+                    Intent stopIntent = new Intent(this, TimerForegroundService.class)
+                        .setAction(TimerForegroundService.ACTION_STOP);
+                    startService(stopIntent);
                     return;
                 }
                 Intent serviceIntent = new Intent(this, TimerForegroundService.class)
                     .setAction(TimerForegroundService.ACTION_UPDATE)
                     .putExtra(TimerForegroundService.EXTRA_RUNNING, running)
                     .putExtra(TimerForegroundService.EXTRA_ELAPSED_SECONDS, elapsedSeconds)
-                    .putExtra(TimerForegroundService.EXTRA_LABEL, label);
+                    .putExtra(TimerForegroundService.EXTRA_LABEL, label)
+                    .putExtra(TimerForegroundService.EXTRA_META_JSON, metaJson);
                 ContextCompat.startForegroundService(this, serviceIntent);
             } catch (Exception ignored) {
                 // Ignore if OS blocks foreground service start from current state
@@ -361,14 +439,13 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     protected void onDestroy() {
-        super.onDestroy();
-        if (isFinishing() && !timerActive) {
-            stopService(new Intent(this, TimerForegroundService.class));
-        } else if (timerActive && isNotificationPermissionGranted()) {
+        TimerForegroundService.clearActionListener(this);
+        if (timerActive && isNotificationPermissionGranted()) {
             sendServiceLifecycleAction(TimerForegroundService.ACTION_APP_BACKGROUND);
         }
         if (lynxView != null) {
             lynxView.destroy();
         }
+        super.onDestroy();
     }
 }

@@ -1,13 +1,16 @@
 import { describe, expect, test } from '@rstest/core';
 
 import {
+  filterLogsByLanguage,
   formatDuration,
   formatTimer,
   getCategoryBreakdown,
   getCurrentStreak,
   getHabitStats,
+  getLanguageBreakdown,
   getLast7DaysSummary,
   getLocalDateKey,
+  getLogLanguage,
   getLongestStreak,
   getMediaBreakdown,
   getNextMilestone,
@@ -155,5 +158,39 @@ describe('analytics', () => {
 
     const afterCutoff = new Date(2026, 10, 29, 5, 0, 0);
     expect(getLocalDateKey(afterCutoff, 4)).toBe('2026-11-29');
+  });
+
+  test('filters logs by language, defaults legacy logs to ja, and computes language/new category breakdown', () => {
+    const logs: ImmersionLog[] = [
+      makeLog('1', '2026-11-28', 40, 'sentence_mining'), // legacy without language -> 'ja'
+      {
+        ...makeLog('2', '2026-11-28', 60, 'shadowing'),
+        language: 'en',
+        media: 'audiobook',
+      },
+      {
+        ...makeLog('3', '2026-11-27', 20, 'reading_intensive'),
+        language: 'ja',
+        media: 'visual_novel',
+      },
+    ];
+
+    expect(getLogLanguage(logs[0])).toBe('ja');
+    expect(filterLogsByLanguage(logs, 'ja')).toHaveLength(2);
+    expect(filterLogsByLanguage(logs, 'en')).toHaveLength(1);
+    expect(filterLogsByLanguage(logs, 'ko')).toHaveLength(0);
+
+    const langBreakdown = getLanguageBreakdown(logs);
+    expect(langBreakdown).toHaveLength(2);
+    expect(langBreakdown[0].language).toBe('ja');
+    expect(langBreakdown[0].minutes).toBe(60);
+    expect(langBreakdown[0].percentage).toBe(50);
+    expect(langBreakdown[1].language).toBe('en');
+    expect(langBreakdown[1].minutes).toBe(60);
+
+    const catBreakdown = getCategoryBreakdown(logs);
+    expect(catBreakdown.find((c) => c.category === 'sentence_mining')?.minutes).toBe(40);
+    expect(catBreakdown.find((c) => c.category === 'shadowing')?.minutes).toBe(60);
+    expect(catBreakdown.find((c) => c.category === 'reading_intensive')?.minutes).toBe(20);
   });
 });

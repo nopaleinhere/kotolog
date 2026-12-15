@@ -169,7 +169,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
     id: 'balanced_refold',
     name: 'Alkemis Refold',
     title: 'Refold Alchemist',
-    description: 'Catat semua 5 kategori imersi Refold.',
+    description: 'Catat minimal 5 kategori imersi Refold yang berbeda.',
     rarity: 'epic',
     icon: 'flask',
     priority: 55,

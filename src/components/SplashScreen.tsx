@@ -7,14 +7,25 @@ interface SplashScreenProps {
 export function SplashScreen({ exiting = false }: SplashScreenProps) {
   return (
     <view className={exiting ? 'SplashScreen SplashScreen--exit' : 'SplashScreen'}>
-      <view className="SplashLogoRing">
-        <image src={logoK} mode="aspectFill" className="SplashLogo" />
+      <view className="SplashOrb SplashOrb--1" />
+      <view className="SplashOrb SplashOrb--2" />
+
+      <view className="SplashCenter">
+        <view className="SplashLogoHalo">
+          <view className="SplashLogoBox">
+            <image src={logoK} mode="aspectFit" className="SplashLogo" />
+          </view>
+        </view>
+
+        <text className="SplashTitle">KotoLog</text>
+        <text className="SplashSubtitle">Language Immersion Tracker</text>
+
+        <view className="SplashBar">
+          <view className="SplashBar__fill" />
+        </view>
       </view>
-      <text className="SplashTitle">KotoLog</text>
-      <text className="SplashSubtitle">Language Immersion Tracker</text>
-      <view className="SplashBar">
-        <view className="SplashBar__fill" />
-      </view>
+
+      <text className="SplashFooterVersion">Versi 1.5.0</text>
     </view>
   );
 }

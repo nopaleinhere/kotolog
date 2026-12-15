@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
-import { CATEGORIES, CATEGORY_MAP, MEDIA_TYPES } from '../constants/immersion';
+import {
+  CATEGORIES,
+  CATEGORY_MAP,
+  COUNTDOWN_INCREMENT_OPTIONS,
+  MEDIA_TYPES,
+} from '../constants/immersion';
 import { formatTimer } from '../services/analytics';
 import type { KotoLogStore } from '../state/useKotoLogStore';
 import { Icon } from './Icon';
@@ -30,7 +35,13 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
 
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [isDimmed, setIsDimmed] = useState(false);
+  const [inputFocused, setInputFocused] = useState(false);
   const dimTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [titleSyncKey, setTitleSyncKey] = useState(0);
+  const [notesSyncKey, setNotesSyncKey] = useState(0);
+  const localTitleRef = useRef(store.sessionTitle);
+  const localNotesRef = useRef(store.sessionNotes);
 
   const [toast, setToast] = useState<ToastState | null>(null);
   const [toastExiting, setToastExiting] = useState(false);
@@ -85,6 +96,20 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   };
 
   useEffect(() => {
+    if (store.sessionTitle !== localTitleRef.current) {
+      localTitleRef.current = store.sessionTitle;
+      setTitleSyncKey((k) => k + 1);
+    }
+  }, [store.sessionTitle]);
+
+  useEffect(() => {
+    if (store.sessionNotes !== localNotesRef.current) {
+      localNotesRef.current = store.sessionNotes;
+      setNotesSyncKey((k) => k + 1);
+    }
+  }, [store.sessionNotes]);
+
+  useEffect(() => {
     if (closeTimerRef.current !== null) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
@@ -93,9 +118,14 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
     if (visible) {
       setClosing(false);
       setMounted(true);
+      localTitleRef.current = store.sessionTitle;
+      localNotesRef.current = store.sessionNotes;
+      setTitleSyncKey((k) => k + 1);
+      setNotesSyncKey((k) => k + 1);
     } else if (mounted) {
       setClosing(true);
       setCategoryDropdownOpen(false);
+      setInputFocused(false);
       clearDimTimer();
       setIsDimmed(false);
       dismissToast();
@@ -115,7 +145,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   }, [visible, mounted]);
 
   useEffect(() => {
-    if (visible && store.isTimerRunning) {
+    if (visible && store.isTimerRunning && !inputFocused) {
       setCategoryDropdownOpen(false);
       scheduleDim(600);
     } else {
@@ -126,7 +156,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
     return () => {
       clearDimTimer();
     };
-  }, [visible, store.isTimerRunning]);
+  }, [visible, store.isTimerRunning, inputFocused]);
 
   useEffect(() => {
     return () => {
@@ -140,10 +170,11 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   }
 
   const canChangeCategory = !store.isTimerRunning && store.timerSeconds === 0;
+  const isCountdown = store.timerMode === 'countdown';
 
   const handleWakeFromDim = () => {
     setIsDimmed(false);
-    if (store.isTimerRunning) {
+    if (store.isTimerRunning && !inputFocused) {
       scheduleDim(5000);
     }
   };
@@ -160,6 +191,22 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
       showToast('Sesi timer berhasil disimpan!', 'success');
     } else {
       showToast('Jalankan timer terlebih dahulu sebelum menyimpan.', 'error');
+    }
+  };
+
+  const handleFocusTitleInput = (val: string) => {
+    localTitleRef.current = val;
+    store.setSessionTitle(val);
+    if (store.isTimerRunning && !inputFocused) {
+      scheduleDim(5000);
+    }
+  };
+
+  const handleFocusNotesInput = (val: string) => {
+    localNotesRef.current = val;
+    store.setSessionNotes(val);
+    if (store.isTimerRunning && !inputFocused) {
+      scheduleDim(5000);
     }
   };
 
@@ -180,8 +227,14 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
     <view className={overlayClass}>
       <view className={`FocusTopBar ${dimClass}`}>
         <view className="FocusStatusChip">
-          <view className={store.isTimerRunning ? 'FocusStatusDot FocusStatusDot--running' : 'FocusStatusDot'} />
-          <text className="FocusStatusChip__text">Mode Fokus</text>
+          <view
+            className={
+              store.isTimerRunning ? 'FocusStatusDot FocusStatusDot--running' : 'FocusStatusDot'
+            }
+          />
+          <text className="FocusStatusChip__text">
+            {isCountdown ? 'Mode Fokus • Hitung Mundur' : 'Mode Fokus'}
+          </text>
         </view>
         <view className="FocusExitBtn" bindtap={handleExit}>
           <text className="FocusExitBtn__text">Keluar</text>
@@ -190,8 +243,29 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
 
       <view className="FocusCenter">
         <view className={`FocusCategoryWrap ${dimClass}`}>
+          {/* Title berukuran besar tanpa garis bawah di atas pilihan kategori */}
+          <input
+            key={`focus-title-${titleSyncKey}`}
+            data-testid="focus-title-input"
+            className="FocusInlineTitleInput"
+            default-value={store.sessionTitle}
+            placeholder="Judul Materi..."
+            maxlength={80}
+            bindfocus={() => {
+              setInputFocused(true);
+              clearDimTimer();
+              setIsDimmed(false);
+            }}
+            bindblur={() => {
+              setInputFocused(false);
+            }}
+            bindinput={(e) => handleFocusTitleInput(e.detail.value)}
+          />
+
           <view
-            className={canChangeCategory ? 'FocusMetaPill FocusMetaPill--interactive' : 'FocusMetaPill'}
+            className={
+              canChangeCategory ? 'FocusMetaPill FocusMetaPill--interactive' : 'FocusMetaPill'
+            }
             bindtap={() => {
               if (canChangeCategory) {
                 setCategoryDropdownOpen((prev) => !prev);
@@ -207,16 +281,44 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
         </view>
 
         <text className={isDimmed ? 'FocusTimerDigits FocusTimerDigits--dimmed' : 'FocusTimerDigits'}>
-          {formatTimer(store.timerSeconds)}
+          {formatTimer(isCountdown ? store.countdownRemainingSeconds : store.timerSeconds)}
         </text>
 
         <text className={`FocusHint ${dimClass}`}>
-          {store.isTimerRunning
-            ? 'Tetap fokus pada imersimu'
-            : store.timerSeconds > 0
-              ? 'Timer dijeda'
-              : 'Tekan Mulai untuk memulai sesi fokus'}
+          {store.countdownCompleted
+            ? 'Waktu selesai! Simpan sesi atau tambah waktu di bawah'
+            : store.isTimerRunning
+              ? 'Ketuk layar kapan saja untuk menampilkan kontrol'
+              : store.timerSeconds > 0
+                ? 'Timer dijeda • Tekan play untuk melanjutkan'
+                : 'Tekan tombol mulai untuk fokus imersi'}
         </text>
+
+        {isCountdown && (
+          <view className={`CountdownIncrementChips ${dimClass}`}>
+            <view
+              className="IncrementPill"
+              bindtap={() => {
+                store.incrementCountdownMinutes(1);
+                if (store.isTimerRunning) scheduleDim(5000);
+              }}
+            >
+              <text className="IncrementPill__text">+1m</text>
+            </view>
+            {COUNTDOWN_INCREMENT_OPTIONS.map((inc) => (
+              <view
+                key={inc}
+                className="IncrementPill"
+                bindtap={() => {
+                  store.incrementCountdownMinutes(inc);
+                  if (store.isTimerRunning) scheduleDim(5000);
+                }}
+              >
+                <text className="IncrementPill__text">{`+${inc}m`}</text>
+              </view>
+            ))}
+          </view>
+        )}
 
         <view className={`FocusIconControls ${dimClass}`}>
           <view className="FocusPlayBtn" bindtap={store.toggleTimer}>
@@ -235,6 +337,24 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
       </view>
 
       <view className={`FocusBottomBar ${dimClass}`}>
+        <textarea
+          key={`focus-notes-${notesSyncKey}`}
+          data-testid="focus-notes-input"
+          className="FocusInlineNoteArea"
+          default-value={store.sessionNotes}
+          placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi..."
+          maxlength={320}
+          maxlines={4}
+          bindfocus={() => {
+            setInputFocused(true);
+            clearDimTimer();
+            setIsDimmed(false);
+          }}
+          bindblur={() => {
+            setInputFocused(false);
+          }}
+          bindinput={(e) => handleFocusNotesInput(e.detail.value)}
+        />
         <view className="SuccessButton" bindtap={handleSave}>
           <text className="SuccessButton__text">Simpan Sesi</text>
         </view>
@@ -244,29 +364,33 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
         <view className="FocusDropdownBackdrop" bindtap={() => setCategoryDropdownOpen(false)}>
           <view className="FocusDropdownSheet ConfirmDialog--enter" catchtap={() => {}}>
             <text className="FocusDropdownSheet__title">Pilih Kategori</text>
-            <view className="FocusDropdownSheet__list">
-              {CATEGORIES.map((cat) => {
-                const selected = store.selectedCategory === cat.id;
-                return (
-                  <view
-                    key={cat.id}
-                    className={
-                      selected ? 'FocusDropdown__item FocusDropdown__item--active' : 'FocusDropdown__item'
-                    }
-                    bindtap={() => {
-                      store.setSelectedCategory(cat.id);
-                      setCategoryDropdownOpen(false);
-                    }}
-                  >
-                    <view className="FocusDropdown__left">
-                      <view className="Badge__dot" style={{ backgroundColor: cat.color }} />
-                      <text className="FocusDropdown__text">{cat.label}</text>
+            <scroll-view scroll-orientation="vertical" className="FocusDropdownSheet__scroll">
+              <view className="FocusDropdownSheet__list">
+                {CATEGORIES.map((cat) => {
+                  const selected = store.selectedCategory === cat.id;
+                  return (
+                    <view
+                      key={cat.id}
+                      className={
+                        selected
+                          ? 'FocusDropdown__item FocusDropdown__item--active'
+                          : 'FocusDropdown__item'
+                      }
+                      bindtap={() => {
+                        store.setSelectedCategory(cat.id);
+                        setCategoryDropdownOpen(false);
+                      }}
+                    >
+                      <view className="FocusDropdown__left">
+                        <view className="Badge__dot" style={{ backgroundColor: cat.color }} />
+                        <text className="FocusDropdown__text">{cat.label}</text>
+                      </view>
+                      {selected && <text className="FocusDropdown__check">✓</text>}
                     </view>
-                    {selected && <text className="FocusDropdown__check">✓</text>}
-                  </view>
-                );
-              })}
-            </view>
+                  );
+                })}
+              </view>
+            </scroll-view>
           </view>
         </view>
       )}
