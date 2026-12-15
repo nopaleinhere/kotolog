@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - main
+      - staging
       - "feat/**"
       - "fix/**"
   pull_request:
     branches:
       - main
+      - staging
   workflow_dispatch:
 
 concurrency:
@@ -91,3 +93,40 @@ jobs:
           name: kotolog-dev-debug-apk
           path: android/app/build/outputs/apk/dev/debug/*.apk
           retention-days: 7
+
+  publish-dev-prerelease:
+    name: Publish Dev Pre-Release (Obtainium)
+    runs-on: ubuntu-latest
+    needs: android-debug-build
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/staging' || startsWith(github.ref, 'refs/heads/feat/') || startsWith(github.ref, 'refs/heads/fix/'))
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Dev Debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: kotolog-dev-debug-apk
+          path: release-apk
+
+      - name: Prepare APK filename
+        run: |
+          APK_FILE=$(ls release-apk/*.apk | head -n 1)
+          cp "$APK_FILE" release-apk/kotolog-dev-debug.apk
+
+      - name: Publish dev-latest Pre-Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dev-latest
+          target_commitish: ${{ github.sha }}
+          name: KotoLog Dev Latest (Testing)
+          prerelease: true
+          make_latest: "false"
+          files: release-apk/kotolog-dev-debug.apk
+          body: |
+            Build otomatis untuk testing di HP via **Obtainium** / download manual.
+            - **Branch:** `${{ github.ref_name }}`
+            - **Commit:** `${{ github.sha }}`
+            - **Workflow Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
