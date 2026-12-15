@@ -9,6 +9,15 @@ Read docs below in advance to help you understand the library or frameworks this
 - Lynx: [llms.txt](https://lynxjs.org/next/llms.txt), **REQUIRED**.
   While dealing with a Lynx task, an agent **MUST** read this doc because it is an entry point of all available docs about Lynx.
 
+- KotoLog Workflow Skill: `.agents/skills/kotolog-workflow/SKILL.md`, **REQUIRED** for every feature/fix ticket (`KTL-XXX`), PR, and architecture decision in this repository.
+
+## Project Rules (Always On)
+
+- Follow the `KTL-XXX` workflow (`To Do` -> `In Progress` + `feat/KTL-XXX-*` branch -> `In Review` + PR + CI).
+- Always run `npx tsc --noEmit`, `npm run test`, and `npm run build` before pushing.
+- In ReactLynx JSX, `<input>` uses `default-value` (not `value`); support `dark`, `midnight`, and `light` themes in `src/App.css`.
+- Keep secrets (`google-services.json`, `.env.development`, `.env.production`, `*.jks`, `keystore.properties`) untracked.
+
 ## Commands
 
 - `npm run dev` - Start the dev server
