@@ -744,19 +744,29 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                       </view>
                     </view>
 
-                    <view className="ChipRow">
+                    <view className="EditLogPresetBar">
                       {QUICK_DURATION_PRESETS.map((preset) => {
                         const active = previewMinutes === preset;
                         return (
                           <view
                             key={preset}
-                            className={active ? 'Chip Chip--active' : 'Chip'}
+                            className={
+                              active
+                                ? 'EditLogPresetBar__item EditLogPresetBar__item--active'
+                                : 'EditLogPresetBar__item'
+                            }
                             bindtap={() => {
                               setEditDurationText(String(preset));
                               setEditDurationKey((prev) => prev + 1);
                             }}
                           >
-                            <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                            <text
+                              className={
+                                active
+                                  ? 'EditLogPresetBar__text EditLogPresetBar__text--active'
+                                  : 'EditLogPresetBar__text'
+                              }
+                            >
                               {formatDuration(preset)}
                             </text>
                           </view>
