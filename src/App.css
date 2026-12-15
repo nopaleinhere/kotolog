@@ -1176,6 +1176,31 @@ text {
   color: var(--text-primary);
 }
 
+.EditIconButton {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background-color: rgba(56, 189, 248, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.EditIconButton__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .EditIconButton {
+  background-color: rgba(2, 132, 199, 0.12);
+}
+
+.AppShell--light .EditIconButton__text {
+  color: #0284c7;
+}
+
 .DeleteIconButton {
   width: 34px;
   height: 34px;
@@ -1187,7 +1212,32 @@ text {
   flex-shrink: 0;
 }
 
-.AppShell--light .DeleteIconButton {
+.AppShell--light .EditIconButton {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background-color: rgba(56, 189, 248, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.EditIconButton__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .EditIconButton {
+  background-color: rgba(2, 132, 199, 0.12);
+}
+
+.AppShell--light .EditIconButton__text {
+  color: #0284c7;
+}
+
+.DeleteIconButton {
   background-color: rgba(220, 38, 38, 0.1);
 }
 

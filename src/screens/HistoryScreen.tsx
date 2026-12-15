@@ -3,7 +3,14 @@ import { useEffect, useState } from '@lynx-js/react';
 import emptyHistoryImg from '../assets/empty-history.png';
 import { CategoryBadge } from '../components/CategoryBadge';
 import { Icon } from '../components/Icon';
-import { CATEGORIES, CATEGORY_MAP, MEDIA_MAP, MEDIA_TYPES } from '../constants/immersion';
+import {
+  ACTIVITY_PRESETS,
+  CATEGORIES,
+  CATEGORY_MAP,
+  MEDIA_MAP,
+  MEDIA_TYPES,
+  QUICK_DURATION_PRESETS,
+} from '../constants/immersion';
 import {
   filterLogsByLanguage,
   formatDuration,
@@ -27,6 +34,14 @@ type ActivityFilterValue = 'all' | '__none__' | string;
 
 export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
   const [pendingDelete, setPendingDelete] = useState<ImmersionLog | null>(null);
+  const [editingLog, setEditingLog] = useState<ImmersionLog | null>(null);
+  const [editDurationText, setEditDurationText] = useState('');
+  const [editDurationKey, setEditDurationKey] = useState(0);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCategory, setEditCategory] = useState<ImmersionCategory>('listening_active');
+  const [editMedia, setEditMedia] = useState<MediaType>('anime');
+  const [editActivity, setEditActivity] = useState('');
+  const [editNotes, setEditNotes] = useState('');
 
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [dateFilter, setDateFilter] = useState<DateFilterValue>('all');
@@ -43,9 +58,39 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
     setMediaFilter('all');
     setActivityFilter('all');
     setFilterSheetOpen(false);
+    setPendingDelete(null);
+    setEditingLog(null);
     setExpandedDates({});
     setExpandedItems({});
   }, [store.selectedLanguage]);
+
+  const openEditModal = (log: ImmersionLog) => {
+    setEditingLog(log);
+    setEditDurationText(String(log.durationMinutes));
+    setEditTitle(log.title ?? '');
+    setEditCategory(log.category);
+    setEditMedia(log.media);
+    setEditActivity(log.activity ?? '');
+    setEditNotes(log.notes ?? '');
+  };
+
+  const handleSaveEdit = () => {
+    if (!editingLog) return;
+    const parsedMinutes = Number.parseInt(editDurationText.trim(), 10);
+    const safeMinutes =
+      Number.isFinite(parsedMinutes) && parsedMinutes > 0
+        ? parsedMinutes
+        : editingLog.durationMinutes;
+    store.updateLog(editingLog.id, {
+      durationMinutes: safeMinutes,
+      title: editTitle,
+      category: editCategory,
+      media: editMedia,
+      activity: editActivity,
+      notes: editNotes,
+    });
+    setEditingLog(null);
+  };
 
   const langLogs = filterLogsByLanguage(store.logs, store.selectedLanguage);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
@@ -348,6 +393,13 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                                     {formatDuration(log.durationMinutes)}
                                   </text>
                                   <view
+                                    data-testid="history-edit-btn"
+                                    className="EditIconButton"
+                                    bindtap={() => openEditModal(log)}
+                                  >
+                                    <text className="EditIconButton__text">Edit</text>
+                                  </view>
+                                  <view
                                     data-testid="history-delete-btn"
                                     className="DeleteIconButton"
                                     bindtap={() => setPendingDelete(log)}
@@ -600,6 +652,170 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
               <text className="PrimaryButton__text">
                 {`Terapkan (${filteredLogs.length} Sesi)`}
               </text>
+            </view>
+          </view>
+        </view>
+      )}
+
+      {editingLog && (
+        <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
+          <view className="BottomSheetDismissArea" bindtap={() => setEditingLog(null)} />
+          <view className="FilterBottomSheet ModalSheet--enter" catchtap={() => {}}>
+            <view className="BottomSheetHandle" />
+
+            <view className="RowBetween">
+              <text className="SectionTitle">Edit Sesi Imersi</text>
+              <view className="ModalCloseBtn" bindtap={() => setEditingLog(null)}>
+                <text className="ModalCloseBtn__text">Tutup</text>
+              </view>
+            </view>
+
+            <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
+              <view className="FilterBottomSheet__content">
+                <view className="FilterSection">
+                  <text className="CardLabel">Durasi (Menit)</text>
+                  <view className="ChipRow">
+                    {QUICK_DURATION_PRESETS.map((preset) => {
+                      const active = Number.parseInt(editDurationText, 10) === preset;
+                      return (
+                        <view
+                          key={preset}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => {
+                            setEditDurationText(String(preset));
+                            setEditDurationKey((prev) => prev + 1);
+                          }}
+                        >
+                          <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                            {formatDuration(preset)}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                  <input
+                    key={`edit-dur-${editingLog.id}-${editDurationKey}`}
+                    data-testid="edit-log-duration-input"
+                    className="TextInput"
+                    type="number"
+                    default-value={editDurationText}
+                    placeholder="Durasi dalam menit (contoh: 45)"
+                    bindinput={(e) => setEditDurationText(e.detail.value)}
+                  />
+                </view>
+
+                <view className="FilterSection">
+                  <text className="CardLabel">Judul Materi</text>
+                  <input
+                    key={`edit-title-${editingLog.id}`}
+                    data-testid="edit-log-title-input"
+                    className="TextInput"
+                    default-value={editTitle}
+                    placeholder="Contoh: Vinland Saga Ep 12"
+                    maxlength={80}
+                    bindinput={(e) => setEditTitle(e.detail.value)}
+                  />
+                </view>
+
+                <view className="FilterSection">
+                  <text className="CardLabel">Kategori Refold</text>
+                  <view className="ChipRow">
+                    {CATEGORIES.map((cat) => {
+                      const active = editCategory === cat.id;
+                      return (
+                        <view
+                          key={cat.id}
+                          data-testid={`edit-cat-${cat.id}`}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => setEditCategory(cat.id)}
+                        >
+                          <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                            {cat.shortLabel}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </view>
+
+                <view className="FilterSection">
+                  <text className="CardLabel">Jenis Media</text>
+                  <view className="ChipRow">
+                    {MEDIA_TYPES.map((media) => {
+                      const active = editMedia === media.id;
+                      return (
+                        <view
+                          key={media.id}
+                          data-testid={`edit-media-${media.id}`}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => setEditMedia(media.id)}
+                        >
+                          <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                            {media.label}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </view>
+
+                <view className="FilterSection">
+                  <text className="CardLabel">Aktivitas</text>
+                  <view className="ChipRow">
+                    <view
+                      className={editActivity === '' ? 'Chip Chip--active' : 'Chip'}
+                      bindtap={() => setEditActivity('')}
+                    >
+                      <text className={editActivity === '' ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                        Tanpa Aktivitas
+                      </text>
+                    </view>
+                    {ACTIVITY_PRESETS.map((act) => {
+                      const active = editActivity === act;
+                      return (
+                        <view
+                          key={act}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => setEditActivity(active ? '' : act)}
+                        >
+                          <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                            {act}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </view>
+
+                <view className="FilterSection">
+                  <text className="CardLabel">Catatan Sesi</text>
+                  <input
+                    key={`edit-notes-${editingLog.id}`}
+                    data-testid="edit-log-notes-input"
+                    className="TextInput"
+                    default-value={editNotes}
+                    placeholder="Tambahkan catatan refleksi atau kosakata..."
+                    maxlength={240}
+                    bindinput={(e) => setEditNotes(e.detail.value)}
+                  />
+                </view>
+              </view>
+            </scroll-view>
+
+            <view className="ButtonRow">
+              <view
+                className="SecondaryButton ButtonFlex"
+                bindtap={() => setEditingLog(null)}
+              >
+                <text className="SecondaryButton__text">Batal</text>
+              </view>
+              <view
+                data-testid="edit-log-save-btn"
+                className="PrimaryButton ButtonFlex"
+                bindtap={handleSaveEdit}
+              >
+                <text className="PrimaryButton__text">Simpan</text>
+              </view>
             </view>
           </view>
         </view>
