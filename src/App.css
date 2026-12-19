@@ -5295,11 +5295,15 @@ text {
   color: #d97706;
 }
 
+.OemDiagCard {
+  gap: 10px;
+}
+
 .OemDiagList {
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 8px;
+  gap: 10px;
 }
 
 .OemDiagRow {
@@ -5308,7 +5312,34 @@ text {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  gap: 8px;
+  gap: 10px;
+}
+
+.OemDiagRow__left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+}
+
+.OemDiagDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.OemDiagDot--ok {
+  background-color: #34d399;
+}
+
+.OemDiagDot--warn {
+  background-color: #f59e0b;
+}
+
+.OemDiagDot--muted {
+  background-color: #64748b;
 }
 
 .OemDiagRow__label {
@@ -5323,7 +5354,8 @@ text {
 
 .OemDiagBadge {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .OemDiagBadge--ok {
@@ -5346,6 +5378,93 @@ text {
   color: var(--text-secondary);
 }
 
+.OemGuideCard {
+  gap: 12px;
+}
+
+.OemTabScroll {
+  width: 100%;
+  height: 36px;
+}
+
+.OemTabBar {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 18px;
+  padding-right: 8px;
+}
+
+.OemTabItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  background-color: transparent;
+}
+
+.OemTabItem__row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+}
+
+.OemTabItem__text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.AppShell--light .OemTabItem__text {
+  color: #64748b;
+}
+
+.OemTabItem__text--active {
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .OemTabItem__text--active {
+  color: #0284c7;
+}
+
+.OemTabItem__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: #34d399;
+  flex-shrink: 0;
+}
+
+.OemTabItem__indicator {
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background-color: transparent;
+}
+
+.OemTabItem__indicator--active {
+  background-color: #38bdf8;
+}
+
+.AppShell--light .OemTabItem__indicator--active {
+  background-color: #0284c7;
+}
+
+.OemTabDivider {
+  width: 100%;
+  height: 1px;
+  background-color: var(--border-subtle);
+  margin-top: -12px;
+}
+
+.AppShell--light .OemTabDivider {
+  background-color: rgba(15, 23, 42, 0.08);
+}
+
 .OemGuideIntro {
   display: flex;
   flex-direction: column;
@@ -5355,18 +5474,28 @@ text {
 .OemGuideIntro__title {
   font-size: 14px;
   font-weight: 800;
-  color: #38bdf8;
+  color: var(--text-primary);
 }
 
 .AppShell--light .OemGuideIntro__title {
-  color: #0284c7;
+  color: #0f172a;
+}
+
+.OemGuideIntro__summary {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+.AppShell--light .OemGuideIntro__summary {
+  color: #475569;
 }
 
 .OemStepsList {
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 12px;
+  gap: 14px;
   margin-top: 2px;
 }
 
@@ -5382,8 +5511,8 @@ text {
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  background-color: rgba(56, 189, 248, 0.18);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background-color: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.38);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5392,8 +5521,8 @@ text {
 }
 
 .AppShell--light .OemStepNum {
-  background-color: rgba(2, 132, 199, 0.12);
-  border-color: rgba(2, 132, 199, 0.35);
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.32);
 }
 
 .OemStepNum__text {
@@ -5410,7 +5539,7 @@ text {
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 3px;
+  gap: 5px;
 }
 
 .OemStepBody__title {
@@ -5423,8 +5552,22 @@ text {
   color: #0f172a;
 }
 
+.OemStepPathBox {
+  align-self: flex-start;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background-color: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.AppShell--light .OemStepPathBox {
+  background-color: rgba(2, 132, 199, 0.07);
+  border-color: rgba(2, 132, 199, 0.18);
+}
+
 .OemStepBody__path {
   font-size: 11px;
+  line-height: 16px;
   font-weight: 700;
   color: #38bdf8;
 }
@@ -5441,6 +5584,26 @@ text {
 
 .AppShell--light .OemStepBody__detail {
   color: #475569;
+}
+
+.OemFooterRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+.OemFooterBtn {
+  flex: 1;
+  height: 44px;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+.OemFooterBtn__text {
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 /* ===== Statistik Streak Hero & Flag Breakdown ===== */
