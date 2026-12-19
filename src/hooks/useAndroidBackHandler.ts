@@ -69,6 +69,7 @@ interface KotoLogNavigationNativeModule {
   requestNotificationPermission?: () => void;
   requestOverlayPermission?: () => void;
   requestBatteryOptimizationExemption?: () => void;
+  openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
     active: boolean,
     running: boolean,
@@ -399,6 +400,51 @@ export function getInitialActiveLiveTimer(): ActiveLiveTimerSnapshot | null {
     // Fallback to null outside Android native host
   }
   return null;
+}
+
+export interface NativeDeviceInfo {
+  manufacturer: string;
+  brand: string;
+  model: string;
+  display: string;
+  sdkInt: number;
+}
+
+export function getNativeDeviceInfo(): NativeDeviceInfo {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      const props = lynx.__globalProps as Record<string, unknown>;
+      return {
+        manufacturer: typeof props.deviceManufacturer === 'string' ? props.deviceManufacturer : '',
+        brand: typeof props.deviceBrand === 'string' ? props.deviceBrand : '',
+        model: typeof props.deviceModel === 'string' ? props.deviceModel : '',
+        display: typeof props.deviceDisplay === 'string' ? props.deviceDisplay : '',
+        sdkInt: typeof props.sdkInt === 'number' ? props.sdkInt : 0,
+      };
+    }
+  } catch {
+    // Fallback outside native host
+  }
+  return {
+    manufacturer: '',
+    brand: '',
+    model: '',
+    display: '',
+    sdkInt: 0,
+  };
+}
+
+export function openSystemOemBackgroundSettings(appDetailsOnly = false): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.openOemBackgroundSettings === 'function') {
+      mod.openOemBackgroundSettings(appDetailsOnly);
+      return true;
+    }
+  } catch {
+    // No-op outside native host
+  }
+  return false;
 }
 
 /**

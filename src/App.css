@@ -5208,6 +5208,241 @@ text {
   color: #0369a1;
 }
 
+/* ===== Diagnostik & Panduan Whitelist OEM (KTL-011) ===== */
+
+.OemTriggerRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background-color: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .OemTriggerRow {
+  background-color: rgba(56, 189, 248, 0.08);
+}
+
+.AppShell--light .OemTriggerRow {
+  background-color: rgba(2, 132, 199, 0.07);
+  border-color: rgba(2, 132, 199, 0.24);
+}
+
+.OemTriggerRow__info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 3px;
+}
+
+.OemTriggerRow__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .OemTriggerRow__title {
+  color: #0f172a;
+}
+
+.OemTriggerRow__cta {
+  font-size: 12px;
+  font-weight: 800;
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.AppShell--light .OemTriggerRow__cta {
+  color: #0284c7;
+}
+
+.OemStatusPill {
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.OemStatusPill--ok {
+  background-color: rgba(52, 211, 153, 0.16);
+}
+
+.OemStatusPill--warn {
+  background-color: rgba(245, 158, 11, 0.16);
+}
+
+.OemStatusPill__text {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.OemStatusPill__text--ok {
+  color: #34d399;
+}
+
+.AppShell--light .OemStatusPill__text--ok {
+  color: #059669;
+}
+
+.OemStatusPill__text--warn {
+  color: #fbbf24;
+}
+
+.AppShell--light .OemStatusPill__text--warn {
+  color: #d97706;
+}
+
+.OemDiagList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+}
+
+.OemDiagRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+
+.OemDiagRow__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.AppShell--light .OemDiagRow__label {
+  color: #1e293b;
+}
+
+.OemDiagBadge {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.OemDiagBadge--ok {
+  color: #34d399;
+}
+
+.AppShell--light .OemDiagBadge--ok {
+  color: #059669;
+}
+
+.OemDiagBadge--warn {
+  color: #fbbf24;
+}
+
+.AppShell--light .OemDiagBadge--warn {
+  color: #d97706;
+}
+
+.OemDiagBadge--muted {
+  color: var(--text-secondary);
+}
+
+.OemGuideIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.OemGuideIntro__title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .OemGuideIntro__title {
+  color: #0284c7;
+}
+
+.OemStepsList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.OemStepItem {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
+  gap: 11px;
+}
+
+.OemStepNum {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.AppShell--light .OemStepNum {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.35);
+}
+
+.OemStepNum__text {
+  font-size: 12px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .OemStepNum__text {
+  color: #0284c7;
+}
+
+.OemStepBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 3px;
+}
+
+.OemStepBody__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .OemStepBody__title {
+  color: #0f172a;
+}
+
+.OemStepBody__path {
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .OemStepBody__path {
+  color: #0284c7;
+}
+
+.OemStepBody__detail {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+.AppShell--light .OemStepBody__detail {
+  color: #475569;
+}
+
 /* ===== Statistik Streak Hero & Flag Breakdown ===== */
 
 .StatsStreakHero {
