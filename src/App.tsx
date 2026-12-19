@@ -119,7 +119,15 @@ export function App({ skipSplash = false }: AppProps) {
           countdownTargetSeconds: store.countdownTargetSeconds,
         })
       : '';
-    syncTimerNotification(active, store.isTimerRunning, store.timerSeconds, label, metaJson);
+    syncTimerNotification(
+      active,
+      store.isTimerRunning,
+      store.timerSeconds,
+      label,
+      metaJson,
+      store.timerMode === 'countdown',
+      store.countdownTargetSeconds,
+    );
   }, [
     store.isTimerRunning,
     hasTimerElapsed,
