@@ -32,7 +32,7 @@ ringkas, dan sesuai arsitektur ReactLynx + Android (`com.sedate.kotolog`).
        3) `npm run build` (`rsbuild build`)
   3. **Review (`In Progress` -> `In Review`):**
      - Commit dengan pesan jelas: `feat(KTL-XXX): ...` atau `fix(KTL-XXX): ...`.
-     - Push branch ke `origin` (otomatis memicu `.github/workflows/ci.yml`: test Lynx bundle, build `devDebug APK`, dan publish ke Pre-Release `dev-latest` untuk Obtainium).
+     - Push branch ke `origin` (otomatis memicu `.github/workflows/ci.yml`: test Lynx bundle, build `devDebug APK`, dan distribusi ke **Firebase App Distribution**).
      - Buat PR ke `staging` terlebih dahulu (bukan langsung ke `main`).
      - Pindahkan card Trello ke `In Review` dan tambahkan komentar berisi link PR ke `staging`, ringkasan perubahan, dan hasil cek lokal.
   4. **Revisi / Merge ke `staging` -> `main` -> Selesai:**
