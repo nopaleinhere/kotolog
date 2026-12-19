@@ -106,6 +106,10 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
         int accumulatedSeconds = TimerForegroundService.getLiveAccumulatedSeconds();
         long startElapsedMs = TimerForegroundService.getLiveStartElapsedRealtimeMs();
         String label = TimerForegroundService.getLiveLabel();
+        boolean isCountdownActive =
+            TimerForegroundService.isCountdownMode()
+                && TimerForegroundService.getLiveCountdownTargetSeconds() > 0;
+        int countdownTarget = TimerForegroundService.getLiveCountdownTargetSeconds();
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_kotolog_timer);
 
@@ -115,6 +119,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
                 "setBackgroundResource",
                 R.drawable.bg_overlay_circle_grey
             );
+            views.setChronometerCountDown(R.id.widget_timer_chronometer, false);
             views.setChronometer(
                 R.id.widget_timer_chronometer,
                 SystemClock.elapsedRealtime(),
@@ -134,16 +139,41 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_timer_reset_btn, View.GONE);
             views.setViewVisibility(R.id.widget_timer_save_btn, View.GONE);
         } else if (running) {
-            long base = startElapsedMs - (long) accumulatedSeconds * 1000L;
             views.setInt(
                 R.id.widget_timer_icon_bg,
                 "setBackgroundResource",
                 R.drawable.bg_overlay_circle_red
             );
-            views.setChronometer(R.id.widget_timer_chronometer, base, null, true);
-            views.setViewVisibility(R.id.widget_timer_chronometer, View.VISIBLE);
-            views.setViewVisibility(R.id.widget_timer_static, View.GONE);
-            views.setTextViewText(R.id.widget_timer_status, label + " • Berjalan");
+            if (isCountdownActive) {
+                int remainingAtStart = Math.max(0, countdownTarget - accumulatedSeconds);
+                long base = startElapsedMs + (long) remainingAtStart * 1000L;
+                if (base > SystemClock.elapsedRealtime()) {
+                    views.setChronometerCountDown(R.id.widget_timer_chronometer, true);
+                    views.setChronometer(R.id.widget_timer_chronometer, base, null, true);
+                    views.setViewVisibility(R.id.widget_timer_chronometer, View.VISIBLE);
+                    views.setViewVisibility(R.id.widget_timer_static, View.GONE);
+                    views.setTextViewText(R.id.widget_timer_status, label + " • Hitung Mundur");
+                } else {
+                    views.setChronometerCountDown(R.id.widget_timer_chronometer, true);
+                    views.setChronometer(
+                        R.id.widget_timer_chronometer,
+                        SystemClock.elapsedRealtime(),
+                        null,
+                        false
+                    );
+                    views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE);
+                    views.setViewVisibility(R.id.widget_timer_static, View.VISIBLE);
+                    views.setTextViewText(R.id.widget_timer_static, "00:00");
+                    views.setTextViewText(R.id.widget_timer_status, label + " • Selesai");
+                }
+            } else {
+                long base = startElapsedMs - (long) accumulatedSeconds * 1000L;
+                views.setChronometerCountDown(R.id.widget_timer_chronometer, false);
+                views.setChronometer(R.id.widget_timer_chronometer, base, null, true);
+                views.setViewVisibility(R.id.widget_timer_chronometer, View.VISIBLE);
+                views.setViewVisibility(R.id.widget_timer_static, View.GONE);
+                views.setTextViewText(R.id.widget_timer_status, label + " • Berjalan");
+            }
             views.setInt(
                 R.id.widget_timer_toggle_btn,
                 "setBackgroundResource",
@@ -154,11 +184,15 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_timer_save_btn, View.VISIBLE);
         } else {
             int currentElapsed = TimerForegroundService.getCurrentLiveElapsedSeconds();
+            int displaySeconds = isCountdownActive
+                ? Math.max(0, countdownTarget - currentElapsed)
+                : currentElapsed;
             views.setInt(
                 R.id.widget_timer_icon_bg,
                 "setBackgroundResource",
                 R.drawable.bg_overlay_circle_amber
             );
+            views.setChronometerCountDown(R.id.widget_timer_chronometer, isCountdownActive);
             views.setChronometer(
                 R.id.widget_timer_chronometer,
                 SystemClock.elapsedRealtime(),
@@ -167,8 +201,11 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             );
             views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE);
             views.setViewVisibility(R.id.widget_timer_static, View.VISIBLE);
-            views.setTextViewText(R.id.widget_timer_static, formatSeconds(currentElapsed));
-            views.setTextViewText(R.id.widget_timer_status, label + " • Dijeda");
+            views.setTextViewText(R.id.widget_timer_static, formatSeconds(displaySeconds));
+            views.setTextViewText(
+                R.id.widget_timer_status,
+                label + (isCountdownActive ? " • Mundur Dijeda" : " • Dijeda")
+            );
             views.setInt(
                 R.id.widget_timer_toggle_btn,
                 "setBackgroundResource",

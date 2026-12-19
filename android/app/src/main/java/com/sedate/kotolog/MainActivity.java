@@ -334,6 +334,22 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
+    @Override
+    public void onOpenExternalUrl(String url) {
+        runOnUiThread(() -> {
+            if (url == null || url.trim().isEmpty()) {
+                return;
+            }
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            } catch (Exception ignored) {
+                // Ignore if no browser / handler is available
+            }
+        });
+    }
+
     private void sendServiceLifecycleAction(String action) {
         try {
             Intent intent = new Intent(this, TimerForegroundService.class).setAction(action);

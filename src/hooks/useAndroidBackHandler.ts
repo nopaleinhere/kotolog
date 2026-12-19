@@ -69,6 +69,7 @@ interface KotoLogNavigationNativeModule {
   requestNotificationPermission?: () => void;
   requestOverlayPermission?: () => void;
   requestBatteryOptimizationExemption?: () => void;
+  openExternalUrl?: (url: string) => void;
   updateTimerNotification?: (
     active: boolean,
     running: boolean,
@@ -399,6 +400,29 @@ export function getInitialActiveLiveTimer(): ActiveLiveTimerSnapshot | null {
     // Fallback to null outside Android native host
   }
   return null;
+}
+
+export function openExternalUrl(url: string): boolean {
+  if (!url || !url.trim()) return false;
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.openExternalUrl === 'function') {
+      mod.openExternalUrl(url.trim());
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+  try {
+    const win = (globalThis as unknown as { open?: (u: string, target?: string) => void });
+    if (typeof win.open === 'function') {
+      win.open(url.trim(), '_blank');
+      return true;
+    }
+  } catch {
+    // Ignore restricted environments
+  }
+  return false;
 }
 
 /**

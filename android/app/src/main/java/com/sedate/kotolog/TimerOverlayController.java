@@ -40,6 +40,8 @@ public class TimerOverlayController {
     private int lastAccumulatedSeconds = 0;
     private long lastStartElapsedRealtimeMs = 0L;
     private String lastLabel = "Sesi Imersi";
+    private boolean lastCountdownMode = false;
+    private int lastCountdownTargetSeconds = 0;
 
     private int pillX;
     private int pillY;
@@ -60,13 +62,17 @@ public class TimerOverlayController {
         final boolean running,
         final int accumulatedSeconds,
         final long startElapsedRealtimeMs,
-        final String label
+        final String label,
+        final boolean countdownMode,
+        final int countdownTargetSeconds
     ) {
         runOnMain(() -> {
             lastRunning = running;
             lastAccumulatedSeconds = Math.max(0, accumulatedSeconds);
             lastStartElapsedRealtimeMs = startElapsedRealtimeMs;
             lastLabel = (label == null || label.trim().isEmpty()) ? "Sesi Imersi" : label;
+            lastCountdownMode = countdownMode;
+            lastCountdownTargetSeconds = Math.max(0, countdownTargetSeconds);
 
             if (!canDrawOverlays()) {
                 hideInternal();
@@ -280,23 +286,70 @@ public class TimerOverlayController {
             );
         }
 
+        bindChronometerViews(chronometer, pausedView);
+    }
+
+    private void bindChronometerViews(Chronometer chronometer, TextView pausedView) {
+        boolean isCountdownActive = lastCountdownMode && lastCountdownTargetSeconds > 0;
+        int remainingAtStart = Math.max(0, lastCountdownTargetSeconds - lastAccumulatedSeconds);
+
         if (lastRunning) {
-            long base = lastStartElapsedRealtimeMs - (long) lastAccumulatedSeconds * 1000L;
-            if (chronometer != null) {
-                chronometer.setBase(base);
-                chronometer.start();
-                chronometer.setVisibility(View.VISIBLE);
-            }
-            if (pausedView != null) {
-                pausedView.setVisibility(View.GONE);
+            if (isCountdownActive) {
+                long base = lastStartElapsedRealtimeMs + (long) remainingAtStart * 1000L;
+                long remainingNowMs = base - SystemClock.elapsedRealtime();
+                if (remainingNowMs > 0L) {
+                    if (chronometer != null) {
+                        chronometer.setCountDown(true);
+                        chronometer.setBase(base);
+                        chronometer.setOnChronometerTickListener(c -> {
+                            if (SystemClock.elapsedRealtime() >= c.getBase()) {
+                                c.stop();
+                                c.setVisibility(View.GONE);
+                                if (pausedView != null) {
+                                    pausedView.setText("00:00");
+                                    pausedView.setVisibility(View.VISIBLE);
+                                }
+                            }
+                        });
+                        chronometer.start();
+                        chronometer.setVisibility(View.VISIBLE);
+                    }
+                    if (pausedView != null) {
+                        pausedView.setVisibility(View.GONE);
+                    }
+                } else {
+                    if (chronometer != null) {
+                        chronometer.setOnChronometerTickListener(null);
+                        chronometer.stop();
+                        chronometer.setVisibility(View.GONE);
+                    }
+                    if (pausedView != null) {
+                        pausedView.setText("00:00");
+                        pausedView.setVisibility(View.VISIBLE);
+                    }
+                }
+            } else {
+                long base = lastStartElapsedRealtimeMs - (long) lastAccumulatedSeconds * 1000L;
+                if (chronometer != null) {
+                    chronometer.setOnChronometerTickListener(null);
+                    chronometer.setCountDown(false);
+                    chronometer.setBase(base);
+                    chronometer.start();
+                    chronometer.setVisibility(View.VISIBLE);
+                }
+                if (pausedView != null) {
+                    pausedView.setVisibility(View.GONE);
+                }
             }
         } else {
             if (chronometer != null) {
+                chronometer.setOnChronometerTickListener(null);
                 chronometer.stop();
                 chronometer.setVisibility(View.GONE);
             }
             if (pausedView != null) {
-                pausedView.setText(formatSeconds(lastAccumulatedSeconds));
+                int displaySec = isCountdownActive ? remainingAtStart : lastAccumulatedSeconds;
+                pausedView.setText(formatSeconds(displaySec));
                 pausedView.setVisibility(View.VISIBLE);
             }
         }
@@ -328,26 +381,7 @@ public class TimerOverlayController {
             );
         }
 
-        if (lastRunning) {
-            long base = lastStartElapsedRealtimeMs - (long) lastAccumulatedSeconds * 1000L;
-            if (chronometer != null) {
-                chronometer.setBase(base);
-                chronometer.start();
-                chronometer.setVisibility(View.VISIBLE);
-            }
-            if (pausedView != null) {
-                pausedView.setVisibility(View.GONE);
-            }
-        } else {
-            if (chronometer != null) {
-                chronometer.stop();
-                chronometer.setVisibility(View.GONE);
-            }
-            if (pausedView != null) {
-                pausedView.setText(formatSeconds(lastAccumulatedSeconds));
-                pausedView.setVisibility(View.VISIBLE);
-            }
-        }
+        bindChronometerViews(chronometer, pausedView);
     }
 
     private void openMainActivity() {
