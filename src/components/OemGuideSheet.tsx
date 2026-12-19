@@ -64,7 +64,7 @@ export function OemGuideSheet({
         <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
           <view className="EditLogSheet__content">
             {/* Card 1: Status Diagnostik Izin Sistem */}
-            <view className="EditLogCard">
+            <view className="EditLogCard OemDiagCard">
               <view className="RowBetween">
                 <text className="CardLabel">Status Izin Latar Belakang</text>
                 <view
@@ -81,14 +81,23 @@ export function OemGuideSheet({
                         : 'OemStatusPill__text OemStatusPill__text--warn'
                     }
                   >
-                    {coreReadyCount === 2 ? 'Izin Inti Siap' : `${coreReadyCount}/2 Izin Inti`}
+                    {coreReadyCount === 2 ? 'Siap' : `${coreReadyCount}/2 Aktif`}
                   </text>
                 </view>
               </view>
 
               <view className="OemDiagList">
                 <view className="OemDiagRow">
-                  <text className="OemDiagRow__label">Notifikasi Foreground Timer</text>
+                  <view className="OemDiagRow__left">
+                    <view
+                      className={
+                        notificationGranted
+                          ? 'OemDiagDot OemDiagDot--ok'
+                          : 'OemDiagDot OemDiagDot--warn'
+                      }
+                    />
+                    <text className="OemDiagRow__label">Notifikasi Foreground Timer</text>
+                  </view>
                   <text
                     className={
                       notificationGranted ? 'OemDiagBadge OemDiagBadge--ok' : 'OemDiagBadge OemDiagBadge--warn'
@@ -99,7 +108,14 @@ export function OemGuideSheet({
                 </view>
                 <view className="EditLogDivider" />
                 <view className="OemDiagRow">
-                  <text className="OemDiagRow__label">Bebas Pembatasan Baterai</text>
+                  <view className="OemDiagRow__left">
+                    <view
+                      className={
+                        batteryExempt ? 'OemDiagDot OemDiagDot--ok' : 'OemDiagDot OemDiagDot--warn'
+                      }
+                    />
+                    <text className="OemDiagRow__label">Bebas Pembatasan Baterai</text>
+                  </view>
                   <text
                     className={
                       batteryExempt ? 'OemDiagBadge OemDiagBadge--ok' : 'OemDiagBadge OemDiagBadge--warn'
@@ -110,7 +126,14 @@ export function OemGuideSheet({
                 </view>
                 <view className="EditLogDivider" />
                 <view className="OemDiagRow">
-                  <text className="OemDiagRow__label">Kapsul Timer Mengambang</text>
+                  <view className="OemDiagRow__left">
+                    <view
+                      className={
+                        overlayGranted ? 'OemDiagDot OemDiagDot--ok' : 'OemDiagDot OemDiagDot--muted'
+                      }
+                    />
+                    <text className="OemDiagRow__label">Kapsul Timer Mengambang</text>
+                  </view>
                   <text
                     className={
                       overlayGranted ? 'OemDiagBadge OemDiagBadge--ok' : 'OemDiagBadge OemDiagBadge--muted'
@@ -122,34 +145,60 @@ export function OemGuideSheet({
               </view>
             </view>
 
-            {/* Card 2: Pilih Panduan ROM OEM */}
-            <view className="EditLogCard">
-              <text className="CardLabel">Pilih Sistem Operasi (ROM)</text>
-              <view className="ChipRow">
-                {OEM_ROM_GUIDES.map((guide) => {
-                  const active = selectedFamily === guide.id;
-                  const isDetected = detectedFamily === guide.id && guide.id !== 'generic';
-                  return (
-                    <view
-                      key={guide.id}
-                      data-testid={`oem-tab-${guide.id}`}
-                      className={active ? 'Chip Chip--active' : 'Chip'}
-                      bindtap={() => setSelectedFamily(guide.id)}
-                    >
-                      <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                        {isDetected ? `${guide.shortLabel} (HP Ini)` : guide.shortLabel}
-                      </text>
-                    </view>
-                  );
-                })}
-              </view>
-            </view>
+            {/* Card 2: Tab ROM Tanpa Background Chip + Panduan Langkah */}
+            <view className="EditLogCard OemGuideCard">
+              <text className="CardLabel">Panduan Whitelist per ROM</text>
 
-            {/* Card 3: Langkah-Langkah Whitelist Visual */}
-            <view className="EditLogCard">
+              <scroll-view scroll-orientation="horizontal" className="OemTabScroll">
+                <view className="OemTabBar">
+                  {OEM_ROM_GUIDES.map((guide) => {
+                    const active = selectedFamily === guide.id;
+                    const isDetected = detectedFamily === guide.id && guide.id !== 'generic';
+                    const tabLabel =
+                      guide.id === 'miui'
+                        ? 'HyperOS'
+                        : guide.id === 'coloros'
+                          ? 'ColorOS'
+                          : guide.id === 'vivo'
+                            ? 'Vivo'
+                            : guide.shortLabel;
+                    return (
+                      <view
+                        key={guide.id}
+                        data-testid={`oem-tab-${guide.id}`}
+                        className={active ? 'OemTabItem OemTabItem--active' : 'OemTabItem'}
+                        bindtap={() => setSelectedFamily(guide.id)}
+                      >
+                        <view className="OemTabItem__row">
+                          <text
+                            className={
+                              active ? 'OemTabItem__text OemTabItem__text--active' : 'OemTabItem__text'
+                            }
+                          >
+                            {tabLabel}
+                          </text>
+                          {isDetected && <view className="OemTabItem__dot" />}
+                        </view>
+                        <view
+                          className={
+                            active
+                              ? 'OemTabItem__indicator OemTabItem__indicator--active'
+                              : 'OemTabItem__indicator'
+                          }
+                        />
+                      </view>
+                    );
+                  })}
+                </view>
+              </scroll-view>
+
+              <view className="OemTabDivider" />
+
               <view className="OemGuideIntro">
-                <text className="OemGuideIntro__title">{activeGuide.romName}</text>
-                <text className="MutedText">{activeGuide.summary}</text>
+                <view className="RowBetween">
+                  <text className="OemGuideIntro__title">{activeGuide.romName}</text>
+                </view>
+                <text className="OemGuideIntro__summary">{activeGuide.summary}</text>
               </view>
 
               <view className="OemStepsList">
@@ -160,7 +209,9 @@ export function OemGuideSheet({
                     </view>
                     <view className="OemStepBody">
                       <text className="OemStepBody__title">{step.title}</text>
-                      <text className="OemStepBody__path">{step.path}</text>
+                      <view className="OemStepPathBox">
+                        <text className="OemStepBody__path">{step.path}</text>
+                      </view>
                       <text className="OemStepBody__detail">{step.detail}</text>
                     </view>
                   </view>
@@ -171,20 +222,20 @@ export function OemGuideSheet({
         </scroll-view>
 
         <view className="EditLogFooter">
-          <view className="ButtonRow">
+          <view className="OemFooterRow">
             <view
               data-testid="oem-open-app-details-btn"
-              className="SecondaryButton ButtonFlex"
+              className="SecondaryButton OemFooterBtn"
               bindtap={() => openSystemOemBackgroundSettings(true)}
             >
-              <text className="SecondaryButton__text">Info Aplikasi</text>
+              <text className="SecondaryButton__text OemFooterBtn__text">Info Aplikasi</text>
             </view>
             <view
               data-testid="oem-open-autostart-btn"
-              className="PrimaryButton ButtonFlex"
+              className="PrimaryButton OemFooterBtn"
               bindtap={() => openSystemOemBackgroundSettings(false)}
             >
-              <text className="PrimaryButton__text">Buka Pengaturan ROM</text>
+              <text className="PrimaryButton__text OemFooterBtn__text">Pengaturan ROM</text>
             </view>
           </view>
         </view>
