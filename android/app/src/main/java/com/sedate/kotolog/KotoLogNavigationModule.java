@@ -16,6 +16,7 @@ public class KotoLogNavigationModule extends LynxModule {
         void onRequestNotificationPermission();
         void onRequestOverlayPermission();
         void onRequestBatteryOptimizationExemption();
+        void onOpenExternalUrl(String url);
         void onTimerNotificationChanged(
             boolean active,
             boolean running,
@@ -96,6 +97,14 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onRequestBatteryOptimizationExemption();
+        }
+    }
+
+    @LynxMethod
+    public void openExternalUrl(String url) {
+        Listener listener = listenerRef.get();
+        if (listener != null && url != null && !url.trim().isEmpty()) {
+            listener.onOpenExternalUrl(url.trim());
         }
     }
 
