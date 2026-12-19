@@ -12,7 +12,9 @@ import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.graphics.Color;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
@@ -43,6 +45,8 @@ public class TimerForegroundService extends Service {
     private static final String KEY_START_WALL_MS = "start_wall_ms";
     private static final String KEY_LABEL = "label";
     private static final String KEY_META_JSON = "meta_json";
+    private static final String KEY_IS_COUNTDOWN = "is_countdown";
+    private static final String KEY_COUNTDOWN_TARGET_SEC = "countdown_target_sec";
 
     public static final String ACTION_UPDATE = "com.sedate.kotolog.action.TIMER_UPDATE";
     public static final String ACTION_RESTORE = "com.sedate.kotolog.action.TIMER_RESTORE";
@@ -57,6 +61,8 @@ public class TimerForegroundService extends Service {
     public static final String EXTRA_ELAPSED_SECONDS = "extra_elapsed_seconds";
     public static final String EXTRA_LABEL = "extra_label";
     public static final String EXTRA_META_JSON = "extra_meta_json";
+    public static final String EXTRA_IS_COUNTDOWN = "extra_is_countdown";
+    public static final String EXTRA_COUNTDOWN_TARGET_SECONDS = "extra_countdown_target_seconds";
     public static final String EXTRA_FROM_WIDGET = "extra_from_widget";
 
     public interface ActionListener {
@@ -146,8 +152,14 @@ public class TimerForegroundService extends Service {
         liveAccumulatedSeconds = acc;
         liveStartElapsedRealtimeMs = resolvedStartElapsed;
         liveLabel = (label == null || label.trim().isEmpty()) ? "Sesi Imersi" : label;
-        liveCountdownMode = parseCountdownMode(metaJson);
-        liveCountdownTargetSeconds = parseCountdownTargetSeconds(metaJson);
+        boolean prefCountdown = prefs.contains(KEY_IS_COUNTDOWN)
+            ? prefs.getBoolean(KEY_IS_COUNTDOWN, false)
+            : parseCountdownMode(metaJson);
+        int prefTarget = prefs.contains(KEY_COUNTDOWN_TARGET_SEC)
+            ? Math.max(0, prefs.getInt(KEY_COUNTDOWN_TARGET_SEC, 0))
+            : parseCountdownTargetSeconds(metaJson);
+        liveCountdownMode = prefCountdown && prefTarget > 0;
+        liveCountdownTargetSeconds = prefTarget;
     }
 
     public static String getActiveTimerSnapshotJson(Context context) {
@@ -228,6 +240,26 @@ public class TimerForegroundService extends Service {
     private String currentMetaJson = "";
     private boolean countdownMode = false;
     private int countdownTargetSeconds = 0;
+    private final Handler countdownTickHandler = new Handler(Looper.getMainLooper());
+    private final Runnable countdownTickRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!timerActive || !isRunning || !countdownMode || countdownTargetSeconds <= 0) {
+                return;
+            }
+            refreshNotificationQuietly();
+            syncLiveSnapshotAndWidget();
+            int remaining = Math.max(0, countdownTargetSeconds - getCurrentElapsedSeconds());
+            if (remaining > 0) {
+                long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
+                long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
+                if (delayMs < 120L) {
+                    delayMs += 1000L;
+                }
+                countdownTickHandler.postDelayed(this, delayMs);
+            }
+        }
+    };
     private TimerOverlayController overlayController;
 
     @Override
@@ -252,6 +284,7 @@ public class TimerForegroundService extends Service {
         String action = intent != null ? intent.getAction() : null;
 
         if (ACTION_STOP.equals(action)) {
+            stopCountdownTicker();
             stoppedExplicitly = true;
             timerActive = false;
             isRunning = false;
@@ -338,12 +371,19 @@ public class TimerForegroundService extends Service {
         String label = intent.getStringExtra(EXTRA_LABEL);
         String metaJson = intent.getStringExtra(EXTRA_META_JSON);
 
-        boolean incomingCountdownMode = (metaJson != null && !metaJson.isEmpty())
-            ? parseCountdownMode(metaJson)
-            : countdownMode;
-        int incomingCountdownTarget = (metaJson != null && !metaJson.isEmpty())
-            ? parseCountdownTargetSeconds(metaJson)
-            : countdownTargetSeconds;
+        boolean incomingCountdownMode;
+        int incomingCountdownTarget;
+        if (intent.hasExtra(EXTRA_IS_COUNTDOWN) || intent.hasExtra(EXTRA_COUNTDOWN_TARGET_SECONDS)) {
+            incomingCountdownTarget = Math.max(0, intent.getIntExtra(EXTRA_COUNTDOWN_TARGET_SECONDS, 0));
+            incomingCountdownMode =
+                intent.getBooleanExtra(EXTRA_IS_COUNTDOWN, false) && incomingCountdownTarget > 0;
+        } else if (metaJson != null && !metaJson.isEmpty()) {
+            incomingCountdownMode = parseCountdownMode(metaJson);
+            incomingCountdownTarget = parseCountdownTargetSeconds(metaJson);
+        } else {
+            incomingCountdownMode = countdownMode;
+            incomingCountdownTarget = countdownTargetSeconds;
+        }
 
         boolean alreadySameRunning =
             timerActive
@@ -414,8 +454,14 @@ public class TimerForegroundService extends Service {
         startWallTimeMs = resolvedStartWall;
         currentLabel = (label == null || label.trim().isEmpty()) ? "Sesi Imersi" : label;
         currentMetaJson = metaJson != null ? metaJson : "";
-        countdownMode = parseCountdownMode(currentMetaJson);
-        countdownTargetSeconds = parseCountdownTargetSeconds(currentMetaJson);
+        boolean prefCountdown = prefs.contains(KEY_IS_COUNTDOWN)
+            ? prefs.getBoolean(KEY_IS_COUNTDOWN, false)
+            : parseCountdownMode(currentMetaJson);
+        int prefTarget = prefs.contains(KEY_COUNTDOWN_TARGET_SEC)
+            ? Math.max(0, prefs.getInt(KEY_COUNTDOWN_TARGET_SEC, 0))
+            : parseCountdownTargetSeconds(currentMetaJson);
+        countdownMode = prefCountdown && prefTarget > 0;
+        countdownTargetSeconds = prefTarget;
         return true;
     }
 
@@ -428,7 +474,9 @@ public class TimerForegroundService extends Service {
             .putLong(KEY_START_ELAPSED_MS, startElapsedRealtimeMs)
             .putLong(KEY_START_WALL_MS, startWallTimeMs)
             .putString(KEY_LABEL, currentLabel)
-            .putString(KEY_META_JSON, currentMetaJson);
+            .putString(KEY_META_JSON, currentMetaJson)
+            .putBoolean(KEY_IS_COUNTDOWN, countdownMode)
+            .putInt(KEY_COUNTDOWN_TARGET_SEC, countdownTargetSeconds);
         if (synchronous) {
             editor.commit();
         } else {
@@ -511,6 +559,7 @@ public class TimerForegroundService extends Service {
     }
 
     private void handleReset() {
+        stopCountdownTicker();
         stoppedExplicitly = true;
         timerActive = false;
         isRunning = false;
@@ -525,6 +574,7 @@ public class TimerForegroundService extends Service {
     }
 
     private void handleSave() {
+        stopCountdownTicker();
         int elapsed = getCurrentElapsedSeconds();
         String savedMetaSnapshot = currentMetaJson;
         stoppedExplicitly = true;
@@ -695,6 +745,7 @@ public class TimerForegroundService extends Service {
 
     @Override
     public void onDestroy() {
+        stopCountdownTicker();
         hideOverlay();
         if (!stoppedExplicitly && isSavedTimerActiveInPrefs()) {
             scheduleKeepAliveWakeup();
@@ -754,6 +805,62 @@ public class TimerForegroundService extends Service {
             ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             : 0;
         ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, fgsType);
+        syncCountdownTicker();
+    }
+
+    private void refreshNotificationQuietly() {
+        try {
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager == null) {
+                return;
+            }
+            Intent launchIntent = new Intent(this, MainActivity.class);
+            launchIntent.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    | Intent.FLAG_ACTIVITY_CLEAR_TOP
+            );
+            PendingIntent openIntent = PendingIntent.getActivity(
+                this,
+                0,
+                launchIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+            PendingIntent togglePendingIntent = buildServiceActionIntent(ACTION_TOGGLE_PAUSE, 1);
+            PendingIntent resetPendingIntent = buildServiceActionIntent(ACTION_RESET, 2);
+            PendingIntent savePendingIntent = buildServiceActionIntent(ACTION_SAVE, 3);
+            String toggleLabel = isRunning ? "Jeda" : "Lanjut";
+
+            Notification notification = buildTimerNotification(
+                openIntent,
+                toggleLabel,
+                togglePendingIntent,
+                resetPendingIntent,
+                savePendingIntent
+            );
+            manager.notify(NOTIFICATION_ID, notification);
+        } catch (Exception ignored) {
+            // Ignore notification manager transient errors
+        }
+    }
+
+    private void syncCountdownTicker() {
+        countdownTickHandler.removeCallbacks(countdownTickRunnable);
+        if (timerActive && isRunning && countdownMode && countdownTargetSeconds > 0) {
+            int remaining = Math.max(0, countdownTargetSeconds - getCurrentElapsedSeconds());
+            if (remaining > 0) {
+                long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
+                long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
+                if (delayMs < 120L) {
+                    delayMs += 1000L;
+                }
+                countdownTickHandler.postDelayed(countdownTickRunnable, delayMs);
+            }
+        }
+    }
+
+    private void stopCountdownTicker() {
+        countdownTickHandler.removeCallbacks(countdownTickRunnable);
     }
 
     private Notification buildTimerNotification(
@@ -774,25 +881,21 @@ public class TimerForegroundService extends Service {
 
         if (isRunning) {
             if (isCountdownActive) {
+                // Render countdown explicitly via TextView (updated every second by countdownTickHandler)
+                // to avoid OEM SystemUI RemoteViews Chronometer clamping future base timestamps to 00:00
+                views.setChronometer(
+                    R.id.notification_timer_chronometer,
+                    SystemClock.elapsedRealtime(),
+                    null,
+                    false
+                );
+                views.setViewVisibility(R.id.notification_timer_chronometer, View.GONE);
+                views.setViewVisibility(R.id.notification_timer_paused, View.VISIBLE);
+                views.setTextViewText(R.id.notification_timer_paused, formatSeconds(currentRemaining));
                 if (currentRemaining > 0) {
-                    long base = startElapsedRealtimeMs + (long) remainingAtStart * 1000L;
-                    views.setChronometerCountDown(R.id.notification_timer_chronometer, true);
-                    views.setChronometer(R.id.notification_timer_chronometer, base, null, true);
-                    views.setViewVisibility(R.id.notification_timer_chronometer, View.VISIBLE);
-                    views.setViewVisibility(R.id.notification_timer_paused, View.GONE);
                     views.setTextViewText(R.id.notification_timer_status, "● HITUNG MUNDUR");
                     views.setTextColor(R.id.notification_timer_status, Color.parseColor("#10B981"));
                 } else {
-                    views.setChronometerCountDown(R.id.notification_timer_chronometer, true);
-                    views.setChronometer(
-                        R.id.notification_timer_chronometer,
-                        SystemClock.elapsedRealtime(),
-                        null,
-                        false
-                    );
-                    views.setViewVisibility(R.id.notification_timer_chronometer, View.GONE);
-                    views.setViewVisibility(R.id.notification_timer_paused, View.VISIBLE);
-                    views.setTextViewText(R.id.notification_timer_paused, "00:00");
                     views.setTextViewText(R.id.notification_timer_status, "● SELESAI");
                     views.setTextColor(R.id.notification_timer_status, Color.parseColor("#38BDF8"));
                 }
@@ -806,7 +909,6 @@ public class TimerForegroundService extends Service {
                 views.setTextColor(R.id.notification_timer_status, Color.parseColor("#10B981"));
             }
         } else {
-            views.setChronometerCountDown(R.id.notification_timer_chronometer, isCountdownActive);
             views.setChronometer(
                 R.id.notification_timer_chronometer,
                 SystemClock.elapsedRealtime(),
@@ -845,7 +947,11 @@ public class TimerForegroundService extends Service {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setRequestPromotedOngoing(true)
             .setOnlyAlertOnce(true)
-            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setCategory(
+                isCountdownActive
+                    ? NotificationCompat.CATEGORY_PROGRESS
+                    : NotificationCompat.CATEGORY_STOPWATCH
+            )
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(0, toggleLabel, togglePendingIntent)
             .addAction(0, "Reset", resetPendingIntent)

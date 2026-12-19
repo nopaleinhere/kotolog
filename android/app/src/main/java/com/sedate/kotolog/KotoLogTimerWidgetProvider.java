@@ -145,27 +145,21 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
                 R.drawable.bg_overlay_circle_red
             );
             if (isCountdownActive) {
-                int remainingAtStart = Math.max(0, countdownTarget - accumulatedSeconds);
-                long base = startElapsedMs + (long) remainingAtStart * 1000L;
-                if (base > SystemClock.elapsedRealtime()) {
-                    views.setChronometerCountDown(R.id.widget_timer_chronometer, true);
-                    views.setChronometer(R.id.widget_timer_chronometer, base, null, true);
-                    views.setViewVisibility(R.id.widget_timer_chronometer, View.VISIBLE);
-                    views.setViewVisibility(R.id.widget_timer_static, View.GONE);
-                    views.setTextViewText(R.id.widget_timer_status, label + " • Hitung Mundur");
-                } else {
-                    views.setChronometerCountDown(R.id.widget_timer_chronometer, true);
-                    views.setChronometer(
-                        R.id.widget_timer_chronometer,
-                        SystemClock.elapsedRealtime(),
-                        null,
-                        false
-                    );
-                    views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE);
-                    views.setViewVisibility(R.id.widget_timer_static, View.VISIBLE);
-                    views.setTextViewText(R.id.widget_timer_static, "00:00");
-                    views.setTextViewText(R.id.widget_timer_status, label + " • Selesai");
-                }
+                int currentElapsed = TimerForegroundService.getCurrentLiveElapsedSeconds();
+                int currentRemaining = Math.max(0, countdownTarget - currentElapsed);
+                views.setChronometer(
+                    R.id.widget_timer_chronometer,
+                    SystemClock.elapsedRealtime(),
+                    null,
+                    false
+                );
+                views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE);
+                views.setViewVisibility(R.id.widget_timer_static, View.VISIBLE);
+                views.setTextViewText(R.id.widget_timer_static, formatSeconds(currentRemaining));
+                views.setTextViewText(
+                    R.id.widget_timer_status,
+                    label + (currentRemaining > 0 ? " • Hitung Mundur" : " • Selesai")
+                );
             } else {
                 long base = startElapsedMs - (long) accumulatedSeconds * 1000L;
                 views.setChronometerCountDown(R.id.widget_timer_chronometer, false);

@@ -22,7 +22,9 @@ public class KotoLogNavigationModule extends LynxModule {
             boolean running,
             int elapsedSeconds,
             String label,
-            String metaJson
+            String metaJson,
+            boolean isCountdown,
+            int countdownTargetSeconds
         );
     }
 
@@ -114,7 +116,9 @@ public class KotoLogNavigationModule extends LynxModule {
         boolean running,
         int elapsedSeconds,
         String label,
-        String metaJson
+        String metaJson,
+        boolean isCountdown,
+        int countdownTargetSeconds
     ) {
         Listener listener = listenerRef.get();
         if (listener != null) {
@@ -123,7 +127,9 @@ public class KotoLogNavigationModule extends LynxModule {
                 running,
                 elapsedSeconds,
                 label,
-                metaJson != null ? metaJson : ""
+                metaJson != null ? metaJson : "",
+                isCountdown,
+                Math.max(0, countdownTargetSeconds)
             );
         }
     }

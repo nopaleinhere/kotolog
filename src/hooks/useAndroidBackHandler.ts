@@ -76,6 +76,8 @@ interface KotoLogNavigationNativeModule {
     elapsedSeconds: number,
     label: string,
     metaJson: string,
+    isCountdown: boolean,
+    countdownTargetSeconds: number,
   ) => void;
 }
 
@@ -434,6 +436,8 @@ export function syncTimerNotification(
   elapsedSeconds: number,
   label: string,
   metaJson = '',
+  isCountdown = false,
+  countdownTargetSeconds = 0,
 ): void {
   try {
     getNavigationModule()?.updateTimerNotification?.(
@@ -442,6 +446,8 @@ export function syncTimerNotification(
       elapsedSeconds,
       label,
       metaJson,
+      isCountdown,
+      countdownTargetSeconds,
     );
   } catch {
     // No-op when running outside Android native host

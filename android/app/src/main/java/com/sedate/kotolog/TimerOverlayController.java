@@ -42,6 +42,30 @@ public class TimerOverlayController {
     private String lastLabel = "Sesi Imersi";
     private boolean lastCountdownMode = false;
     private int lastCountdownTargetSeconds = 0;
+    private final Runnable overlayCountdownTickRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!showing || !lastRunning || !lastCountdownMode || lastCountdownTargetSeconds <= 0) {
+                return;
+            }
+            TextView activeText = expanded
+                ? (cardView != null ? cardView.findViewById(R.id.overlay_card_paused) : null)
+                : (pillView != null ? pillView.findViewById(R.id.overlay_pill_paused) : null);
+            int remaining = getCurrentCountdownRemainingSeconds();
+            if (activeText != null) {
+                activeText.setText(formatSeconds(remaining));
+                activeText.setVisibility(View.VISIBLE);
+            }
+            if (remaining > 0) {
+                long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - lastStartElapsedRealtimeMs);
+                long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
+                if (delayMs < 120L) {
+                    delayMs += 1000L;
+                }
+                mainHandler.postDelayed(this, delayMs);
+            }
+        }
+    };
 
     private int pillX;
     private int pillY;
@@ -289,44 +313,39 @@ public class TimerOverlayController {
         bindChronometerViews(chronometer, pausedView);
     }
 
+    private int getCurrentCountdownRemainingSeconds() {
+        if (!lastRunning) {
+            return Math.max(0, lastCountdownTargetSeconds - lastAccumulatedSeconds);
+        }
+        long deltaSec = Math.max(0L, (SystemClock.elapsedRealtime() - lastStartElapsedRealtimeMs) / 1000L);
+        int elapsed = lastAccumulatedSeconds + (int) deltaSec;
+        return Math.max(0, lastCountdownTargetSeconds - elapsed);
+    }
+
     private void bindChronometerViews(Chronometer chronometer, TextView pausedView) {
+        mainHandler.removeCallbacks(overlayCountdownTickRunnable);
         boolean isCountdownActive = lastCountdownMode && lastCountdownTargetSeconds > 0;
         int remainingAtStart = Math.max(0, lastCountdownTargetSeconds - lastAccumulatedSeconds);
 
         if (lastRunning) {
             if (isCountdownActive) {
-                long base = lastStartElapsedRealtimeMs + (long) remainingAtStart * 1000L;
-                long remainingNowMs = base - SystemClock.elapsedRealtime();
-                if (remainingNowMs > 0L) {
-                    if (chronometer != null) {
-                        chronometer.setCountDown(true);
-                        chronometer.setBase(base);
-                        chronometer.setOnChronometerTickListener(c -> {
-                            if (SystemClock.elapsedRealtime() >= c.getBase()) {
-                                c.stop();
-                                c.setVisibility(View.GONE);
-                                if (pausedView != null) {
-                                    pausedView.setText("00:00");
-                                    pausedView.setVisibility(View.VISIBLE);
-                                }
-                            }
-                        });
-                        chronometer.start();
-                        chronometer.setVisibility(View.VISIBLE);
+                if (chronometer != null) {
+                    chronometer.setOnChronometerTickListener(null);
+                    chronometer.stop();
+                    chronometer.setVisibility(View.GONE);
+                }
+                int remaining = getCurrentCountdownRemainingSeconds();
+                if (pausedView != null) {
+                    pausedView.setText(formatSeconds(remaining));
+                    pausedView.setVisibility(View.VISIBLE);
+                }
+                if (remaining > 0) {
+                    long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - lastStartElapsedRealtimeMs);
+                    long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
+                    if (delayMs < 120L) {
+                        delayMs += 1000L;
                     }
-                    if (pausedView != null) {
-                        pausedView.setVisibility(View.GONE);
-                    }
-                } else {
-                    if (chronometer != null) {
-                        chronometer.setOnChronometerTickListener(null);
-                        chronometer.stop();
-                        chronometer.setVisibility(View.GONE);
-                    }
-                    if (pausedView != null) {
-                        pausedView.setText("00:00");
-                        pausedView.setVisibility(View.VISIBLE);
-                    }
+                    mainHandler.postDelayed(overlayCountdownTickRunnable, delayMs);
                 }
             } else {
                 long base = lastStartElapsedRealtimeMs - (long) lastAccumulatedSeconds * 1000L;
@@ -399,6 +418,7 @@ public class TimerOverlayController {
     }
 
     private void hideInternal() {
+        mainHandler.removeCallbacks(overlayCountdownTickRunnable);
         expanded = false;
         removePillInternal();
         removeCardInternal();
