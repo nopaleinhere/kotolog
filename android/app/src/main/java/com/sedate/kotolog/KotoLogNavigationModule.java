@@ -16,12 +16,15 @@ public class KotoLogNavigationModule extends LynxModule {
         void onRequestNotificationPermission();
         void onRequestOverlayPermission();
         void onRequestBatteryOptimizationExemption();
+        void onOpenExternalUrl(String url);
         void onTimerNotificationChanged(
             boolean active,
             boolean running,
             int elapsedSeconds,
             String label,
-            String metaJson
+            String metaJson,
+            boolean isCountdown,
+            int countdownTargetSeconds
         );
     }
 
@@ -100,12 +103,22 @@ public class KotoLogNavigationModule extends LynxModule {
     }
 
     @LynxMethod
+    public void openExternalUrl(String url) {
+        Listener listener = listenerRef.get();
+        if (listener != null && url != null && !url.trim().isEmpty()) {
+            listener.onOpenExternalUrl(url.trim());
+        }
+    }
+
+    @LynxMethod
     public void updateTimerNotification(
         boolean active,
         boolean running,
         int elapsedSeconds,
         String label,
-        String metaJson
+        String metaJson,
+        boolean isCountdown,
+        int countdownTargetSeconds
     ) {
         Listener listener = listenerRef.get();
         if (listener != null) {
@@ -114,7 +127,9 @@ public class KotoLogNavigationModule extends LynxModule {
                 running,
                 elapsedSeconds,
                 label,
-                metaJson != null ? metaJson : ""
+                metaJson != null ? metaJson : "",
+                isCountdown,
+                Math.max(0, countdownTargetSeconds)
             );
         }
     }

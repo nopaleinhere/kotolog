@@ -7,6 +7,7 @@ import { getAppEnvironment } from '../config/firebase';
 import {
   getInitialBatteryOptimizationIgnored,
   getInitialOverlayPermission,
+  openExternalUrl,
   requestSystemBatteryOptimizationExemption,
   requestSystemNotificationPermission,
   requestSystemOverlayPermission,
@@ -16,6 +17,13 @@ import {
 } from '../hooks/useAndroidBackHandler';
 import { RARITY_META } from '../services/achievements';
 import { formatDuration } from '../services/analytics';
+import {
+  APP_VERSION,
+  checkForAppUpdate,
+  GITHUB_RELEASES_PAGE,
+  type UpdateCheckResult,
+  type UpdateCheckStatus,
+} from '../services/updateChecker';
 import type { KotoLogStore } from '../state/useKotoLogStore';
 import type { AchievementProgress, AppTheme, LanguageCode } from '../types/immersion';
 
@@ -61,6 +69,8 @@ export function ProfileScreen({
     getInitialBatteryOptimizationIgnored(),
   );
   const [batteryNotice, setBatteryNotice] = useState<string | null>(null);
+  const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>('idle');
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [goalLanguage, setGoalLanguage] = useState<LanguageCode>(store.selectedLanguage);
   const appEnv = getAppEnvironment();
   const activeGoalMinutes = store.getDailyGoalForLanguage(goalLanguage);
@@ -71,6 +81,19 @@ export function ProfileScreen({
   const isLight = settings.theme === 'light';
   const backIconColor = isLight ? '#0f172a' : '#f8fafc';
   const permissionGranted = settings.notificationPermission === 'granted';
+
+  const handleCheckUpdate = async () => {
+    if (updateStatus === 'checking') return;
+    setUpdateStatus('checking');
+    const result = await checkForAppUpdate(APP_VERSION);
+    setUpdateResult(result);
+    setUpdateStatus(result.status);
+  };
+
+  const handleOpenDownload = () => {
+    const targetUrl = updateResult?.downloadUrl || updateResult?.releaseUrl || GITHUB_RELEASES_PAGE;
+    openExternalUrl(targetUrl);
+  };
 
   const handleNotificationSwitchTap = () => {
     if (!permissionGranted) {
@@ -477,6 +500,51 @@ export function ProfileScreen({
                 })}
               </view>
             </view>
+
+            {/* Pembaruan Aplikasi (Cek Update APK GitHub Releases) */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">Pembaruan Aplikasi</text>
+                  <text className="MutedText">{`Versi terpasang: v${APP_VERSION}`}</text>
+                </view>
+                <view
+                  data-testid="check-update-btn"
+                  className="SecondaryButton UpdateCheckBtn"
+                  bindtap={handleCheckUpdate}
+                >
+                  <text className="SecondaryButton__text">
+                    {updateStatus === 'checking' ? 'Memeriksa...' : 'Cek Update'}
+                  </text>
+                </view>
+              </view>
+
+              {updateResult && (
+                <view
+                  data-testid="update-status-banner"
+                  className={
+                    updateResult.status === 'update_available'
+                      ? 'UpdateBanner UpdateBanner--available'
+                      : updateResult.status === 'error'
+                        ? 'UpdateBanner UpdateBanner--error'
+                        : 'UpdateBanner'
+                  }
+                >
+                  <text className="UpdateBanner__text">{updateResult.message}</text>
+                  {updateResult.status === 'update_available' && (
+                    <view
+                      data-testid="download-update-btn"
+                      className="PrimaryButton UpdateDownloadBtn"
+                      bindtap={handleOpenDownload}
+                    >
+                      <text className="PrimaryButton__text">
+                        {`Unduh APK v${updateResult.latestVersion}`}
+                      </text>
+                    </view>
+                  )}
+                </view>
+              )}
+            </view>
           </view>
 
           <view className="ProfileFooter">
@@ -484,8 +552,8 @@ export function ProfileScreen({
             <text className="ProfileFooter__tagline">Language Immersion Tracker</text>
             <text className="ProfileFooter__version">
               {appEnv === 'production'
-                ? 'Versi 1.6.0-rc.1'
-                : `Versi 1.6.0-rc.1 (${appEnv.toUpperCase()})`}
+                ? `Versi ${APP_VERSION}`
+                : `Versi ${APP_VERSION} (${appEnv.toUpperCase()})`}
             </text>
           </view>
         </view>

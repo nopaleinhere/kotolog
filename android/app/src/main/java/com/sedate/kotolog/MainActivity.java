@@ -334,6 +334,22 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
+    @Override
+    public void onOpenExternalUrl(String url) {
+        runOnUiThread(() -> {
+            if (url == null || url.trim().isEmpty()) {
+                return;
+            }
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            } catch (Exception ignored) {
+                // Ignore if no browser / handler is available
+            }
+        });
+    }
+
     private void sendServiceLifecycleAction(String action) {
         try {
             Intent intent = new Intent(this, TimerForegroundService.class).setAction(action);
@@ -398,7 +414,9 @@ public class MainActivity extends AppCompatActivity
         boolean running,
         int elapsedSeconds,
         String label,
-        String metaJson
+        String metaJson,
+        boolean isCountdown,
+        int countdownTargetSeconds
     ) {
         runOnUiThread(() -> {
             try {
@@ -414,7 +432,9 @@ public class MainActivity extends AppCompatActivity
                     .putExtra(TimerForegroundService.EXTRA_RUNNING, running)
                     .putExtra(TimerForegroundService.EXTRA_ELAPSED_SECONDS, elapsedSeconds)
                     .putExtra(TimerForegroundService.EXTRA_LABEL, label)
-                    .putExtra(TimerForegroundService.EXTRA_META_JSON, metaJson);
+                    .putExtra(TimerForegroundService.EXTRA_META_JSON, metaJson)
+                    .putExtra(TimerForegroundService.EXTRA_IS_COUNTDOWN, isCountdown)
+                    .putExtra(TimerForegroundService.EXTRA_COUNTDOWN_TARGET_SECONDS, countdownTargetSeconds);
                 ContextCompat.startForegroundService(this, serviceIntent);
             } catch (Exception ignored) {
                 // Ignore if OS blocks foreground service start from current state
