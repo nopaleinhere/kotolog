@@ -2,6 +2,7 @@ import { useState } from '@lynx-js/react';
 
 import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
+import { OemGuideSheet } from '../components/OemGuideSheet';
 import { DAILY_GOAL_OPTIONS, LANGUAGES, LANGUAGE_MAP } from '../constants/immersion';
 import { getAppEnvironment } from '../config/firebase';
 import {
@@ -71,6 +72,7 @@ export function ProfileScreen({
   const [batteryNotice, setBatteryNotice] = useState<string | null>(null);
   const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>('idle');
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [showOemGuide, setShowOemGuide] = useState(false);
   const [goalLanguage, setGoalLanguage] = useState<LanguageCode>(store.selectedLanguage);
   const appEnv = getAppEnvironment();
   const activeGoalMinutes = store.getDailyGoalForLanguage(goalLanguage);
@@ -435,6 +437,22 @@ export function ProfileScreen({
               </view>
 
               {batteryNotice && <text className="PermissionNotice">{batteryNotice}</text>}
+
+              <view
+                data-testid="open-oem-guide-btn"
+                className="OemTriggerRow"
+                bindtap={() => setShowOemGuide(true)}
+              >
+                <view className="OemTriggerRow__info">
+                  <text className="OemTriggerRow__title">
+                    Diagnostik & Panduan ROM (Flyme / MIUI / ColorOS)
+                  </text>
+                  <text className="MutedText">
+                    Cegah notifikasi timer mati saat aplikasi di-swipe dari Recent Apps
+                  </text>
+                </view>
+                <text className="OemTriggerRow__cta">Panduan ▸</text>
+              </view>
             </view>
 
             {/* Tema */}
@@ -580,6 +598,14 @@ export function ProfileScreen({
           </view>
         </view>
       )}
+
+      <OemGuideSheet
+        open={showOemGuide}
+        notificationGranted={permissionGranted}
+        batteryExempt={batteryExempt}
+        overlayGranted={overlayGranted}
+        onClose={() => setShowOemGuide(false)}
+      />
     </view>
   );
 }

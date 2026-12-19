@@ -17,8 +17,8 @@ android {
         applicationId "com.sedate.kotolog"
         minSdk 24
         targetSdk 36
-        versionCode project.hasProperty('versionCodeOverride') ? project.property('versionCodeOverride').toInteger() : 151
-        versionName "1.6.0-rc.1"
+        versionCode project.hasProperty('versionCodeOverride') ? project.property('versionCodeOverride').toInteger() : 152
+        versionName "1.6.0-rc.2"
     }
 
     buildFeatures {
