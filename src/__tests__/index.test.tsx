@@ -245,3 +245,33 @@ test('allows editing saved history logs and configuring per-language daily goals
   expect(await findByText('Yotsuba Vol 2')).toBeInTheDocument();
   expect((await findAllByText('45m')).length).toBeGreaterThanOrEqual(1);
 });
+
+test('opens OEM background diagnostics & whitelist guide in Profile and switches ROM tabs', async () => {
+  const { findByText, findByTestId, queryByText } = render(<App skipSplash />);
+
+  fireEvent.tap(await findByText('Lanjut'));
+  fireEvent.tap(await findByText('Mulai Imersi'));
+
+  fireEvent.tap(await findByText('Naufal'));
+  fireEvent.tap(await findByTestId('open-oem-guide-btn'));
+  expect(await findByText('Diagnostik & Whitelist ROM')).toBeInTheDocument();
+  expect(await findByText('Status Izin Latar Belakang')).toBeInTheDocument();
+
+  // Switch between Flyme, MIUI, and ColorOS guides
+  fireEvent.tap(await findByTestId('oem-tab-flyme'));
+  expect(await findByText('Flyme OS (Meizu)')).toBeInTheDocument();
+  expect(await findByText('Izinkan Berjalan di Latar Belakang')).toBeInTheDocument();
+
+  fireEvent.tap(await findByTestId('oem-tab-miui'));
+  expect(await findByText('HyperOS & MIUI (Xiaomi / POCO / Redmi)')).toBeInTheDocument();
+
+  fireEvent.tap(await findByTestId('oem-tab-coloros'));
+  expect(
+    await findByText('ColorOS, Realme UI & OxygenOS (OPPO / Realme / OnePlus)'),
+  ).toBeInTheDocument();
+
+  fireEvent.tap(await findByTestId('oem-guide-close-btn'));
+  await waitFor(() => {
+    expect(queryByText('Diagnostik & Whitelist ROM')).not.toBeInTheDocument();
+  });
+});

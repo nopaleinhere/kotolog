@@ -1,6 +1,7 @@
 package com.sedate.kotolog;
 
 import android.Manifest;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -132,6 +133,11 @@ public class MainActivity extends AppCompatActivity
         Map<String, Object> globalProps = new HashMap<>();
         globalProps.put("overlayPermissionGranted", isOverlayPermissionGranted());
         globalProps.put("batteryOptimizationIgnored", isBatteryOptimizationIgnored());
+        globalProps.put("deviceManufacturer", Build.MANUFACTURER != null ? Build.MANUFACTURER : "");
+        globalProps.put("deviceBrand", Build.BRAND != null ? Build.BRAND : "");
+        globalProps.put("deviceModel", Build.MODEL != null ? Build.MODEL : "");
+        globalProps.put("deviceDisplay", Build.DISPLAY != null ? Build.DISPLAY : "");
+        globalProps.put("sdkInt", Build.VERSION.SDK_INT);
         globalProps.put("appEnv", BuildConfig.APP_ENV);
         globalProps.put("firebaseInitialized", KotoLogApplication.isFirebaseInitialized());
         Intent launchIntent = getIntent();
@@ -348,6 +354,84 @@ public class MainActivity extends AppCompatActivity
                 // Ignore if no browser / handler is available
             }
         });
+    }
+
+    public void onOpenOemBackgroundSettings(boolean appDetailsOnly) {
+        runOnUiThread(() -> {
+            if (!appDetailsOnly && tryLaunchOemAutoStartSettings()) {
+                return;
+            }
+            openAppDetailsFallback();
+        });
+    }
+
+    private boolean tryLaunchOemAutoStartSettings() {
+        String pkg = getPackageName();
+        Intent[] candidates = new Intent[] {
+            // Flyme (Meizu)
+            new Intent("com.meizu.safe.security.SHOW_APPSEC")
+                .addCategory(Intent.CATEGORY_DEFAULT)
+                .putExtra("packageName", pkg),
+            new Intent().setComponent(new ComponentName(
+                "com.meizu.safe",
+                "com.meizu.safe.permission.SmartBGActivity"
+            )),
+            new Intent().setComponent(new ComponentName(
+                "com.meizu.safe",
+                "com.meizu.safe.SecurityCenterActivity"
+            )),
+            // HyperOS / MIUI (Xiaomi, Redmi, POCO)
+            new Intent().setComponent(new ComponentName(
+                "com.miui.securitycenter",
+                "com.miui.permcenter.autostart.AutoStartManagementActivity"
+            )),
+            // ColorOS / RealmeUI / OxygenOS (OPPO, Realme, OnePlus)
+            new Intent().setComponent(new ComponentName(
+                "com.coloros.safecenter",
+                "com.coloros.safecenter.permission.startup.StartupAppListActivity"
+            )),
+            new Intent().setComponent(new ComponentName(
+                "com.oplus.safecenter",
+                "com.oplus.safecenter.permission.startup.StartupAppListActivity"
+            )),
+            new Intent().setComponent(new ComponentName(
+                "com.oppo.safe",
+                "com.oppo.safe.permission.startup.StartupAppListActivity"
+            )),
+            // Vivo / iQOO (FuntouchOS / OriginOS)
+            new Intent().setComponent(new ComponentName(
+                "com.vivo.permissionmanager",
+                "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"
+            )),
+            new Intent().setComponent(new ComponentName(
+                "com.iqoo.secure",
+                "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"
+            ))
+        };
+
+        for (Intent candidate : candidates) {
+            try {
+                candidate.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(candidate);
+                return true;
+            } catch (Exception ignored) {
+                // Try next OEM manager candidate
+            }
+        }
+        return false;
+    }
+
+    private void openAppDetailsFallback() {
+        try {
+            Intent details = new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName())
+            );
+            details.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(details);
+        } catch (Exception ignored) {
+            // Ignore if system settings cannot be launched
+        }
     }
 
     private void sendServiceLifecycleAction(String action) {

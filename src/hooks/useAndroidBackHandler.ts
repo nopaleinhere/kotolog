@@ -70,6 +70,7 @@ interface KotoLogNavigationNativeModule {
   requestOverlayPermission?: () => void;
   requestBatteryOptimizationExemption?: () => void;
   openExternalUrl?: (url: string) => void;
+  openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
     active: boolean,
     running: boolean,
@@ -423,6 +424,51 @@ export function openExternalUrl(url: string): boolean {
     }
   } catch {
     // Ignore restricted environments
+  }
+  return false;
+}
+
+export interface NativeDeviceInfo {
+  manufacturer: string;
+  brand: string;
+  model: string;
+  display: string;
+  sdkInt: number;
+}
+
+export function getNativeDeviceInfo(): NativeDeviceInfo {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      const props = lynx.__globalProps as Record<string, unknown>;
+      return {
+        manufacturer: typeof props.deviceManufacturer === 'string' ? props.deviceManufacturer : '',
+        brand: typeof props.deviceBrand === 'string' ? props.deviceBrand : '',
+        model: typeof props.deviceModel === 'string' ? props.deviceModel : '',
+        display: typeof props.deviceDisplay === 'string' ? props.deviceDisplay : '',
+        sdkInt: typeof props.sdkInt === 'number' ? props.sdkInt : 0,
+      };
+    }
+  } catch {
+    // Fallback outside native host
+  }
+  return {
+    manufacturer: '',
+    brand: '',
+    model: '',
+    display: '',
+    sdkInt: 0,
+  };
+}
+
+export function openSystemOemBackgroundSettings(appDetailsOnly = false): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.openOemBackgroundSettings === 'function') {
+      mod.openOemBackgroundSettings(appDetailsOnly);
+      return true;
+    }
+  } catch {
+    // No-op outside native host
   }
   return false;
 }
