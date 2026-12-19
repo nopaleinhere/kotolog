@@ -13,7 +13,7 @@ Read docs below in advance to help you understand the library or frameworks this
 
 ## Project Rules (Always On)
 
-- Follow the `KTL-XXX` workflow (`To Do` -> `In Progress` + `feat/KTL-XXX-*` branch from `staging` -> `In Review` + PR to `staging` + CI/Obtainium `dev-latest` -> PR `staging` to `main`).
+- Follow the `KTL-XXX` workflow (`To Do` -> `In Progress` + `feat/KTL-XXX-*` branch from `staging` -> `In Review` + PR to `staging` + CI/Firebase App Distribution -> PR `staging` to `main`).
 - Always run `npx tsc --noEmit`, `npm run test`, and `npm run build` before pushing.
 - In ReactLynx JSX, `<input>` uses `default-value` (not `value`); support `dark`, `midnight`, and `light` themes in `src/App.css`.
 - Keep secrets (`google-services.json`, `.env.development`, `.env.production`, `*.jks`, `keystore.properties`) untracked.
