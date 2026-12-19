@@ -701,9 +701,6 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                     </text>
                   </view>
                 </view>
-                <view className="ModalCloseBtn" bindtap={() => setEditingLog(null)}>
-                  <text className="ModalCloseBtn__text">Tutup</text>
-                </view>
               </view>
 
               <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
