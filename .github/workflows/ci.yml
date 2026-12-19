@@ -87,7 +87,9 @@ jobs:
           gradle-version: "9.9.3"
 
       - name: Build Dev Debug APK
-        run: gradle -p android assembleDevDebug --no-daemon
+        run: |
+          CI_VERSION_CODE=$((15000 + GITHUB_RUN_NUMBER))
+          gradle -p android assembleDevDebug -PversionCodeOverride="$CI_VERSION_CODE" --no-daemon
 
       - name: Upload Dev Debug APK
         uses: actions/upload-artifact@v4
@@ -96,42 +98,67 @@ jobs:
           path: android/app/build/outputs/apk/dev/debug/*.apk
           retention-days: 7
 
-  publish-dev-prerelease:
-    name: Publish Dev Pre-Release (Obtainium)
+  distribute-firebase-dev:
+    name: Distribute Dev APK (Firebase App Distribution)
     runs-on: ubuntu-latest
     needs: android-debug-build
     if: >-
       github.event_name == 'push' &&
       (github.ref == 'refs/heads/staging' || startsWith(github.ref, 'refs/heads/feat/') || startsWith(github.ref, 'refs/heads/fix/'))
-    permissions:
-      contents: write
 
     steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Download Dev Debug APK
         uses: actions/download-artifact@v4
         with:
           name: kotolog-dev-debug-apk
           path: release-apk
 
-      - name: Prepare APK filename
+      - name: Upload to Firebase App Distribution
+        env:
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID_DEV || '1:849580566933:android:43a7da3eb9355788e76e9c' }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEV }}
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          FIREBASE_TESTERS: ${{ secrets.FIREBASE_TESTERS || 'naufalulwan63@gmail.com' }}
+          FIREBASE_TESTER_GROUPS: ${{ secrets.FIREBASE_TESTER_GROUPS }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
-          APK_FILE=$(ls release-apk/*.apk | head -n 1)
-          cp "$APK_FILE" release-apk/kotolog-dev-debug.apk
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] && [ -z "$FIREBASE_TOKEN" ]; then
+            echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_DEV (atau FIREBASE_TOKEN) belum ditambahkan di GitHub Repository Secrets. Distribusi Firebase dilewati."
+            exit 0
+          fi
 
-      - name: Publish dev-latest Pre-Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: dev-latest
-          target_commitish: ${{ github.sha }}
-          name: KotoLog Dev Latest (Testing)
-          prerelease: true
-          make_latest: "false"
-          files: release-apk/kotolog-dev-debug.apk
-          body: |
-            Build otomatis untuk testing di HP via **Obtainium** / download manual.
-            - **Branch:** `${{ github.ref_name }}`
-            - **Commit:** `${{ github.sha }}`
-            - **Workflow Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          APK_FILE=$(ls release-apk/*.apk | head -n 1)
+          NOTES="Branch: ${GITHUB_REF_NAME}
+          Run: #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})
+          Commit: ${COMMIT_MSG}"
+
+          AUTH_ARGS=()
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            CRED_FILE="${RUNNER_TEMP}/firebase-sa.json"
+            printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$CRED_FILE"
+            export GOOGLE_APPLICATION_CREDENTIALS="$CRED_FILE"
+          elif [ -n "$FIREBASE_TOKEN" ]; then
+            AUTH_ARGS+=(--token "$FIREBASE_TOKEN")
+          fi
+
+          GROUP_ARGS=()
+          if [ -n "$FIREBASE_TESTER_GROUPS" ]; then
+            GROUP_ARGS+=(--groups "$FIREBASE_TESTER_GROUPS")
+          fi
+
+          npx --yes firebase-tools@latest appdistribution:distribute "$APK_FILE" \
+            --app "$FIREBASE_APP_ID" \
+            --testers "$FIREBASE_TESTERS" \
+            --release-notes "$NOTES" \
+            "${GROUP_ARGS[@]}" \
+            "${AUTH_ARGS[@]}"
+
+          rm -f "${RUNNER_TEMP}/firebase-sa.json"
 
   publish-rc-prerelease:
     name: Publish RC Pre-Release
