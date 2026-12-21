@@ -86,10 +86,65 @@ jobs:
         with:
           gradle-version: "9.9.3"
 
+      - name: Determine APK version
+        id: app-version
+        run: |
+          BASE_VERSION=$(node -p "require('./package.json').version")
+          VERSION_CORE="${BASE_VERSION%%-*}"
+          CURRENT_RC=0
+
+          if [[ "$BASE_VERSION" =~ -rc\.([0-9]+)$ ]]; then
+            CURRENT_RC="${BASH_REMATCH[1]}"
+          fi
+
+          if [[ ! "$VERSION_CORE" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unsupported application version: $BASE_VERSION"
+            exit 1
+          fi
+
+          if [[ "$GITHUB_REF" == "refs/heads/staging" ]]; then
+            APP_VERSION="${VERSION_CORE}-rc.$((CURRENT_RC + GITHUB_RUN_NUMBER))"
+          else
+            APP_VERSION="$BASE_VERSION"
+          fi
+
+          echo "version_name=$APP_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Configure stable staging signing
+        if: github.ref == 'refs/heads/staging'
+        env:
+          STAGING_KEYSTORE_BASE64: ${{ secrets.STAGING_KEYSTORE_BASE64 }}
+          STAGING_STORE_PASSWORD: ${{ secrets.STAGING_STORE_PASSWORD }}
+          STAGING_KEY_ALIAS: ${{ secrets.STAGING_KEY_ALIAS }}
+          STAGING_KEY_PASSWORD: ${{ secrets.STAGING_KEY_PASSWORD }}
+        run: |
+          : "${STAGING_KEYSTORE_BASE64:?Add the STAGING_KEYSTORE_BASE64 GitHub Actions secret}"
+          : "${STAGING_STORE_PASSWORD:?Add the STAGING_STORE_PASSWORD GitHub Actions secret}"
+          : "${STAGING_KEY_ALIAS:?Add the STAGING_KEY_ALIAS GitHub Actions secret}"
+          : "${STAGING_KEY_PASSWORD:?Add the STAGING_KEY_PASSWORD GitHub Actions secret}"
+          printf '%s' "$STAGING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kotolog-staging.jks"
+
       - name: Build Dev Debug APK
+        env:
+          STAGING_STORE_PASSWORD: ${{ secrets.STAGING_STORE_PASSWORD }}
+          STAGING_KEY_ALIAS: ${{ secrets.STAGING_KEY_ALIAS }}
+          STAGING_KEY_PASSWORD: ${{ secrets.STAGING_KEY_PASSWORD }}
         run: |
           CI_VERSION_CODE=$((15000 + GITHUB_RUN_NUMBER))
-          gradle -p android assembleDevDebug -PversionCodeOverride="$CI_VERSION_CODE" --no-daemon
+          if [[ "$GITHUB_REF" == "refs/heads/staging" ]]; then
+            export ORG_GRADLE_PROJECT_stagingSigningStoreFile="$RUNNER_TEMP/kotolog-staging.jks"
+            export ORG_GRADLE_PROJECT_stagingSigningStorePassword="$STAGING_STORE_PASSWORD"
+            export ORG_GRADLE_PROJECT_stagingSigningKeyAlias="$STAGING_KEY_ALIAS"
+            export ORG_GRADLE_PROJECT_stagingSigningKeyPassword="$STAGING_KEY_PASSWORD"
+          fi
+          gradle -p android assembleDevDebug \
+            -PversionCodeOverride="$CI_VERSION_CODE" \
+            -PversionNameOverride="${{ steps.app-version.outputs.version_name }}" \
+            --no-daemon
+
+      - name: Remove staging signing key
+        if: always() && github.ref == 'refs/heads/staging'
+        run: rm -f "$RUNNER_TEMP/kotolog-staging.jks"
 
       - name: Upload Dev Debug APK
         uses: actions/upload-artifact@v4
@@ -97,6 +152,60 @@ jobs:
           name: kotolog-dev-debug-apk
           path: android/app/build/outputs/apk/dev/debug/*.apk
           retention-days: 7
+
+  publish-staging-prerelease:
+    name: Publish Staging APK Pre-Release
+    runs-on: ubuntu-latest
+    needs: android-debug-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release version
+        id: app-version
+        run: |
+          BASE_VERSION=$(node -p "require('./package.json').version")
+          VERSION_CORE="${BASE_VERSION%%-*}"
+          CURRENT_RC=0
+
+          if [[ "$BASE_VERSION" =~ -rc\.([0-9]+)$ ]]; then
+            CURRENT_RC="${BASH_REMATCH[1]}"
+          fi
+
+          APP_VERSION="${VERSION_CORE}-rc.$((CURRENT_RC + GITHUB_RUN_NUMBER))"
+          echo "version_name=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag_name=v$APP_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Download Dev Debug APK
+        uses: actions/download-artifact@v4
+        with:
+          name: kotolog-dev-debug-apk
+          path: release-apk
+
+      - name: Prepare APK release asset
+        env:
+          APP_VERSION: ${{ steps.app-version.outputs.version_name }}
+        run: |
+          APK_FILE=$(ls release-apk/*.apk | head -n 1)
+          cp "$APK_FILE" "release-apk/kotolog-v${APP_VERSION}.apk"
+
+      - name: Publish Staging APK Pre-Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.app-version.outputs.tag_name }}
+          target_commitish: ${{ github.sha }}
+          name: KotoLog ${{ steps.app-version.outputs.tag_name }} (Staging)
+          body: |
+            Automated staging build from commit ${{ github.sha }}.
+
+            Download the APK below and confirm installation on your Android device.
+          prerelease: true
+          make_latest: "false"
+          files: release-apk/kotolog-${{ steps.app-version.outputs.tag_name }}.apk
 
   distribute-firebase-dev:
     name: Distribute Dev APK (Firebase App Distribution)
