@@ -416,6 +416,14 @@ jobs:
             echo "::error::WHATS-NEW.md must identify release version v${APP_VERSION}"
             exit 1
           fi
+          if ! grep -Fq "Version-${APP_VERSION}-" README.md ||
+            ! grep -Fq "alt=\"Version ${APP_VERSION}\"" README.md ||
+            ! grep -Fq "/releases/download/v${APP_VERSION}/kotolog-v${APP_VERSION}-release.apk" README.md ||
+            ! grep -Fq "kotolog-v${APP_VERSION}-release.apk" README.md ||
+            ! grep -Fq "/releases/tag/v${APP_VERSION}" README.md; then
+            echo "::error::Update the README.md version badge, APK download, and installation links to v${APP_VERSION}"
+            exit 1
+          fi
 
       - name: Configure production signing
         env:
