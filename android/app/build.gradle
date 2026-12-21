@@ -17,8 +17,8 @@ android {
         applicationId "com.sedate.kotolog"
         minSdk 24
         targetSdk 36
-        versionCode 150
-        versionName "1.5.0"
+        versionCode project.hasProperty('versionCodeOverride') ? project.property('versionCodeOverride').toInteger() : 152
+        versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : "1.6.0-rc.2"
     }
 
     buildFeatures {
@@ -42,8 +42,21 @@ android {
     }
 
     signingConfigs {
+        stagingDebug {
+            if (project.hasProperty('stagingSigningStoreFile')) {
+                storeFile file(project.property('stagingSigningStoreFile').toString())
+                storePassword project.property('stagingSigningStorePassword').toString()
+                keyAlias project.property('stagingSigningKeyAlias').toString()
+                keyPassword project.property('stagingSigningKeyPassword').toString()
+            }
+        }
         release {
-            if (keystorePropertiesFile.exists()) {
+            if (project.hasProperty('releaseSigningStoreFile')) {
+                storeFile file(project.property('releaseSigningStoreFile').toString())
+                storePassword project.property('releaseSigningStorePassword').toString()
+                keyAlias project.property('releaseSigningKeyAlias').toString()
+                keyPassword project.property('releaseSigningKeyPassword').toString()
+            } else if (keystorePropertiesFile.exists()) {
                 storeFile file(keystoreProperties['storeFile'])
                 storePassword keystoreProperties['storePassword']
                 keyAlias keystoreProperties['keyAlias']
@@ -53,8 +66,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (project.hasProperty('stagingSigningStoreFile')) {
+                signingConfig signingConfigs.stagingDebug
+            }
+        }
         release {
-            if (keystorePropertiesFile.exists()) {
+            if (project.hasProperty('releaseSigningStoreFile') || keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             }
             minifyEnabled false

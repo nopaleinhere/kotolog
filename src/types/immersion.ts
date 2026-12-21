@@ -130,9 +130,13 @@ export interface AppSettings {
   endOfDayHour: number;
 }
 
+export type DailyGoalByLanguage = Partial<Record<LanguageCode, number>>;
+
 export interface PersistedState {
+  schemaVersion: number;
   logs: ImmersionLog[];
   dailyGoalMinutes: number;
+  dailyGoalsByLanguage?: DailyGoalByLanguage;
   userName: string;
   equippedTitleId: string | null;
   selectedLanguage: LanguageCode;

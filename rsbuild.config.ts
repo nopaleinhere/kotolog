@@ -3,6 +3,8 @@ import { pluginReactLynx } from '@lynx-js/react-rsbuild-plugin';
 import { defineConfig } from '@rsbuild/core';
 import { pluginTypeCheck } from '@rsbuild/plugin-type-check';
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 export default defineConfig({
   source: {
     entry: {
@@ -10,9 +12,14 @@ export default defineConfig({
     },
   },
   output: {
+    legalComments: 'none',
+    sourceMap: isProduction ? { js: false, css: false } : undefined,
     dataUriLimit: {
       image: 100000,
     },
+  },
+  performance: {
+    removeConsole: isProduction ? ['log'] : false,
   },
   plugins: [
     pluginQRCode({
