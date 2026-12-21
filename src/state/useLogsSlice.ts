@@ -1,0 +1,137 @@
+import { useCallback, useState } from '@lynx-js/react';
+
+import { getLocalDateKey } from '../services/analytics';
+import type {
+  ImmersionCategory,
+  ImmersionLog,
+  LanguageCode,
+  MediaType,
+  SessionMetaInput,
+} from '../types/immersion';
+
+export interface UpdateLogInput {
+  durationMinutes?: number;
+  category?: ImmersionCategory;
+  media?: MediaType;
+  title?: string;
+  activity?: string;
+  notes?: string;
+}
+
+export interface CreateLogEntryParams {
+  category: ImmersionCategory;
+  media: MediaType;
+  durationMinutes: number;
+  endOfDayHour: number;
+  language: LanguageCode;
+  title?: string;
+  activity?: string;
+  notes?: string;
+  now?: Date;
+}
+
+function createId(): string {
+  return `log-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export function createImmersionLogEntry(params: CreateLogEntryParams): ImmersionLog {
+  const safeDuration = Math.max(1, Math.round(params.durationMinutes));
+  const now = params.now ?? new Date();
+  const rawTitle = (params.title ?? '').trim();
+  const rawActivity = (params.activity ?? '').trim();
+  const rawNotes = (params.notes ?? '').trim();
+
+  return {
+    id: createId(),
+    category: params.category,
+    media: params.media,
+    durationMinutes: safeDuration,
+    createdAt: now.toISOString(),
+    dateKey: getLocalDateKey(now, params.endOfDayHour),
+    language: params.language,
+    ...(rawTitle.length > 0 ? { title: rawTitle } : {}),
+    ...(rawActivity.length > 0 ? { activity: rawActivity } : {}),
+    ...(rawNotes.length > 0 ? { notes: rawNotes } : {}),
+  };
+}
+
+export function applyLogUpdate(item: ImmersionLog, patch: UpdateLogInput): ImmersionLog {
+  const nextDuration =
+    typeof patch.durationMinutes === 'number' && Number.isFinite(patch.durationMinutes)
+      ? Math.max(1, Math.round(patch.durationMinutes))
+      : item.durationMinutes;
+  const nextTitle = patch.title !== undefined ? patch.title.trim() || undefined : item.title;
+  const nextActivity =
+    patch.activity !== undefined ? patch.activity.trim() || undefined : item.activity;
+  const nextNotes = patch.notes !== undefined ? patch.notes.trim() || undefined : item.notes;
+
+  return {
+    ...item,
+    durationMinutes: nextDuration,
+    category: patch.category ?? item.category,
+    media: patch.media ?? item.media,
+    title: nextTitle,
+    activity: nextActivity,
+    notes: nextNotes,
+  };
+}
+
+interface UseLogsSliceOptions {
+  initialLogs: ImmersionLog[];
+  endOfDayHour: number;
+  selectedLanguage: LanguageCode;
+  sessionTitle: string;
+  sessionActivity: string;
+  sessionNotes: string;
+  clearSessionMeta: () => void;
+}
+
+export function useLogsSlice({
+  initialLogs,
+  endOfDayHour,
+  selectedLanguage,
+  sessionTitle,
+  sessionActivity,
+  sessionNotes,
+  clearSessionMeta,
+}: UseLogsSliceOptions) {
+  const [logs, setLogs] = useState<ImmersionLog[]>(initialLogs);
+
+  const addLog = useCallback(
+    (
+      category: ImmersionCategory,
+      media: MediaType,
+      durationMinutes: number,
+      meta?: SessionMetaInput,
+    ) => {
+      const entry = createImmersionLogEntry({
+        category,
+        media,
+        durationMinutes,
+        endOfDayHour,
+        language: meta?.language ?? selectedLanguage,
+        title: meta?.title ?? sessionTitle,
+        activity: meta?.activity ?? sessionActivity,
+        notes: meta?.notes ?? sessionNotes,
+      });
+      setLogs((prev) => [entry, ...prev]);
+      clearSessionMeta();
+    },
+    [endOfDayHour, selectedLanguage, sessionTitle, sessionActivity, sessionNotes, clearSessionMeta],
+  );
+
+  const updateLog = useCallback((id: string, patch: UpdateLogInput) => {
+    setLogs((prev) => prev.map((item) => (item.id === id ? applyLogUpdate(item, patch) : item)));
+  }, []);
+
+  const deleteLog = useCallback((id: string) => {
+    setLogs((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  return {
+    logs,
+    addLog,
+    updateLog,
+    deleteLog,
+  };
+}
