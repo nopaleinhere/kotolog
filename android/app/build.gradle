@@ -18,7 +18,7 @@ android {
         minSdk 24
         targetSdk 36
         versionCode project.hasProperty('versionCodeOverride') ? project.property('versionCodeOverride').toInteger() : 152
-        versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : "1.6.0-rc.2"
+        versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : "1.6.0"
     }
 
     buildFeatures {
