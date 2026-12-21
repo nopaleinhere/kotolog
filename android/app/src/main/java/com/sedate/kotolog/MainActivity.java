@@ -138,6 +138,7 @@ public class MainActivity extends AppCompatActivity
         globalProps.put("deviceModel", Build.MODEL != null ? Build.MODEL : "");
         globalProps.put("deviceDisplay", Build.DISPLAY != null ? Build.DISPLAY : "");
         globalProps.put("sdkInt", Build.VERSION.SDK_INT);
+        globalProps.put("appVersion", BuildConfig.VERSION_NAME);
         globalProps.put("appEnv", BuildConfig.APP_ENV);
         globalProps.put("firebaseInitialized", KotoLogApplication.isFirebaseInitialized());
         Intent launchIntent = getIntent();
