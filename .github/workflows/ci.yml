@@ -8,7 +8,7 @@ on:
       - "feat/**"
       - "fix/**"
     tags:
-      - "v*-rc.*"
+      - "v*"
   pull_request:
     branches:
       - main
@@ -23,6 +23,7 @@ jobs:
   test-and-bundle:
     name: Test & Build Lynx Bundle
     runs-on: ubuntu-latest
+    environment: development
 
     steps:
       - name: Checkout repository
@@ -44,7 +45,27 @@ jobs:
         run: npm run test
 
       - name: Build Lynx bundle
-        run: npm run build
+        env:
+          PUBLIC_APP_ENV: ${{ secrets.PUBLIC_APP_ENV }}
+          PUBLIC_FIREBASE_API_KEY: ${{ secrets.PUBLIC_FIREBASE_API_KEY }}
+          PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.PUBLIC_FIREBASE_PROJECT_ID }}
+          PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          PUBLIC_FIREBASE_APP_ID: ${{ secrets.PUBLIC_FIREBASE_APP_ID }}
+        run: |
+          : "${PUBLIC_APP_ENV:?Missing Doppler-synced PUBLIC_APP_ENV in the development environment}"
+          if [[ "$PUBLIC_APP_ENV" != "development" ]]; then
+            echo "::error::The development environment must set PUBLIC_APP_ENV=development"
+            exit 1
+          fi
+          : "${PUBLIC_FIREBASE_API_KEY:?Missing PUBLIC_FIREBASE_API_KEY in the development environment}"
+          : "${PUBLIC_FIREBASE_AUTH_DOMAIN:?Missing PUBLIC_FIREBASE_AUTH_DOMAIN in the development environment}"
+          : "${PUBLIC_FIREBASE_PROJECT_ID:?Missing PUBLIC_FIREBASE_PROJECT_ID in the development environment}"
+          : "${PUBLIC_FIREBASE_STORAGE_BUCKET:?Missing PUBLIC_FIREBASE_STORAGE_BUCKET in the development environment}"
+          : "${PUBLIC_FIREBASE_MESSAGING_SENDER_ID:?Missing PUBLIC_FIREBASE_MESSAGING_SENDER_ID in the development environment}"
+          : "${PUBLIC_FIREBASE_APP_ID:?Missing PUBLIC_FIREBASE_APP_ID in the development environment}"
+          npm run build:dev
 
       - name: Upload Lynx bundle artifact
         uses: actions/upload-artifact@v4
@@ -57,6 +78,7 @@ jobs:
     name: Build Android Dev Debug APK
     runs-on: ubuntu-latest
     needs: test-and-bundle
+    if: github.ref_type != 'tag' || contains(github.ref, '-rc.')
 
     steps:
       - name: Checkout repository
@@ -211,6 +233,7 @@ jobs:
     name: Distribute Dev APK (Firebase App Distribution)
     runs-on: ubuntu-latest
     needs: android-debug-build
+    environment: development
     if: >-
       github.event_name == 'push' &&
       (github.ref == 'refs/heads/staging' || startsWith(github.ref, 'refs/heads/feat/') || startsWith(github.ref, 'refs/heads/fix/'))
@@ -229,7 +252,7 @@ jobs:
 
       - name: Upload to Firebase App Distribution
         env:
-          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID_DEV || '1:849580566933:android:43a7da3eb9355788e76e9c' }}
+          FIREBASE_APP_ID: ${{ secrets.PUBLIC_FIREBASE_APP_ID }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEV }}
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
           FIREBASE_TESTERS: ${{ secrets.FIREBASE_TESTERS || 'naufalulwan63@gmail.com' }}
@@ -298,3 +321,128 @@ jobs:
           make_latest: "false"
           generate_release_notes: true
           files: release-apk/kotolog-${{ github.ref_name }}.apk
+
+  android-production-release:
+    name: Build and Publish Android Production APK
+    runs-on: ubuntu-latest
+    needs: test-and-bundle
+    if: >-
+      github.event_name == 'push' &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      !contains(github.ref, '-rc.')
+    environment: production
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production Lynx bundle
+        env:
+          PUBLIC_APP_ENV: ${{ secrets.PUBLIC_APP_ENV }}
+          PUBLIC_FIREBASE_API_KEY: ${{ secrets.PUBLIC_FIREBASE_API_KEY }}
+          PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.PUBLIC_FIREBASE_PROJECT_ID }}
+          PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          PUBLIC_FIREBASE_APP_ID: ${{ secrets.PUBLIC_FIREBASE_APP_ID }}
+        run: |
+          : "${PUBLIC_APP_ENV:?Missing Doppler-synced PUBLIC_APP_ENV in the production environment}"
+          if [[ "$PUBLIC_APP_ENV" != "production" ]]; then
+            echo "::error::The production environment must set PUBLIC_APP_ENV=production"
+            exit 1
+          fi
+          : "${PUBLIC_FIREBASE_API_KEY:?Missing PUBLIC_FIREBASE_API_KEY in the production environment}"
+          : "${PUBLIC_FIREBASE_AUTH_DOMAIN:?Missing PUBLIC_FIREBASE_AUTH_DOMAIN in the production environment}"
+          : "${PUBLIC_FIREBASE_PROJECT_ID:?Missing PUBLIC_FIREBASE_PROJECT_ID in the production environment}"
+          : "${PUBLIC_FIREBASE_STORAGE_BUCKET:?Missing PUBLIC_FIREBASE_STORAGE_BUCKET in the production environment}"
+          : "${PUBLIC_FIREBASE_MESSAGING_SENDER_ID:?Missing PUBLIC_FIREBASE_MESSAGING_SENDER_ID in the production environment}"
+          : "${PUBLIC_FIREBASE_APP_ID:?Missing PUBLIC_FIREBASE_APP_ID in the production environment}"
+          npm run build:prod
+
+      - name: Copy production bundle into Android assets
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp dist/main.lynx.bundle android/app/src/main/assets/main.lynx.bundle
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        run: |
+          SDK_MANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK_MANAGER" --licenses > /dev/null || true
+          "$SDK_MANAGER" "platform-tools" "build-tools;36.0.0" "platforms;android-36"
+          "$SDK_MANAGER" "platforms;android-37" || "$SDK_MANAGER" --channel=3 "platforms;android-37" || true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.3"
+
+      - name: Validate production version
+        id: app-version
+        run: |
+          APP_VERSION=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_NAME" != "v$APP_VERSION" || "$APP_VERSION" == *-rc.* ]]; then
+            echo "::error::A stable version tag matching package.json is required for a production release"
+            exit 1
+          fi
+          echo "version_name=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$((25000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+
+      - name: Configure production signing
+        env:
+          PRODUCTION_KEYSTORE_BASE64: ${{ secrets.PRODUCTION_KEYSTORE_BASE64 }}
+          PRODUCTION_STORE_PASSWORD: ${{ secrets.PRODUCTION_STORE_PASSWORD }}
+          PRODUCTION_KEY_ALIAS: ${{ secrets.PRODUCTION_KEY_ALIAS }}
+          PRODUCTION_KEY_PASSWORD: ${{ secrets.PRODUCTION_KEY_PASSWORD }}
+        run: |
+          : "${PRODUCTION_KEYSTORE_BASE64:?Add PRODUCTION_KEYSTORE_BASE64 to the GitHub production environment}"
+          : "${PRODUCTION_STORE_PASSWORD:?Add PRODUCTION_STORE_PASSWORD to the GitHub production environment}"
+          : "${PRODUCTION_KEY_ALIAS:?Add PRODUCTION_KEY_ALIAS to the GitHub production environment}"
+          : "${PRODUCTION_KEY_PASSWORD:?Add PRODUCTION_KEY_PASSWORD to the GitHub production environment}"
+          printf '%s' "$PRODUCTION_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kotolog-production.jks"
+          test -s "$RUNNER_TEMP/kotolog-production.jks"
+
+      - name: Build signed production APK
+        env:
+          PRODUCTION_STORE_PASSWORD: ${{ secrets.PRODUCTION_STORE_PASSWORD }}
+          PRODUCTION_KEY_ALIAS: ${{ secrets.PRODUCTION_KEY_ALIAS }}
+          PRODUCTION_KEY_PASSWORD: ${{ secrets.PRODUCTION_KEY_PASSWORD }}
+        run: |
+          export ORG_GRADLE_PROJECT_releaseSigningStoreFile="$RUNNER_TEMP/kotolog-production.jks"
+          export ORG_GRADLE_PROJECT_releaseSigningStorePassword="$PRODUCTION_STORE_PASSWORD"
+          export ORG_GRADLE_PROJECT_releaseSigningKeyAlias="$PRODUCTION_KEY_ALIAS"
+          export ORG_GRADLE_PROJECT_releaseSigningKeyPassword="$PRODUCTION_KEY_PASSWORD"
+          gradle -p android assembleProdRelease \
+            -PversionCodeOverride="${{ steps.app-version.outputs.version_code }}" \
+            -PversionNameOverride="${{ steps.app-version.outputs.version_name }}" \
+            --no-daemon
+
+      - name: Remove production signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kotolog-production.jks"
+
+      - name: Publish production GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: KotoLog ${{ github.ref_name }}
+          prerelease: false
+          make_latest: true
+          generate_release_notes: true
+          files: android/app/build/outputs/apk/prod/release/*.apk
