@@ -3,11 +3,31 @@ import { describe, expect, test } from '@rstest/core';
 import {
   checkForAppUpdate,
   compareVersions,
+  getInstalledAppVersion,
   selectLatestRelease,
   type GitHubReleaseItem,
 } from '../services/updateChecker';
 
 describe('updateChecker', () => {
+  test('reads the installed version from Android host global props', () => {
+    const previousDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'lynx');
+    Object.defineProperty(globalThis, 'lynx', {
+      configurable: true,
+      value: { __globalProps: { appVersion: '1.6.0-rc.17-dev' } },
+      writable: true,
+    });
+
+    try {
+      expect(getInstalledAppVersion()).toBe('1.6.0-rc.17-dev');
+    } finally {
+      if (previousDescriptor) {
+        Object.defineProperty(globalThis, 'lynx', previousDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, 'lynx');
+      }
+    }
+  });
+
   test('compares semver and release candidate versions accurately', () => {
     expect(compareVersions('1.5.0', '1.6.0')).toBeGreaterThan(0);
     expect(compareVersions('1.6.0-rc.1', '1.6.0')).toBeGreaterThan(0);
@@ -26,6 +46,10 @@ describe('updateChecker', () => {
 
     expect(selectLatestRelease(releases, false)?.tag_name).toBe('v1.5.0');
     expect(selectLatestRelease(releases, true)?.tag_name).toBe('v1.6.0-rc.1');
+  });
+
+  test('orders consecutive staging prerelease versions numerically', () => {
+    expect(compareVersions('1.6.0-rc.17-dev', '1.6.0-rc.18')).toBeGreaterThan(0);
   });
 
   test('reports update_available with APK download URL when newer release exists', async () => {
