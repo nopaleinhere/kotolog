@@ -19,8 +19,8 @@ import {
 import { RARITY_META } from '../services/achievements';
 import { formatDuration } from '../services/analytics';
 import {
-  APP_VERSION,
   checkForAppUpdate,
+  getInstalledAppVersion,
   GITHUB_RELEASES_PAGE,
   type UpdateCheckResult,
   type UpdateCheckStatus,
@@ -74,6 +74,7 @@ export function ProfileScreen({
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [showOemGuide, setShowOemGuide] = useState(false);
   const [goalLanguage, setGoalLanguage] = useState<LanguageCode>(store.selectedLanguage);
+  const installedAppVersion = getInstalledAppVersion();
   const appEnv = getAppEnvironment();
   const activeGoalMinutes = store.getDailyGoalForLanguage(goalLanguage);
   const goalLangMeta = LANGUAGE_MAP[goalLanguage];
@@ -87,7 +88,7 @@ export function ProfileScreen({
   const handleCheckUpdate = async () => {
     if (updateStatus === 'checking') return;
     setUpdateStatus('checking');
-    const result = await checkForAppUpdate(APP_VERSION);
+    const result = await checkForAppUpdate(installedAppVersion);
     setUpdateResult(result);
     setUpdateStatus(result.status);
   };
@@ -524,7 +525,7 @@ export function ProfileScreen({
               <view className="RowBetween">
                 <view className="SettingBlock__info">
                   <text className="SettingBlock__label">Pembaruan Aplikasi</text>
-                  <text className="MutedText">{`Versi terpasang: v${APP_VERSION}`}</text>
+                  <text className="MutedText">{`Versi terpasang: v${installedAppVersion}`}</text>
                 </view>
                 <view
                   data-testid="check-update-btn"
@@ -570,8 +571,8 @@ export function ProfileScreen({
             <text className="ProfileFooter__tagline">Language Immersion Tracker</text>
             <text className="ProfileFooter__version">
               {appEnv === 'production'
-                ? `Versi ${APP_VERSION}`
-                : `Versi ${APP_VERSION} (${appEnv.toUpperCase()})`}
+                ? `Versi ${installedAppVersion}`
+                : `Versi ${installedAppVersion} (${appEnv.toUpperCase()})`}
             </text>
           </view>
         </view>

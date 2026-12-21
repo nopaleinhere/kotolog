@@ -18,7 +18,7 @@ android {
         minSdk 24
         targetSdk 36
         versionCode project.hasProperty('versionCodeOverride') ? project.property('versionCodeOverride').toInteger() : 152
-        versionName "1.6.0-rc.2"
+        versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : "1.6.0-rc.2"
     }
 
     buildFeatures {
@@ -42,6 +42,14 @@ android {
     }
 
     signingConfigs {
+        stagingDebug {
+            if (project.hasProperty('stagingSigningStoreFile')) {
+                storeFile file(project.property('stagingSigningStoreFile').toString())
+                storePassword project.property('stagingSigningStorePassword').toString()
+                keyAlias project.property('stagingSigningKeyAlias').toString()
+                keyPassword project.property('stagingSigningKeyPassword').toString()
+            }
+        }
         release {
             if (keystorePropertiesFile.exists()) {
                 storeFile file(keystoreProperties['storeFile'])
@@ -53,6 +61,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (project.hasProperty('stagingSigningStoreFile')) {
+                signingConfig signingConfigs.stagingDebug
+            }
+        }
         release {
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release

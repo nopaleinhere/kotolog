@@ -2,6 +2,16 @@ export const APP_VERSION = '1.6.0-rc.2';
 export const GITHUB_RELEASES_API = 'https://api.github.com/repos/nopaleinhere/kotolog/releases?per_page=10';
 export const GITHUB_RELEASES_PAGE = 'https://github.com/nopaleinhere/kotolog/releases';
 
+export function getInstalledAppVersion(): string {
+  const host = globalThis as typeof globalThis & {
+    lynx?: { __globalProps?: Record<string, unknown> };
+  };
+  const appVersion = host.lynx?.__globalProps?.appVersion;
+  return typeof appVersion === 'string' && appVersion.trim()
+    ? appVersion.trim()
+    : APP_VERSION;
+}
+
 export interface GitHubReleaseAsset {
   name?: string;
   browser_download_url?: string;
@@ -95,7 +105,7 @@ export function selectLatestRelease(
 }
 
 export async function checkForAppUpdate(
-  currentVersion = APP_VERSION,
+  currentVersion = getInstalledAppVersion(),
   fetcher: typeof fetch = fetch,
 ): Promise<UpdateCheckResult> {
   const currentParsed = parseVersion(currentVersion);
