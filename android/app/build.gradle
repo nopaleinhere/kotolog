@@ -51,7 +51,12 @@ android {
             }
         }
         release {
-            if (keystorePropertiesFile.exists()) {
+            if (project.hasProperty('releaseSigningStoreFile')) {
+                storeFile file(project.property('releaseSigningStoreFile').toString())
+                storePassword project.property('releaseSigningStorePassword').toString()
+                keyAlias project.property('releaseSigningKeyAlias').toString()
+                keyPassword project.property('releaseSigningKeyPassword').toString()
+            } else if (keystorePropertiesFile.exists()) {
                 storeFile file(keystoreProperties['storeFile'])
                 storePassword keystoreProperties['storePassword']
                 keyAlias keystoreProperties['keyAlias']
@@ -67,7 +72,7 @@ android {
             }
         }
         release {
-            if (keystorePropertiesFile.exists()) {
+            if (project.hasProperty('releaseSigningStoreFile') || keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             }
             minifyEnabled false
