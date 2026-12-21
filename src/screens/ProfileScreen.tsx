@@ -2,11 +2,13 @@ import { useState } from '@lynx-js/react';
 
 import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
-import { DAILY_GOAL_OPTIONS } from '../constants/immersion';
+import { OemGuideSheet } from '../components/OemGuideSheet';
+import { DAILY_GOAL_OPTIONS, LANGUAGES, LANGUAGE_MAP } from '../constants/immersion';
 import { getAppEnvironment } from '../config/firebase';
 import {
   getInitialBatteryOptimizationIgnored,
   getInitialOverlayPermission,
+  openExternalUrl,
   requestSystemBatteryOptimizationExemption,
   requestSystemNotificationPermission,
   requestSystemOverlayPermission,
@@ -16,8 +18,15 @@ import {
 } from '../hooks/useAndroidBackHandler';
 import { RARITY_META } from '../services/achievements';
 import { formatDuration } from '../services/analytics';
+import {
+  checkForAppUpdate,
+  getInstalledAppVersion,
+  GITHUB_RELEASES_PAGE,
+  type UpdateCheckResult,
+  type UpdateCheckStatus,
+} from '../services/updateChecker';
 import type { KotoLogStore } from '../state/useKotoLogStore';
-import type { AchievementProgress, AppTheme } from '../types/immersion';
+import type { AchievementProgress, AppTheme, LanguageCode } from '../types/immersion';
 
 interface ProfileScreenProps {
   store: KotoLogStore;
@@ -61,13 +70,33 @@ export function ProfileScreen({
     getInitialBatteryOptimizationIgnored(),
   );
   const [batteryNotice, setBatteryNotice] = useState<string | null>(null);
+  const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>('idle');
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [showOemGuide, setShowOemGuide] = useState(false);
+  const [goalLanguage, setGoalLanguage] = useState<LanguageCode>(store.selectedLanguage);
+  const installedAppVersion = getInstalledAppVersion();
   const appEnv = getAppEnvironment();
+  const activeGoalMinutes = store.getDailyGoalForLanguage(goalLanguage);
+  const goalLangMeta = LANGUAGE_MAP[goalLanguage];
 
   const rarityMeta = RARITY_META[activeTitle.rarity];
   const { settings, updateSettings } = store;
   const isLight = settings.theme === 'light';
   const backIconColor = isLight ? '#0f172a' : '#f8fafc';
   const permissionGranted = settings.notificationPermission === 'granted';
+
+  const handleCheckUpdate = async () => {
+    if (updateStatus === 'checking') return;
+    setUpdateStatus('checking');
+    const result = await checkForAppUpdate(installedAppVersion);
+    setUpdateResult(result);
+    setUpdateStatus(result.status);
+  };
+
+  const handleOpenDownload = () => {
+    const targetUrl = updateResult?.downloadUrl || updateResult?.releaseUrl || GITHUB_RELEASES_PAGE;
+    openExternalUrl(targetUrl);
+  };
 
   const handleNotificationSwitchTap = () => {
     if (!permissionGranted) {
@@ -197,26 +226,66 @@ export function ProfileScreen({
             </view>
           </view>
 
-          {/* Card Target Harian */}
+          {/* Card Target Harian per Bahasa */}
           <view className="Card">
             <view className="RowBetween">
-              <text className="SectionTitle">Target Harian</text>
-              <text className="AccentText">{formatDuration(store.dailyGoalMinutes)}</text>
+              <text className="SectionTitle">Target Harian per Bahasa</text>
+              <text className="AccentText" data-testid="profile-goal-value">
+                {`${goalLangMeta.label} • ${formatDuration(activeGoalMinutes)}`}
+              </text>
             </view>
             <text className="MutedText">
-              Target durasi imersi harian untuk streak dan peta habit
+              Atur target durasi imersi harian khusus untuk setiap bahasa
             </text>
+            <view className="SpacerSm" />
+            <view className="GoalLangGrid">
+              {LANGUAGES.map((lang) => {
+                const isSelectedLang = goalLanguage === lang.id;
+                const langGoal = store.getDailyGoalForLanguage(lang.id);
+                return (
+                  <view
+                    key={lang.id}
+                    data-testid={`goal-lang-${lang.id}`}
+                    className={
+                      isSelectedLang ? 'GoalLangTile GoalLangTile--active' : 'GoalLangTile'
+                    }
+                    bindtap={() => setGoalLanguage(lang.id)}
+                  >
+                    <image src={lang.flag} mode="aspectFill" className="GoalLangTile__flag" />
+                    <text
+                      className={
+                        isSelectedLang
+                          ? 'GoalLangTile__name GoalLangTile__name--active'
+                          : 'GoalLangTile__name'
+                      }
+                    >
+                      {lang.label}
+                    </text>
+                    <text
+                      className={
+                        isSelectedLang
+                          ? 'GoalLangTile__goal GoalLangTile__goal--active'
+                          : 'GoalLangTile__goal'
+                      }
+                    >
+                      {formatDuration(langGoal)}
+                    </text>
+                  </view>
+                );
+              })}
+            </view>
             <view className="SpacerSm" />
             <view className="SoftSegment">
               {DAILY_GOAL_OPTIONS.map((goal) => {
-                const selected = store.dailyGoalMinutes === goal;
+                const selected = activeGoalMinutes === goal;
                 return (
                   <view
                     key={goal}
+                    data-testid={`goal-option-${goal}`}
                     className={
                       selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
                     }
-                    bindtap={() => store.setDailyGoalMinutes(goal)}
+                    bindtap={() => store.setDailyGoalMinutes(goal, goalLanguage)}
                   >
                     <text
                       className={
@@ -369,6 +438,22 @@ export function ProfileScreen({
               </view>
 
               {batteryNotice && <text className="PermissionNotice">{batteryNotice}</text>}
+
+              <view
+                data-testid="open-oem-guide-btn"
+                className="OemTriggerRow"
+                bindtap={() => setShowOemGuide(true)}
+              >
+                <view className="OemTriggerRow__info">
+                  <text className="OemTriggerRow__title">
+                    Diagnostik & Panduan ROM (Flyme / MIUI / ColorOS)
+                  </text>
+                  <text className="MutedText">
+                    Cegah notifikasi timer mati saat aplikasi di-swipe dari Recent Apps
+                  </text>
+                </view>
+                <text className="OemTriggerRow__cta">Panduan ▸</text>
+              </view>
             </view>
 
             {/* Tema */}
@@ -434,13 +519,60 @@ export function ProfileScreen({
                 })}
               </view>
             </view>
+
+            {/* Pembaruan Aplikasi (Cek Update APK GitHub Releases) */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">Pembaruan Aplikasi</text>
+                  <text className="MutedText">{`Versi terpasang: v${installedAppVersion}`}</text>
+                </view>
+                <view
+                  data-testid="check-update-btn"
+                  className="SecondaryButton UpdateCheckBtn"
+                  bindtap={handleCheckUpdate}
+                >
+                  <text className="SecondaryButton__text">
+                    {updateStatus === 'checking' ? 'Memeriksa...' : 'Cek Update'}
+                  </text>
+                </view>
+              </view>
+
+              {updateResult && (
+                <view
+                  data-testid="update-status-banner"
+                  className={
+                    updateResult.status === 'update_available'
+                      ? 'UpdateBanner UpdateBanner--available'
+                      : updateResult.status === 'error'
+                        ? 'UpdateBanner UpdateBanner--error'
+                        : 'UpdateBanner'
+                  }
+                >
+                  <text className="UpdateBanner__text">{updateResult.message}</text>
+                  {updateResult.status === 'update_available' && (
+                    <view
+                      data-testid="download-update-btn"
+                      className="PrimaryButton UpdateDownloadBtn"
+                      bindtap={handleOpenDownload}
+                    >
+                      <text className="PrimaryButton__text">
+                        {`Unduh APK v${updateResult.latestVersion}`}
+                      </text>
+                    </view>
+                  )}
+                </view>
+              )}
+            </view>
           </view>
 
           <view className="ProfileFooter">
             <text className="ProfileFooter__brand">KotoLog</text>
             <text className="ProfileFooter__tagline">Language Immersion Tracker</text>
             <text className="ProfileFooter__version">
-              {appEnv === 'production' ? 'Versi 1.5.0' : `Versi 1.5.0 (${appEnv.toUpperCase()})`}
+              {appEnv === 'production'
+                ? `Versi ${installedAppVersion}`
+                : `Versi ${installedAppVersion} (${appEnv.toUpperCase()})`}
             </text>
           </view>
         </view>
@@ -467,6 +599,14 @@ export function ProfileScreen({
           </view>
         </view>
       )}
+
+      <OemGuideSheet
+        open={showOemGuide}
+        notificationGranted={permissionGranted}
+        batteryExempt={batteryExempt}
+        overlayGranted={overlayGranted}
+        onClose={() => setShowOemGuide(false)}
+      />
     </view>
   );
 }

@@ -69,12 +69,16 @@ interface KotoLogNavigationNativeModule {
   requestNotificationPermission?: () => void;
   requestOverlayPermission?: () => void;
   requestBatteryOptimizationExemption?: () => void;
+  openExternalUrl?: (url: string) => void;
+  openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
     active: boolean,
     running: boolean,
     elapsedSeconds: number,
     label: string,
     metaJson: string,
+    isCountdown: boolean,
+    countdownTargetSeconds: number,
   ) => void;
 }
 
@@ -401,6 +405,74 @@ export function getInitialActiveLiveTimer(): ActiveLiveTimerSnapshot | null {
   return null;
 }
 
+export function openExternalUrl(url: string): boolean {
+  if (!url || !url.trim()) return false;
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.openExternalUrl === 'function') {
+      mod.openExternalUrl(url.trim());
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+  try {
+    const win = (globalThis as unknown as { open?: (u: string, target?: string) => void });
+    if (typeof win.open === 'function') {
+      win.open(url.trim(), '_blank');
+      return true;
+    }
+  } catch {
+    // Ignore restricted environments
+  }
+  return false;
+}
+
+export interface NativeDeviceInfo {
+  manufacturer: string;
+  brand: string;
+  model: string;
+  display: string;
+  sdkInt: number;
+}
+
+export function getNativeDeviceInfo(): NativeDeviceInfo {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      const props = lynx.__globalProps as Record<string, unknown>;
+      return {
+        manufacturer: typeof props.deviceManufacturer === 'string' ? props.deviceManufacturer : '',
+        brand: typeof props.deviceBrand === 'string' ? props.deviceBrand : '',
+        model: typeof props.deviceModel === 'string' ? props.deviceModel : '',
+        display: typeof props.deviceDisplay === 'string' ? props.deviceDisplay : '',
+        sdkInt: typeof props.sdkInt === 'number' ? props.sdkInt : 0,
+      };
+    }
+  } catch {
+    // Fallback outside native host
+  }
+  return {
+    manufacturer: '',
+    brand: '',
+    model: '',
+    display: '',
+    sdkInt: 0,
+  };
+}
+
+export function openSystemOemBackgroundSettings(appDetailsOnly = false): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.openOemBackgroundSettings === 'function') {
+      mod.openOemBackgroundSettings(appDetailsOnly);
+      return true;
+    }
+  } catch {
+    // No-op outside native host
+  }
+  return false;
+}
+
 /**
  * Syncs the live immersion timer status-bar notification with Android's Foreground Service.
  */
@@ -410,6 +482,8 @@ export function syncTimerNotification(
   elapsedSeconds: number,
   label: string,
   metaJson = '',
+  isCountdown = false,
+  countdownTargetSeconds = 0,
 ): void {
   try {
     getNavigationModule()?.updateTimerNotification?.(
@@ -418,6 +492,8 @@ export function syncTimerNotification(
       elapsedSeconds,
       label,
       metaJson,
+      isCountdown,
+      countdownTargetSeconds,
     );
   } catch {
     // No-op when running outside Android native host

@@ -260,11 +260,6 @@ export function getActiveTitle(
     if (manual) return manual;
   }
 
-  let best = achievements[0];
-  for (const item of achievements) {
-    if (item.unlocked && (!best || !best.unlocked || item.priority > best.priority)) {
-      best = item;
-    }
-  }
-  return best;
+  // Never auto-equip newly unlocked achievements; keep starter title unless user explicitly equips one
+  return achievements[0];
 }

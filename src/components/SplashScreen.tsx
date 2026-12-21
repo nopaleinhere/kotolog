@@ -1,4 +1,5 @@
 import logoK from '../assets/logo-k.png';
+import { getInstalledAppVersion } from '../services/updateChecker';
 
 interface SplashScreenProps {
   exiting?: boolean;
@@ -25,7 +26,7 @@ export function SplashScreen({ exiting = false }: SplashScreenProps) {
         </view>
       </view>
 
-      <text className="SplashFooterVersion">Versi 1.5.0</text>
+      <text className="SplashFooterVersion">{`Versi ${getInstalledAppVersion()}`}</text>
     </view>
   );
 }
