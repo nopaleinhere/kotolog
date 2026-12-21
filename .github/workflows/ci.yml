@@ -404,6 +404,19 @@ jobs:
           echo "version_name=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "version_code=$((25000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
 
+      - name: Validate production release notes
+        env:
+          APP_VERSION: ${{ steps.app-version.outputs.version_name }}
+        run: |
+          if grep -Fq '<!-- RELEASE_NOTES_DRAFT -->' WHATS-NEW.md || grep -Fq '{{' WHATS-NEW.md; then
+            echo "::error::Replace the WHATS-NEW.md template and get approval before publishing a release"
+            exit 1
+          fi
+          if ! grep -Fq "v${APP_VERSION}" WHATS-NEW.md; then
+            echo "::error::WHATS-NEW.md must identify release version v${APP_VERSION}"
+            exit 1
+          fi
+
       - name: Configure production signing
         env:
           PRODUCTION_KEYSTORE_BASE64: ${{ secrets.PRODUCTION_KEYSTORE_BASE64 }}
@@ -444,5 +457,5 @@ jobs:
           name: KotoLog ${{ github.ref_name }}
           prerelease: false
           make_latest: true
-          generate_release_notes: true
+          body_path: WHATS-NEW.md
           files: android/app/build/outputs/apk/prod/release/*.apk
