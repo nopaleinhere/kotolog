@@ -152,8 +152,6 @@ jobs:
           STAGING_STORE_PASSWORD: ${{ secrets.STAGING_STORE_PASSWORD }}
           STAGING_KEY_ALIAS: ${{ secrets.STAGING_KEY_ALIAS }}
           STAGING_KEY_PASSWORD: ${{ secrets.STAGING_KEY_PASSWORD }}
-          DATADOG_CLIENT_TOKEN: ${{ secrets.DATADOG_CLIENT_TOKEN }}
-          DATADOG_RUM_APPLICATION_ID: ${{ secrets.DATADOG_RUM_APPLICATION_ID }}
         run: |
           CI_VERSION_CODE=$((15000 + GITHUB_RUN_NUMBER))
           if [[ "$GITHUB_REF" == "refs/heads/staging" ]]; then
