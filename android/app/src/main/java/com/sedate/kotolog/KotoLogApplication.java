@@ -47,6 +47,7 @@ public class KotoLogApplication extends Application {
         }
 
         TimerForegroundService.hydrateStaticStateFromPrefs(this);
+        DailyReminderReceiver.scheduleFromState(this);
         Fresco.initialize(this);
         LynxServiceCenter.inst().registerService(LynxImageService.getInstance());
         LynxServiceCenter.inst().registerService(LynxLogService.INSTANCE);

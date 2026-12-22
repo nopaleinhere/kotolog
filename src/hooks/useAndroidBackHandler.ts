@@ -76,6 +76,7 @@ interface KotoLogNavigationNativeModule {
   setAppIcon?: (iconKey: AppIconKey) => void;
   fetchGitHubReleases?: (url: string) => void;
   downloadAndInstallApk?: (url: string, fileName: string) => void;
+  testDailyReminder?: () => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -785,6 +786,22 @@ export function useApkDownloadProgressListener(
       emitter.removeListener('onApkDownloadProgress', listener);
     };
   }, []);
+}
+
+/**
+ * Sends an immediate test daily-reminder notification on Android.
+ */
+export function sendTestDailyReminder(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.testDailyReminder === 'function') {
+      mod.testDailyReminder();
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
 }
 
 /**

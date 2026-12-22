@@ -19,6 +19,7 @@ import {
   requestSystemDndPermission,
   requestSystemNotificationPermission,
   requestSystemOverlayPermission,
+  sendTestDailyReminder,
   setSystemAppIcon,
   useApkDownloadProgressListener,
   useBatteryOptimizationListener,
@@ -442,30 +443,48 @@ export function ProfileScreen({
                   </view>
 
                   {settings.dailyReminderEnabled && (
-                    <view className="SoftSegment">
-                      {NOTIFICATION_TIMES.map((time) => {
-                        const selected = settings.notificationTime === time;
-                        return (
-                          <view
-                            key={time}
-                            className={
-                              selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
-                            }
-                            bindtap={() => updateSettings({ notificationTime: time })}
-                          >
-                            <text
+                    <>
+                      <view className="SoftSegment">
+                        {NOTIFICATION_TIMES.map((time) => {
+                          const selected = settings.notificationTime === time;
+                          return (
+                            <view
+                              key={time}
                               className={
-                                selected
-                                  ? 'SoftSegment__text SoftSegment__text--active'
-                                  : 'SoftSegment__text'
+                                selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
                               }
+                              bindtap={() => updateSettings({ notificationTime: time })}
                             >
-                              {time}
-                            </text>
-                          </view>
-                        );
-                      })}
-                    </view>
+                              <text
+                                className={
+                                  selected
+                                    ? 'SoftSegment__text SoftSegment__text--active'
+                                    : 'SoftSegment__text'
+                                }
+                              >
+                                {time}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
+                      <view className="SpacerSm" />
+                      <view
+                        data-testid="test-daily-reminder-btn"
+                        className="SecondaryButton"
+                        bindtap={() => {
+                          if (sendTestDailyReminder()) {
+                            setPermissionNotice('Notifikasi tes pengingat dikirim!');
+                          } else {
+                            setPermissionNotice(
+                              'Tes notifikasi pengingat hanya tersedia di perangkat Android.',
+                            );
+                          }
+                        }}
+                      >
+                        <text className="SecondaryButton__text">Kirim Tes Pengingat</text>
+                      </view>
+                    </>
                   )}
                 </>
               )}

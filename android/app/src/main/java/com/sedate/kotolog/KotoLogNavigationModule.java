@@ -23,6 +23,7 @@ public class KotoLogNavigationModule extends LynxModule {
         void onSetAppIcon(String iconKey);
         void onFetchGitHubReleases(String url);
         void onDownloadAndInstallApk(String url, String fileName);
+        void onTestDailyReminder();
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -59,6 +60,7 @@ public class KotoLogNavigationModule extends LynxModule {
             .apply();
         if (STATE_KEY.equals(key)) {
             KotoLogWidgetProvider.requestUpdate(appContext);
+            DailyReminderReceiver.scheduleFromState(appContext);
         }
     }
 
@@ -166,6 +168,14 @@ public class KotoLogNavigationModule extends LynxModule {
                 url.trim(),
                 fileName != null && !fileName.trim().isEmpty() ? fileName.trim() : "kotolog-update.apk"
             );
+        }
+    }
+
+    @LynxMethod
+    public void testDailyReminder() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onTestDailyReminder();
         }
     }
 

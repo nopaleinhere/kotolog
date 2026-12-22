@@ -239,6 +239,9 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void sendNotificationPermissionEvent(boolean granted) {
+        if (granted) {
+            DailyReminderReceiver.scheduleFromState(this);
+        }
         if (lynxView != null) {
             JavaOnlyArray args = new JavaOnlyArray();
             args.pushString(granted ? "granted" : "denied");
@@ -754,6 +757,14 @@ public class MainActivity extends AppCompatActivity
         }, "kotolog-apk-download");
         thread.setDaemon(true);
         thread.start();
+    }
+
+    @Override
+    public void onTestDailyReminder() {
+        runOnUiThread(() -> {
+            DailyReminderReceiver.scheduleFromState(this);
+            DailyReminderReceiver.showReminderNotification(this, true);
+        });
     }
 
     @Override
