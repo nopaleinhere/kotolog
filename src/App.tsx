@@ -50,7 +50,9 @@ export function App({ skipSplash = false }: AppProps) {
   const initialShortcutRef = useRef<string | null>(getInitialShortcutAction());
   const [resumedLiveTimer] = useState(() => getInitialActiveLiveTimer() !== null);
   const handledColdShortcutRef = useRef(false);
-  const startFromShortcut = initialShortcutRef.current === 'start_timer';
+  const startFromShortcut =
+    initialShortcutRef.current === 'start_timer' ||
+    initialShortcutRef.current === 'start_countdown';
   const jumpDirectlyToTimer = startFromShortcut || resumedLiveTimer;
 
   const [activeTab, setActiveTab] = useState<TabId>(jumpDirectlyToTimer ? 'track' : 'dashboard');
@@ -156,22 +158,27 @@ export function App({ skipSplash = false }: AppProps) {
   useEffect(() => {
     if (handledColdShortcutRef.current) return;
     handledColdShortcutRef.current = true;
-    if (
-      initialShortcutRef.current === 'start_timer' &&
-      store.onboardingCompleted &&
-      !store.isTimerRunning
-    ) {
-      store.toggleTimer();
+    const action = initialShortcutRef.current;
+    if ((action === 'start_timer' || action === 'start_countdown') && store.onboardingCompleted) {
+      if (action === 'start_countdown') {
+        store.setTimerMode('countdown');
+      }
+      if (!store.isTimerRunning) {
+        store.toggleTimer();
+      }
     }
   }, [store]);
 
   useShortcutActionListener((action) => {
-    if (action !== 'start_timer') return;
+    if (action !== 'start_timer' && action !== 'start_countdown') return;
     setSplashPhase('done');
     setProfileView('none');
     setLanguageModalOpen(false);
     setRequestedTrackMode('timer');
     setActiveTab('track');
+    if (action === 'start_countdown') {
+      store.setTimerMode('countdown');
+    }
     if (onboardingStep === 'done' && !store.isTimerRunning) {
       store.toggleTimer();
     }

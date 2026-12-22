@@ -75,6 +75,7 @@ interface KotoLogNavigationNativeModule {
   hideKeyboard?: () => void;
   setAppIcon?: (iconKey: AppIconKey) => void;
   fetchGitHubReleases?: (url: string) => void;
+  downloadAndInstallApk?: (url: string, fileName: string) => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -725,6 +726,65 @@ export function fetchGitHubReleasesNative(url: string): Promise<NativeHttpRespon
   } catch {
     return Promise.resolve(null);
   }
+}
+
+export interface ApkDownloadProgress {
+  status: 'downloading' | 'installing' | 'permission_required' | 'error';
+  progress: number;
+  message: string;
+}
+
+/**
+ * Downloads an APK directly inside the app and launches Android's installer (OTA-style).
+ */
+export function downloadAndInstallSystemApk(url: string, fileName: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.downloadAndInstallApk === 'function') {
+      mod.downloadAndInstallApk(url, fileName);
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+/**
+ * Listens for native Android `onApkDownloadProgress` updates.
+ */
+export function useApkDownloadProgressListener(
+  onProgress: (event: ApkDownloadProgress) => void,
+): void {
+  const handlerRef = useRef(onProgress);
+  handlerRef.current = onProgress;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      const status = args[0];
+      if (
+        status === 'downloading' ||
+        status === 'installing' ||
+        status === 'permission_required' ||
+        status === 'error'
+      ) {
+        const progress = typeof args[1] === 'number' ? args[1] : Number(args[1]) || 0;
+        const message = typeof args[2] === 'string' ? args[2] : '';
+        handlerRef.current({ status, progress, message });
+      }
+    };
+    emitter.addListener('onApkDownloadProgress', listener);
+    return () => {
+      emitter.removeListener('onApkDownloadProgress', listener);
+    };
+  }, []);
 }
 
 /**

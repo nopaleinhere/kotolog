@@ -29,6 +29,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -39,6 +40,8 @@ import com.lynx.tasm.LynxViewBuilder;
 import com.lynx.tasm.TemplateData;
 import com.lynx.xelement.XElementBehaviors;
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -50,6 +53,7 @@ import java.util.Map;
 public class MainActivity extends AppCompatActivity
     implements KotoLogNavigationModule.Listener, TimerForegroundService.ActionListener {
     public static final String ACTION_SHORTCUT_START_TIMER = "com.sedate.kotolog.action.SHORTCUT_START_TIMER";
+    public static final String ACTION_SHORTCUT_START_COUNTDOWN = "com.sedate.kotolog.action.SHORTCUT_START_COUNTDOWN";
     private static final String KEY_NOTIF_PERM_ASKED = "notif_perm_asked";
 
     private LinearLayout rootLayout;
@@ -60,6 +64,8 @@ public class MainActivity extends AppCompatActivity
     private boolean awaitingOverlaySettings = false;
     private boolean awaitingBatterySettings = false;
     private boolean awaitingDndSettings = false;
+    private boolean awaitingInstallPermission = false;
+    private File pendingInstallApk = null;
     private boolean focusDndApplied = false;
     private int savedInterruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL;
     private boolean timerActive = false;
@@ -165,8 +171,12 @@ public class MainActivity extends AppCompatActivity
         globalProps.put("appEnv", BuildConfig.APP_ENV);
         globalProps.put("firebaseInitialized", KotoLogApplication.isFirebaseInitialized());
         Intent launchIntent = getIntent();
-        if (launchIntent != null && ACTION_SHORTCUT_START_TIMER.equals(launchIntent.getAction())) {
-            globalProps.put("initialShortcutAction", "start_timer");
+        if (launchIntent != null) {
+            if (ACTION_SHORTCUT_START_COUNTDOWN.equals(launchIntent.getAction())) {
+                globalProps.put("initialShortcutAction", "start_countdown");
+            } else if (ACTION_SHORTCUT_START_TIMER.equals(launchIntent.getAction())) {
+                globalProps.put("initialShortcutAction", "start_timer");
+            }
         }
         if (savedState != null && !savedState.isEmpty()) {
             globalProps.put("persistedState", savedState);
@@ -446,101 +456,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onPlayTimerSound(String kind) {
-        try {
-            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-            if (am == null || am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {
-                return;
-            }
-            final boolean isComplete = "complete".equals(kind);
-            Thread audioThread = new Thread(() -> playCkringBell(isComplete), "kotolog-bell");
-            audioThread.setDaemon(true);
-            audioThread.start();
-        } catch (RuntimeException ignored) {
-            // Ignore if audio service is unavailable
-        }
-    }
-
-    private void playCkringBell(boolean doubleStrike) {
-        final int sampleRate = 44100;
-        final int durationMs = doubleStrike ? 950 : 650;
-        final int totalSamples = (sampleRate * durationMs) / 1000;
-        final double[] strikeStartsSec = doubleStrike ? new double[] { 0.0, 0.24 } : new double[] { 0.0 };
-        final double[] freqs = new double[] { 2349.32, 4698.63, 6480.0, 9200.0 };
-        final double[] amps = new double[] { 0.58, 0.28, 0.14, 0.09 };
-        final double[] decays = new double[] { 5.2, 8.5, 13.0, 26.0 };
-
-        double[] mix = new double[totalSamples];
-        double maxAbs = 0.0;
-        for (int i = 0; i < totalSamples; i++) {
-            double t = (double) i / sampleRate;
-            double value = 0.0;
-            for (double startSec : strikeStartsSec) {
-                double dt = t - startSec;
-                if (dt < 0.0) continue;
-                // Very fast metallic attack (1.5ms) for crisp "ckring!" chime
-                double attack = dt < 0.0015 ? (dt / 0.0015) : 1.0;
-                double strike = 0.0;
-                for (int h = 0; h < freqs.length; h++) {
-                    strike += amps[h] * Math.exp(-decays[h] * dt) * Math.sin(2.0 * Math.PI * freqs[h] * dt);
-                }
-                value += attack * strike;
-            }
-            // Gentle fade-out on final 25ms to prevent click
-            int tailStart = totalSamples - (sampleRate * 25) / 1000;
-            if (i > tailStart) {
-                value *= Math.max(0.0, (double) (totalSamples - i) / (totalSamples - tailStart));
-            }
-            mix[i] = value;
-            double absVal = Math.abs(value);
-            if (absVal > maxAbs) maxAbs = absVal;
-        }
-
-        short[] pcm = new short[totalSamples];
-        double norm = maxAbs > 0.0001 ? (30000.0 / maxAbs) : 0.0;
-        for (int i = 0; i < totalSamples; i++) {
-            int s = (int) Math.round(mix[i] * norm);
-            if (s > Short.MAX_VALUE) s = Short.MAX_VALUE;
-            if (s < Short.MIN_VALUE) s = Short.MIN_VALUE;
-            pcm[i] = (short) s;
-        }
-
-        AudioTrack track = null;
-        try {
-            int bufferBytes = pcm.length * 2;
-            AudioAttributes attrs = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build();
-            AudioFormat format = new AudioFormat.Builder()
-                .setSampleRate(sampleRate)
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                .build();
-            track = new AudioTrack.Builder()
-                .setAudioAttributes(attrs)
-                .setAudioFormat(format)
-                .setBufferSizeInBytes(bufferBytes)
-                .setTransferMode(AudioTrack.MODE_STATIC)
-                .build();
-            track.write(pcm, 0, pcm.length);
-            track.play();
-            Thread.sleep(durationMs + 120L);
-        } catch (Throwable ignored) {
-            // Ignore playback failure on restricted audio hardware
-        } finally {
-            if (track != null) {
-                try {
-                    track.stop();
-                } catch (Exception ignored) {
-                    // Ignore stop errors
-                }
-                try {
-                    track.release();
-                } catch (Exception ignored) {
-                    // Ignore release errors
-                }
-            }
-        }
+        BellSoundPlayer.play(this, "complete".equals(kind));
     }
 
     @Override
@@ -676,6 +592,170 @@ public class MainActivity extends AppCompatActivity
         thread.start();
     }
 
+    private void sendApkDownloadProgress(String status, int progress, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushString(status);
+                args.pushInt(Math.max(0, Math.min(100, progress)));
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onApkDownloadProgress", args);
+            }
+        });
+    }
+
+    private boolean isAllowedApkUrl(String url) {
+        return url != null && (
+            url.startsWith("https://github.com/nopaleinhere/kotolog/")
+                || url.startsWith("https://objects.githubusercontent.com/")
+                || url.startsWith("https://release-assets.githubusercontent.com/")
+        );
+    }
+
+    private void triggerApkInstall(File apkFile) {
+        runOnUiThread(() -> {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    && !getPackageManager().canRequestPackageInstalls()) {
+                    pendingInstallApk = apkFile;
+                    awaitingInstallPermission = true;
+                    sendApkDownloadProgress(
+                        "permission_required",
+                        100,
+                        "Izinkan pemasangan aplikasi dari KotoLog untuk melanjutkan."
+                    );
+                    Intent permIntent = new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())
+                    );
+                    startActivity(permIntent);
+                    return;
+                }
+                pendingInstallApk = null;
+                Uri apkUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    apkFile
+                );
+                Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                installIntent.addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK
+                );
+                sendApkDownloadProgress("installing", 100, "Membuka pemasang pembaruan...");
+                startActivity(installIntent);
+            } catch (Exception e) {
+                sendApkDownloadProgress(
+                    "error",
+                    0,
+                    "Gagal membuka pemasang APK. Coba buka halaman rilis."
+                );
+            }
+        });
+    }
+
+    @Override
+    public void onDownloadAndInstallApk(String urlString, String fileName) {
+        if (!isAllowedApkUrl(urlString)) {
+            sendApkDownloadProgress("error", 0, "URL unduhan APK tidak diizinkan.");
+            return;
+        }
+        String safeName = fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
+        if (!safeName.toLowerCase().endsWith(".apk")) {
+            safeName = safeName + ".apk";
+        }
+        final String finalName = safeName;
+
+        Thread thread = new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                sendApkDownloadProgress("downloading", 0, "Menyiapkan unduhan APK...");
+                String currentUrl = urlString;
+                int responseCode = -1;
+                for (int redirect = 0; redirect < 6; redirect++) {
+                    if (!isAllowedApkUrl(currentUrl)) {
+                        sendApkDownloadProgress("error", 0, "Redirect URL tidak diizinkan.");
+                        return;
+                    }
+                    conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(30000);
+                    conn.setRequestProperty("User-Agent", "KotoLog-Android");
+                    responseCode = conn.getResponseCode();
+                    if (responseCode == HttpURLConnection.HTTP_MOVED_PERM
+                        || responseCode == HttpURLConnection.HTTP_MOVED_TEMP
+                        || responseCode == HttpURLConnection.HTTP_SEE_OTHER
+                        || responseCode == 307
+                        || responseCode == 308) {
+                        String location = conn.getHeaderField("Location");
+                        conn.disconnect();
+                        conn = null;
+                        if (location == null || location.isEmpty()) {
+                            sendApkDownloadProgress("error", 0, "Gagal mengikuti tautan unduhan.");
+                            return;
+                        }
+                        currentUrl = location;
+                        continue;
+                    }
+                    break;
+                }
+                if (conn == null || responseCode < 200 || responseCode >= 300) {
+                    sendApkDownloadProgress(
+                        "error",
+                        0,
+                        "Gagal mengunduh APK (HTTP " + responseCode + ")."
+                    );
+                    return;
+                }
+
+                File updatesDir = new File(getCacheDir(), "updates");
+                if (!updatesDir.exists() && !updatesDir.mkdirs()) {
+                    sendApkDownloadProgress("error", 0, "Gagal menyiapkan folder sementara.");
+                    return;
+                }
+                File apkFile = new File(updatesDir, finalName);
+                long contentLength = conn.getContentLengthLong();
+                long totalRead = 0L;
+                int lastPercent = -1;
+
+                try (InputStream in = conn.getInputStream();
+                     FileOutputStream out = new FileOutputStream(apkFile)) {
+                    byte[] buffer = new byte[16384];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, read);
+                        totalRead += read;
+                        if (contentLength > 0) {
+                            int percent = (int) Math.min(99, (totalRead * 100L) / contentLength);
+                            if (percent != lastPercent) {
+                                lastPercent = percent;
+                                sendApkDownloadProgress(
+                                    "downloading",
+                                    percent,
+                                    "Mengunduh pembaruan... " + percent + "%"
+                                );
+                            }
+                        }
+                    }
+                }
+                triggerApkInstall(apkFile);
+            } catch (Exception e) {
+                sendApkDownloadProgress(
+                    "error",
+                    0,
+                    "Unduhan gagal. Periksa koneksi internet dan coba lagi."
+                );
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
+            }
+        }, "kotolog-apk-download");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     @Override
     public void onOpenExternalUrl(String url) {
         runOnUiThread(() -> {
@@ -787,10 +867,16 @@ public class MainActivity extends AppCompatActivity
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (intent != null && ACTION_SHORTCUT_START_TIMER.equals(intent.getAction()) && lynxView != null) {
-            JavaOnlyArray args = new JavaOnlyArray();
-            args.pushString("start_timer");
-            lynxView.sendGlobalEvent("onShortcutAction", args);
+        if (intent != null && lynxView != null) {
+            if (ACTION_SHORTCUT_START_COUNTDOWN.equals(intent.getAction())) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushString("start_countdown");
+                lynxView.sendGlobalEvent("onShortcutAction", args);
+            } else if (ACTION_SHORTCUT_START_TIMER.equals(intent.getAction())) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushString("start_timer");
+                lynxView.sendGlobalEvent("onShortcutAction", args);
+            }
         }
     }
 
@@ -821,6 +907,19 @@ public class MainActivity extends AppCompatActivity
         if (awaitingDndSettings) {
             awaitingDndSettings = false;
             sendDndPermissionEvent(isDndPermissionGranted());
+        }
+        if (awaitingInstallPermission && pendingInstallApk != null) {
+            awaitingInstallPermission = false;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O
+                || getPackageManager().canRequestPackageInstalls()) {
+                triggerApkInstall(pendingInstallApk);
+            } else {
+                sendApkDownloadProgress(
+                    "error",
+                    0,
+                    "Izin instalasi belum diberikan. Aktifkan untuk memasang pembaruan."
+                );
+            }
         }
         KotoLogWidgetProvider.requestUpdate(this);
     }

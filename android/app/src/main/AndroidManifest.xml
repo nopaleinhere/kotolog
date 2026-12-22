@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".KotoLogApplication"
@@ -130,5 +131,32 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/kotolog_timer_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".KotoLogCountdownWidgetProvider"
+            android:exported="true"
+            android:label="KotoLog Hitung Mundur">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.sedate.kotolog.widget.COUNTDOWN_TOGGLE" />
+                <action android:name="com.sedate.kotolog.widget.COUNTDOWN_RESET" />
+                <action android:name="com.sedate.kotolog.widget.COUNTDOWN_SAVE" />
+                <action android:name="com.sedate.kotolog.widget.COUNTDOWN_DEC" />
+                <action android:name="com.sedate.kotolog.widget.COUNTDOWN_INC" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/kotolog_countdown_widget_info" />
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

@@ -3,10 +3,13 @@ import { useState } from '@lynx-js/react';
 import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
 import { OemGuideSheet } from '../components/OemGuideSheet';
+import { ProgressBar } from '../components/ProgressBar';
 import { DAILY_GOAL_OPTIONS, LANGUAGES, LANGUAGE_MAP } from '../constants/immersion';
 import { getAppEnvironment } from '../config/firebase';
 import {
+  type ApkDownloadProgress,
   type AppIconKey,
+  downloadAndInstallSystemApk,
   getInitialAppIcon,
   getInitialBatteryOptimizationIgnored,
   getInitialDndPermission,
@@ -17,6 +20,7 @@ import {
   requestSystemNotificationPermission,
   requestSystemOverlayPermission,
   setSystemAppIcon,
+  useApkDownloadProgressListener,
   useBatteryOptimizationListener,
   useDndPermissionListener,
   useNotificationPermissionListener,
@@ -95,6 +99,7 @@ export function ProfileScreen({
   const [appIconNotice, setAppIconNotice] = useState<string | null>(null);
   const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>('idle');
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [apkDownload, setApkDownload] = useState<ApkDownloadProgress | null>(null);
   const [showOemGuide, setShowOemGuide] = useState(false);
   const [goalLanguage, setGoalLanguage] = useState<LanguageCode>(store.selectedLanguage);
   const installedAppVersion = getInstalledAppVersion();
@@ -116,8 +121,28 @@ export function ProfileScreen({
     setUpdateStatus(result.status);
   };
 
+  useApkDownloadProgressListener((evt) => {
+    setApkDownload(evt);
+  });
+
   const handleOpenDownload = () => {
     const targetUrl = updateResult?.downloadUrl || updateResult?.releaseUrl || GITHUB_RELEASES_PAGE;
+    if (
+      updateResult?.status === 'update_available' &&
+      targetUrl.toLowerCase().endsWith('.apk')
+    ) {
+      if (apkDownload?.status === 'downloading') return;
+      const versionLabel = updateResult.latestVersion ?? 'latest';
+      const started = downloadAndInstallSystemApk(targetUrl, `kotolog-v${versionLabel}.apk`);
+      if (started) {
+        setApkDownload({
+          status: 'downloading',
+          progress: 0,
+          message: 'Menyiapkan unduhan pembaruan...',
+        });
+        return;
+      }
+    }
     openExternalUrl(targetUrl);
   };
 
@@ -703,7 +728,12 @@ export function ProfileScreen({
                         : 'UpdateBanner'
                   }
                 >
-                  <text className="UpdateBanner__text">{updateResult.message}</text>
+                  <text className="UpdateBanner__text">
+                    {apkDownload?.message || updateResult.message}
+                  </text>
+                  {apkDownload?.status === 'downloading' && (
+                    <ProgressBar percentage={apkDownload.progress} color="#38BDF8" />
+                  )}
                   {updateResult.status === 'update_available' && (
                     <view
                       data-testid="download-update-btn"
@@ -711,7 +741,9 @@ export function ProfileScreen({
                       bindtap={handleOpenDownload}
                     >
                       <text className="PrimaryButton__text">
-                        {`Unduh APK v${updateResult.latestVersion}`}
+                        {apkDownload?.status === 'downloading'
+                          ? `Mengunduh... ${apkDownload.progress}%`
+                          : `Unduh & Pasang v${updateResult.latestVersion}`}
                       </text>
                     </view>
                   )}

@@ -240,6 +240,7 @@ public class TimerForegroundService extends Service {
     private String currentMetaJson = "";
     private boolean countdownMode = false;
     private int countdownTargetSeconds = 0;
+    private boolean countdownBellPlayed = false;
     private final Handler countdownTickHandler = new Handler(Looper.getMainLooper());
     private final Runnable countdownTickRunnable = new Runnable() {
         @Override
@@ -247,17 +248,28 @@ public class TimerForegroundService extends Service {
             if (!timerActive || !isRunning || !countdownMode || countdownTargetSeconds <= 0) {
                 return;
             }
+            int remaining = Math.max(0, countdownTargetSeconds - getCurrentElapsedSeconds());
+            if (remaining <= 0) {
+                if (!countdownBellPlayed) {
+                    countdownBellPlayed = true;
+                    accumulatedSeconds = countdownTargetSeconds;
+                    isRunning = false;
+                    persistLiveTimerToPrefs(true);
+                    BellSoundPlayer.playIfEnabled(TimerForegroundService.this, true);
+                }
+                refreshNotificationQuietly();
+                syncLiveSnapshotAndWidget();
+                return;
+            }
+            countdownBellPlayed = false;
             refreshNotificationQuietly();
             syncLiveSnapshotAndWidget();
-            int remaining = Math.max(0, countdownTargetSeconds - getCurrentElapsedSeconds());
-            if (remaining > 0) {
-                long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
-                long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
-                if (delayMs < 120L) {
-                    delayMs += 1000L;
-                }
-                countdownTickHandler.postDelayed(this, delayMs);
+            long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
+            long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
+            if (delayMs < 120L) {
+                delayMs += 1000L;
             }
+            countdownTickHandler.postDelayed(this, delayMs);
         }
     };
     private TimerOverlayController overlayController;
@@ -701,6 +713,7 @@ public class TimerForegroundService extends Service {
         liveCountdownMode = countdownMode;
         liveCountdownTargetSeconds = countdownTargetSeconds;
         KotoLogTimerWidgetProvider.requestUpdate(this);
+        KotoLogCountdownWidgetProvider.requestUpdate(this);
     }
 
     private void syncOverlay() {

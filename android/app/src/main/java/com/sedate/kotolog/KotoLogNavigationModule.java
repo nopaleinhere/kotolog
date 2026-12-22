@@ -22,6 +22,7 @@ public class KotoLogNavigationModule extends LynxModule {
         void onHideKeyboard();
         void onSetAppIcon(String iconKey);
         void onFetchGitHubReleases(String url);
+        void onDownloadAndInstallApk(String url, String fileName);
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -154,6 +155,17 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null && url != null && !url.trim().isEmpty()) {
             listener.onFetchGitHubReleases(url.trim());
+        }
+    }
+
+    @LynxMethod
+    public void downloadAndInstallApk(String url, String fileName) {
+        Listener listener = listenerRef.get();
+        if (listener != null && url != null && !url.trim().isEmpty()) {
+            listener.onDownloadAndInstallApk(
+                url.trim(),
+                fileName != null && !fileName.trim().isEmpty() ? fileName.trim() : "kotolog-update.apk"
+            );
         }
     }
 
