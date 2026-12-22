@@ -79,6 +79,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: test-and-bundle
     if: github.ref_type != 'tag' || contains(github.ref, '-rc.')
+    environment: development
 
     steps:
       - name: Checkout repository
@@ -151,6 +152,8 @@ jobs:
           STAGING_STORE_PASSWORD: ${{ secrets.STAGING_STORE_PASSWORD }}
           STAGING_KEY_ALIAS: ${{ secrets.STAGING_KEY_ALIAS }}
           STAGING_KEY_PASSWORD: ${{ secrets.STAGING_KEY_PASSWORD }}
+          DATADOG_CLIENT_TOKEN: ${{ secrets.DATADOG_CLIENT_TOKEN }}
+          DATADOG_RUM_APPLICATION_ID: ${{ secrets.DATADOG_RUM_APPLICATION_ID }}
         run: |
           CI_VERSION_CODE=$((15000 + GITHUB_RUN_NUMBER))
           if [[ "$GITHUB_REF" == "refs/heads/staging" ]]; then
@@ -444,6 +447,8 @@ jobs:
           PRODUCTION_STORE_PASSWORD: ${{ secrets.PRODUCTION_STORE_PASSWORD }}
           PRODUCTION_KEY_ALIAS: ${{ secrets.PRODUCTION_KEY_ALIAS }}
           PRODUCTION_KEY_PASSWORD: ${{ secrets.PRODUCTION_KEY_PASSWORD }}
+          DATADOG_CLIENT_TOKEN: ${{ secrets.DATADOG_CLIENT_TOKEN }}
+          DATADOG_RUM_APPLICATION_ID: ${{ secrets.DATADOG_RUM_APPLICATION_ID }}
         run: |
           export ORG_GRADLE_PROJECT_releaseSigningStoreFile="$RUNNER_TEMP/kotolog-production.jks"
           export ORG_GRADLE_PROJECT_releaseSigningStorePassword="$PRODUCTION_STORE_PASSWORD"
