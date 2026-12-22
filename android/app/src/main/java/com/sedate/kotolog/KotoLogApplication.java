@@ -49,6 +49,11 @@ public class KotoLogApplication extends Application {
     }
 
     private void initializeDatadogCrashReporting() {
+        if (!"production".equals(BuildConfig.APP_ENV) || !"release".equals(BuildConfig.BUILD_TYPE)) {
+            Log.i(TAG, "Datadog crash reporting disabled: production release builds only.");
+            return;
+        }
+
         String clientToken = BuildConfig.DATADOG_CLIENT_TOKEN.trim();
         String rumApplicationId = BuildConfig.DATADOG_RUM_APPLICATION_ID.trim();
 
