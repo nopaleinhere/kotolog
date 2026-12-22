@@ -46,13 +46,9 @@ test('renders onboarding welcome & goal dialogs, profile daily goal card, and qu
   fireEvent.tap(await findByText('Catat Imersi'));
 
   expect(await findByText('Tercatat 30m ke riwayat imersi!')).toBeInTheDocument();
+  // KTL-013: Quick Log does NOT unlock Live Timer-only achievements
   expect(queryByText('Immersion Initiate')).not.toBeInTheDocument();
-  expect(await findByText('Gelar Baru Terbuka!')).toBeInTheDocument();
-  fireEvent.tap(await findByText('Pakai Sekarang'));
-  expect(await findByText('Immersion Initiate')).toBeInTheDocument();
-  await waitFor(() => {
-    expect(queryByText('Gelar Baru Terbuka!')).not.toBeInTheDocument();
-  });
+  expect(queryByText('Gelar Baru Terbuka!')).not.toBeInTheDocument();
 
   // Tap profile header to open dedicated Profile screen with Target Harian & App Settings
   fireEvent.tap(await findByText('Naufal'));
@@ -81,8 +77,8 @@ test('renders onboarding welcome & goal dialogs, profile daily goal card, and qu
   expect(await findByText('Nama Profil')).toBeInTheDocument();
   fireEvent.tap(await findByTestId('edit-profile-back-btn'));
 
-  // Open Achievement modal from Profile screen and close it
-  fireEvent.tap(await findByText('Achievement (2/11)'));
+  // Open Achievement modal from Profile screen and close it (1/11 since Quick Log does not unlock)
+  fireEvent.tap(await findByText('Achievement (1/11)'));
   expect(await findByText('Gelar & Achievement')).toBeInTheDocument();
   fireEvent.tap(await findByText('Tutup'));
   await waitFor(() => {
@@ -180,9 +176,15 @@ test('supports countdown adjustment, focus mode inline title/notes, activity dro
   // Statistik remains global across languages (shows Jepang breakdown & Streak)
   fireEvent.tap(await findByText('Statistik'));
   expect(await findByText('Streak Imersi')).toBeInTheDocument();
-  expect(await findByText('Hari ini tercatat')).toBeInTheDocument();
+  // KTL-016: Quick Log does NOT mark today's streak as completed
+  expect(await findByText('Belum imersi hari ini')).toBeInTheDocument();
   expect(await findByText('Distribusi Bahasa')).toBeInTheDocument();
   expect(await findByText('Jepang')).toBeInTheDocument();
+  // KTL-015: Info icon opens and closes the rule explanation dialog
+  fireEvent.tap(await findByTestId('stats-rule-info-btn'));
+  expect(await findByText('Aturan Progres Streak & Gelar')).toBeInTheDocument();
+  fireEvent.tap(await findByTestId('rule-info-close-btn'));
+  expect(queryByText('Aturan Progres Streak & Gelar')).not.toBeInTheDocument();
 });
 
 test('tracks approved Datadog views and actions without attaching user-entered values', async () => {

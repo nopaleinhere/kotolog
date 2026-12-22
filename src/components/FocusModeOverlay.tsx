@@ -6,6 +6,7 @@ import {
   COUNTDOWN_INCREMENT_OPTIONS,
   MEDIA_TYPES,
 } from '../constants/immersion';
+import { setSystemFocusDnd } from '../hooks/useAndroidBackHandler';
 import { formatTimer } from '../services/analytics';
 import type { KotoLogStore } from '../state/useKotoLogStore';
 import { Icon } from './Icon';
@@ -157,6 +158,16 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
       clearDimTimer();
     };
   }, [visible, store.isTimerRunning, inputFocused]);
+
+  useEffect(() => {
+    const shouldDnd = visible && store.settings.focusDndEnabled;
+    setSystemFocusDnd(shouldDnd);
+    return () => {
+      if (shouldDnd) {
+        setSystemFocusDnd(false);
+      }
+    };
+  }, [visible, store.settings.focusDndEnabled]);
 
   useEffect(() => {
     return () => {

@@ -105,6 +105,24 @@ export function formatTimer(totalSeconds: number): string {
   return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+/**
+ * Returns the verified Live Timer duration (in minutes) eligible for
+ * Achievement and Streak calculations.
+ *
+ * - `quick_log` entries always return `0`.
+ * - Entries with explicit `verifiedLiveMinutes` are clamped to `[0, durationMinutes]`.
+ * - Legacy pre-v1.7.0 logs (`source === undefined`) fall back to `durationMinutes`
+ *   so existing user streaks/achievements remain intact.
+ */
+export function getVerifiedLiveMinutes(log: ImmersionLog): number {
+  if (log.source === 'quick_log') return 0;
+  const safeDuration = Math.max(0, Math.round(log.durationMinutes));
+  if (typeof log.verifiedLiveMinutes === 'number' && Number.isFinite(log.verifiedLiveMinutes)) {
+    return Math.min(safeDuration, Math.max(0, Math.round(log.verifiedLiveMinutes)));
+  }
+  return safeDuration;
+}
+
 export function getTotalMinutes(logs: readonly ImmersionLog[]): number {
   return logs.reduce((acc, log) => acc + log.durationMinutes, 0);
 }
@@ -120,7 +138,7 @@ export function getCurrentStreak(logs: readonly ImmersionLog[], todayKey: string
 
   const activeDays = new Set<string>();
   for (const log of logs) {
-    if (log.durationMinutes > 0) {
+    if (getVerifiedLiveMinutes(log) > 0) {
       activeDays.add(log.dateKey);
     }
   }
@@ -373,7 +391,7 @@ const FULL_WEEKDAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'S
 export function getLongestStreak(logs: readonly ImmersionLog[]): number {
   const activeDays = new Set<string>();
   for (const log of logs) {
-    if (log.durationMinutes > 0) {
+    if (getVerifiedLiveMinutes(log) > 0) {
       activeDays.add(log.dateKey);
     }
   }
@@ -399,9 +417,14 @@ export function getHabitStats(
   dailyGoalMinutes: number,
 ): HabitStats {
   const dayTotals = new Map<string, number>();
+  let totalVerified = 0;
+  let verifiedSessionCount = 0;
   for (const log of logs) {
-    if (log.durationMinutes > 0) {
-      dayTotals.set(log.dateKey, (dayTotals.get(log.dateKey) ?? 0) + log.durationMinutes);
+    const verified = getVerifiedLiveMinutes(log);
+    if (verified > 0) {
+      dayTotals.set(log.dateKey, (dayTotals.get(log.dateKey) ?? 0) + verified);
+      totalVerified += verified;
+      verifiedSessionCount += 1;
     }
   }
 
@@ -482,8 +505,8 @@ export function getHabitStats(
     }
   }
 
-  const totalAll = getTotalMinutes(logs);
-  const avgSessionMinutes = logs.length > 0 ? Math.round(totalAll / logs.length) : 0;
+  const avgSessionMinutes =
+    verifiedSessionCount > 0 ? Math.round(totalVerified / verifiedSessionCount) : 0;
 
   return {
     currentStreak,

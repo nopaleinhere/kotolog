@@ -102,6 +102,7 @@ export function useKotoLogStore(): KotoLogStore {
 
   const timer = useTimerSlice({
     liveSnapshot,
+    timerSoundEnabled: settings.timerSoundEnabled,
     onCommitSessionRef,
   });
 
@@ -128,7 +129,14 @@ export function useKotoLogStore(): KotoLogStore {
     },
     [addLog],
   );
-  onCommitSessionRef.current = addLogWithTelemetry;
+  const commitLiveTimerSession = useCallback(
+    (category: ImmersionCategory, media: MediaType, durationMinutes: number) => {
+      'background only';
+      addLogWithTelemetry(category, media, durationMinutes, { source: 'live_timer' });
+    },
+    [addLogWithTelemetry],
+  );
+  onCommitSessionRef.current = commitLiveTimerSession;
 
   useEffect(() => {
     savePersistedState({

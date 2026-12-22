@@ -12,7 +12,7 @@ import type {
   AchievementRarity,
   ImmersionLog,
 } from '../types/immersion';
-import { getHabitStats, getTotalMinutes } from './analytics';
+import { getHabitStats, getTotalMinutes, getVerifiedLiveMinutes } from './analytics';
 
 export const RARITY_META: Record<
   AchievementRarity,
@@ -216,15 +216,24 @@ export function evaluateAchievements(
   todayKey: string,
   dailyGoalMinutes: number,
 ): AchievementProgress[] {
-  const totalMinutes = getTotalMinutes(logs);
+  const verifiedLogs: ImmersionLog[] = [];
+  for (const log of logs) {
+    const verified = getVerifiedLiveMinutes(log);
+    if (verified > 0) {
+      verifiedLogs.push(
+        verified === log.durationMinutes ? log : { ...log, durationMinutes: verified },
+      );
+    }
+  }
+  const totalMinutes = getTotalMinutes(verifiedLogs);
   const totalHours = Math.floor(totalMinutes / 60);
-  const habit = getHabitStats(logs, todayKey, dailyGoalMinutes);
-  const uniqueMedia = new Set(logs.map((l) => l.media)).size;
-  const uniqueCategories = new Set(logs.map((l) => l.category)).size;
+  const habit = getHabitStats(verifiedLogs, todayKey, dailyGoalMinutes);
+  const uniqueMedia = new Set(verifiedLogs.map((l) => l.media)).size;
+  const uniqueCategories = new Set(verifiedLogs.map((l) => l.category)).size;
 
   const progressMap: Record<string, number> = {
     starter_wanderer: 1,
-    first_step: logs.length,
+    first_step: verifiedLogs.length,
     streak_3: habit.longestStreak,
     streak_7: habit.longestStreak,
     marathon_day: habit.bestDayMinutes,

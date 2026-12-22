@@ -1,13 +1,18 @@
 package com.sedate.kotolog;
 
 import android.Manifest;
+import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.View;
@@ -45,7 +50,11 @@ public class MainActivity extends AppCompatActivity
     private boolean awaitingNotificationSettings = false;
     private boolean awaitingOverlaySettings = false;
     private boolean awaitingBatterySettings = false;
+    private boolean awaitingDndSettings = false;
+    private boolean focusDndApplied = false;
+    private int savedInterruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL;
     private boolean timerActive = false;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
         registerForActivityResult(
@@ -134,6 +143,7 @@ public class MainActivity extends AppCompatActivity
         Map<String, Object> globalProps = new HashMap<>();
         globalProps.put("overlayPermissionGranted", isOverlayPermissionGranted());
         globalProps.put("batteryOptimizationIgnored", isBatteryOptimizationIgnored());
+        globalProps.put("dndPermissionGranted", isDndPermissionGranted());
         globalProps.put("deviceManufacturer", Build.MANUFACTURER != null ? Build.MANUFACTURER : "");
         globalProps.put("deviceBrand", Build.BRAND != null ? Build.BRAND : "");
         globalProps.put("deviceModel", Build.MODEL != null ? Build.MODEL : "");
@@ -342,6 +352,112 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
+    private boolean isDndPermissionGranted() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            return nm != null && nm.isNotificationPolicyAccessGranted();
+        }
+        return true;
+    }
+
+    private void sendDndPermissionEvent(boolean granted) {
+        if (lynxView != null) {
+            JavaOnlyArray args = new JavaOnlyArray();
+            args.pushString(granted ? "granted" : "denied");
+            lynxView.sendGlobalEvent("onDndPermissionResult", args);
+        }
+    }
+
+    @Override
+    public void onRequestDndPermission() {
+        runOnUiThread(() -> {
+            if (isDndPermissionGranted()) {
+                sendDndPermissionEvent(true);
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                awaitingDndSettings = true;
+                try {
+                    startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
+                } catch (Exception ignored) {
+                    awaitingDndSettings = false;
+                    sendDndPermissionEvent(false);
+                }
+            } else {
+                sendDndPermissionEvent(true);
+            }
+        });
+    }
+
+    private void restoreFocusDndIfNeeded() {
+        if (!focusDndApplied) {
+            return;
+        }
+        focusDndApplied = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null && nm.isNotificationPolicyAccessGranted()) {
+                    nm.setInterruptionFilter(savedInterruptionFilter);
+                }
+            } catch (SecurityException | IllegalArgumentException ignored) {
+                // Ignore if permission was revoked while active
+            }
+        }
+    }
+
+    @Override
+    public void onSetFocusModeDnd(boolean active) {
+        runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+                return;
+            }
+            if (!active) {
+                restoreFocusDndIfNeeded();
+                return;
+            }
+            if (focusDndApplied) {
+                return;
+            }
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null && nm.isNotificationPolicyAccessGranted()) {
+                    savedInterruptionFilter = nm.getCurrentInterruptionFilter();
+                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
+                    focusDndApplied = true;
+                }
+            } catch (SecurityException | IllegalArgumentException ignored) {
+                focusDndApplied = false;
+            }
+        });
+    }
+
+    @Override
+    public void onPlayTimerSound(String kind) {
+        runOnUiThread(() -> {
+            try {
+                AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                if (am == null || am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {
+                    return;
+                }
+                final boolean isComplete = "complete".equals(kind);
+                final int toneType = isComplete ? ToneGenerator.TONE_PROP_BEEP2 : ToneGenerator.TONE_PROP_ACK;
+                final int durationMs = isComplete ? 260 : 180;
+                final ToneGenerator toneGen = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 70);
+                toneGen.startTone(toneType, durationMs);
+                mainHandler.postDelayed(() -> {
+                    try {
+                        toneGen.release();
+                    } catch (Exception ignored) {
+                        // Ignore release errors on shutdown
+                    }
+                }, 500);
+            } catch (RuntimeException ignored) {
+                // Ignore if audio device or ToneGenerator is unavailable
+            }
+        });
+    }
+
     @Override
     public void onOpenExternalUrl(String url) {
         runOnUiThread(() -> {
@@ -484,6 +600,10 @@ public class MainActivity extends AppCompatActivity
             awaitingBatterySettings = false;
             sendBatteryOptimizationEvent(isBatteryOptimizationIgnored());
         }
+        if (awaitingDndSettings) {
+            awaitingDndSettings = false;
+            sendDndPermissionEvent(isDndPermissionGranted());
+        }
         KotoLogWidgetProvider.requestUpdate(this);
     }
 
@@ -552,6 +672,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     protected void onDestroy() {
+        restoreFocusDndIfNeeded();
         TimerForegroundService.clearActionListener(this);
         if (timerActive && isNotificationPermissionGranted()) {
             sendServiceLifecycleAction(TimerForegroundService.ACTION_APP_BACKGROUND);

@@ -7,12 +7,15 @@ import { DAILY_GOAL_OPTIONS, LANGUAGES, LANGUAGE_MAP } from '../constants/immers
 import { getAppEnvironment } from '../config/firebase';
 import {
   getInitialBatteryOptimizationIgnored,
+  getInitialDndPermission,
   getInitialOverlayPermission,
   openExternalUrl,
   requestSystemBatteryOptimizationExemption,
+  requestSystemDndPermission,
   requestSystemNotificationPermission,
   requestSystemOverlayPermission,
   useBatteryOptimizationListener,
+  useDndPermissionListener,
   useNotificationPermissionListener,
   useOverlayPermissionListener,
 } from '../hooks/useAndroidBackHandler';
@@ -70,6 +73,8 @@ export function ProfileScreen({
     getInitialBatteryOptimizationIgnored(),
   );
   const [batteryNotice, setBatteryNotice] = useState<string | null>(null);
+  const [dndGranted, setDndGranted] = useState<boolean>(() => getInitialDndPermission());
+  const [dndNotice, setDndNotice] = useState<string | null>(null);
   const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>('idle');
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [showOemGuide, setShowOemGuide] = useState(false);
@@ -135,6 +140,27 @@ export function ProfileScreen({
         : 'Aktifkan izin latar belakang di pengaturan sistem agar notifikasi timer tidak terhenti.',
     );
   });
+
+  useDndPermissionListener((granted) => {
+    setDndGranted(granted);
+    setDndNotice(
+      granted ? null : 'Izin Jangan Ganggu (DND) belum diberikan di pengaturan sistem.',
+    );
+  });
+
+  const handleFocusDndSwitchTap = () => {
+    const next = !settings.focusDndEnabled;
+    updateSettings({ focusDndEnabled: next });
+    if (next && !dndGranted) {
+      if (requestSystemDndPermission()) {
+        setDndNotice('Berikan izin Jangan Ganggu agar Mode Fokus dapat menyenyapkan notifikasi.');
+      } else {
+        setDndNotice('Fitur DND otomatis hanya aktif di perangkat Android.');
+      }
+    } else {
+      setDndNotice(null);
+    }
+  };
 
   const handleOverlaySwitchTap = () => {
     if (!overlayGranted) {
@@ -453,6 +479,62 @@ export function ProfileScreen({
                   </text>
                 </view>
                 <text className="OemTriggerRow__cta">Panduan ▸</text>
+              </view>
+            </view>
+
+            {/* Mode Fokus: Jangan Ganggu (DND) */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">Senyapkan saat Mode Fokus (DND)</text>
+                  <text className="MutedText">
+                    {settings.focusDndEnabled
+                      ? dndGranted
+                        ? 'Aktif • Notifikasi disenyapkan selama Mode Fokus'
+                        : 'Aktif • Memerlukan izin Jangan Ganggu Android'
+                      : 'Nonaktif • Notifikasi tetap berbunyi saat Mode Fokus'}
+                  </text>
+                </view>
+                <view
+                  data-testid="focus-dnd-switch"
+                  className={settings.focusDndEnabled ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}
+                  bindtap={handleFocusDndSwitchTap}
+                >
+                  <view
+                    className={
+                      settings.focusDndEnabled ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'
+                    }
+                  />
+                </view>
+              </view>
+
+              {dndNotice && <text className="PermissionNotice">{dndNotice}</text>}
+            </view>
+
+            {/* Bunyi Timer */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">Bunyi Timer</text>
+                  <text className="MutedText">
+                    Bunyi singkat saat hitung mundur selesai atau sesi Live Timer disimpan
+                  </text>
+                </view>
+                <view
+                  data-testid="timer-sound-switch"
+                  className={
+                    settings.timerSoundEnabled ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'
+                  }
+                  bindtap={() =>
+                    updateSettings({ timerSoundEnabled: !settings.timerSoundEnabled })
+                  }
+                >
+                  <view
+                    className={
+                      settings.timerSoundEnabled ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'
+                    }
+                  />
+                </view>
               </view>
             </view>
 

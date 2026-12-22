@@ -39,6 +39,8 @@ export interface LanguageMeta {
 
 export type TimerMode = 'stopwatch' | 'countdown';
 
+export type LogSource = 'live_timer' | 'quick_log';
+
 export type TabId = 'dashboard' | 'track' | 'history' | 'stats';
 
 export interface ImmersionLog {
@@ -57,6 +59,10 @@ export interface ImmersionLog {
   activity?: string;
   /** Session notes / reflections */
   notes?: string;
+  /** Logging origin: only 'live_timer' advances achievements and daily streaks */
+  source?: LogSource;
+  /** Verified duration in minutes earned via Live Timer (capped on manual edit) */
+  verifiedLiveMinutes?: number;
 }
 
 export interface SessionMetaInput {
@@ -64,6 +70,7 @@ export interface SessionMetaInput {
   activity?: string;
   notes?: string;
   language?: LanguageCode;
+  source?: LogSource;
 }
 
 export interface CategoryMeta {
@@ -128,6 +135,8 @@ export interface AppSettings {
   notificationTime: string;
   theme: AppTheme;
   endOfDayHour: number;
+  focusDndEnabled: boolean;
+  timerSoundEnabled: boolean;
 }
 
 export type DailyGoalByLanguage = Partial<Record<LanguageCode, number>>;

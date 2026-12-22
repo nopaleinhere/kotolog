@@ -5,6 +5,7 @@ import type {
   ImmersionCategory,
   ImmersionLog,
   LanguageCode,
+  LogSource,
   MediaType,
   SessionMetaInput,
 } from '../types/immersion';
@@ -27,6 +28,7 @@ export interface CreateLogEntryParams {
   title?: string;
   activity?: string;
   notes?: string;
+  source?: LogSource;
   now?: Date;
 }
 
@@ -40,6 +42,7 @@ export function createImmersionLogEntry(params: CreateLogEntryParams): Immersion
   const rawTitle = (params.title ?? '').trim();
   const rawActivity = (params.activity ?? '').trim();
   const rawNotes = (params.notes ?? '').trim();
+  const source: LogSource = params.source ?? 'quick_log';
 
   return {
     id: createId(),
@@ -49,6 +52,8 @@ export function createImmersionLogEntry(params: CreateLogEntryParams): Immersion
     createdAt: now.toISOString(),
     dateKey: getLocalDateKey(now, params.endOfDayHour),
     language: params.language,
+    source,
+    verifiedLiveMinutes: source === 'live_timer' ? safeDuration : 0,
     ...(rawTitle.length > 0 ? { title: rawTitle } : {}),
     ...(rawActivity.length > 0 ? { activity: rawActivity } : {}),
     ...(rawNotes.length > 0 ? { notes: rawNotes } : {}),
@@ -64,10 +69,17 @@ export function applyLogUpdate(item: ImmersionLog, patch: UpdateLogInput): Immer
   const nextActivity =
     patch.activity !== undefined ? patch.activity.trim() || undefined : item.activity;
   const nextNotes = patch.notes !== undefined ? patch.notes.trim() || undefined : item.notes;
+  const prevVerified =
+    item.source === 'quick_log'
+      ? 0
+      : typeof item.verifiedLiveMinutes === 'number' && Number.isFinite(item.verifiedLiveMinutes)
+        ? Math.max(0, Math.round(item.verifiedLiveMinutes))
+        : item.durationMinutes;
 
   return {
     ...item,
     durationMinutes: nextDuration,
+    verifiedLiveMinutes: Math.min(prevVerified, nextDuration),
     category: patch.category ?? item.category,
     media: patch.media ?? item.media,
     title: nextTitle,
@@ -113,6 +125,7 @@ export function useLogsSlice({
         title: meta?.title ?? sessionTitle,
         activity: meta?.activity ?? sessionActivity,
         notes: meta?.notes ?? sessionNotes,
+        source: meta?.source,
       });
       setLogs((prev) => [entry, ...prev]);
       clearSessionMeta();

@@ -5835,3 +5835,160 @@ text {
   border-radius: 999px;
   flex-shrink: 0;
 }
+
+/* Rule Info Button & Dialog (KTL-015) */
+.RuleLabelRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.RuleInfoBtn {
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background-color: rgba(148, 163, 184, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.RuleInfoBtn__text {
+  font-size: 11px;
+  font-weight: 800;
+  color: #cbd5e1;
+  line-height: 13px;
+}
+
+.AppShell--midnight .RuleInfoBtn {
+  background-color: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.AppShell--light .RuleInfoBtn {
+  background-color: #e2e8f0;
+  border-color: rgba(15, 23, 42, 0.25);
+}
+
+.AppShell--light .RuleInfoBtn__text {
+  color: #334155;
+}
+
+.RuleInfoOverlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: rgba(2, 6, 23, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 95;
+}
+
+.RuleInfoCard {
+  width: 100%;
+  max-width: 340px;
+  background-color: #131a26;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.AppShell--midnight .RuleInfoCard {
+  background-color: #0c1222;
+  border-color: rgba(56, 189, 248, 0.22);
+}
+
+.AppShell--light .RuleInfoCard {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.RuleInfoCard__title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.AppShell--light .RuleInfoCard__title {
+  color: #0f172a;
+}
+
+.RuleInfoCard__body {
+  font-size: 13px;
+  line-height: 19px;
+  color: #94a3b8;
+}
+
+.AppShell--light .RuleInfoCard__body {
+  color: #475569;
+}
+
+.RuleInfoCard__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.RuleInfoCard__item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 9px;
+  background-color: rgba(15, 23, 42, 0.48);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+
+.AppShell--midnight .RuleInfoCard__item {
+  background-color: #141e33;
+}
+
+.AppShell--light .RuleInfoCard__item {
+  background-color: #f1f5f9;
+}
+
+.RuleInfoCard__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.RuleInfoCard__dot--live {
+  background-color: #34d399;
+}
+
+.RuleInfoCard__dot--quick {
+  background-color: #38bdf8;
+}
+
+.RuleInfoCard__dot--edit {
+  background-color: #fbbf24;
+}
+
+.RuleInfoCard__itemText {
+  flex: 1;
+  font-size: 12px;
+  line-height: 17px;
+  color: #e2e8f0;
+}
+
+.AppShell--light .RuleInfoCard__itemText {
+  color: #334155;
+}
+
+.RuleInfoCard__closeBtn {
+  margin-top: 6px;
+}

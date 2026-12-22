@@ -1,4 +1,7 @@
+import { useState } from '@lynx-js/react';
+
 import { ProgressBar } from '../components/ProgressBar';
+import { RuleInfoButton, RuleInfoDialog } from '../components/RuleInfoDialog';
 import { CATEGORY_MAP, MEDIA_MAP } from '../constants/immersion';
 import {
   filterLogsByLanguage,
@@ -19,6 +22,7 @@ interface DashboardScreenProps {
 }
 
 export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
+  const [showRuleInfo, setShowRuleInfo] = useState(false);
   const langLogs = filterLogsByLanguage(store.logs, store.selectedLanguage);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const todayMinutes = getTodayMinutes(langLogs, todayKey);
@@ -41,9 +45,15 @@ export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
           <text className="HeroValue">{formatDuration(todayMinutes)}</text>
 
           <view className="RowBetween">
-            <text className="MutedText">
-              {`Target harian: ${formatDuration(store.dailyGoalMinutes)}`}
-            </text>
+            <view className="RuleLabelRow">
+              <text className="MutedText">
+                {`Target harian: ${formatDuration(store.dailyGoalMinutes)}`}
+              </text>
+              <RuleInfoButton
+                testId="dashboard-rule-info-btn"
+                onPress={() => setShowRuleInfo(true)}
+              />
+            </view>
             <text className="MutedText">
               {remainingMinutes === 0
                 ? 'Target tercapai!'
@@ -159,6 +169,7 @@ export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
           )}
         </view>
       </view>
+      <RuleInfoDialog visible={showRuleInfo} onClose={() => setShowRuleInfo(false)} />
     </scroll-view>
   );
 }

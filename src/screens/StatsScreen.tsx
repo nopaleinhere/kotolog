@@ -1,5 +1,8 @@
+import { useState } from '@lynx-js/react';
+
 import { Icon } from '../components/Icon';
 import { ProgressBar } from '../components/ProgressBar';
+import { RuleInfoButton, RuleInfoDialog } from '../components/RuleInfoDialog';
 import { REFOLD_MILESTONES } from '../constants/immersion';
 import {
   formatDuration,
@@ -26,6 +29,7 @@ const HEATMAP_LEVEL_BG: Record<0 | 1 | 2 | 3, string> = {
 };
 
 export function StatsScreen({ store }: StatsScreenProps) {
+  const [showRuleInfo, setShowRuleInfo] = useState(false);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const totalMinutes = getTotalMinutes(store.logs);
   const languageBreakdown = getLanguageBreakdown(store.logs);
@@ -63,7 +67,13 @@ export function StatsScreen({ store }: StatsScreenProps) {
                 <Icon name="flame" size={24} color={streakLit ? '#fbbf24' : '#94a3b8'} />
               </view>
               <view className="StatsStreakHero__main">
-                <text className="CardLabel">Streak Imersi</text>
+                <view className="RuleLabelRow">
+                  <text className="CardLabel">Streak Imersi</text>
+                  <RuleInfoButton
+                    testId="stats-rule-info-btn"
+                    onPress={() => setShowRuleInfo(true)}
+                  />
+                </view>
                 <text className="StatsStreakHero__value">{`${habit.currentStreak} hari`}</text>
               </view>
             </view>
@@ -319,6 +329,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
           </view>
         </view>
       </view>
+      <RuleInfoDialog visible={showRuleInfo} onClose={() => setShowRuleInfo(false)} />
     </scroll-view>
   );
 }

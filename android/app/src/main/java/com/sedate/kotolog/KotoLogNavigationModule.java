@@ -16,6 +16,9 @@ public class KotoLogNavigationModule extends LynxModule {
         void onRequestNotificationPermission();
         void onRequestOverlayPermission();
         void onRequestBatteryOptimizationExemption();
+        void onRequestDndPermission();
+        void onSetFocusModeDnd(boolean active);
+        void onPlayTimerSound(String kind);
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -100,6 +103,30 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onRequestBatteryOptimizationExemption();
+        }
+    }
+
+    @LynxMethod
+    public void requestDndPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onRequestDndPermission();
+        }
+    }
+
+    @LynxMethod
+    public void setFocusModeDnd(boolean active) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onSetFocusModeDnd(active);
+        }
+    }
+
+    @LynxMethod
+    public void playTimerSound(String kind) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onPlayTimerSound(kind != null ? kind : "save");
         }
     }
 

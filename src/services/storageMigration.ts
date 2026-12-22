@@ -12,6 +12,7 @@ import type {
   ImmersionCategory,
   ImmersionLog,
   LanguageCode,
+  LogSource,
   MediaType,
   NotificationPermissionState,
   PersistedState,
@@ -27,6 +28,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   notificationTime: '20:00',
   theme: 'dark',
   endOfDayHour: 4,
+  focusDndEnabled: true,
+  timerSoundEnabled: true,
 };
 
 const VALID_THEMES: readonly AppTheme[] = ['dark', 'midnight', 'light'];
@@ -96,6 +99,17 @@ export function sanitizeImmersionLog(raw: unknown): ImmersionLog | null {
   const title = typeof item.title === 'string' ? item.title.trim() : '';
   const activity = typeof item.activity === 'string' ? item.activity.trim() : '';
   const notes = typeof item.notes === 'string' ? item.notes.trim() : '';
+  const source: LogSource | undefined =
+    item.source === 'live_timer' || item.source === 'quick_log' ? item.source : undefined;
+  const rawVerified = item.verifiedLiveMinutes;
+  const verifiedLiveMinutes =
+    typeof rawVerified === 'number' && Number.isFinite(rawVerified)
+      ? Math.min(durationMinutes, Math.max(0, Math.round(rawVerified)))
+      : source === 'quick_log'
+        ? 0
+        : source === 'live_timer'
+          ? durationMinutes
+          : undefined;
 
   return {
     id,
@@ -108,6 +122,8 @@ export function sanitizeImmersionLog(raw: unknown): ImmersionLog | null {
     ...(title.length > 0 ? { title } : {}),
     ...(activity.length > 0 ? { activity } : {}),
     ...(notes.length > 0 ? { notes } : {}),
+    ...(source ? { source } : {}),
+    ...(verifiedLiveMinutes !== undefined ? { verifiedLiveMinutes } : {}),
   };
 }
 
@@ -194,6 +210,14 @@ export function migratePersistedState(raw: unknown): PersistedState {
       rawSettings.endOfDayHour <= 12
         ? rawSettings.endOfDayHour
         : DEFAULT_SETTINGS.endOfDayHour,
+    focusDndEnabled:
+      typeof rawSettings.focusDndEnabled === 'boolean'
+        ? rawSettings.focusDndEnabled
+        : DEFAULT_SETTINGS.focusDndEnabled,
+    timerSoundEnabled:
+      typeof rawSettings.timerSoundEnabled === 'boolean'
+        ? rawSettings.timerSoundEnabled
+        : DEFAULT_SETTINGS.timerSoundEnabled,
   };
 
   return {

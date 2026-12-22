@@ -69,6 +69,9 @@ interface KotoLogNavigationNativeModule {
   requestNotificationPermission?: () => void;
   requestOverlayPermission?: () => void;
   requestBatteryOptimizationExemption?: () => void;
+  requestDndPermission?: () => void;
+  setFocusModeDnd?: (active: boolean) => void;
+  playTimerSound?: (kind: 'complete' | 'save') => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -534,4 +537,95 @@ export function useTimerNotificationActionListener(
       emitter.removeListener('onTimerNotificationAction', listener);
     };
   }, []);
+}
+
+/**
+ * Reads initial Do Not Disturb (DND) policy access permission state injected via globalProps.
+ */
+export function getInitialDndPermission(): boolean {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      return (lynx.__globalProps as Record<string, unknown>).dndPermissionGranted === true;
+    }
+  } catch {
+    // Fallback to false outside Android native host
+  }
+  return false;
+}
+
+/**
+ * Opens Android's Do Not Disturb access settings so Focus Mode can silence notifications.
+ */
+export function requestSystemDndPermission(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.requestDndPermission === 'function') {
+      mod.requestDndPermission();
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+/**
+ * Listens for native Android `onDndPermissionResult` events (`'granted'` | `'denied'`).
+ */
+export function useDndPermissionListener(onResult: (granted: boolean) => void): void {
+  const handlerRef = useRef(onResult);
+  handlerRef.current = onResult;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+
+    const listener = (...args: unknown[]) => {
+      handlerRef.current(args[0] === 'granted');
+    };
+
+    emitter.addListener('onDndPermissionResult', listener);
+    return () => {
+      emitter.removeListener('onDndPermissionResult', listener);
+    };
+  }, []);
+}
+
+/**
+ * Enables or restores Android Do Not Disturb (priority interruption filter) during Focus Mode.
+ */
+export function setSystemFocusDnd(active: boolean): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.setFocusModeDnd === 'function') {
+      mod.setFocusModeDnd(active);
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+/**
+ * Plays a short native Android tone when a countdown completes or a Live Timer session is saved.
+ * Respects silent/vibrate ringer mode on the native side.
+ */
+export function playSystemTimerSound(kind: 'complete' | 'save'): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.playTimerSound === 'function') {
+      mod.playTimerSound(kind);
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
 }
