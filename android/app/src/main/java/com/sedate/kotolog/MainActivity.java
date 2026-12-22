@@ -6,8 +6,10 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
 import android.media.AudioManager;
-import android.media.ToneGenerator;
+import android.media.AudioTrack;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,6 +19,7 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.LinearLayout;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -83,6 +86,8 @@ public class MainActivity extends AppCompatActivity
         rootLayout = new LinearLayout(this);
         rootLayout.setOrientation(LinearLayout.VERTICAL);
         rootLayout.setBackgroundColor(Color.parseColor("#0B0F17"));
+        rootLayout.setFocusable(true);
+        rootLayout.setFocusableInTouchMode(true);
 
         statusBarSpacer = new View(this);
         statusBarSpacer.setBackgroundColor(Color.parseColor("#0B0F17"));
@@ -434,26 +439,124 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onPlayTimerSound(String kind) {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am == null || am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {
+                return;
+            }
+            final boolean isComplete = "complete".equals(kind);
+            Thread audioThread = new Thread(() -> playCkringBell(isComplete), "kotolog-bell");
+            audioThread.setDaemon(true);
+            audioThread.start();
+        } catch (RuntimeException ignored) {
+            // Ignore if audio service is unavailable
+        }
+    }
+
+    private void playCkringBell(boolean doubleStrike) {
+        final int sampleRate = 44100;
+        final int durationMs = doubleStrike ? 950 : 650;
+        final int totalSamples = (sampleRate * durationMs) / 1000;
+        final double[] strikeStartsSec = doubleStrike ? new double[] { 0.0, 0.24 } : new double[] { 0.0 };
+        final double[] freqs = new double[] { 2349.32, 4698.63, 6480.0, 9200.0 };
+        final double[] amps = new double[] { 0.58, 0.28, 0.14, 0.09 };
+        final double[] decays = new double[] { 5.2, 8.5, 13.0, 26.0 };
+
+        double[] mix = new double[totalSamples];
+        double maxAbs = 0.0;
+        for (int i = 0; i < totalSamples; i++) {
+            double t = (double) i / sampleRate;
+            double value = 0.0;
+            for (double startSec : strikeStartsSec) {
+                double dt = t - startSec;
+                if (dt < 0.0) continue;
+                // Very fast metallic attack (1.5ms) for crisp "ckring!" chime
+                double attack = dt < 0.0015 ? (dt / 0.0015) : 1.0;
+                double strike = 0.0;
+                for (int h = 0; h < freqs.length; h++) {
+                    strike += amps[h] * Math.exp(-decays[h] * dt) * Math.sin(2.0 * Math.PI * freqs[h] * dt);
+                }
+                value += attack * strike;
+            }
+            // Gentle fade-out on final 25ms to prevent click
+            int tailStart = totalSamples - (sampleRate * 25) / 1000;
+            if (i > tailStart) {
+                value *= Math.max(0.0, (double) (totalSamples - i) / (totalSamples - tailStart));
+            }
+            mix[i] = value;
+            double absVal = Math.abs(value);
+            if (absVal > maxAbs) maxAbs = absVal;
+        }
+
+        short[] pcm = new short[totalSamples];
+        double norm = maxAbs > 0.0001 ? (30000.0 / maxAbs) : 0.0;
+        for (int i = 0; i < totalSamples; i++) {
+            int s = (int) Math.round(mix[i] * norm);
+            if (s > Short.MAX_VALUE) s = Short.MAX_VALUE;
+            if (s < Short.MIN_VALUE) s = Short.MIN_VALUE;
+            pcm[i] = (short) s;
+        }
+
+        AudioTrack track = null;
+        try {
+            int bufferBytes = pcm.length * 2;
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+            AudioFormat format = new AudioFormat.Builder()
+                .setSampleRate(sampleRate)
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                .build();
+            track = new AudioTrack.Builder()
+                .setAudioAttributes(attrs)
+                .setAudioFormat(format)
+                .setBufferSizeInBytes(bufferBytes)
+                .setTransferMode(AudioTrack.MODE_STATIC)
+                .build();
+            track.write(pcm, 0, pcm.length);
+            track.play();
+            Thread.sleep(durationMs + 120L);
+        } catch (Throwable ignored) {
+            // Ignore playback failure on restricted audio hardware
+        } finally {
+            if (track != null) {
+                try {
+                    track.stop();
+                } catch (Exception ignored) {
+                    // Ignore stop errors
+                }
+                try {
+                    track.release();
+                } catch (Exception ignored) {
+                    // Ignore release errors
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onHideKeyboard() {
         runOnUiThread(() -> {
             try {
-                AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-                if (am == null || am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {
-                    return;
+                View focused = getCurrentFocus();
+                View target = focused != null ? focused : rootLayout;
+                if (focused != null) {
+                    focused.clearFocus();
                 }
-                final boolean isComplete = "complete".equals(kind);
-                final int toneType = isComplete ? ToneGenerator.TONE_PROP_BEEP2 : ToneGenerator.TONE_PROP_ACK;
-                final int durationMs = isComplete ? 260 : 180;
-                final ToneGenerator toneGen = new ToneGenerator(AudioManager.STREAM_NOTIFICATION, 70);
-                toneGen.startTone(toneType, durationMs);
-                mainHandler.postDelayed(() -> {
-                    try {
-                        toneGen.release();
-                    } catch (Exception ignored) {
-                        // Ignore release errors on shutdown
+                if (rootLayout != null) {
+                    rootLayout.requestFocus();
+                }
+                if (target != null) {
+                    InputMethodManager imm =
+                        (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) {
+                        imm.hideSoftInputFromWindow(target.getWindowToken(), 0);
                     }
-                }, 500);
-            } catch (RuntimeException ignored) {
-                // Ignore if audio device or ToneGenerator is unavailable
+                }
+            } catch (Exception ignored) {
+                // Ignore if window token is not attached
             }
         });
     }

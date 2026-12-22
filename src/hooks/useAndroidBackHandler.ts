@@ -72,6 +72,7 @@ interface KotoLogNavigationNativeModule {
   requestDndPermission?: () => void;
   setFocusModeDnd?: (active: boolean) => void;
   playTimerSound?: (kind: 'complete' | 'save') => void;
+  hideKeyboard?: () => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -622,6 +623,22 @@ export function playSystemTimerSound(kind: 'complete' | 'save'): boolean {
     const mod = getNavigationModule();
     if (mod && typeof mod.playTimerSound === 'function') {
       mod.playTimerSound(kind);
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+/**
+ * Dismisses the Android soft keyboard and clears focus from active inputs.
+ */
+export function hideSystemKeyboard(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.hideKeyboard === 'function') {
+      mod.hideKeyboard();
       return true;
     }
   } catch {

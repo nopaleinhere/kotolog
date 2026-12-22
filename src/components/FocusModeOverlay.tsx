@@ -6,7 +6,7 @@ import {
   COUNTDOWN_INCREMENT_OPTIONS,
   MEDIA_TYPES,
 } from '../constants/immersion';
-import { setSystemFocusDnd } from '../hooks/useAndroidBackHandler';
+import { hideSystemKeyboard, setSystemFocusDnd } from '../hooks/useAndroidBackHandler';
 import { formatTimer } from '../services/analytics';
 import type { KotoLogStore } from '../state/useKotoLogStore';
 import { Icon } from './Icon';
@@ -119,6 +119,8 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
     if (visible) {
       setClosing(false);
       setMounted(true);
+      setInputFocused(false);
+      hideSystemKeyboard();
       localTitleRef.current = store.sessionTitle;
       localNotesRef.current = store.sessionNotes;
       setTitleSyncKey((k) => k + 1);
@@ -160,6 +162,12 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   }, [visible, store.isTimerRunning, inputFocused]);
 
   useEffect(() => {
+    if (isDimmed) {
+      hideSystemKeyboard();
+    }
+  }, [isDimmed]);
+
+  useEffect(() => {
     const shouldDnd = visible && store.settings.focusDndEnabled;
     setSystemFocusDnd(shouldDnd);
     return () => {
@@ -191,12 +199,22 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   };
 
   const handleExit = () => {
+    setInputFocused(false);
+    hideSystemKeyboard();
     if (!closing) {
       onExit();
     }
   };
 
+  const handleToggleTimer = () => {
+    setInputFocused(false);
+    hideSystemKeyboard();
+    store.toggleTimer();
+  };
+
   const handleSave = () => {
+    setInputFocused(false);
+    hideSystemKeyboard();
     const saved = store.saveTimerSession();
     if (saved) {
       showToast('Sesi timer berhasil disimpan!', 'success');
@@ -332,12 +350,14 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
         )}
 
         <view className={`FocusIconControls ${dimClass}`}>
-          <view className="FocusPlayBtn" bindtap={store.toggleTimer}>
+          <view className="FocusPlayBtn" bindtap={handleToggleTimer}>
             <Icon name={store.isTimerRunning ? 'pause' : 'play'} size={24} color="#082f49" />
           </view>
           <view
             className="FocusResetBtn"
             bindtap={() => {
+              setInputFocused(false);
+              hideSystemKeyboard();
               store.resetTimer();
               dismissToast();
             }}

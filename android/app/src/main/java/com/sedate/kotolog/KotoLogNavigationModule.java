@@ -19,6 +19,7 @@ public class KotoLogNavigationModule extends LynxModule {
         void onRequestDndPermission();
         void onSetFocusModeDnd(boolean active);
         void onPlayTimerSound(String kind);
+        void onHideKeyboard();
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -127,6 +128,14 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onPlayTimerSound(kind != null ? kind : "save");
+        }
+    }
+
+    @LynxMethod
+    public void hideKeyboard() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onHideKeyboard();
         }
     }
 
