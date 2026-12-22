@@ -6,6 +6,7 @@ import {
   MEDIA_MAP,
 } from '../constants/immersion';
 import type { ActiveLiveTimerSnapshot } from '../hooks/useAndroidBackHandler';
+import { trackDatadogAction } from '../services/datadogRum';
 import type { ImmersionCategory, MediaType, TimerMode } from '../types/immersion';
 
 export const MIN_COUNTDOWN_MINUTES = 1;
@@ -142,6 +143,10 @@ export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSlic
   );
 
   const toggleTimer = useCallback(() => {
+    'background only';
+    if (!isTimerRunning) {
+      trackDatadogAction('immersion_start');
+    }
     if (timerMode === 'countdown' && timerSeconds >= countdownTargetSeconds) {
       timerStartMsRef.current = Date.now();
       setTimerSeconds(0);
@@ -151,7 +156,7 @@ export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSlic
     }
     setCountdownCompleted(false);
     setIsTimerRunning((prev) => !prev);
-  }, [timerMode, timerSeconds, countdownTargetSeconds]);
+  }, [timerMode, timerSeconds, countdownTargetSeconds, isTimerRunning]);
 
   const resetTimer = useCallback(() => {
     timerStartMsRef.current = null;
@@ -179,6 +184,7 @@ export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSlic
   );
 
   const syncTimerFromNotification = useCallback((running: boolean, elapsedSeconds: number) => {
+    'background only';
     const safeElapsed = Math.max(0, elapsedSeconds);
     if (timerModeRef.current === 'countdown' && safeElapsed >= countdownTargetRef.current) {
       timerStartMsRef.current = null;
@@ -187,11 +193,14 @@ export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSlic
       setCountdownCompleted(true);
       return;
     }
+    if (running && !isTimerRunning) {
+      trackDatadogAction('immersion_start');
+    }
     timerStartMsRef.current = running ? Date.now() - safeElapsed * 1000 : null;
     setTimerSeconds(safeElapsed);
     setCountdownCompleted(false);
     setIsTimerRunning(running);
-  }, []);
+  }, [isTimerRunning]);
 
   const countdownRemainingSeconds = computeCountdownRemainingSeconds(
     countdownTargetSeconds,
