@@ -30,6 +30,7 @@ import { StatsScreen } from './screens/StatsScreen';
 import { TrackScreen } from './screens/TrackScreen';
 import { evaluateAchievements, getActiveTitle, RARITY_META } from './services/achievements';
 import { getLocalDateKey } from './services/analytics';
+import { trackDatadogView, type DatadogView } from './services/datadogRum';
 import { useKotoLogStore } from './state/useKotoLogStore';
 import type { AchievementProgress, TabId } from './types/immersion';
 
@@ -224,6 +225,29 @@ export function App({ skipSplash = false }: AppProps) {
   const rarityMeta = RARITY_META[activeTitle.rarity];
   const isLight = store.settings.theme === 'light';
   const headerTitleColor = isLight ? rarityMeta.lightColor : rarityMeta.color;
+  const datadogView: DatadogView | null =
+    splashPhase !== 'done'
+      ? null
+      : onboardingStep !== 'done'
+        ? 'onboarding'
+        : languageModalOpen
+          ? 'language_picker'
+          : focusMode
+            ? 'focus_mode'
+            : profileView === 'edit-profile'
+              ? 'edit_profile'
+              : profileView === 'achievements'
+                ? 'achievements'
+                : profileView === 'profile'
+                  ? 'profile'
+                  : activeTab;
+
+  useEffect(() => {
+    'background only';
+    if (datadogView) {
+      trackDatadogView(datadogView);
+    }
+  }, [datadogView]);
 
   const appContentClass =
     splashPhase === 'visible'
