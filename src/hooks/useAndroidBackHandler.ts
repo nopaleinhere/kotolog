@@ -73,6 +73,7 @@ interface KotoLogNavigationNativeModule {
   setFocusModeDnd?: (active: boolean) => void;
   playTimerSound?: (kind: 'complete' | 'save') => void;
   hideKeyboard?: () => void;
+  setAppIcon?: (iconKey: AppIconKey) => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -623,6 +624,41 @@ export function playSystemTimerSound(kind: 'complete' | 'save'): boolean {
     const mod = getNavigationModule();
     if (mod && typeof mod.playTimerSound === 'function') {
       mod.playTimerSound(kind);
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+export type AppIconKey = 'default' | 'light' | 'midnight' | 'sakura';
+
+/**
+ * Reads the active Android launcher icon alias key injected via globalProps.
+ */
+export function getInitialAppIcon(): AppIconKey {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      const value = (lynx.__globalProps as Record<string, unknown>).activeAppIcon;
+      if (value === 'light' || value === 'midnight' || value === 'sakura' || value === 'default') {
+        return value;
+      }
+    }
+  } catch {
+    // Fallback to default outside Android native host
+  }
+  return 'default';
+}
+
+/**
+ * Switches the Android launcher icon using `<activity-alias>` components.
+ */
+export function setSystemAppIcon(iconKey: AppIconKey): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.setAppIcon === 'function') {
+      mod.setAppIcon(iconKey);
       return true;
     }
   } catch {

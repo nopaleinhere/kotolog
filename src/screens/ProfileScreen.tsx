@@ -6,6 +6,8 @@ import { OemGuideSheet } from '../components/OemGuideSheet';
 import { DAILY_GOAL_OPTIONS, LANGUAGES, LANGUAGE_MAP } from '../constants/immersion';
 import { getAppEnvironment } from '../config/firebase';
 import {
+  type AppIconKey,
+  getInitialAppIcon,
   getInitialBatteryOptimizationIgnored,
   getInitialDndPermission,
   getInitialOverlayPermission,
@@ -14,6 +16,7 @@ import {
   requestSystemDndPermission,
   requestSystemNotificationPermission,
   requestSystemOverlayPermission,
+  setSystemAppIcon,
   useBatteryOptimizationListener,
   useDndPermissionListener,
   useNotificationPermissionListener,
@@ -49,6 +52,19 @@ const THEME_OPTIONS: readonly { id: AppTheme; label: string }[] = [
   { id: 'light', label: 'Light' },
 ] as const;
 
+const APP_ICON_OPTIONS: readonly {
+  id: AppIconKey;
+  label: string;
+  bg: string;
+  kColor: string;
+  border: string;
+}[] = [
+  { id: 'default', label: 'Default', bg: '#0E1525', kColor: '#38BDF8', border: '#38BDF8' },
+  { id: 'light', label: 'Light', bg: '#F8FAFC', kColor: '#0284C7', border: '#94A3B8' },
+  { id: 'midnight', label: 'Midnight', bg: '#03060D', kColor: '#60A5FA', border: '#3B82F6' },
+  { id: 'sakura', label: 'Sakura', bg: '#23132E', kColor: '#F472B6', border: '#EC4899' },
+] as const;
+
 const END_OF_DAY_OPTIONS = [
   { hour: 0, label: '00:00' },
   { hour: 2, label: '02:00' },
@@ -75,6 +91,8 @@ export function ProfileScreen({
   const [batteryNotice, setBatteryNotice] = useState<string | null>(null);
   const [dndGranted, setDndGranted] = useState<boolean>(() => getInitialDndPermission());
   const [dndNotice, setDndNotice] = useState<string | null>(null);
+  const [activeAppIcon, setActiveAppIcon] = useState<AppIconKey>(() => getInitialAppIcon());
+  const [appIconNotice, setAppIconNotice] = useState<string | null>(null);
   const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>('idle');
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [showOemGuide, setShowOemGuide] = useState(false);
@@ -159,6 +177,18 @@ export function ProfileScreen({
       }
     } else {
       setDndNotice(null);
+    }
+  };
+
+  const handleSelectAppIcon = (iconKey: AppIconKey) => {
+    setActiveAppIcon(iconKey);
+    const label = APP_ICON_OPTIONS.find((item) => item.id === iconKey)?.label ?? 'Default';
+    if (setSystemAppIcon(iconKey)) {
+      setAppIconNotice(
+        `Ikon diubah ke ${label}. Launcher Android akan memperbarui ikon dalam beberapa detik.`,
+      );
+    } else {
+      setAppIconNotice('Penggantian ikon launcher hanya tersedia di aplikasi Android.');
     }
   };
 
@@ -568,6 +598,48 @@ export function ProfileScreen({
                   );
                 })}
               </view>
+            </view>
+
+            {/* Ikon Aplikasi (Alternative & Themed) */}
+            <view className="SettingBlock">
+              <view className="SettingBlock__info">
+                <text className="SettingBlock__label">Ikon Aplikasi</text>
+                <text className="MutedText">
+                  Pilih ikon launcher alternatif • Mendukung Themed Icon Android 13+
+                </text>
+              </view>
+              <view className="AppIconGrid">
+                {APP_ICON_OPTIONS.map((opt) => {
+                  const selected = activeAppIcon === opt.id;
+                  return (
+                    <view
+                      key={opt.id}
+                      data-testid={`app-icon-${opt.id}`}
+                      className={selected ? 'AppIconTile AppIconTile--active' : 'AppIconTile'}
+                      bindtap={() => handleSelectAppIcon(opt.id)}
+                    >
+                      <view
+                        className="AppIconSwatch"
+                        style={{ backgroundColor: opt.bg, borderColor: opt.border }}
+                      >
+                        <text className="AppIconSwatch__k" style={{ color: opt.kColor }}>
+                          K
+                        </text>
+                      </view>
+                      <text
+                        className={
+                          selected
+                            ? 'AppIconTile__label AppIconTile__label--active'
+                            : 'AppIconTile__label'
+                        }
+                      >
+                        {opt.label}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+              {appIconNotice && <text className="PermissionNotice">{appIconNotice}</text>}
             </view>
 
             {/* End of Day */}

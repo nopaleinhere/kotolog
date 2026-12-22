@@ -149,6 +149,7 @@ public class MainActivity extends AppCompatActivity
         globalProps.put("overlayPermissionGranted", isOverlayPermissionGranted());
         globalProps.put("batteryOptimizationIgnored", isBatteryOptimizationIgnored());
         globalProps.put("dndPermissionGranted", isDndPermissionGranted());
+        globalProps.put("activeAppIcon", getActiveAppIconKey());
         globalProps.put("deviceManufacturer", Build.MANUFACTURER != null ? Build.MANUFACTURER : "");
         globalProps.put("deviceBrand", Build.BRAND != null ? Build.BRAND : "");
         globalProps.put("deviceModel", Build.MODEL != null ? Build.MODEL : "");
@@ -557,6 +558,58 @@ public class MainActivity extends AppCompatActivity
                 }
             } catch (Exception ignored) {
                 // Ignore if window token is not attached
+            }
+        });
+    }
+
+    private String getAliasClassForIcon(String iconKey) {
+        if ("light".equals(iconKey)) return getPackageName() + ".MainActivityLight";
+        if ("midnight".equals(iconKey)) return getPackageName() + ".MainActivityMidnight";
+        if ("sakura".equals(iconKey)) return getPackageName() + ".MainActivitySakura";
+        return getPackageName() + ".MainActivityDefault";
+    }
+
+    private String getActiveAppIconKey() {
+        try {
+            PackageManager pm = getPackageManager();
+            String[] keys = new String[] { "light", "midnight", "sakura", "default" };
+            for (String key : keys) {
+                ComponentName cn = new ComponentName(getPackageName(), getAliasClassForIcon(key));
+                if (pm.getComponentEnabledSetting(cn) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                    return key;
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall back to default icon
+        }
+        return "default";
+    }
+
+    @Override
+    public void onSetAppIcon(String iconKey) {
+        runOnUiThread(() -> {
+            String normalized =
+                ("light".equals(iconKey) || "midnight".equals(iconKey) || "sakura".equals(iconKey))
+                    ? iconKey
+                    : "default";
+            try {
+                PackageManager pm = getPackageManager();
+                String[] allKeys = new String[] { "default", "light", "midnight", "sakura" };
+                for (String key : allKeys) {
+                    ComponentName cn = new ComponentName(getPackageName(), getAliasClassForIcon(key));
+                    int desiredState = key.equals(normalized)
+                        ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+                    if (pm.getComponentEnabledSetting(cn) != desiredState) {
+                        pm.setComponentEnabledSetting(
+                            cn,
+                            desiredState,
+                            PackageManager.DONT_KILL_APP
+                        );
+                    }
+                }
+            } catch (Exception ignored) {
+                // Ignore if launcher alias update is blocked by OEM ROM
             }
         });
     }
