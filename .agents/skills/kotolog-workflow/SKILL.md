@@ -32,11 +32,12 @@ ringkas, dan sesuai arsitektur ReactLynx + Android (`com.sedate.kotolog`).
        3) `npm run build` (`rsbuild build`)
   3. **Review (`In Progress` -> `In Review`):**
      - Commit dengan pesan jelas: `feat(KTL-XXX): ...` atau `fix(KTL-XXX): ...`.
-     - Push branch ke `origin` (otomatis memicu `.github/workflows/ci.yml`: test Lynx bundle, build `devDebug APK`, dan distribusi ke **Firebase App Distribution**).
+     - Push branch ke `origin` (otomatis memicu typecheck, test, dan build Lynx bundle; branch/PR tidak membangun APK).
      - Buat PR ke `staging` terlebih dahulu (bukan langsung ke `main`).
      - Pindahkan card Trello ke `In Review` dan tambahkan komentar berisi link PR ke `staging`, ringkasan perubahan, dan hasil cek lokal.
   4. **Revisi / Merge ke `staging` -> `main` -> Selesai:**
      - Jika ada note saat manual review di device, perbaiki di branch yang sama lalu push ulang.
+     - Uji perangkat memakai APK dari tag, bukan push branch: `dev-latest` menyimpan APK development sebagai Actions artifact; `vX.Y.Z-rc.N` menerbitkan APK RC sebagai GitHub pre-release; `vX.Y.Z` membangun APK production dan GitHub Release.
      - Setelah PR di-merge ke `staging` dan terverifikasi aman, buat PR dari `staging` ke `main` untuk rilis produksi, lalu pindahkan card ke `Done` (dan beri label `Released` saat rilis versi).
 
 ---
