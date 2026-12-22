@@ -21,6 +21,7 @@ public class KotoLogNavigationModule extends LynxModule {
         void onPlayTimerSound(String kind);
         void onHideKeyboard();
         void onSetAppIcon(String iconKey);
+        void onFetchGitHubReleases(String url);
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -145,6 +146,14 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null && iconKey != null) {
             listener.onSetAppIcon(iconKey);
+        }
+    }
+
+    @LynxMethod
+    public void fetchGitHubReleases(String url) {
+        Listener listener = listenerRef.get();
+        if (listener != null && url != null && !url.trim().isEmpty()) {
+            listener.onFetchGitHubReleases(url.trim());
         }
     }
 

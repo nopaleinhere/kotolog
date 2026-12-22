@@ -715,6 +715,15 @@ export function ProfileScreen({
                       </text>
                     </view>
                   )}
+                  {updateResult.status === 'error' && (
+                    <view
+                      data-testid="open-releases-fallback-btn"
+                      className="SecondaryButton UpdateDownloadBtn"
+                      bindtap={handleOpenDownload}
+                    >
+                      <text className="SecondaryButton__text">Buka Halaman Rilis</text>
+                    </view>
+                  )}
                 </view>
               )}
             </view>

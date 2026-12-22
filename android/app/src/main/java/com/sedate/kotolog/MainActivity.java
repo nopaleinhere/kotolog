@@ -38,6 +38,12 @@ import com.lynx.tasm.LynxView;
 import com.lynx.tasm.LynxViewBuilder;
 import com.lynx.tasm.TemplateData;
 import com.lynx.xelement.XElementBehaviors;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -612,6 +618,62 @@ public class MainActivity extends AppCompatActivity
                 // Ignore if launcher alias update is blocked by OEM ROM
             }
         });
+    }
+
+    private void sendGitHubReleasesResult(int statusCode, String body) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushInt(statusCode);
+                args.pushString(body != null ? body : "");
+                lynxView.sendGlobalEvent("onGitHubReleasesResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onFetchGitHubReleases(String urlString) {
+        if (urlString == null || !urlString.startsWith("https://api.github.com/")) {
+            sendGitHubReleasesResult(0, "Invalid URL");
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(urlString);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                conn.setRequestProperty("User-Agent", "KotoLog-Android");
+
+                int code = conn.getResponseCode();
+                InputStream stream = (code >= 200 && code < 300)
+                    ? conn.getInputStream()
+                    : conn.getErrorStream();
+                StringBuilder sb = new StringBuilder();
+                if (stream != null) {
+                    try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(stream, StandardCharsets.UTF_8)
+                    )) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            sb.append(line).append('\n');
+                        }
+                    }
+                }
+                sendGitHubReleasesResult(code, sb.toString());
+            } catch (Exception e) {
+                sendGitHubReleasesResult(0, e.getMessage() != null ? e.getMessage() : "Network error");
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
+            }
+        }, "kotolog-update-check");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     @Override

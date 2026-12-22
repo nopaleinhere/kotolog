@@ -74,6 +74,7 @@ interface KotoLogNavigationNativeModule {
   playTimerSound?: (kind: 'complete' | 'save') => void;
   hideKeyboard?: () => void;
   setAppIcon?: (iconKey: AppIconKey) => void;
+  fetchGitHubReleases?: (url: string) => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -665,6 +666,65 @@ export function setSystemAppIcon(iconKey: AppIconKey): boolean {
     // No-op when running without native host module
   }
   return false;
+}
+
+export interface NativeHttpResponse {
+  status: number;
+  body: string;
+}
+
+/**
+ * Fetches GitHub Releases JSON via Android's native `HttpURLConnection` bridge,
+ * since Lynx Android does not ship a built-in `LynxHttpService` for `fetch()`.
+ * Returns `null` when the native bridge is unavailable (e.g. unit tests/web).
+ */
+export function fetchGitHubReleasesNative(url: string): Promise<NativeHttpResponse | null> {
+  try {
+    const mod = getNavigationModule();
+    if (!mod || typeof mod.fetchGitHubReleases !== 'function') {
+      return Promise.resolve(null);
+    }
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return Promise.resolve(null);
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return Promise.resolve(null);
+    }
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const cleanup = () => {
+        try {
+          emitter.removeListener('onGitHubReleasesResult', listener);
+        } catch {
+          // Ignore cleanup errors
+        }
+      };
+
+      const timeout = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve({ status: 0, body: 'Timeout' });
+      }, 12000);
+
+      const listener = (...args: unknown[]) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        cleanup();
+        const status = typeof args[0] === 'number' ? args[0] : Number(args[0]) || 0;
+        const body = typeof args[1] === 'string' ? args[1] : String(args[1] ?? '');
+        resolve({ status, body });
+      };
+
+      emitter.addListener('onGitHubReleasesResult', listener);
+      mod.fetchGitHubReleases?.(url);
+    });
+  } catch {
+    return Promise.resolve(null);
+  }
 }
 
 /**
