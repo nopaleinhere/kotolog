@@ -86,6 +86,7 @@ public class MainActivity extends AppCompatActivity
         builder.addBehaviors(new XElementBehaviors().create());
         builder.setTemplateProvider(new KotoLogTemplateProvider(this));
         builder.registerModule("KotoLogNavigation", KotoLogNavigationModule.class);
+        builder.registerModule("KotoLogDatadog", KotoLogDatadogModule.class);
 
         lynxView = builder.build(this);
         LinearLayout.LayoutParams lynxParams = new LinearLayout.LayoutParams(
@@ -470,6 +471,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onResume() {
         super.onResume();
+        KotoLogDatadogModule.onActivityResumed();
         if (awaitingNotificationSettings) {
             awaitingNotificationSettings = false;
             sendNotificationPermissionEvent(isNotificationPermissionGranted());
@@ -483,6 +485,12 @@ public class MainActivity extends AppCompatActivity
             sendBatteryOptimizationEvent(isBatteryOptimizationIgnored());
         }
         KotoLogWidgetProvider.requestUpdate(this);
+    }
+
+    @Override
+    protected void onPause() {
+        KotoLogDatadogModule.onActivityPaused();
+        super.onPause();
     }
 
     @Override

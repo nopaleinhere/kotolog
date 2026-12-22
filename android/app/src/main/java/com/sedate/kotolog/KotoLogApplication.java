@@ -19,15 +19,20 @@ import com.lynx.tasm.service.LynxServiceCenter;
 public class KotoLogApplication extends Application {
     private static final String TAG = "KotoLogApp";
     private static volatile boolean firebaseInitialized = false;
+    private static volatile boolean datadogInitialized = false;
 
     public static boolean isFirebaseInitialized() {
         return firebaseInitialized;
     }
 
+    public static boolean isDatadogInitialized() {
+        return datadogInitialized;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
-        initializeDatadogCrashReporting();
+        initializeDatadogMonitoring();
 
         try {
             FirebaseApp app = FirebaseApp.initializeApp(this);
@@ -48,9 +53,9 @@ public class KotoLogApplication extends Application {
         LynxEnv.inst().init(this, null, new KotoLogTemplateProvider(this), null);
     }
 
-    private void initializeDatadogCrashReporting() {
+    private void initializeDatadogMonitoring() {
         if (!"production".equals(BuildConfig.APP_ENV) || !"release".equals(BuildConfig.BUILD_TYPE)) {
-            Log.i(TAG, "Datadog crash reporting disabled: production release builds only.");
+            Log.i(TAG, "Datadog monitoring disabled: production release builds only.");
             return;
         }
 
@@ -58,14 +63,14 @@ public class KotoLogApplication extends Application {
         String rumApplicationId = BuildConfig.DATADOG_RUM_APPLICATION_ID.trim();
 
         if (clientToken.isEmpty() && rumApplicationId.isEmpty()) {
-            Log.i(TAG, "Datadog crash reporting disabled: configuration is not set.");
+            Log.i(TAG, "Datadog monitoring disabled: configuration is not set.");
             return;
         }
 
         if (clientToken.isEmpty() || rumApplicationId.isEmpty()) {
             Log.e(
                 TAG,
-                "Datadog crash reporting disabled: both DATADOG_CLIENT_TOKEN and " +
+                "Datadog monitoring disabled: both DATADOG_CLIENT_TOKEN and " +
                     "DATADOG_RUM_APPLICATION_ID are required."
             );
             return;
@@ -94,7 +99,8 @@ public class KotoLogApplication extends Application {
             .build();
         Rum.enable(rumConfiguration);
         NdkCrashReports.enable();
+        datadogInitialized = true;
 
-        Log.i(TAG, "Datadog crash reporting enabled for env=" + BuildConfig.APP_ENV);
+        Log.i(TAG, "Datadog monitoring enabled for env=" + BuildConfig.APP_ENV);
     }
 }

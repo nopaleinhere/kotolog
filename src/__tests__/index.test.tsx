@@ -185,6 +185,58 @@ test('supports countdown adjustment, focus mode inline title/notes, activity dro
   expect(await findByText('Jepang')).toBeInTheDocument();
 });
 
+test('tracks approved Datadog views and actions without attaching user-entered values', async () => {
+  const telemetryEvents: string[] = [];
+  const previousNativeModules = Object.getOwnPropertyDescriptor(globalThis, 'NativeModules');
+  Object.defineProperty(globalThis, 'NativeModules', {
+    configurable: true,
+    value: {
+      KotoLogDatadog: {
+        trackView: (viewName: string) => telemetryEvents.push(`view:${viewName}`),
+        trackAction: (actionName: string) => telemetryEvents.push(`action:${actionName}`),
+      },
+    },
+  });
+
+  try {
+    const { findByText, findByTestId } = render(<App skipSplash />);
+
+    fireEvent.tap(await findByText('Lanjut'));
+    fireEvent.tap(await findByText('Mulai Imersi'));
+    await waitFor(() => {
+      expect(telemetryEvents).toContain('action:onboarding_complete');
+      expect(telemetryEvents).toContain('view:dashboard');
+    });
+
+    fireEvent.tap(await findByText('Catat'));
+    fireEvent.tap(await findByText('Mulai'));
+    fireEvent.tap(await findByText('Jeda'));
+    fireEvent.tap(await findByText('Quick Log'));
+    fireEvent.tap(await findByText('Catat Imersi'));
+    fireEvent.tap(await findByTestId('header-language-btn'));
+    fireEvent.tap(await findByTestId('lang-option-en'));
+
+    await waitFor(() => {
+      expect(telemetryEvents).toEqual(
+        expect.arrayContaining([
+          'view:onboarding',
+          'view:track',
+          'action:immersion_start',
+          'action:immersion_save',
+          'action:language_change',
+        ]),
+      );
+    });
+    expect(telemetryEvents.some((event) => event.includes('Naufal'))).toBe(false);
+  } finally {
+    if (previousNativeModules) {
+      Object.defineProperty(globalThis, 'NativeModules', previousNativeModules);
+    } else {
+      Reflect.deleteProperty(globalThis, 'NativeModules');
+    }
+  }
+});
+
 test('allows editing saved history logs and configuring per-language daily goals', async () => {
   const { findByText, findAllByText, findByTestId, queryByText } = render(<App skipSplash />);
 
