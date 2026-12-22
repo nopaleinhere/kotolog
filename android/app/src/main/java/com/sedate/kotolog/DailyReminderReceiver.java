@@ -22,7 +22,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class DailyReminderReceiver extends BroadcastReceiver {
-    public static final String CHANNEL_ID = "kotolog_daily_reminder_v1";
+    public static final String CHANNEL_ID = "kotolog_daily_reminder_v2";
+    private static final String LEGACY_CHANNEL_ID = "kotolog_daily_reminder_v1";
     public static final int NOTIFICATION_ID = 1002;
     public static final String ACTION_DAILY_REMINDER = "com.sedate.kotolog.action.DAILY_REMINDER";
     private static final int REQUEST_CODE = 1002;
@@ -187,13 +188,21 @@ public class DailyReminderReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager nm =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
+            if (nm == null) {
+                return;
+            }
+            if (nm.getNotificationChannel(LEGACY_CHANNEL_ID) != null) {
+                nm.deleteNotificationChannel(LEGACY_CHANNEL_ID);
+            }
+            if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                 NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
                     "Pengingat Imersi Harian",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    NotificationManager.IMPORTANCE_HIGH
                 );
                 channel.setDescription("Pengingat harian jika kamu belum mencatat sesi imersi.");
+                channel.enableVibration(true);
+                channel.setShowBadge(true);
                 nm.createNotificationChannel(channel);
             }
         }
@@ -239,7 +248,10 @@ public class DailyReminderReceiver extends BroadcastReceiver {
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setContentIntent(contentIntent);
 

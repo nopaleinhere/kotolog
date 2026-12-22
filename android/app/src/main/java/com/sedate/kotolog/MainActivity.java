@@ -736,7 +736,7 @@ public class MainActivity extends AppCompatActivity
                                 sendApkDownloadProgress(
                                     "downloading",
                                     percent,
-                                    "Mengunduh pembaruan... " + percent + "%"
+                                    "Mengunduh pembaruan..."
                                 );
                             }
                         }

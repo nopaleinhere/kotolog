@@ -748,7 +748,9 @@ export function ProfileScreen({
                   }
                 >
                   <text className="UpdateBanner__text">
-                    {apkDownload?.message || updateResult.message}
+                    {apkDownload?.status === 'downloading'
+                      ? 'Mengunduh pembaruan...'
+                      : apkDownload?.message || updateResult.message}
                   </text>
                   {apkDownload?.status === 'downloading' && (
                     <ProgressBar percentage={apkDownload.progress} color="#38BDF8" />
@@ -762,7 +764,7 @@ export function ProfileScreen({
                       <text className="PrimaryButton__text">
                         {apkDownload?.status === 'downloading'
                           ? `Mengunduh... ${apkDownload.progress}%`
-                          : `Unduh & Pasang v${updateResult.latestVersion}`}
+                          : 'Unduh & Pasang'}
                       </text>
                     </view>
                   )}
