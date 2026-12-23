@@ -70,6 +70,7 @@ interface ProfileScreenProps {
   onOpenEditProfile: () => void;
   onOpenAchievements: () => void;
   onOpenAuth: () => void;
+  authOpen?: boolean;
 }
 
 const NOTIFICATION_TIMES = ['19:00', '20:00', '21:00', '22:00'] as const;
@@ -109,6 +110,7 @@ export function ProfileScreen({
   onOpenEditProfile,
   onOpenAchievements,
   onOpenAuth,
+  authOpen = false,
 }: ProfileScreenProps) {
   const [showPermissionPrompt, setShowPermissionPrompt] = useState(false);
   const [permissionNotice, setPermissionNotice] = useState<string | null>(null);
@@ -171,14 +173,17 @@ export function ProfileScreen({
       setCloudBusy(false);
       setCloudSignedIn(signedIn);
       setCloudEmail(email);
-      if (message) {
-        setCloudNotice({ text: message, tone: signedIn || message.includes('keluar') ? 'success' : 'error' });
-      }
       if (signedIn) {
         store.setAuthMode('cloud');
         setCloudDraftPassword('');
+        setCloudNotice(
+          !authOpen && message ? { text: message, tone: 'success' } : null,
+        );
       } else if (message && message.includes('keluar')) {
         store.setAuthMode('offline');
+        if (!authOpen) {
+          setCloudNotice({ text: message, tone: 'success' });
+        }
       }
     },
     onPullResult: (ok, stateJson, updatedAt, message) => {
@@ -948,7 +953,10 @@ export function ProfileScreen({
                   <view
                     data-testid="profile-open-auth-btn"
                     className="PrimaryButton OfflineWarningCard__btn"
-                    bindtap={onOpenAuth}
+                    bindtap={() => {
+                      setCloudNotice(null);
+                      onOpenAuth();
+                    }}
                   >
                     <text className="PrimaryButton__text">Masuk / Daftar Akun</text>
                   </view>

@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from '@lynx-js/react';
 
-const PAGE_EXIT_MS = 210;
+const PAGE_EXIT_MS = 250;
 
 interface PageTransitionLayerProps {
   visible: boolean;

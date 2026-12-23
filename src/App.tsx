@@ -441,6 +441,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           onOpenEditProfile={() => setProfileView('edit-profile')}
           onOpenAchievements={() => setProfileView('achievements')}
           onOpenAuth={() => setShowAuthFromProfile(true)}
+          authOpen={showAuthFromProfile}
         />
       </PageTransitionLayer>
 

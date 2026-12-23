@@ -1,4 +1,4 @@
-import { useState } from '@lynx-js/react';
+import { useEffect, useState } from '@lynx-js/react';
 
 import githubIcon from '../assets/icons/github.png';
 import googleIcon from '../assets/icons/google.png';
@@ -34,6 +34,13 @@ export function AuthScreen({
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const [hasBackHeader, setHasBackHeader] = useState(canGoBack);
+
+  useEffect(() => {
+    if (canGoBack) {
+      setHasBackHeader(true);
+    }
+  }, [canGoBack]);
 
   const isLight = store.settings.theme === 'light';
   const backIconColor = isLight ? '#0f172a' : '#f8fafc';
@@ -94,7 +101,7 @@ export function AuthScreen({
 
   return (
     <view className="SubScreen AuthScreen" data-testid="auth-screen">
-      {canGoBack && onBack && (
+      {hasBackHeader && onBack && (
         <view className="SubHeader">
           <view className="IconButton" data-testid="auth-back-btn" bindtap={onBack}>
             <Icon name="back" size={22} color={backIconColor} />

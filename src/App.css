@@ -2163,7 +2163,7 @@ text {
 }
 
 .PageLayer--exit {
-  animation: pageSlideOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: pageSlideOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .SplashScreen {
