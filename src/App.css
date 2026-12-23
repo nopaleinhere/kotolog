@@ -6070,3 +6070,39 @@ text {
 .AppShell--light .AppIconTile__label--active {
   color: #0284c7;
 }
+
+.FocusStaticTitle {
+  max-width: 310px;
+  margin-bottom: 10px;
+  padding: 0 8px;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.AppShell--light .FocusStaticTitle {
+  color: #0f172a;
+}
+
+.FocusStaticNotes {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 13px;
+  line-height: 19px;
+  color: #cbd5e1;
+}
+
+.AppShell--midnight .FocusStaticNotes {
+  background-color: #0e1627;
+}
+
+.AppShell--light .FocusStaticNotes {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.1);
+  color: #334155;
+}

@@ -282,24 +282,30 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
 
       <view className="FocusCenter">
         <view className={`FocusCategoryWrap ${dimClass}`}>
-          {/* Title berukuran besar tanpa garis bawah di atas pilihan kategori */}
-          <input
-            key={`focus-title-${titleSyncKey}`}
-            data-testid="focus-title-input"
-            className="FocusInlineTitleInput"
-            default-value={store.sessionTitle}
-            placeholder="Judul Materi..."
-            maxlength={80}
-            bindfocus={() => {
-              setInputFocused(true);
-              clearDimTimer();
-              setIsDimmed(false);
-            }}
-            bindblur={() => {
-              setInputFocused(false);
-            }}
-            bindinput={(e) => handleFocusTitleInput(e.detail.value)}
-          />
+          {/* Title berukuran besar tanpa garis bawah; read-only text saat timer berjalan */}
+          {store.isTimerRunning ? (
+            store.sessionTitle.trim().length > 0 ? (
+              <text className="FocusStaticTitle">{store.sessionTitle.trim()}</text>
+            ) : null
+          ) : (
+            <input
+              key={`focus-title-${titleSyncKey}`}
+              data-testid="focus-title-input"
+              className="FocusInlineTitleInput"
+              default-value={store.sessionTitle}
+              placeholder="Judul Materi..."
+              maxlength={80}
+              bindfocus={() => {
+                setInputFocused(true);
+                clearDimTimer();
+                setIsDimmed(false);
+              }}
+              bindblur={() => {
+                setInputFocused(false);
+              }}
+              bindinput={(e) => handleFocusTitleInput(e.detail.value)}
+            />
+          )}
 
           <view
             className={
@@ -378,24 +384,30 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
       </view>
 
       <view className={`FocusBottomBar ${dimClass}`}>
-        <textarea
-          key={`focus-notes-${notesSyncKey}`}
-          data-testid="focus-notes-input"
-          className="FocusInlineNoteArea"
-          default-value={store.sessionNotes}
-          placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi..."
-          maxlength={320}
-          maxlines={4}
-          bindfocus={() => {
-            setInputFocused(true);
-            clearDimTimer();
-            setIsDimmed(false);
-          }}
-          bindblur={() => {
-            setInputFocused(false);
-          }}
-          bindinput={(e) => handleFocusNotesInput(e.detail.value)}
-        />
+        {store.isTimerRunning ? (
+          store.sessionNotes.trim().length > 0 ? (
+            <text className="FocusStaticNotes">{store.sessionNotes.trim()}</text>
+          ) : null
+        ) : (
+          <textarea
+            key={`focus-notes-${notesSyncKey}`}
+            data-testid="focus-notes-input"
+            className="FocusInlineNoteArea"
+            default-value={store.sessionNotes}
+            placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi..."
+            maxlength={320}
+            maxlines={4}
+            bindfocus={() => {
+              setInputFocused(true);
+              clearDimTimer();
+              setIsDimmed(false);
+            }}
+            bindblur={() => {
+              setInputFocused(false);
+            }}
+            bindinput={(e) => handleFocusNotesInput(e.detail.value)}
+          />
+        )}
         <view className="SuccessButton" bindtap={handleSave}>
           <text className="SuccessButton__text">Simpan Sesi</text>
         </view>
