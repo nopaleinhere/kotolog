@@ -3,6 +3,7 @@ import {
   DEFAULT_LANGUAGE,
   LANGUAGE_MAP,
   LANGUAGES,
+  MEDIA_MAP,
   MEDIA_TYPES,
   REFOLD_MILESTONES,
 } from '../constants/immersion';
@@ -528,5 +529,131 @@ export function getHabitStats(
     bestWeekdayLabel,
     bestWeekdayAvgMinutes,
     heatmap28d,
+  };
+}
+
+export interface ComprehensionTrendPoint {
+  dateKey: string;
+  shortLabel: string;
+  avgPercent: number;
+  sessions: number;
+  color: string;
+}
+
+export interface ComprehensionMediaStat {
+  media: MediaType;
+  label: string;
+  avgPercent: number;
+  sessions: number;
+  color: string;
+}
+
+export interface ComprehensionPulseSummary {
+  ratedSessions: number;
+  avgPercent: number;
+  deltaPercent: number | null;
+  recentTrend: ComprehensionTrendPoint[];
+  byMedia: ComprehensionMediaStat[];
+}
+
+function getComprehensionColor(avgPercent: number): string {
+  if (avgPercent >= 90) return '#34D399';
+  if (avgPercent >= 70) return '#38BDF8';
+  if (avgPercent >= 50) return '#FBBF24';
+  if (avgPercent >= 30) return '#FB923C';
+  return '#F87171';
+}
+
+export function getComprehensionPulse(
+  logs: readonly ImmersionLog[],
+  language?: LanguageCode,
+): ComprehensionPulseSummary {
+  const filtered = language ? filterLogsByLanguage(logs, language) : logs;
+  const rated = filtered
+    .filter(
+      (log) =>
+        typeof log.comprehension === 'number' &&
+        Number.isFinite(log.comprehension) &&
+        log.comprehension >= 1 &&
+        log.comprehension <= 5,
+    )
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
+  if (rated.length === 0) {
+    return {
+      ratedSessions: 0,
+      avgPercent: 0,
+      deltaPercent: null,
+      recentTrend: [],
+      byMedia: [],
+    };
+  }
+
+  const totalScore = rated.reduce((sum, log) => sum + (log.comprehension ?? 0), 0);
+  const avgPercent = Math.round((totalScore / rated.length) * 20);
+
+  let deltaPercent: number | null = null;
+  if (rated.length >= 2) {
+    const mid = Math.floor(rated.length / 2);
+    const earlier = rated.slice(0, mid);
+    const recent = rated.slice(mid);
+    const earlierAvg =
+      (earlier.reduce((sum, log) => sum + (log.comprehension ?? 0), 0) / earlier.length) * 20;
+    const recentAvg =
+      (recent.reduce((sum, log) => sum + (log.comprehension ?? 0), 0) / recent.length) * 20;
+    deltaPercent = Math.round(recentAvg - earlierAvg);
+  }
+
+  const dayMap = new Map<string, { sum: number; count: number }>();
+  for (const log of rated) {
+    const entry = dayMap.get(log.dateKey) ?? { sum: 0, count: 0 };
+    entry.sum += log.comprehension ?? 0;
+    entry.count += 1;
+    dayMap.set(log.dateKey, entry);
+  }
+
+  const recentTrend: ComprehensionTrendPoint[] = Array.from(dayMap.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-8)
+    .map(([dateKey, agg]) => {
+      const avgPct = Math.round((agg.sum / agg.count) * 20);
+      const [, m, d] = dateKey.split('-');
+      return {
+        dateKey,
+        shortLabel: `${Number(d ?? 1)}/${Number(m ?? 1)}`,
+        avgPercent: avgPct,
+        sessions: agg.count,
+        color: getComprehensionColor(avgPct),
+      };
+    });
+
+  const mediaMap = new Map<MediaType, { sum: number; count: number }>();
+  for (const log of rated) {
+    const entry = mediaMap.get(log.media) ?? { sum: 0, count: 0 };
+    entry.sum += log.comprehension ?? 0;
+    entry.count += 1;
+    mediaMap.set(log.media, entry);
+  }
+
+  const byMedia: ComprehensionMediaStat[] = Array.from(mediaMap.entries())
+    .map(([media, agg]) => {
+      const avgPct = Math.round((agg.sum / agg.count) * 20);
+      return {
+        media,
+        label: MEDIA_MAP[media]?.label ?? media,
+        avgPercent: avgPct,
+        sessions: agg.count,
+        color: getComprehensionColor(avgPct),
+      };
+    })
+    .sort((a, b) => b.sessions - a.sessions || b.avgPercent - a.avgPercent)
+    .slice(0, 4);
+
+  return {
+    ratedSessions: rated.length,
+    avgPercent,
+    deltaPercent,
+    recentTrend,
+    byMedia,
   };
 }

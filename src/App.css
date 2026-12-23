@@ -6166,3 +6166,172 @@ text {
   font-size: 14px;
   font-weight: 700;
 }
+
+/* ===== KTL-020: Comprehension Pulse ===== */
+
+.ComprehensionBlock {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ComprehensionRow {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 6px;
+}
+
+.ComprehensionPill {
+  flex: 1;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background-color: rgba(148, 163, 184, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--midnight .ComprehensionPill {
+  background-color: rgba(15, 23, 42, 0.8);
+  border-color: rgba(100, 116, 139, 0.28);
+}
+
+.AppShell--light .ComprehensionPill {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.ComprehensionPill--active {
+  border-width: 1.5px;
+}
+
+.ComprehensionPill__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.AppShell--light .ComprehensionPill__text {
+  color: #475569;
+}
+
+.PulseScopeToggle {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.12);
+}
+
+.AppShell--light .PulseScopeToggle {
+  background-color: #e2e8f0;
+}
+
+.PulseScopeToggle__item {
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.PulseScopeToggle__item--active {
+  background-color: rgba(56, 189, 248, 0.22);
+}
+
+.AppShell--light .PulseScopeToggle__item--active {
+  background-color: #ffffff;
+}
+
+.PulseScopeToggle__text {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.PulseScopeToggle__text--active {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.AppShell--light .PulseScopeToggle__text--active {
+  color: #0284c7;
+}
+
+.PulseSummaryRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.PulseDeltaBadge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.14);
+}
+
+.PulseDeltaBadge--up {
+  background-color: rgba(52, 211, 153, 0.16);
+}
+
+.PulseDeltaBadge--down {
+  background-color: rgba(248, 113, 113, 0.16);
+}
+
+.PulseDeltaBadge__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.PulseDeltaBadge__text--up {
+  color: #34d399;
+}
+
+.AppShell--light .PulseDeltaBadge__text--up {
+  color: #059669;
+}
+
+.PulseDeltaBadge__text--down {
+  color: #f87171;
+}
+
+.AppShell--light .PulseDeltaBadge__text--down {
+  color: #dc2626;
+}
+
+.PulseChart {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 14px;
+  margin-bottom: 12px;
+}
+
+.PulseChart__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.PulseChart__track {
+  width: 100%;
+  height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.PulseBar {
+  width: 18px;
+  border-radius: 6px;
+}

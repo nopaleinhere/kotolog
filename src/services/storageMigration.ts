@@ -111,6 +111,15 @@ export function sanitizeImmersionLog(raw: unknown): ImmersionLog | null {
           ? durationMinutes
           : undefined;
 
+  const rawComprehension = item.comprehension;
+  const comprehension =
+    typeof rawComprehension === 'number' && Number.isFinite(rawComprehension)
+      ? (() => {
+          const rounded = Math.round(rawComprehension);
+          return rounded >= 1 && rounded <= 5 ? rounded : undefined;
+        })()
+      : undefined;
+
   return {
     id,
     category,
@@ -124,6 +133,7 @@ export function sanitizeImmersionLog(raw: unknown): ImmersionLog | null {
     ...(notes.length > 0 ? { notes } : {}),
     ...(source ? { source } : {}),
     ...(verifiedLiveMinutes !== undefined ? { verifiedLiveMinutes } : {}),
+    ...(comprehension !== undefined ? { comprehension } : {}),
   };
 }
 

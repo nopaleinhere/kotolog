@@ -7,6 +7,7 @@ import { REFOLD_MILESTONES } from '../constants/immersion';
 import {
   formatDuration,
   getCategoryBreakdown,
+  getComprehensionPulse,
   getHabitStats,
   getLanguageBreakdown,
   getLast7DaysSummary,
@@ -30,6 +31,7 @@ const HEATMAP_LEVEL_BG: Record<0 | 1 | 2 | 3, string> = {
 
 export function StatsScreen({ store }: StatsScreenProps) {
   const [showRuleInfo, setShowRuleInfo] = useState(false);
+  const [pulseScope, setPulseScope] = useState<'active' | 'all'>('active');
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const totalMinutes = getTotalMinutes(store.logs);
   const languageBreakdown = getLanguageBreakdown(store.logs);
@@ -40,6 +42,10 @@ export function StatsScreen({ store }: StatsScreenProps) {
   const habit = getHabitStats(store.logs, todayKey, store.dailyGoalMinutes);
   const milestone = getNextMilestone(totalMinutes);
   const maxDayMinutes = Math.max(store.dailyGoalMinutes, ...last7Days.map((d) => d.minutes));
+  const comprehensionPulse = getComprehensionPulse(
+    store.logs,
+    pulseScope === 'active' ? store.selectedLanguage : undefined,
+  );
 
   const heatmapWeeks = [
     habit.heatmap28d.slice(0, 7),
@@ -239,6 +245,131 @@ export function StatsScreen({ store }: StatsScreenProps) {
             </view>
             <text className="MutedText">Target tercapai</text>
           </view>
+        </view>
+
+        {/* Distribusi Kategori Refold */}
+        <view className="Card" data-testid="comprehension-pulse-card">
+          <view className="RowBetween">
+            <text className="SectionTitle">Comprehension Pulse</text>
+            <view className="PulseScopeToggle">
+              <view
+                data-testid="pulse-scope-active"
+                className={
+                  pulseScope === 'active'
+                    ? 'PulseScopeToggle__item PulseScopeToggle__item--active'
+                    : 'PulseScopeToggle__item'
+                }
+                bindtap={() => setPulseScope('active')}
+              >
+                <text
+                  className={
+                    pulseScope === 'active'
+                      ? 'PulseScopeToggle__text PulseScopeToggle__text--active'
+                      : 'PulseScopeToggle__text'
+                  }
+                >
+                  Bahasa Aktif
+                </text>
+              </view>
+              <view
+                data-testid="pulse-scope-all"
+                className={
+                  pulseScope === 'all'
+                    ? 'PulseScopeToggle__item PulseScopeToggle__item--active'
+                    : 'PulseScopeToggle__item'
+                }
+                bindtap={() => setPulseScope('all')}
+              >
+                <text
+                  className={
+                    pulseScope === 'all'
+                      ? 'PulseScopeToggle__text PulseScopeToggle__text--active'
+                      : 'PulseScopeToggle__text'
+                  }
+                >
+                  Semua
+                </text>
+              </view>
+            </view>
+          </view>
+
+          {comprehensionPulse.ratedSessions === 0 ? (
+            <text className="MutedText StatsEmptyNote">
+              Belum ada rating pemahaman. Pilih skor pemahaman (20%–100%) saat mencatat sesi untuk melihat tren perkembangan.
+            </text>
+          ) : (
+            <>
+              <view className="PulseSummaryRow">
+                <view>
+                  <text className="CardLabel">Rata-rata Pemahaman</text>
+                  <text className="MetricValue">{`${comprehensionPulse.avgPercent}%`}</text>
+                  <text className="MutedText">{`${comprehensionPulse.ratedSessions} sesi dinilai`}</text>
+                </view>
+                {comprehensionPulse.deltaPercent !== null && (
+                  <view
+                    className={
+                      comprehensionPulse.deltaPercent > 0
+                        ? 'PulseDeltaBadge PulseDeltaBadge--up'
+                        : comprehensionPulse.deltaPercent < 0
+                          ? 'PulseDeltaBadge PulseDeltaBadge--down'
+                          : 'PulseDeltaBadge'
+                    }
+                  >
+                    <text
+                      className={
+                        comprehensionPulse.deltaPercent > 0
+                          ? 'PulseDeltaBadge__text PulseDeltaBadge__text--up'
+                          : comprehensionPulse.deltaPercent < 0
+                            ? 'PulseDeltaBadge__text PulseDeltaBadge__text--down'
+                            : 'PulseDeltaBadge__text'
+                      }
+                    >
+                      {comprehensionPulse.deltaPercent > 0
+                        ? `+${comprehensionPulse.deltaPercent}%`
+                        : comprehensionPulse.deltaPercent < 0
+                          ? `${comprehensionPulse.deltaPercent}%`
+                          : 'Stabil'}
+                    </text>
+                  </view>
+                )}
+              </view>
+
+              <view className="PulseChart">
+                {comprehensionPulse.recentTrend.map((point) => {
+                  const barHeightPx = Math.max(8, Math.round((point.avgPercent / 100) * 80));
+                  return (
+                    <view key={point.dateKey} className="PulseChart__col">
+                      <text className="BarChart__value">{`${point.avgPercent}%`}</text>
+                      <view className="PulseChart__track">
+                        <view
+                          className="PulseBar"
+                          style={{
+                            height: `${barHeightPx}px`,
+                            backgroundColor: point.color,
+                          }}
+                        />
+                      </view>
+                      <text className="BarChart__label">{point.shortLabel}</text>
+                    </view>
+                  );
+                })}
+              </view>
+
+              {comprehensionPulse.byMedia.length > 0 && (
+                <view className="BreakdownList">
+                  {comprehensionPulse.byMedia.map((item) => (
+                    <view key={item.media} className="BreakdownItem">
+                      <view className="RowBetween">
+                        <text className="BreakdownItem__label">{item.label}</text>
+                        <text className="MutedText">{`${item.avgPercent}% • ${item.sessions} sesi`}</text>
+                      </view>
+                      <ProgressBar percentage={item.avgPercent} color={item.color} />
+                    </view>
+                  ))}
+                </view>
+              )}
+            </>
+          )}
         </view>
 
         {/* Distribusi Kategori Refold */}
