@@ -143,6 +143,7 @@ android {
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.browser:browser:1.8.0'
     implementation 'androidx.core:core:1.17.0'
 
     // Firebase (auto-configured per flavor via android/app/src/<flavor>/google-services.json)
