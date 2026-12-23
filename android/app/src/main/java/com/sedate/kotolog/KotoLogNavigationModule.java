@@ -35,6 +35,9 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCloudAuthSignOut();
         void onCloudSyncPull();
         void onCloudSyncPush(String stateJson, int logCount, int schemaVersion);
+        void onCheckAnkiDroidStatus();
+        void onRequestAnkiDroidPermission();
+        void onSendToAnkiDroid(String front, String back, String deckName, String tagsCsv);
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -299,6 +302,35 @@ public class KotoLogNavigationModule extends LynxModule {
                 stateJson != null ? stateJson : "",
                 Math.max(0, logCount),
                 Math.max(1, schemaVersion)
+            );
+        }
+    }
+
+    @LynxMethod
+    public void checkAnkiDroidStatus() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCheckAnkiDroidStatus();
+        }
+    }
+
+    @LynxMethod
+    public void requestAnkiDroidPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onRequestAnkiDroidPermission();
+        }
+    }
+
+    @LynxMethod
+    public void sendToAnkiDroid(String front, String back, String deckName, String tagsCsv) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onSendToAnkiDroid(
+                front != null ? front : "",
+                back != null ? back : "",
+                deckName != null ? deckName : "",
+                tagsCsv != null ? tagsCsv : ""
             );
         }
     }

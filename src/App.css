@@ -8018,3 +8018,118 @@ text {
   color: #ffffff;
   text-align: center;
 }
+
+/* ===== KTL-024: AnkiDroid 1-Tap Sentence Mining ===== */
+.AnkiMineBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background-color: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.42);
+  box-sizing: border-box;
+}
+
+.AppShell--light .AnkiMineBtn {
+  background-color: rgba(147, 51, 234, 0.1);
+  border-color: rgba(126, 34, 206, 0.35);
+}
+
+.AnkiMineBtn__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #c084fc;
+}
+
+.AppShell--light .AnkiMineBtn__text {
+  color: #7e22ce;
+}
+
+.AnkiSheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 82%;
+  background-color: #111827;
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  padding: 10px 16px 18px 16px;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .AnkiSheet {
+  background-color: #0b1120;
+}
+
+.AppShell--light .AnkiSheet {
+  background-color: #ffffff;
+  border-top-color: rgba(15, 23, 42, 0.12);
+}
+
+.AnkiSheet__header {
+  width: 100%;
+}
+
+.AnkiSheet__scroll {
+  width: 100%;
+  max-height: 360px;
+}
+
+.AnkiSheet__content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+
+.AnkiField {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 6px;
+}
+
+.AnkiBackArea {
+  min-height: 76px;
+}
+
+.AnkiStatusPill {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+
+.AnkiStatusPill--ok {
+  background-color: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.AnkiStatusPill--warn {
+  background-color: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.AnkiStatusPill__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.AppShell--light .AnkiStatusPill__text {
+  color: #0f172a;
+}
+
+.AnkiSubmitBtn {
+  width: 100%;
+  height: 40px;
+  flex-shrink: 0;
+}

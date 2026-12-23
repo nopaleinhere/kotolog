@@ -111,6 +111,15 @@ public class MainActivity extends AppCompatActivity
             this::handleCapturedAvatarBitmap
         );
 
+    private final ActivityResultLauncher<String> ankiPermissionLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            isGranted -> sendAnkiStatusEvent(
+                AnkiDroidBridge.isInstalled(this),
+                Boolean.TRUE.equals(isGranted)
+            )
+        );
+
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
@@ -1185,6 +1194,61 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onCloudSyncPush(String stateJson, int logCount, int schemaVersion) {
         FirebaseSyncManager.pushState(stateJson, logCount, schemaVersion, this::sendCloudPushEvent);
+    }
+
+    private void sendAnkiStatusEvent(boolean installed, boolean permitted) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(installed);
+                args.pushBoolean(permitted);
+                lynxView.sendGlobalEvent("onAnkiDroidStatus", args);
+            }
+        });
+    }
+
+    private void sendAnkiResultEvent(boolean ok, String status, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(status != null ? status : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onAnkiDroidResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCheckAnkiDroidStatus() {
+        sendAnkiStatusEvent(
+            AnkiDroidBridge.isInstalled(this),
+            AnkiDroidBridge.hasPermission(this)
+        );
+    }
+
+    @Override
+    public void onRequestAnkiDroidPermission() {
+        runOnUiThread(() -> {
+            if (!AnkiDroidBridge.isInstalled(this)) {
+                sendAnkiStatusEvent(false, false);
+                return;
+            }
+            if (AnkiDroidBridge.hasPermission(this)) {
+                sendAnkiStatusEvent(true, true);
+                return;
+            }
+            try {
+                ankiPermissionLauncher.launch(AnkiDroidBridge.PERMISSION_READ_WRITE_DATABASE);
+            } catch (Throwable t) {
+                sendAnkiResultEvent(false, "error", "Tidak dapat meminta izin AnkiDroid.");
+            }
+        });
+    }
+
+    @Override
+    public void onSendToAnkiDroid(String front, String back, String deckName, String tagsCsv) {
+        AnkiDroidBridge.addNote(this, front, back, deckName, tagsCsv, this::sendAnkiResultEvent);
     }
 
     public void onOpenOemBackgroundSettings(boolean appDetailsOnly) {
