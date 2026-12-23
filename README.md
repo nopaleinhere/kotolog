@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/kotolog-banner.jpg" alt="KotoLog Banner" width="100%" />
+<img src="docs/kotolog-banner.jpg?v=2" alt="KotoLog Banner" width="100%" />
 
 # KotoLog
 
