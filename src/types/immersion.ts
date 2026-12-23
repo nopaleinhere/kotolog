@@ -158,4 +158,5 @@ export interface PersistedState {
   settings: AppSettings;
   onboardingCompleted: boolean;
   authMode?: AuthMode;
+  completedMissionsByDate?: Record<string, string[]>;
 }

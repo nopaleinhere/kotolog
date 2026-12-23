@@ -111,6 +111,20 @@ public class MainActivity extends AppCompatActivity
             this::handleCapturedAvatarBitmap
         );
 
+    private final ActivityResultLauncher<String> micPermissionLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            isGranted -> sendShadowingStatus(
+                Boolean.TRUE.equals(isGranted),
+                ShadowingAudioManager.hasRecording(this),
+                false,
+                false,
+                Boolean.TRUE.equals(isGranted)
+                    ? "Izin mikrofon aktif. Siap merekam shadowing!"
+                    : "Izin mikrofon belum diberikan."
+            )
+        );
+
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
@@ -1187,6 +1201,71 @@ public class MainActivity extends AppCompatActivity
         FirebaseSyncManager.pushState(stateJson, logCount, schemaVersion, this::sendCloudPushEvent);
     }
 
+    private void sendShadowingStatus(
+        boolean hasMicPermission,
+        boolean hasRecording,
+        boolean isRecording,
+        boolean isPlaying,
+        String message
+    ) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(hasMicPermission);
+                args.pushBoolean(hasRecording);
+                args.pushBoolean(isRecording);
+                args.pushBoolean(isPlaying);
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onShadowingAudioStatus", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCheckShadowingStatus() {
+        ShadowingAudioManager.emitStatus(this, this::sendShadowingStatus, "");
+    }
+
+    @Override
+    public void onRequestShadowingMicPermission() {
+        runOnUiThread(() -> {
+            if (ShadowingAudioManager.hasPermission(this)) {
+                ShadowingAudioManager.emitStatus(this, this::sendShadowingStatus, "Izin mikrofon aktif.");
+                return;
+            }
+            try {
+                micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
+            } catch (Throwable t) {
+                sendShadowingStatus(false, false, false, false, "Gagal meminta izin mikrofon.");
+            }
+        });
+    }
+
+    @Override
+    public void onStartShadowingRecord() {
+        runOnUiThread(() -> ShadowingAudioManager.startRecording(this, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onStopShadowingRecord() {
+        runOnUiThread(() -> ShadowingAudioManager.stopRecording(this, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onPlayShadowingTake() {
+        runOnUiThread(() -> ShadowingAudioManager.playRecording(this, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onStopShadowingPlay() {
+        runOnUiThread(() -> ShadowingAudioManager.stopPlayback(this, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onDeleteShadowingTake() {
+        runOnUiThread(() -> ShadowingAudioManager.deleteRecording(this, this::sendShadowingStatus));
+    }
+
     public void onOpenOemBackgroundSettings(boolean appDetailsOnly) {
         runOnUiThread(() -> {
             if (!appDetailsOnly && tryLaunchOemAutoStartSettings()) {
@@ -1466,6 +1545,7 @@ public class MainActivity extends AppCompatActivity
             }
             networkCallback = null;
         }
+        ShadowingAudioManager.release();
         restoreFocusDndIfNeeded();
         TimerForegroundService.clearActionListener(this);
         if (timerActive && isNotificationPermissionGranted()) {

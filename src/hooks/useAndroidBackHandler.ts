@@ -88,6 +88,13 @@ interface KotoLogNavigationNativeModule {
   cloudAuthSignOut?: () => void;
   cloudSyncPull?: () => void;
   cloudSyncPush?: (stateJson: string, logCount: number, schemaVersion: number) => void;
+  checkShadowingStatus?: () => void;
+  requestShadowingMicPermission?: () => void;
+  startShadowingRecord?: () => void;
+  stopShadowingRecord?: () => void;
+  playShadowingTake?: () => void;
+  stopShadowingPlay?: () => void;
+  deleteShadowingTake?: () => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -1161,4 +1168,131 @@ export function hideSystemKeyboard(): boolean {
     // No-op when running without native host module
   }
   return false;
+}
+
+export function checkShadowingStatus(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.checkShadowingStatus === 'function') {
+      mod.checkShadowingStatus();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function requestShadowingMicPermission(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.requestShadowingMicPermission === 'function') {
+      mod.requestShadowingMicPermission();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function startShadowingRecord(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.startShadowingRecord === 'function') {
+      mod.startShadowingRecord();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function stopShadowingRecord(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.stopShadowingRecord === 'function') {
+      mod.stopShadowingRecord();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function playShadowingTake(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.playShadowingTake === 'function') {
+      mod.playShadowingTake();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function stopShadowingPlay(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.stopShadowingPlay === 'function') {
+      mod.stopShadowingPlay();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function deleteShadowingTake(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.deleteShadowingTake === 'function') {
+      mod.deleteShadowingTake();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function useShadowingAudioListener(
+  onStatus: (status: {
+    hasMicPermission: boolean;
+    hasRecording: boolean;
+    isRecording: boolean;
+    isPlaying: boolean;
+    message: string;
+  }) => void,
+): void {
+  const ref = useRef(onStatus);
+  ref.current = onStatus;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      ref.current({
+        hasMicPermission: args[0] === true,
+        hasRecording: args[1] === true,
+        isRecording: args[2] === true,
+        isPlaying: args[3] === true,
+        message: typeof args[4] === 'string' ? args[4] : '',
+      });
+    };
+    emitter.addListener('onShadowingAudioStatus', listener);
+    return () => {
+      emitter.removeListener('onShadowingAudioStatus', listener);
+    };
+  }, []);
 }

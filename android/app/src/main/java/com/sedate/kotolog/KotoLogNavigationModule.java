@@ -35,6 +35,13 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCloudAuthSignOut();
         void onCloudSyncPull();
         void onCloudSyncPush(String stateJson, int logCount, int schemaVersion);
+        void onCheckShadowingStatus();
+        void onRequestShadowingMicPermission();
+        void onStartShadowingRecord();
+        void onStopShadowingRecord();
+        void onPlayShadowingTake();
+        void onStopShadowingPlay();
+        void onDeleteShadowingTake();
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -301,6 +308,48 @@ public class KotoLogNavigationModule extends LynxModule {
                 Math.max(1, schemaVersion)
             );
         }
+    }
+
+    @LynxMethod
+    public void checkShadowingStatus() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onCheckShadowingStatus();
+    }
+
+    @LynxMethod
+    public void requestShadowingMicPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onRequestShadowingMicPermission();
+    }
+
+    @LynxMethod
+    public void startShadowingRecord() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onStartShadowingRecord();
+    }
+
+    @LynxMethod
+    public void stopShadowingRecord() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onStopShadowingRecord();
+    }
+
+    @LynxMethod
+    public void playShadowingTake() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onPlayShadowingTake();
+    }
+
+    @LynxMethod
+    public void stopShadowingPlay() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onStopShadowingPlay();
+    }
+
+    @LynxMethod
+    public void deleteShadowingTake() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onDeleteShadowingTake();
     }
 
     @LynxMethod

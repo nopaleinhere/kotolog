@@ -60,6 +60,7 @@ export function createDefaultPersistedState(): PersistedState {
     settings: { ...DEFAULT_SETTINGS },
     onboardingCompleted: false,
     authMode: 'unselected',
+    completedMissionsByDate: {},
   };
 }
 
@@ -248,6 +249,15 @@ export function migratePersistedState(raw: unknown): PersistedState {
         : DEFAULT_SETTINGS.timerSoundEnabled,
   };
 
+  const completedMissionsByDate: Record<string, string[]> = {};
+  if (parsed.completedMissionsByDate && typeof parsed.completedMissionsByDate === 'object') {
+    for (const [k, val] of Object.entries(parsed.completedMissionsByDate)) {
+      if (DATE_KEY_PATTERN.test(k) && Array.isArray(val)) {
+        completedMissionsByDate[k] = val.filter((v): v is string => typeof v === 'string');
+      }
+    }
+  }
+
   return {
     schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
     logs,
@@ -260,5 +270,6 @@ export function migratePersistedState(raw: unknown): PersistedState {
     settings,
     onboardingCompleted,
     authMode,
+    completedMissionsByDate,
   };
 }
