@@ -3,6 +3,10 @@ import { useState } from '@lynx-js/react';
 import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
 import { RARITY_META } from '../services/achievements';
+import {
+  pickSystemAvatar,
+  useAvatarPickedListener,
+} from '../hooks/useAndroidBackHandler';
 import type { KotoLogStore } from '../state/useKotoLogStore';
 import type { AchievementProgress } from '../types/immersion';
 
@@ -20,7 +24,27 @@ export function EditProfileScreen({
   onBack,
 }: EditProfileScreenProps) {
   const [draftName, setDraftName] = useState(store.userName);
+  const [draftAvatarUri, setDraftAvatarUri] = useState<string | null>(store.avatarUri);
+  const [avatarSheetOpen, setAvatarSheetOpen] = useState(false);
+  const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
   const [draftTitleId, setDraftTitleId] = useState<string>(activeTitle.id);
+
+  useAvatarPickedListener((ok, dataUriOrError) => {
+    if (!ok) {
+      setAvatarNotice(dataUriOrError || 'Gagal mengambil gambar.');
+      return;
+    }
+    setDraftAvatarUri(dataUriOrError);
+    setAvatarNotice(null);
+  });
+
+  const handlePickAvatar = (source: 'gallery' | 'camera') => {
+    setAvatarSheetOpen(false);
+    const launched = pickSystemAvatar(source);
+    if (!launched) {
+      setAvatarNotice('Fitur ganti foto hanya tersedia pada aplikasi Android.');
+    }
+  };
 
   const unlockedTitles = achievements.filter((a) => a.unlocked);
   const previewTitle =
@@ -33,6 +57,7 @@ export function EditProfileScreen({
     if (trimmed.length > 0) {
       store.setUserName(trimmed);
     }
+    store.setAvatarUri(draftAvatarUri);
     store.setEquippedTitleId(previewTitle.id);
     onBack();
   };
@@ -56,7 +81,7 @@ export function EditProfileScreen({
                 className="ProfileAvatarWrap ProfileAvatarWrap--lg"
                 style={{ borderColor: previewRarity.color }}
               >
-                <image src={avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+                <image src={draftAvatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
               </view>
               <view
                 className="ProfileTierBadge ProfileTierBadge--lg"
@@ -65,6 +90,20 @@ export function EditProfileScreen({
                 <text className="ProfileTierBadge__text">{previewRarity.tierCode}</text>
               </view>
             </view>
+
+            <view
+              data-testid="avatar-change-btn"
+              className="AvatarChangeLink"
+              bindtap={() => setAvatarSheetOpen(true)}
+            >
+              <Icon
+                name="camera"
+                size={15}
+                color={store.settings.theme === 'light' ? '#0284c7' : '#38bdf8'}
+              />
+              <text className="AvatarChangeLink__text">Ganti Foto</text>
+            </view>
+            {avatarNotice && <text className="BackupNotice BackupNotice--error">{avatarNotice}</text>}
 
             <text className="ProfileCard__name">
               {draftName.trim().length > 0 ? draftName.trim() : store.userName}
@@ -166,6 +205,67 @@ export function EditProfileScreen({
           <text className="PrimaryButton__text">Simpan Perubahan</text>
         </view>
       </view>
+
+      {avatarSheetOpen && (
+        <view
+          className="ModalBackdrop ModalBackdrop--sheet"
+          bindtap={() => setAvatarSheetOpen(false)}
+        >
+          <view className="AvatarSheet ModalSheet--enter" catchtap={() => {}}>
+            <view className="BottomSheetHandle" />
+            <view className="RowBetween AvatarSheet__header">
+              <text className="SectionTitle">Ganti Foto Profil</text>
+              <view className="FilterCloseIconBtn" bindtap={() => setAvatarSheetOpen(false)}>
+                <text className="FilterCloseIconBtn__text">✕</text>
+              </view>
+            </view>
+
+            <view className="AvatarSheet__list">
+              <view
+                data-testid="avatar-gallery-btn"
+                className="AvatarSheetOption"
+                bindtap={() => handlePickAvatar('gallery')}
+              >
+                <view className="AvatarSheetOption__meta">
+                  <text className="AvatarSheetOption__title">Pilih dari Galeri</text>
+                  <text className="MutedText">Ambil foto dari penyimpanan perangkat</text>
+                </view>
+                <text className="AvatarSheetOption__arrow">›</text>
+              </view>
+
+              <view
+                data-testid="avatar-camera-btn"
+                className="AvatarSheetOption"
+                bindtap={() => handlePickAvatar('camera')}
+              >
+                <view className="AvatarSheetOption__meta">
+                  <text className="AvatarSheetOption__title">Ambil Foto Langsung</text>
+                  <text className="MutedText">Gunakan kamera perangkat sekarang</text>
+                </view>
+                <text className="AvatarSheetOption__arrow">›</text>
+              </view>
+
+              {draftAvatarUri && (
+                <view
+                  data-testid="avatar-reset-btn"
+                  className="AvatarSheetOption AvatarSheetOption--danger"
+                  bindtap={() => {
+                    setDraftAvatarUri(null);
+                    setAvatarSheetOpen(false);
+                  }}
+                >
+                  <view className="AvatarSheetOption__meta">
+                    <text className="AvatarSheetOption__title AvatarSheetOption__title--danger">
+                      Hapus Foto Custom
+                    </text>
+                    <text className="MutedText">Kembali ke avatar bawaan KotoLog</text>
+                  </view>
+                </view>
+              )}
+            </view>
+          </view>
+        </view>
+      )}
     </view>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from '@lynx-js/react';
+import { useEffect, useState } from '@lynx-js/react';
 
 import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
@@ -9,12 +9,20 @@ import { getAppEnvironment } from '../config/firebase';
 import {
   type ApkDownloadProgress,
   type AppIconKey,
+  cloudAuthGetUser,
+  cloudAuthSignIn,
+  cloudAuthSignOut,
+  cloudAuthSignUp,
+  cloudSyncPull,
+  cloudSyncPush,
   downloadAndInstallSystemApk,
+  exportSystemBackupFile,
   getInitialAppIcon,
   getInitialBatteryOptimizationIgnored,
   getInitialDndPermission,
   getInitialOverlayPermission,
   openExternalUrl,
+  pickSystemBackupFile,
   requestSystemBatteryOptimizationExemption,
   requestSystemDndPermission,
   requestSystemNotificationPermission,
@@ -22,13 +30,27 @@ import {
   sendTestDailyReminder,
   setSystemAppIcon,
   useApkDownloadProgressListener,
+  useBackupEventsListener,
   useBatteryOptimizationListener,
+  useCloudSyncListeners,
   useDndPermissionListener,
   useNotificationPermissionListener,
   useOverlayPermissionListener,
 } from '../hooks/useAndroidBackHandler';
 import { RARITY_META } from '../services/achievements';
 import { formatDuration } from '../services/analytics';
+import {
+  buildBackupFilename,
+  buildCsvExport,
+  buildJsonBackup,
+  parseBackupJson,
+} from '../services/backup';
+import {
+  formatSyncTimestamp,
+  resolveCloudSyncMerge,
+  validateCloudAuthInput,
+} from '../services/cloudSync';
+import { CURRENT_STORAGE_SCHEMA_VERSION } from '../services/storageMigration';
 import {
   checkForAppUpdate,
   getInstalledAppVersion,
@@ -37,7 +59,7 @@ import {
   type UpdateCheckStatus,
 } from '../services/updateChecker';
 import type { KotoLogStore } from '../state/useKotoLogStore';
-import type { AchievementProgress, AppTheme, LanguageCode } from '../types/immersion';
+import type { AchievementProgress, AppTheme, LanguageCode, PersistedState } from '../types/immersion';
 
 interface ProfileScreenProps {
   store: KotoLogStore;
@@ -47,6 +69,9 @@ interface ProfileScreenProps {
   onBack: () => void;
   onOpenEditProfile: () => void;
   onOpenAchievements: () => void;
+  onOpenAuth: () => void;
+  authOpen?: boolean;
+  onLoggedOut?: () => void;
 }
 
 const NOTIFICATION_TIMES = ['19:00', '20:00', '21:00', '22:00'] as const;
@@ -85,6 +110,9 @@ export function ProfileScreen({
   onBack,
   onOpenEditProfile,
   onOpenAchievements,
+  onOpenAuth,
+  authOpen = false,
+  onLoggedOut,
 }: ProfileScreenProps) {
   const [showPermissionPrompt, setShowPermissionPrompt] = useState(false);
   const [permissionNotice, setPermissionNotice] = useState<string | null>(null);
@@ -101,6 +129,20 @@ export function ProfileScreen({
   const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>('idle');
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [apkDownload, setApkDownload] = useState<ApkDownloadProgress | null>(null);
+  const [backupNotice, setBackupNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const [cloudEmail, setCloudEmail] = useState<string>('');
+  const [cloudSignedIn, setCloudSignedIn] = useState<boolean>(false);
+  const [cloudDraftEmail, setCloudDraftEmail] = useState<string>('');
+  const [cloudDraftPassword, setCloudDraftPassword] = useState<string>('');
+  const [cloudLastSync, setCloudLastSync] = useState<string | null>(null);
+  const [cloudBusy, setCloudBusy] = useState<boolean>(false);
+  const [cloudNotice, setCloudNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [pendingImport, setPendingImport] = useState<{
+    fileName: string;
+    exportedAt: string | null;
+    state: PersistedState;
+  } | null>(null);
   const [showOemGuide, setShowOemGuide] = useState(false);
   const [goalLanguage, setGoalLanguage] = useState<LanguageCode>(store.selectedLanguage);
   const installedAppVersion = getInstalledAppVersion();
@@ -124,6 +166,198 @@ export function ProfileScreen({
   useApkDownloadProgressListener((evt) => {
     setApkDownload(evt);
   });
+
+  useEffect(() => {
+    cloudAuthGetUser();
+  }, []);
+
+  useCloudSyncListeners({
+    onAuthState: (signedIn, email, message) => {
+      setCloudBusy(false);
+      setCloudSignedIn(signedIn);
+      setCloudEmail(email);
+      if (signedIn) {
+        store.setAuthMode('cloud');
+        setCloudDraftPassword('');
+        setCloudNotice(
+          !authOpen && message && message !== 'Terhubung'
+            ? { text: message, tone: 'success' }
+            : null,
+        );
+      } else if (message && message.includes('keluar')) {
+        store.setAuthMode('offline');
+        setCloudNotice(null);
+        setShowLogoutConfirm(false);
+        onLoggedOut?.();
+      }
+    },
+    onPullResult: (ok, stateJson, updatedAt, message) => {
+      if (!ok) {
+        setCloudBusy(false);
+        setCloudNotice({ text: message || 'Gagal menarik data cloud.', tone: 'error' });
+        return;
+      }
+      const snapshot = store.getPersistedStateSnapshot();
+      const merged = resolveCloudSyncMerge(snapshot, stateJson);
+      if (merged.addedFromCloud > 0) {
+        store.importBackupState(merged.state, 'merge');
+      }
+      if (updatedAt) {
+        setCloudLastSync(updatedAt);
+      }
+      const pushed = cloudSyncPush(
+        merged.serializedForCloud,
+        merged.state.logs.length,
+        CURRENT_STORAGE_SCHEMA_VERSION,
+      );
+      if (!pushed) {
+        setCloudBusy(false);
+        setCloudNotice({ text: 'Sinkronisasi cloud hanya tersedia pada aplikasi Android.', tone: 'error' });
+      }
+    },
+    onPushResult: (ok, updatedAt, message) => {
+      setCloudBusy(false);
+      if (ok && updatedAt) {
+        setCloudLastSync(updatedAt);
+      }
+      setCloudNotice({
+        text: message || (ok ? 'Sinkronisasi selesai.' : 'Gagal menyimpan ke cloud.'),
+        tone: ok ? 'success' : 'error',
+      });
+    },
+  });
+
+  const handleCloudAuth = (mode: 'signin' | 'signup') => {
+    if (cloudBusy) return;
+    const valid = validateCloudAuthInput(cloudDraftEmail, cloudDraftPassword, mode);
+    if (!valid.ok) {
+      setCloudNotice({ text: valid.error || 'Input tidak valid.', tone: 'error' });
+      return;
+    }
+    setCloudBusy(true);
+    setCloudNotice(null);
+    const ok =
+      mode === 'signin'
+        ? cloudAuthSignIn(valid.email, valid.password)
+        : cloudAuthSignUp(valid.email, valid.password);
+    if (!ok) {
+      setCloudBusy(false);
+      setCloudNotice({
+        text: 'Cloud Sync (Firebase Auth) hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleCloudSyncNow = () => {
+    if (cloudBusy) return;
+    setCloudBusy(true);
+    setCloudNotice({ text: 'Menyinkronkan data dengan cloud...', tone: 'success' });
+    const ok = cloudSyncPull();
+    if (!ok) {
+      setCloudBusy(false);
+      setCloudNotice({
+        text: 'Sinkronisasi cloud hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleCloudSignOut = () => {
+    if (cloudBusy) return;
+    setShowLogoutConfirm(true);
+  };
+
+  const handleConfirmCloudSignOut = () => {
+    if (cloudBusy) return;
+    setShowLogoutConfirm(false);
+    setCloudBusy(true);
+    setCloudNotice(null);
+    const ok = cloudAuthSignOut();
+    if (!ok) {
+      setCloudBusy(false);
+      setCloudSignedIn(false);
+      setCloudEmail('');
+      store.setAuthMode('offline');
+      onLoggedOut?.();
+    }
+  };
+
+  useBackupEventsListener({
+    onExportResult: (ok, message) => {
+      setBackupNotice({ text: message || (ok ? 'Backup siap dibagikan.' : 'Ekspor gagal.'), tone: ok ? 'success' : 'error' });
+    },
+    onFilePicked: (ok, fileName, contentOrError) => {
+      if (!ok) {
+        setBackupNotice({ text: contentOrError || 'Gagal membaca file backup.', tone: 'error' });
+        return;
+      }
+      const parsed = parseBackupJson(contentOrError);
+      if (!parsed.ok) {
+        setBackupNotice({ text: parsed.error, tone: 'error' });
+        return;
+      }
+      setBackupNotice(null);
+      setPendingImport({
+        fileName: fileName || 'backup.json',
+        exportedAt: parsed.exportedAt,
+        state: parsed.state,
+      });
+    },
+  });
+
+  const handleExportJson = () => {
+    const fileName = buildBackupFilename('json');
+    const json = buildJsonBackup(store.getPersistedStateSnapshot());
+    const launched = exportSystemBackupFile(fileName, 'application/json', json);
+    if (!launched) {
+      setBackupNotice({
+        text: 'Fitur ekspor file hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleExportCsv = () => {
+    const fileName = buildBackupFilename('csv');
+    const csv = buildCsvExport(store.logs);
+    const launched = exportSystemBackupFile(fileName, 'text/csv', csv);
+    if (!launched) {
+      setBackupNotice({
+        text: 'Fitur ekspor CSV hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleImportPick = () => {
+    const launched = pickSystemBackupFile();
+    if (!launched) {
+      setBackupNotice({
+        text: 'Fitur impor backup hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleConfirmImport = (mode: 'merge' | 'replace') => {
+    if (!pendingImport) return;
+    const summary = store.importBackupState(pendingImport.state, mode);
+    setPendingImport(null);
+    if (mode === 'merge') {
+      const skippedNote =
+        summary.skippedDuplicates > 0 ? ` (${summary.skippedDuplicates} duplikat dilewati)` : '';
+      setBackupNotice({
+        text: `Berhasil menggabungkan ${summary.addedLogs} sesi baru${skippedNote}.`,
+        tone: 'success',
+      });
+    } else {
+      setBackupNotice({
+        text: `Data berhasil dipulihkan (${summary.totalLogs} sesi).`,
+        tone: 'success',
+      });
+    }
+  };
 
   const handleOpenDownload = () => {
     const targetUrl = updateResult?.downloadUrl || updateResult?.releaseUrl || GITHUB_RELEASES_PAGE;
@@ -266,7 +500,7 @@ export function ProfileScreen({
                 className="ProfileAvatarWrap ProfileAvatarWrap--lg"
                 style={{ borderColor: rarityMeta.color }}
               >
-                <image src={avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+                <image src={store.avatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
               </view>
               <view
                 className="ProfileTierBadge ProfileTierBadge--lg"
@@ -712,6 +946,113 @@ export function ProfileScreen({
               </view>
             </view>
 
+            {/* Akun & Sinkronisasi Cloud */}
+            <view className="SettingBlock" data-testid="cloud-sync-card">
+              <view className="SettingBlock__info">
+                <text className="SettingBlock__label">Akun & Sinkronisasi Cloud</text>
+                <text className="MutedText">
+                  {cloudSignedIn
+                    ? 'Cadangkan dan sinkronkan progres imersi kamu antar perangkat.'
+                    : 'Mode Offline aktif • Cadangkan data dengan akun cloud'}
+                </text>
+              </view>
+
+              {!cloudSignedIn ? (
+                <view className="OfflineWarningCard" data-testid="profile-offline-warning">
+                  <text className="OfflineWarningCard__title">Mode Offline Aktif</text>
+                  <text className="OfflineWarningCard__desc">
+                    Data imersi kamu saat ini hanya disimpan di perangkat ini. Masuk atau daftar akun agar data aman dan tidak hilang saat ganti HP atau uninstall aplikasi.
+                  </text>
+                  <view
+                    data-testid="profile-open-auth-btn"
+                    className="PrimaryButton OfflineWarningCard__btn"
+                    bindtap={() => {
+                      setCloudNotice(null);
+                      onOpenAuth();
+                    }}
+                  >
+                    <text className="PrimaryButton__text">Masuk / Daftar Akun</text>
+                  </view>
+                </view>
+              ) : (
+                <>
+                  <view className="CloudConnectedInfo">
+                    <view className="CloudConnectedDot" />
+                    <text className="CloudConnectedInfo__text">
+                      {`Terhubung: ${cloudEmail} • ${formatSyncTimestamp(cloudLastSync)}`}
+                    </text>
+                  </view>
+                  <view
+                    data-testid="cloud-sync-btn"
+                    className="PrimaryButton CloudSyncSingleBtn"
+                    bindtap={handleCloudSyncNow}
+                  >
+                    <text className="PrimaryButton__text">
+                      {cloudBusy ? 'Menyinkron...' : 'Sync Sekarang'}
+                    </text>
+                  </view>
+                </>
+              )}
+
+              {cloudNotice && (
+                <text
+                  data-testid="cloud-sync-notice"
+                  className={
+                    cloudNotice.tone === 'error'
+                      ? 'BackupNotice BackupNotice--error'
+                      : 'BackupNotice BackupNotice--success'
+                  }
+                >
+                  {cloudNotice.text}
+                </text>
+              )}
+            </view>
+
+            {/* Backup & Restore Data (Lokal JSON / CSV) */}
+            <view className="SettingBlock">
+              <view className="SettingBlock__info">
+                <text className="SettingBlock__label">Backup & Restore Data</text>
+                <text className="MutedText">
+                  {`${store.logs.length} sesi tersimpan • Ekspor JSON/CSV atau pulihkan cadangan lokal`}
+                </text>
+              </view>
+              <view className="BackupActionRow">
+                <view
+                  data-testid="backup-export-json-btn"
+                  className="SecondaryButton ButtonFlex"
+                  bindtap={handleExportJson}
+                >
+                  <text className="SecondaryButton__text">Export JSON</text>
+                </view>
+                <view
+                  data-testid="backup-export-csv-btn"
+                  className="SecondaryButton ButtonFlex"
+                  bindtap={handleExportCsv}
+                >
+                  <text className="SecondaryButton__text">Export CSV</text>
+                </view>
+              </view>
+              <view
+                data-testid="backup-import-btn"
+                className="SecondaryButton BackupImportBtn"
+                bindtap={handleImportPick}
+              >
+                <text className="SecondaryButton__text">Import Backup (.json)</text>
+              </view>
+              {backupNotice && (
+                <text
+                  data-testid="backup-status-notice"
+                  className={
+                    backupNotice.tone === 'error'
+                      ? 'BackupNotice BackupNotice--error'
+                      : 'BackupNotice BackupNotice--success'
+                  }
+                >
+                  {backupNotice.text}
+                </text>
+              )}
+            </view>
+
             {/* Pembaruan Aplikasi (Cek Update APK GitHub Releases) */}
             <view className="SettingBlock">
               <view className="RowBetween">
@@ -776,6 +1117,18 @@ export function ProfileScreen({
             </view>
           </view>
 
+          {cloudSignedIn && (
+            <view className="ProfileLogoutWrap">
+              <view
+                data-testid="cloud-signout-btn"
+                className="DangerButton ProfileLogoutBtn"
+                bindtap={handleCloudSignOut}
+              >
+                <text className="DangerButton__text">Logout</text>
+              </view>
+            </view>
+          )}
+
           <view className="ProfileFooter">
             <text className="ProfileFooter__brand">KotoLog</text>
             <text className="ProfileFooter__tagline">Language Immersion Tracker</text>
@@ -804,6 +1157,81 @@ export function ProfileScreen({
               </view>
               <view className="PrimaryButton ButtonFlex" bindtap={handleAllowPermission}>
                 <text className="PrimaryButton__text">Izinkan</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      )}
+
+      {pendingImport && (
+        <view className="ModalBackdrop">
+          <view className="PermissionDialog" data-testid="backup-import-dialog">
+            <text className="SectionTitle">Pulihkan Backup Data?</text>
+            <text className="MutedText">
+              {`File: ${pendingImport.fileName} • ${pendingImport.state.logs.length} sesi${
+                pendingImport.exportedAt
+                  ? ` • Diekspor ${pendingImport.exportedAt.slice(0, 10)}`
+                  : ''
+              }`}
+            </text>
+            <text className="MutedText">
+              Pilih Gabungkan untuk menambah sesi baru tanpa menghapus data saat ini, atau Ganti Semua untuk memulihkan penuh.
+            </text>
+            <view className="ButtonRow">
+              <view
+                data-testid="backup-import-merge-btn"
+                className="PrimaryButton ButtonFlex"
+                bindtap={() => handleConfirmImport('merge')}
+              >
+                <text className="PrimaryButton__text">Gabungkan</text>
+              </view>
+              <view
+                data-testid="backup-import-replace-btn"
+                className="SecondaryButton ButtonFlex BackupReplaceBtn"
+                bindtap={() => handleConfirmImport('replace')}
+              >
+                <text className="BackupReplaceBtn__text">Ganti Semua</text>
+              </view>
+            </view>
+            <view
+              data-testid="backup-import-cancel-btn"
+              className="SecondaryButton BackupCancelBtn"
+              bindtap={() => setPendingImport(null)}
+            >
+              <text className="SecondaryButton__text">Batal</text>
+            </view>
+          </view>
+        </view>
+      )}
+
+      {showLogoutConfirm && (
+        <view
+          className="ModalBackdrop ModalBackdrop--center"
+          bindtap={() => setShowLogoutConfirm(false)}
+        >
+          <view
+            className="PermissionDialog ConfirmDialog--enter"
+            data-testid="logout-confirm-dialog"
+            catchtap={() => {}}
+          >
+            <text className="SectionTitle">Keluar dari Akun?</text>
+            <text className="MutedText">
+              Data lokal di perangkat ini tetap aman, namun sinkronisasi cloud akan berhenti sampai kamu masuk kembali.
+            </text>
+            <view className="ButtonRow">
+              <view
+                data-testid="logout-cancel-btn"
+                className="SecondaryButton ButtonFlex"
+                bindtap={() => setShowLogoutConfirm(false)}
+              >
+                <text className="SecondaryButton__text">Batal</text>
+              </view>
+              <view
+                data-testid="logout-confirm-btn"
+                className="DangerButton ButtonFlex"
+                bindtap={handleConfirmCloudSignOut}
+              >
+                <text className="DangerButton__text">Logout</text>
               </view>
             </view>
           </view>

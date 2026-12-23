@@ -24,8 +24,34 @@ beforeEach(() => {
   }
 });
 
+test('shows dedicated AuthScreen on first launch without Firebase wording and warns on offline mode', async () => {
+  const { findByText, findByTestId, queryByText } = render(<App skipSplash />);
+
+  expect(await findByTestId('auth-screen')).toBeInTheDocument();
+  expect(await findByTestId('auth-google-btn')).toBeInTheDocument();
+  expect(await findByTestId('auth-github-btn')).toBeInTheDocument();
+  expect(queryByText(/firebase/i)).not.toBeInTheDocument();
+
+  // Choose offline mode
+  fireEvent.tap(await findByTestId('auth-offline-btn'));
+
+  // Complete onboarding
+  fireEvent.tap(await findByText('Lanjut'));
+  fireEvent.tap(await findByText('Mulai Imersi'));
+
+  // Open Profile and verify offline warning banner is visible and no "Firebase" text appears
+  fireEvent.tap(await findByText('Naufal'));
+  expect(await findByTestId('profile-offline-warning')).toBeInTheDocument();
+  expect(queryByText(/firebase/i)).not.toBeInTheDocument();
+
+  // Tapping Masuk / Daftar Akun reopens AuthScreen
+  fireEvent.tap(await findByTestId('profile-open-auth-btn'));
+  expect(await findByTestId('auth-screen')).toBeInTheDocument();
+  fireEvent.tap(await findByTestId('auth-back-btn'));
+});
+
 test('renders onboarding welcome & goal dialogs, profile daily goal card, and quick log flow', async () => {
-  const { findByText, findAllByText, findByTestId, queryByText } = render(<App skipSplash />);
+  const { findByText, findAllByText, findByTestId, queryByText } = render(<App skipSplash skipAuth />);
 
   // Onboarding: Welcome Dialog -> Target Harian Dialog
   expect(await findByText('Selamat Datang di KotoLog!')).toBeInTheDocument();
@@ -110,7 +136,7 @@ test('renders onboarding welcome & goal dialogs, profile daily goal card, and qu
 });
 
 test('supports countdown adjustment, focus mode inline title/notes, activity dropdown, expandable multi-filter history, and global stats', async () => {
-  const { findByText, findAllByText, findByTestId, queryByText } = render(<App skipSplash />);
+  const { findByText, findAllByText, findByTestId, queryByText } = render(<App skipSplash skipAuth />);
 
   // Complete onboarding quickly
   fireEvent.tap(await findByText('Lanjut'));
@@ -143,7 +169,9 @@ test('supports countdown adjustment, focus mode inline title/notes, activity dro
   fireEvent.tap(await findByTestId('activity-option-Tanpa Subtitle'));
   expect(await findByText('Tanpa Subtitle')).toBeInTheDocument();
 
-  fireEvent.tap(await findByText('Intensive Reading'));
+  fireEvent.tap(await findByTestId('track-picker-category'));
+  fireEvent.tap(await findByTestId('track-cat-reading_intensive'));
+  fireEvent.tap(await findByTestId('track-picker-media'));
   fireEvent.tap(await findByText('Visual Novel'));
   fireEvent.tap(await findByText('Quick Log'));
   fireEvent.tap(await findByText('Catat Imersi'));
@@ -205,7 +233,7 @@ test('tracks approved Datadog views and actions without attaching user-entered v
   });
 
   try {
-    const { findByText, findByTestId } = render(<App skipSplash />);
+    const { findByText, findByTestId } = render(<App skipSplash skipAuth />);
 
     fireEvent.tap(await findByText('Lanjut'));
     fireEvent.tap(await findByText('Mulai Imersi'));
@@ -244,7 +272,7 @@ test('tracks approved Datadog views and actions without attaching user-entered v
 });
 
 test('allows editing saved history logs and configuring per-language daily goals', async () => {
-  const { findByText, findAllByText, findByTestId, queryByText } = render(<App skipSplash />);
+  const { findByText, findAllByText, findByTestId, queryByText } = render(<App skipSplash skipAuth />);
 
   // Complete onboarding with default 1j goal
   fireEvent.tap(await findByText('Lanjut'));
@@ -305,7 +333,7 @@ test('allows editing saved history logs and configuring per-language daily goals
 });
 
 test('opens OEM background diagnostics & whitelist guide in Profile and switches ROM tabs', async () => {
-  const { findByText, findByTestId, queryByText } = render(<App skipSplash />);
+  const { findByText, findByTestId, queryByText } = render(<App skipSplash skipAuth />);
 
   fireEvent.tap(await findByText('Lanjut'));
   fireEvent.tap(await findByText('Mulai Imersi'));

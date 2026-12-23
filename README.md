@@ -8,13 +8,13 @@
 
 <p>
   <img src="https://img.shields.io/badge/Android-7.0%2B-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android 7.0+" />
-  <img src="https://img.shields.io/badge/Version-1.7.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 1.7.0" />
+  <img src="https://img.shields.io/badge/Version-2.0.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 2.0.0" />
   <img src="https://img.shields.io/badge/Offline-100%25%20Lokal-818CF8?style=for-the-badge" alt="Offline First" />
   <img src="https://img.shields.io/badge/License-MIT-A855F7?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
-  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v1.7.0/kotolog-v1.7.0-release.apk">
+  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v2.0.0/kotolog-v2.0.0-release.apk">
     <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20APK%20Terbaru-0EA5E9?style=for-the-badge" alt="Download KotoLog APK" />
   </a>
 </p>
@@ -34,7 +34,7 @@
 
 Belajar bahasa itu maraton, bukan sprint. Kadang lo udah capek nonton anime, marathon podcast, atau baca manga berjam-jam, tapi progresnya kerasa *abu-abu* — alhasil gampang banget kendor di tengah jalan.
 
-**KotoLog** hadir biar tiap menit usaha lo **kelihatan nyata**. Tanpa perlu bikin akun, bebas iklan, dan 100% jalan offline langsung dari HP lo. Cocok buat siapa aja yang lagi *grinding* bahasa — dari pemula sampai yang udah nyemplung dalam!
+**KotoLog** hadir biar tiap menit usaha lo **kelihatan nyata**. Bisa dipakai sepenuhnya offline, atau pilih akun cloud kalau lo mau menyimpan progres dan melanjutkannya dari perangkat lain. Bebas iklan dan tetap nyaman untuk grinding bahasa — dari pemula sampai yang udah nyemplung dalam!
 
 ---
 
@@ -73,12 +73,18 @@ Belajar bahasa itu maraton, bukan sprint. Kadang lo udah capek nonton anime, mar
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🔥 Streak &amp; Statistik Lintas Bahasa</h3>
-      <p>Pantau <b>Streak Harian</b>, rekor terbaik, distribusi bahasa, grafik 7 hari terakhir, peta habit 28 hari, sampai milestone biar semangat belajar lo nggak pernah padam.</p>
+      <h3>🔥 Statistik Lebih Dalam &amp; Wrapped</h3>
+      <p>Pantau <b>Streak Harian</b>, rekor terbaik, distribusi bahasa, grafik 7 hari terakhir, dan <b>Heatmap 365 Hari</b>. Nilai pemahaman tiap sesi lewat <b>Comprehension Pulse</b>, lalu lihat ringkasan Mingguan atau Bulanan dengan kartu <b>KotoLog Wrapped</b> yang siap dibagikan.</p>
     </td>
     <td width="50%" valign="top">
       <h3>🎨 3 Tema Aesthetic</h3>
       <p>Pilih vibe favorit lo: <b>Dark</b>, <b>Midnight</b>, atau <b>Light</b>—semuanya tampil tajam dan nyatu rapi sama tampilan sistem HP.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>☁️ Akun, Sinkronisasi &amp; Backup</h3>
+      <p>Data bisa tetap disimpan hanya di HP atau disinkronkan melalui akun cloud. Masuk pakai email/kata sandi, Google, atau GitHub; ekspor data sebagai JSON atau sesi sebagai CSV, lalu pulihkan backup JSON dengan menggabungkan atau mengganti data lama.</p>
     </td>
   </tr>
 </table>
@@ -100,7 +106,7 @@ Makin rajin ngumpulin jam belajar, makin banyak **11 gelar keren** (lengkap sama
 
 ## Cara Pasang
 
-1. Download [**kotolog-v1.7.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v1.7.0) untuk versi 1.7.0.
+1. Download [**kotolog-v2.0.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v2.0.0) untuk versi 2.0.0.
 2. Buka file APK-nya di HP Android lo, terus izinkan instalasi kalau diminta.
 3. Buka **KotoLog**, isi nama panggilan sama target harianmu, pilih bahasanya, dan langsung gas sesi pertama!
 

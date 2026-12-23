@@ -8,6 +8,7 @@ import {
 import type {
   AppSettings,
   AppTheme,
+  AuthMode,
   DailyGoalByLanguage,
   ImmersionCategory,
   ImmersionLog,
@@ -58,6 +59,7 @@ export function createDefaultPersistedState(): PersistedState {
     selectedLanguage: DEFAULT_LANGUAGE,
     settings: { ...DEFAULT_SETTINGS },
     onboardingCompleted: false,
+    authMode: 'unselected',
   };
 }
 
@@ -111,6 +113,15 @@ export function sanitizeImmersionLog(raw: unknown): ImmersionLog | null {
           ? durationMinutes
           : undefined;
 
+  const rawComprehension = item.comprehension;
+  const comprehension =
+    typeof rawComprehension === 'number' && Number.isFinite(rawComprehension)
+      ? (() => {
+          const rounded = Math.round(rawComprehension);
+          return rounded >= 1 && rounded <= 5 ? rounded : undefined;
+        })()
+      : undefined;
+
   return {
     id,
     category,
@@ -124,6 +135,7 @@ export function sanitizeImmersionLog(raw: unknown): ImmersionLog | null {
     ...(notes.length > 0 ? { notes } : {}),
     ...(source ? { source } : {}),
     ...(verifiedLiveMinutes !== undefined ? { verifiedLiveMinutes } : {}),
+    ...(comprehension !== undefined ? { comprehension } : {}),
   };
 }
 
@@ -167,6 +179,13 @@ export function migratePersistedState(raw: unknown): PersistedState {
       ? parsed.userName.trim()
       : DEFAULT_USER_NAME;
 
+  const avatarUri =
+    typeof parsed.avatarUri === 'string' &&
+    parsed.avatarUri.startsWith('data:image/') &&
+    parsed.avatarUri.length <= 250000
+      ? parsed.avatarUri
+      : null;
+
   const equippedTitleId =
     typeof parsed.equippedTitleId === 'string' && parsed.equippedTitleId.length > 0
       ? parsed.equippedTitleId
@@ -180,6 +199,15 @@ export function migratePersistedState(raw: unknown): PersistedState {
     typeof parsed.onboardingCompleted === 'boolean'
       ? parsed.onboardingCompleted
       : logs.length > 0;
+
+  const authMode: AuthMode =
+    parsed.authMode === 'cloud' ||
+    parsed.authMode === 'offline' ||
+    parsed.authMode === 'unselected'
+      ? parsed.authMode
+      : onboardingCompleted
+        ? 'offline'
+        : 'unselected';
 
   const rawSettings: Partial<AppSettings> & { notificationsEnabled?: boolean } =
     parsed.settings ?? {};
@@ -226,9 +254,11 @@ export function migratePersistedState(raw: unknown): PersistedState {
     dailyGoalMinutes,
     dailyGoalsByLanguage,
     userName,
+    avatarUri,
     equippedTitleId,
     selectedLanguage,
     settings,
     onboardingCompleted,
+    authMode,
   };
 }

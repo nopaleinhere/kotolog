@@ -3,10 +3,15 @@ import { useState } from '@lynx-js/react';
 import { Icon } from '../components/Icon';
 import { ProgressBar } from '../components/ProgressBar';
 import { RuleInfoButton, RuleInfoDialog } from '../components/RuleInfoDialog';
+import { WrappedModal } from '../components/WrappedModal';
 import { REFOLD_MILESTONES } from '../constants/immersion';
+import { evaluateAchievements, getActiveTitle } from '../services/achievements';
 import {
+  type AnnualHeatmapCell,
   formatDuration,
+  getAnnualHeatmap,
   getCategoryBreakdown,
+  getComprehensionPulse,
   getHabitStats,
   getLanguageBreakdown,
   getLast7DaysSummary,
@@ -28,18 +33,46 @@ const HEATMAP_LEVEL_BG: Record<0 | 1 | 2 | 3, string> = {
   3: '#34D399',
 };
 
+const ANNUAL_LEVEL_BG: Record<0 | 1 | 2 | 3 | 4, string> = {
+  0: 'rgba(148, 163, 184, 0.14)',
+  1: 'rgba(56, 189, 248, 0.28)',
+  2: 'rgba(56, 189, 248, 0.58)',
+  3: '#38BDF8',
+  4: '#34D399',
+};
+
 export function StatsScreen({ store }: StatsScreenProps) {
   const [showRuleInfo, setShowRuleInfo] = useState(false);
+  const [pulseScope, setPulseScope] = useState<'active' | 'all'>('active');
+  const [annualScope, setAnnualScope] = useState<'active' | 'all'>('all');
+  const [selectedAnnualCell, setSelectedAnnualCell] = useState<AnnualHeatmapCell | null>(null);
+  const [showWrapped, setShowWrapped] = useState(false);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const totalMinutes = getTotalMinutes(store.logs);
+  const achievements = evaluateAchievements(store.logs, todayKey, store.dailyGoalMinutes);
+  const activeTitle = getActiveTitle(achievements, store.equippedTitleId);
   const languageBreakdown = getLanguageBreakdown(store.logs);
   const categoryBreakdown = getCategoryBreakdown(store.logs);
   const activeCategories = categoryBreakdown.filter((item) => item.minutes > 0);
   const mediaBreakdown = getMediaBreakdown(store.logs);
   const last7Days = getLast7DaysSummary(store.logs, todayKey);
   const habit = getHabitStats(store.logs, todayKey, store.dailyGoalMinutes);
+  const annualGoal =
+    annualScope === 'active'
+      ? store.getDailyGoalForLanguage(store.selectedLanguage)
+      : store.dailyGoalMinutes;
+  const annualHeatmap = getAnnualHeatmap(
+    store.logs,
+    todayKey,
+    annualGoal,
+    annualScope === 'active' ? store.selectedLanguage : undefined,
+  );
   const milestone = getNextMilestone(totalMinutes);
   const maxDayMinutes = Math.max(store.dailyGoalMinutes, ...last7Days.map((d) => d.minutes));
+  const comprehensionPulse = getComprehensionPulse(
+    store.logs,
+    pulseScope === 'active' ? store.selectedLanguage : undefined,
+  );
 
   const heatmapWeeks = [
     habit.heatmap28d.slice(0, 7),
@@ -110,6 +143,46 @@ export function StatsScreen({ store }: StatsScreenProps) {
               <text className="StatsMiniStat__label">Konsistensi</text>
               <text className="StatsMiniStat__value">{`${habit.consistencyRate30d}%`}</text>
             </view>
+          </view>
+        </view>
+
+        {/* Weekly Wrapped Showcase Card */}
+        <view className="Card WrappedShowcaseCard">
+          <view className="RowBetween">
+            <view className="WrappedShowcaseCard__badge">
+              <text className="WrappedShowcaseCard__badgeText">WRAPPED RECAP</text>
+            </view>
+            <text className="MutedText">Mingguan & Bulanan</text>
+          </view>
+
+          <view className="WrappedShowcaseCard__body">
+            <text className="SectionTitle">KotoLog Wrapped</text>
+            <text className="MutedText">
+              Kartu statistik estetik siap pamer ke IG Story, X, & Discord
+            </text>
+          </view>
+
+          <view className="WrappedShowcaseCard__stats">
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">7 Hari</text>
+              <text className="StatsMiniStat__value">{formatDuration(habit.totalMinutes7d)}</text>
+            </view>
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Streak</text>
+              <text className="StatsMiniStat__value">{`${habit.currentStreak} hari`}</text>
+            </view>
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Total Sesi</text>
+              <text className="StatsMiniStat__value">{`${store.logs.length}`}</text>
+            </view>
+          </view>
+
+          <view
+            data-testid="open-wrapped-btn"
+            className="PrimaryButton"
+            bindtap={() => setShowWrapped(true)}
+          >
+            <text className="PrimaryButton__text">Lihat & Bagikan Kartu</text>
           </view>
         </view>
 
@@ -241,6 +314,271 @@ export function StatsScreen({ store }: StatsScreenProps) {
           </view>
         </view>
 
+        {/* Heatmap Tahunan (365 Hari) */}
+        <view className="Card" data-testid="annual-heatmap-card">
+          <view className="StatsCardHeader">
+            <view className="RowBetween">
+              <text className="SectionTitle">Heatmap Tahunan</text>
+              <text className="AccentText">365 Hari</text>
+            </view>
+            <view className="StatsSegmentBar">
+              <view
+                data-testid="annual-scope-active"
+                className={
+                  annualScope === 'active'
+                    ? 'StatsSegmentBar__item StatsSegmentBar__item--active'
+                    : 'StatsSegmentBar__item'
+                }
+                bindtap={() => {
+                  setAnnualScope('active');
+                  setSelectedAnnualCell(null);
+                }}
+              >
+                <text
+                  className={
+                    annualScope === 'active'
+                      ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
+                      : 'StatsSegmentBar__text'
+                  }
+                >
+                  Bahasa Aktif
+                </text>
+              </view>
+              <view
+                data-testid="annual-scope-all"
+                className={
+                  annualScope === 'all'
+                    ? 'StatsSegmentBar__item StatsSegmentBar__item--active'
+                    : 'StatsSegmentBar__item'
+                }
+                bindtap={() => {
+                  setAnnualScope('all');
+                  setSelectedAnnualCell(null);
+                }}
+              >
+                <text
+                  className={
+                    annualScope === 'all'
+                      ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
+                      : 'StatsSegmentBar__text'
+                  }
+                >
+                  Semua
+                </text>
+              </view>
+            </view>
+          </view>
+
+          <view className="AnnualMiniStats">
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Hari Aktif</text>
+              <text className="StatsMiniStat__value">{`${annualHeatmap.activeDays}`}</text>
+            </view>
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Capai Target</text>
+              <text className="StatsMiniStat__value">{`${annualHeatmap.goalHitDays}`}</text>
+            </view>
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Total</text>
+              <text className="StatsMiniStat__value">{formatDuration(annualHeatmap.totalMinutes)}</text>
+            </view>
+          </view>
+
+          <view className="AnnualHeatmapFrame">
+            <scroll-view scroll-orientation="horizontal" className="AnnualHeatmapScroll">
+              <view className="AnnualHeatmapGrid">
+                {annualHeatmap.weeks.map((week, wIdx) => (
+                  <view key={wIdx} className="AnnualHeatmapCol">
+                    {week.map((cell, dIdx) => {
+                      if (!cell) {
+                        return <view key={`pad-${wIdx}-${dIdx}`} className="AnnualCell AnnualCell--empty" />;
+                      }
+                      const isSelected = selectedAnnualCell?.dateKey === cell.dateKey;
+                      return (
+                        <view
+                          key={cell.dateKey}
+                          className={
+                            isSelected
+                              ? 'AnnualCell AnnualCell--selected'
+                              : cell.isToday
+                                ? 'AnnualCell AnnualCell--today'
+                                : 'AnnualCell'
+                          }
+                          style={{ backgroundColor: ANNUAL_LEVEL_BG[cell.level] }}
+                          bindtap={() => setSelectedAnnualCell(cell)}
+                        />
+                      );
+                    })}
+                  </view>
+                ))}
+              </view>
+            </scroll-view>
+          </view>
+
+          {selectedAnnualCell && (
+            <view className="AnnualCellDetail" data-testid="annual-cell-detail">
+              <text className="AnnualCellDetail__date">{selectedAnnualCell.readableDate}</text>
+              <text className="AnnualCellDetail__value">
+                {selectedAnnualCell.minutes > 0
+                  ? `${formatDuration(selectedAnnualCell.minutes)} (${selectedAnnualCell.sessions} sesi)`
+                  : 'Belum ada sesi'}
+              </text>
+            </view>
+          )}
+
+          <view className="HeatmapLegend">
+            <text className="MutedText">Kosong</text>
+            <view className="HeatmapLegend__swatches">
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[0] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[1] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[2] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[3] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[4] }} />
+            </view>
+            <text className="MutedText">Target</text>
+          </view>
+        </view>
+
+        {/* Comprehension Pulse */}
+        <view className="Card" data-testid="comprehension-pulse-card">
+          <view className="StatsCardHeader">
+            <view className="RowBetween">
+              <text className="SectionTitle">Comprehension Pulse</text>
+              <text className="AccentText">
+                {comprehensionPulse.ratedSessions > 0
+                  ? `${comprehensionPulse.avgPercent}%`
+                  : 'Belum ada'}
+              </text>
+            </view>
+            <view className="StatsSegmentBar">
+              <view
+                data-testid="pulse-scope-active"
+                className={
+                  pulseScope === 'active'
+                    ? 'StatsSegmentBar__item StatsSegmentBar__item--active'
+                    : 'StatsSegmentBar__item'
+                }
+                bindtap={() => setPulseScope('active')}
+              >
+                <text
+                  className={
+                    pulseScope === 'active'
+                      ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
+                      : 'StatsSegmentBar__text'
+                  }
+                >
+                  Bahasa Aktif
+                </text>
+              </view>
+              <view
+                data-testid="pulse-scope-all"
+                className={
+                  pulseScope === 'all'
+                    ? 'StatsSegmentBar__item StatsSegmentBar__item--active'
+                    : 'StatsSegmentBar__item'
+                }
+                bindtap={() => setPulseScope('all')}
+              >
+                <text
+                  className={
+                    pulseScope === 'all'
+                      ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
+                      : 'StatsSegmentBar__text'
+                  }
+                >
+                  Semua
+                </text>
+              </view>
+            </view>
+          </view>
+
+          {comprehensionPulse.ratedSessions === 0 ? (
+            <text className="MutedText StatsEmptyNote">
+              Belum ada rating pemahaman. Pilih skor pemahaman (20%–100%) saat mencatat sesi untuk melihat tren perkembangan.
+            </text>
+          ) : (
+            <>
+              <view className="PulseHeroBox">
+                <view className="PulseHeroBox__left">
+                  <text className="CardLabel">Rata-rata Pemahaman</text>
+                  <text className="PulseHeroBox__value">{`${comprehensionPulse.avgPercent}%`}</text>
+                  <text className="MutedText">{`${comprehensionPulse.ratedSessions} sesi dinilai`}</text>
+                </view>
+                {comprehensionPulse.deltaPercent !== null && (() => {
+                  const isLight = store.settings.theme === 'light';
+                  const trendColor =
+                    comprehensionPulse.deltaPercent > 0
+                      ? isLight
+                        ? '#059669'
+                        : '#34d399'
+                      : comprehensionPulse.deltaPercent < 0
+                        ? isLight
+                          ? '#dc2626'
+                          : '#f87171'
+                        : '#94a3b8';
+                  const trendLabel =
+                    comprehensionPulse.deltaPercent > 0
+                      ? `+${comprehensionPulse.deltaPercent}%`
+                      : comprehensionPulse.deltaPercent < 0
+                        ? `${comprehensionPulse.deltaPercent}%`
+                        : 'Stabil';
+                  return (
+                    <view className="PulseTrendIndicator">
+                      {comprehensionPulse.deltaPercent > 0 && (
+                        <Icon name="trend-up" size={24} color={trendColor} />
+                      )}
+                      {comprehensionPulse.deltaPercent < 0 && (
+                        <Icon name="trend-down" size={24} color={trendColor} />
+                      )}
+                      <text className="PulseTrendIndicator__text" style={{ color: trendColor }}>
+                        {trendLabel}
+                      </text>
+                    </view>
+                  );
+                })()}
+              </view>
+
+              <view className="PulseTimelineBox">
+                <text className="PulseTimelineBox__title">Tren Harian Terbaru</text>
+                {comprehensionPulse.recentTrend.map((point) => (
+                  <view key={point.dateKey} className="PulseRow">
+                    <text className="PulseRow__date">{point.shortLabel}</text>
+                    <view className="PulseRow__track">
+                      <view
+                        className="PulseRow__fill"
+                        style={{
+                          width: `${Math.max(8, point.avgPercent)}%`,
+                          backgroundColor: point.color,
+                        }}
+                      />
+                    </view>
+                    <view className="PulseRow__meta">
+                      <text className="PulseRow__pct" style={{ color: point.color }}>
+                        {`${point.avgPercent}%`}
+                      </text>
+                      <text className="PulseRow__count">{`${point.sessions}x`}</text>
+                    </view>
+                  </view>
+                ))}
+              </view>
+
+              {comprehensionPulse.byMedia.length > 0 && (
+                <view className="BreakdownList">
+                  {comprehensionPulse.byMedia.map((item) => (
+                    <view key={item.media} className="BreakdownItem">
+                      <view className="RowBetween">
+                        <text className="BreakdownItem__label">{item.label}</text>
+                        <text className="MutedText">{`${item.avgPercent}% • ${item.sessions} sesi`}</text>
+                      </view>
+                      <ProgressBar percentage={item.avgPercent} color={item.color} />
+                    </view>
+                  ))}
+                </view>
+              )}
+            </>
+          )}
+        </view>
+
         {/* Distribusi Kategori Refold */}
         <view className="Card">
           <view className="RowBetween">
@@ -330,6 +668,13 @@ export function StatsScreen({ store }: StatsScreenProps) {
         </view>
       </view>
       <RuleInfoDialog visible={showRuleInfo} onClose={() => setShowRuleInfo(false)} />
+      <WrappedModal
+        open={showWrapped}
+        store={store}
+        todayKey={todayKey}
+        activeTitle={activeTitle}
+        onClose={() => setShowWrapped(false)}
+      />
     </scroll-view>
   );
 }

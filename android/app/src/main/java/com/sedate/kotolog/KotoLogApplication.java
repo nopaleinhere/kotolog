@@ -11,6 +11,7 @@ import com.datadog.android.rum.Rum;
 import com.datadog.android.rum.RumConfiguration;
 import com.facebook.drawee.backends.pipeline.Fresco;
 import com.google.firebase.FirebaseApp;
+import com.google.firebase.FirebaseOptions;
 import com.lynx.service.image.LynxImageService;
 import com.lynx.service.log.LynxLogService;
 import com.lynx.tasm.LynxEnv;
@@ -36,6 +37,22 @@ public class KotoLogApplication extends Application {
 
         try {
             FirebaseApp app = FirebaseApp.initializeApp(this);
+            if (app == null
+                && !BuildConfig.FIREBASE_FALLBACK_APP_ID.isEmpty()
+                && !BuildConfig.FIREBASE_FALLBACK_API_KEY.isEmpty()
+                && !BuildConfig.FIREBASE_FALLBACK_PROJECT_ID.isEmpty()) {
+                FirebaseOptions.Builder builder = new FirebaseOptions.Builder()
+                    .setApplicationId(BuildConfig.FIREBASE_FALLBACK_APP_ID)
+                    .setApiKey(BuildConfig.FIREBASE_FALLBACK_API_KEY)
+                    .setProjectId(BuildConfig.FIREBASE_FALLBACK_PROJECT_ID);
+                if (!BuildConfig.FIREBASE_FALLBACK_GCM_SENDER_ID.isEmpty()) {
+                    builder.setGcmSenderId(BuildConfig.FIREBASE_FALLBACK_GCM_SENDER_ID);
+                }
+                if (!BuildConfig.FIREBASE_FALLBACK_STORAGE_BUCKET.isEmpty()) {
+                    builder.setStorageBucket(BuildConfig.FIREBASE_FALLBACK_STORAGE_BUCKET);
+                }
+                app = FirebaseApp.initializeApp(this, builder.build());
+            }
             firebaseInitialized = (app != null);
             Log.d(
                 TAG,
@@ -43,7 +60,7 @@ public class KotoLogApplication extends Application {
             );
         } catch (Throwable t) {
             firebaseInitialized = false;
-            Log.w(TAG, "Firebase not configured for env=" + BuildConfig.APP_ENV + ": " + t.getMessage());
+            Log.w(TAG, "Cloud init skipped for env=" + BuildConfig.APP_ENV + ": " + t.getMessage());
         }
 
         TimerForegroundService.hydrateStaticStateFromPrefs(this);

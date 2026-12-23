@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
+import { CategoryBadge } from '../components/CategoryBadge';
 import { ProgressBar } from '../components/ProgressBar';
 import {
   ACTIVITY_PRESETS,
   CATEGORIES,
+  COMPREHENSION_LEVELS,
   COUNTDOWN_INCREMENT_OPTIONS,
   COUNTDOWN_PRESETS,
+  MEDIA_MAP,
   MEDIA_TYPES,
   QUICK_DURATION_PRESETS,
 } from '../constants/immersion';
@@ -31,6 +34,7 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
   const [mode, setMode] = useState<TrackMode>(initialMode);
   const [quickMinutes, setQuickMinutes] = useState<number>(30);
   const [activityDropdownOpen, setActivityDropdownOpen] = useState(false);
+  const [metaPickerOpen, setMetaPickerOpen] = useState<'category' | 'media' | null>(null);
 
   const [titleSyncKey, setTitleSyncKey] = useState(0);
   const [notesSyncKey, setNotesSyncKey] = useState(0);
@@ -358,59 +362,107 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
                 </view>
               )}
 
-              {/* Activity Dropdown */}
-              <view
-                data-testid="activity-dropdown-trigger"
-                className="InlineDropdownRow"
-                bindtap={() => setActivityDropdownOpen(true)}
-              >
-                <text className="InlineDropdownRow__label">Aktivitas</text>
-                <view className="InlineDropdownRow__right">
-                  <text
-                    className={
-                      store.sessionActivity
-                        ? 'InlineDropdownRow__value InlineDropdownRow__value--selected'
-                        : 'InlineDropdownRow__value'
-                    }
-                  >
-                    {store.sessionActivity || 'Pilih aktivitas'}
-                  </text>
-                  <text className="InlineDropdownRow__chevron">▾</text>
+              {/* Grouped Session Details Box */}
+              <view className="SessionMetaBox">
+                <view
+                  data-testid="activity-dropdown-trigger"
+                  className="InlineDropdownRow"
+                  bindtap={() => setActivityDropdownOpen(true)}
+                >
+                  <text className="InlineDropdownRow__label">Aktivitas</text>
+                  <view className="InlineDropdownRow__right">
+                    <text
+                      className={
+                        store.sessionActivity
+                          ? 'InlineDropdownRow__value InlineDropdownRow__value--selected'
+                          : 'InlineDropdownRow__value'
+                      }
+                    >
+                      {store.sessionActivity || 'Pilih aktivitas'}
+                    </text>
+                    <text className="InlineDropdownRow__chevron">▾</text>
+                  </view>
+                </view>
+
+                <textarea
+                  key={`timer-notes-${notesSyncKey}`}
+                  data-testid="session-notes-input"
+                  className="InlineNoteArea"
+                  default-value={store.sessionNotes}
+                  placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi..."
+                  maxlength={320}
+                  maxlines={4}
+                  bindinput={(e) => handleNotesInput(e.detail.value)}
+                />
+
+                <view className="ComprehensionBlock">
+                  <view className="RowBetween">
+                    <text className="CardLabel">Pemahaman Sesi (Opsional)</text>
+                    <text className="ComprehensionMetaText">
+                      {store.sessionComprehension
+                        ? `${store.sessionComprehension * 20}%`
+                        : 'Belum dipilih'}
+                    </text>
+                  </view>
+                  <view className="ComprehensionRow">
+                    {COMPREHENSION_LEVELS.map((lvl) => {
+                      const selected = store.sessionComprehension === lvl.score;
+                      return (
+                        <view
+                          key={lvl.score}
+                          data-testid={`comprehension-level-${lvl.score}`}
+                          className={selected ? 'ComprehensionPill ComprehensionPill--active' : 'ComprehensionPill'}
+                          style={
+                            selected
+                              ? {
+                                  borderColor: lvl.color,
+                                  backgroundColor: `${lvl.color}2A`,
+                                }
+                              : undefined
+                          }
+                          bindtap={() =>
+                            store.setSessionComprehension(selected ? null : lvl.score)
+                          }
+                        >
+                          <text
+                            className="ComprehensionPill__text"
+                            style={selected ? { color: lvl.color } : undefined}
+                          >
+                            {`${lvl.percent}%`}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
                 </view>
               </view>
 
-              {/* Catatan multi-baris yang luas tepat di atas tombol aksi */}
-              <textarea
-                key={`timer-notes-${notesSyncKey}`}
-                data-testid="session-notes-input"
-                className="InlineNoteArea"
-                default-value={store.sessionNotes}
-                placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi di sini..."
-                maxlength={320}
-                maxlines={4}
-                bindinput={(e) => handleNotesInput(e.detail.value)}
-              />
-
-              <view className="ButtonRow">
-                <view className="PrimaryButton ButtonFlex" bindtap={store.toggleTimer}>
-                  <text className="PrimaryButton__text">
-                    {store.isTimerRunning
-                      ? 'Jeda'
-                      : store.countdownCompleted
-                        ? 'Ulangi'
-                        : store.timerSeconds > 0
-                          ? 'Lanjutkan'
-                          : 'Mulai'}
-                  </text>
+              {isTimerIdle ? (
+                <view className="PrimaryButton" bindtap={store.toggleTimer}>
+                  <text className="PrimaryButton__text">Mulai</text>
                 </view>
-                <view className="SecondaryButton" bindtap={store.resetTimer}>
-                  <text className="SecondaryButton__text">Reset</text>
-                </view>
-              </view>
-              <view className="SpacerMd" />
-              <view className="SuccessButton" bindtap={handleSaveTimer}>
-                <text className="SuccessButton__text">Simpan Sesi</text>
-              </view>
+              ) : (
+                <>
+                  <view className="ButtonRow">
+                    <view className="PrimaryButton ButtonFlex" bindtap={store.toggleTimer}>
+                      <text className="PrimaryButton__text">
+                        {store.isTimerRunning
+                          ? 'Jeda'
+                          : store.countdownCompleted
+                            ? 'Ulangi'
+                            : 'Lanjutkan'}
+                      </text>
+                    </view>
+                    <view className="SecondaryButton TimerResetBtn" bindtap={store.resetTimer}>
+                      <text className="SecondaryButton__text">Reset</text>
+                    </view>
+                  </view>
+                  <view className="SpacerMd" />
+                  <view className="SuccessButton" bindtap={handleSaveTimer}>
+                    <text className="SuccessButton__text">Simpan Sesi</text>
+                  </view>
+                </>
+              )}
             </view>
           ) : (
             <view className="Card TimerCard">
@@ -429,70 +481,113 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
                 bindinput={(e) => handleTitleInput(e.detail.value)}
               />
 
-              <view className="QuickDurationRow">
-                <view className="StepButton" bindtap={() => adjustQuickMinutes(-5)}>
-                  <text className="StepButton__text">-5m</text>
+              {/* Quick Log Duration Hero */}
+              <view className="QuickDurationHero">
+                <view className="QuickDurationRow">
+                  <view className="StepButton" bindtap={() => adjustQuickMinutes(-5)}>
+                    <text className="StepButton__text">-5m</text>
+                  </view>
+                  <text className="QuickDurationValue">{formatDuration(quickMinutes)}</text>
+                  <view className="StepButton" bindtap={() => adjustQuickMinutes(5)}>
+                    <text className="StepButton__text">+5m</text>
+                  </view>
                 </view>
-                <text className="QuickDurationValue">{formatDuration(quickMinutes)}</text>
-                <view className="StepButton" bindtap={() => adjustQuickMinutes(5)}>
-                  <text className="StepButton__text">+5m</text>
+
+                <view className="QuickPresetRow">
+                  {QUICK_DURATION_PRESETS.map((preset) => {
+                    const selected = quickMinutes === preset;
+                    return (
+                      <view
+                        key={preset}
+                        className={selected ? 'QuickPresetPill QuickPresetPill--active' : 'QuickPresetPill'}
+                        bindtap={() => {
+                          setQuickMinutes(preset);
+                          dismissToast();
+                        }}
+                      >
+                        <text className={selected ? 'QuickPresetPill__text QuickPresetPill__text--active' : 'QuickPresetPill__text'}>
+                          {formatDuration(preset)}
+                        </text>
+                      </view>
+                    );
+                  })}
                 </view>
               </view>
 
-              <view className="ChipGrid CountdownPresetRow">
-                {QUICK_DURATION_PRESETS.map((preset) => {
-                  const selected = quickMinutes === preset;
-                  return (
-                    <view
-                      key={preset}
-                      className={selected ? 'Chip Chip--active' : 'Chip'}
-                      bindtap={() => {
-                        setQuickMinutes(preset);
-                        dismissToast();
-                      }}
+              {/* Grouped Session Details Box */}
+              <view className="SessionMetaBox">
+                <view
+                  data-testid="activity-dropdown-trigger"
+                  className="InlineDropdownRow"
+                  bindtap={() => setActivityDropdownOpen(true)}
+                >
+                  <text className="InlineDropdownRow__label">Aktivitas</text>
+                  <view className="InlineDropdownRow__right">
+                    <text
+                      className={
+                        store.sessionActivity
+                          ? 'InlineDropdownRow__value InlineDropdownRow__value--selected'
+                          : 'InlineDropdownRow__value'
+                      }
                     >
-                      <text className={selected ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                        {`${preset}m`}
-                      </text>
-                    </view>
-                  );
-                })}
-              </view>
+                      {store.sessionActivity || 'Pilih aktivitas'}
+                    </text>
+                    <text className="InlineDropdownRow__chevron">▾</text>
+                  </view>
+                </view>
 
-              <view className="SpacerMd" />
+                <textarea
+                  key={`quick-notes-${notesSyncKey}`}
+                  data-testid="session-notes-input"
+                  className="InlineNoteArea"
+                  default-value={store.sessionNotes}
+                  placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi..."
+                  maxlength={320}
+                  maxlines={4}
+                  bindinput={(e) => handleNotesInput(e.detail.value)}
+                />
 
-              {/* Activity Dropdown */}
-              <view
-                data-testid="activity-dropdown-trigger"
-                className="InlineDropdownRow"
-                bindtap={() => setActivityDropdownOpen(true)}
-              >
-                <text className="InlineDropdownRow__label">Aktivitas</text>
-                <view className="InlineDropdownRow__right">
-                  <text
-                    className={
-                      store.sessionActivity
-                        ? 'InlineDropdownRow__value InlineDropdownRow__value--selected'
-                        : 'InlineDropdownRow__value'
-                    }
-                  >
-                    {store.sessionActivity || 'Pilih aktivitas'}
-                  </text>
-                  <text className="InlineDropdownRow__chevron">▾</text>
+                <view className="ComprehensionBlock">
+                  <view className="RowBetween">
+                    <text className="CardLabel">Pemahaman Sesi (Opsional)</text>
+                    <text className="ComprehensionMetaText">
+                      {store.sessionComprehension
+                        ? `${store.sessionComprehension * 20}%`
+                        : 'Belum dipilih'}
+                    </text>
+                  </view>
+                  <view className="ComprehensionRow">
+                    {COMPREHENSION_LEVELS.map((lvl) => {
+                      const selected = store.sessionComprehension === lvl.score;
+                      return (
+                        <view
+                          key={lvl.score}
+                          data-testid={`comprehension-level-${lvl.score}`}
+                          className={selected ? 'ComprehensionPill ComprehensionPill--active' : 'ComprehensionPill'}
+                          style={
+                            selected
+                              ? {
+                                  borderColor: lvl.color,
+                                  backgroundColor: `${lvl.color}2A`,
+                                }
+                              : undefined
+                          }
+                          bindtap={() =>
+                            store.setSessionComprehension(selected ? null : lvl.score)
+                          }
+                        >
+                          <text
+                            className="ComprehensionPill__text"
+                            style={selected ? { color: lvl.color } : undefined}
+                          >
+                            {`${lvl.percent}%`}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
                 </view>
               </view>
-
-              {/* Catatan multi-baris yang luas tepat di atas tombol Catat Imersi */}
-              <textarea
-                key={`quick-notes-${notesSyncKey}`}
-                data-testid="session-notes-input"
-                className="InlineNoteArea"
-                default-value={store.sessionNotes}
-                placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi di sini..."
-                maxlength={320}
-                maxlines={4}
-                bindinput={(e) => handleNotesInput(e.detail.value)}
-              />
 
               <view className="PrimaryButton" bindtap={handleQuickLog}>
                 <text className="PrimaryButton__text">Catat Imersi</text>
@@ -500,51 +595,112 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
             </view>
           )}
 
-          <view className="Card">
-            <text className="CardLabel">Kategori Refold</text>
-            <view className="ChipGrid">
-              {CATEGORIES.map((cat) => {
-                const selected = store.selectedCategory === cat.id;
-                return (
-                  <view
-                    key={cat.id}
-                    className={selected ? 'Chip Chip--active' : 'Chip'}
-                    style={
-                      selected ? { borderColor: cat.color, backgroundColor: cat.softBg } : undefined
-                    }
-                    bindtap={() => store.setSelectedCategory(cat.id)}
-                  >
-                    <view className="Badge__dot" style={{ backgroundColor: cat.color }} />
-                    <text
-                      className={selected ? 'Chip__text Chip__text--active' : 'Chip__text'}
-                      style={selected ? { color: cat.color } : undefined}
-                    >
-                      {cat.label}
-                    </text>
-                  </view>
-                );
-              })}
+          {/* Klasifikasi Sesi (Sama seperti Edit Sesi: Accordion Picker Rapih) */}
+          <view className="Card EditLogPickerCard">
+            {/* Picker 1: Kategori Refold */}
+            <view
+              data-testid="track-picker-category"
+              className="EditLogPickerRow"
+              bindtap={() =>
+                setMetaPickerOpen(metaPickerOpen === 'category' ? null : 'category')
+              }
+            >
+              <text className="EditLogPickerRow__label">Kategori Refold</text>
+              <view className="EditLogPickerRow__right">
+                <CategoryBadge category={store.selectedCategory} compact />
+                <text className="EditLogPickerRow__chevron">
+                  {metaPickerOpen === 'category' ? '▴' : '▾'}
+                </text>
+              </view>
             </view>
-          </view>
 
-          <view className="Card">
-            <text className="CardLabel">Jenis Media</text>
-            <view className="ChipGrid">
-              {MEDIA_TYPES.map((media) => {
-                const selected = store.selectedMedia === media.id;
-                return (
-                  <view
-                    key={media.id}
-                    className={selected ? 'Chip Chip--active' : 'Chip'}
-                    bindtap={() => store.setSelectedMedia(media.id)}
-                  >
-                    <text className={selected ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                      {media.label}
-                    </text>
-                  </view>
-                );
-              })}
+            {metaPickerOpen === 'category' && (
+              <view className="EditLogPickerGrid">
+                {CATEGORIES.map((cat) => {
+                  const active = store.selectedCategory === cat.id;
+                  return (
+                    <view
+                      key={cat.id}
+                      data-testid={`track-cat-${cat.id}`}
+                      className={
+                        active
+                          ? 'EditLogPickerOption EditLogPickerOption--active'
+                          : 'EditLogPickerOption'
+                      }
+                      style={
+                        active
+                          ? { backgroundColor: cat.softBg, borderColor: cat.color }
+                          : undefined
+                      }
+                      bindtap={() => {
+                        store.setSelectedCategory(cat.id);
+                      }}
+                    >
+                      <view className="EditCatDot" style={{ backgroundColor: cat.color }} />
+                      <text
+                        className="EditLogPickerOption__text"
+                        style={active ? { color: cat.color } : undefined}
+                      >
+                        {cat.shortLabel}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            )}
+
+            <view className="EditLogDivider" />
+
+            {/* Picker 2: Jenis Media */}
+            <view
+              data-testid="track-picker-media"
+              className="EditLogPickerRow"
+              bindtap={() =>
+                setMetaPickerOpen(metaPickerOpen === 'media' ? null : 'media')
+              }
+            >
+              <text className="EditLogPickerRow__label">Jenis Media</text>
+              <view className="EditLogPickerRow__right">
+                <text className="EditLogPickerRow__value">
+                  {MEDIA_MAP[store.selectedMedia]?.label ?? store.selectedMedia}
+                </text>
+                <text className="EditLogPickerRow__chevron">
+                  {metaPickerOpen === 'media' ? '▴' : '▾'}
+                </text>
+              </view>
             </view>
+
+            {metaPickerOpen === 'media' && (
+              <view className="EditLogPickerGrid">
+                {MEDIA_TYPES.map((media) => {
+                  const active = store.selectedMedia === media.id;
+                  return (
+                    <view
+                      key={media.id}
+                      data-testid={`track-media-${media.id}`}
+                      className={
+                        active
+                          ? 'EditLogPickerOption EditLogPickerOption--active'
+                          : 'EditLogPickerOption'
+                      }
+                      bindtap={() => {
+                        store.setSelectedMedia(media.id);
+                      }}
+                    >
+                      <text
+                        className={
+                          active
+                            ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
+                            : 'EditLogPickerOption__text'
+                        }
+                      >
+                        {media.label}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            )}
           </view>
         </view>
       </scroll-view>

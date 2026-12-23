@@ -77,6 +77,17 @@ interface KotoLogNavigationNativeModule {
   fetchGitHubReleases?: (url: string) => void;
   downloadAndInstallApk?: (url: string, fileName: string) => void;
   testDailyReminder?: () => void;
+  exportBackupFile?: (fileName: string, mimeType: string, content: string) => void;
+  pickBackupFile?: () => void;
+  shareWrappedCard?: (payloadJson: string) => void;
+  pickAvatar?: (source: 'gallery' | 'camera') => void;
+  cloudAuthGetUser?: () => void;
+  cloudAuthSignIn?: (email: string, password: string) => void;
+  cloudAuthSignInWithProvider?: (provider: 'google' | 'github') => void;
+  cloudAuthSignUp?: (email: string, password: string) => void;
+  cloudAuthSignOut?: () => void;
+  cloudSyncPull?: () => void;
+  cloudSyncPush?: (stateJson: string, logCount: number, schemaVersion: number) => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -814,6 +825,326 @@ export function sendTestDailyReminder(): boolean {
     // No-op when running without native host module
   }
   return false;
+}
+
+export function exportSystemBackupFile(
+  fileName: string,
+  mimeType: string,
+  content: string,
+): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.exportBackupFile === 'function') {
+      mod.exportBackupFile(fileName, mimeType, content);
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+export function pickSystemBackupFile(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.pickBackupFile === 'function') {
+      mod.pickBackupFile();
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+export function useBackupEventsListener(handlers: {
+  onExportResult: (ok: boolean, message: string) => void;
+  onFilePicked: (ok: boolean, fileName: string, contentOrError: string) => void;
+}): void {
+  const ref = useRef(handlers);
+  ref.current = handlers;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const exportListener = (...args: unknown[]) => {
+      const ok = args[0] === true;
+      const message = typeof args[1] === 'string' ? args[1] : '';
+      ref.current.onExportResult(ok, message);
+    };
+    const pickListener = (...args: unknown[]) => {
+      const ok = args[0] === true;
+      const fileName = typeof args[1] === 'string' ? args[1] : '';
+      const contentOrError = typeof args[2] === 'string' ? args[2] : '';
+      ref.current.onFilePicked(ok, fileName, contentOrError);
+    };
+    emitter.addListener('onBackupExportResult', exportListener);
+    emitter.addListener('onBackupFilePicked', pickListener);
+    return () => {
+      emitter.removeListener('onBackupExportResult', exportListener);
+      emitter.removeListener('onBackupFilePicked', pickListener);
+    };
+  }, []);
+}
+
+export function shareSystemWrappedCard(payloadJson: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.shareWrappedCard === 'function') {
+      mod.shareWrappedCard(payloadJson);
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+export function useWrappedShareResultListener(
+  onResult: (ok: boolean, message: string) => void,
+): void {
+  const ref = useRef(onResult);
+  ref.current = onResult;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      ref.current(args[0] === true, typeof args[1] === 'string' ? args[1] : '');
+    };
+    emitter.addListener('onWrappedShareResult', listener);
+    return () => {
+      emitter.removeListener('onWrappedShareResult', listener);
+    };
+  }, []);
+}
+
+export function pickSystemAvatar(source: 'gallery' | 'camera'): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.pickAvatar === 'function') {
+      mod.pickAvatar(source);
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+export function useAvatarPickedListener(
+  onPicked: (ok: boolean, dataUriOrError: string) => void,
+): void {
+  const ref = useRef(onPicked);
+  ref.current = onPicked;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      ref.current(args[0] === true, typeof args[1] === 'string' ? args[1] : '');
+    };
+    emitter.addListener('onAvatarPicked', listener);
+    return () => {
+      emitter.removeListener('onAvatarPicked', listener);
+    };
+  }, []);
+}
+
+export function cloudAuthGetUser(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.cloudAuthGetUser === 'function') {
+      mod.cloudAuthGetUser();
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function cloudAuthSignIn(email: string, password: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.cloudAuthSignIn === 'function') {
+      mod.cloudAuthSignIn(email, password);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function cloudAuthSignInWithProvider(provider: 'google' | 'github'): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.cloudAuthSignInWithProvider === 'function') {
+      mod.cloudAuthSignInWithProvider(provider);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function cloudAuthSignUp(email: string, password: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.cloudAuthSignUp === 'function') {
+      mod.cloudAuthSignUp(email, password);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function cloudAuthSignOut(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.cloudAuthSignOut === 'function') {
+      mod.cloudAuthSignOut();
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function cloudSyncPull(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.cloudSyncPull === 'function') {
+      mod.cloudSyncPull();
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function cloudSyncPush(
+  stateJson: string,
+  logCount: number,
+  schemaVersion: number,
+): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.cloudSyncPush === 'function') {
+      mod.cloudSyncPush(stateJson, logCount, schemaVersion);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function useCloudSyncListeners(handlers: {
+  onAuthState: (signedIn: boolean, email: string, message: string) => void;
+  onPullResult: (ok: boolean, stateJson: string, updatedAt: string, message: string) => void;
+  onPushResult: (ok: boolean, updatedAt: string, message: string) => void;
+}): void {
+  const ref = useRef(handlers);
+  ref.current = handlers;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const authListener = (...args: unknown[]) => {
+      ref.current.onAuthState(
+        args[0] === true,
+        typeof args[1] === 'string' ? args[1] : '',
+        typeof args[2] === 'string' ? args[2] : '',
+      );
+    };
+    const pullListener = (...args: unknown[]) => {
+      ref.current.onPullResult(
+        args[0] === true,
+        typeof args[1] === 'string' ? args[1] : '',
+        typeof args[2] === 'string' ? args[2] : '',
+        typeof args[3] === 'string' ? args[3] : '',
+      );
+    };
+    const pushListener = (...args: unknown[]) => {
+      ref.current.onPushResult(
+        args[0] === true,
+        typeof args[1] === 'string' ? args[1] : '',
+        typeof args[2] === 'string' ? args[2] : '',
+      );
+    };
+    emitter.addListener('onCloudAuthState', authListener);
+    emitter.addListener('onCloudSyncPullResult', pullListener);
+    emitter.addListener('onCloudSyncPushResult', pushListener);
+    return () => {
+      emitter.removeListener('onCloudAuthState', authListener);
+      emitter.removeListener('onCloudSyncPullResult', pullListener);
+      emitter.removeListener('onCloudSyncPushResult', pushListener);
+    };
+  }, []);
+}
+
+export function getInitialNetworkOnline(): boolean {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      const flag = (lynx.__globalProps as Record<string, unknown>).isNetworkOnline;
+      if (typeof flag === 'boolean') return flag;
+    }
+  } catch {
+    // Ignore outside Lynx native runtime
+  }
+  if (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean') {
+    return navigator.onLine;
+  }
+  return true;
+}
+
+export function useNetworkStatusListener(onChange: (online: boolean) => void): void {
+  const ref = useRef(onChange);
+  ref.current = onChange;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      ref.current(args[0] === true);
+    };
+    emitter.addListener('onNetworkStatusChanged', listener);
+    return () => {
+      emitter.removeListener('onNetworkStatusChanged', listener);
+    };
+  }, []);
 }
 
 /**

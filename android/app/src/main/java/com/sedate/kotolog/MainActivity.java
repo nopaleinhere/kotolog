@@ -3,8 +3,16 @@ package com.sedate.kotolog;
 import android.Manifest;
 import android.app.NotificationManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.media.AudioAttributes;
@@ -17,7 +25,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.provider.OpenableColumns;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,6 +53,7 @@ import com.lynx.tasm.LynxViewBuilder;
 import com.lynx.tasm.TemplateData;
 import com.lynx.xelement.XElementBehaviors;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -73,11 +84,31 @@ public class MainActivity extends AppCompatActivity
     private int savedInterruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL;
     private boolean timerActive = false;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private ConnectivityManager connectivityManager = null;
+    private ConnectivityManager.NetworkCallback networkCallback = null;
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
         registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
             isGranted -> sendNotificationPermissionEvent(Boolean.TRUE.equals(isGranted))
+        );
+
+    private final ActivityResultLauncher<String[]> backupFilePickerLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            this::handlePickedBackupUri
+        );
+
+    private final ActivityResultLauncher<String> avatarGalleryLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.GetContent(),
+            this::handlePickedAvatarUri
+        );
+
+    private final ActivityResultLauncher<Void> avatarCameraLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.TakePicturePreview(),
+            this::handleCapturedAvatarBitmap
         );
 
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
@@ -175,6 +206,8 @@ public class MainActivity extends AppCompatActivity
         globalProps.put("appVersion", BuildConfig.VERSION_NAME);
         globalProps.put("appEnv", BuildConfig.APP_ENV);
         globalProps.put("firebaseInitialized", KotoLogApplication.isFirebaseInitialized());
+        globalProps.put("isNetworkOnline", isNetworkOnline());
+        registerNetworkCallback();
         Intent launchIntent = getIntent();
         if (launchIntent != null) {
             if (ACTION_SHORTCUT_START_COUNTDOWN.equals(launchIntent.getAction())) {
@@ -516,10 +549,10 @@ public class MainActivity extends AppCompatActivity
     }
 
     private String getAliasClassForIcon(String iconKey) {
-        if ("light".equals(iconKey)) return getPackageName() + ".MainActivityLight";
-        if ("midnight".equals(iconKey)) return getPackageName() + ".MainActivityMidnight";
-        if ("sakura".equals(iconKey)) return getPackageName() + ".MainActivitySakura";
-        return getPackageName() + ".MainActivityDefault";
+        if ("light".equals(iconKey)) return "com.sedate.kotolog.AppLight";
+        if ("midnight".equals(iconKey)) return "com.sedate.kotolog.AppMidnight";
+        if ("sakura".equals(iconKey)) return "com.sedate.kotolog.AppSakura";
+        return "com.sedate.kotolog.AppDefault";
     }
 
     private String getActiveAppIconKey() {
@@ -795,6 +828,178 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
+    private void sendBackupExportResult(boolean ok, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onBackupExportResult", args);
+            }
+        });
+    }
+
+    private void sendBackupFilePicked(boolean ok, String fileName, String contentOrError) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(fileName != null ? fileName : "");
+                args.pushString(contentOrError != null ? contentOrError : "");
+                lynxView.sendGlobalEvent("onBackupFilePicked", args);
+            }
+        });
+    }
+
+    @Override
+    public void onExportBackupFile(String fileName, String mimeType, String content) {
+        String safeName = (fileName == null || fileName.trim().isEmpty())
+            ? "kotolog-backup.json"
+            : fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_");
+        String safeMime = (mimeType == null || mimeType.trim().isEmpty())
+            ? "application/json"
+            : mimeType.trim();
+        String safeContent = content != null ? content : "";
+
+        Thread thread = new Thread(() -> {
+            try {
+                File backupDir = new File(getCacheDir(), "backups");
+                if (!backupDir.exists() && !backupDir.mkdirs()) {
+                    sendBackupExportResult(false, "Gagal membuat folder sementara untuk ekspor.");
+                    return;
+                }
+                File outFile = new File(backupDir, safeName);
+                try (FileOutputStream out = new FileOutputStream(outFile)) {
+                    out.write(safeContent.getBytes(StandardCharsets.UTF_8));
+                }
+                Uri contentUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    outFile
+                );
+                runOnUiThread(() -> {
+                    try {
+                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                        shareIntent.setType(safeMime);
+                        shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                        shareIntent.putExtra(Intent.EXTRA_SUBJECT, safeName);
+                        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        Intent chooser = Intent.createChooser(shareIntent, "Simpan atau Bagikan Backup KotoLog");
+                        startActivity(chooser);
+                        sendBackupExportResult(true, "File " + safeName + " siap disimpan atau dibagikan.");
+                    } catch (Exception e) {
+                        sendBackupExportResult(false, "Tidak ada aplikasi untuk menyimpan/membagikan file.");
+                    }
+                });
+            } catch (Exception e) {
+                sendBackupExportResult(false, "Gagal mengekspor file backup.");
+            }
+        }, "kotolog-backup-export");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    @Override
+    public void onPickBackupFile() {
+        runOnUiThread(() -> {
+            try {
+                backupFilePickerLauncher.launch(new String[]{"application/json", "text/plain", "*/*"});
+            } catch (Exception e) {
+                sendBackupFilePicked(false, "", "Gagal membuka pemilih file perangkat.");
+            }
+        });
+    }
+
+    private void handlePickedBackupUri(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            String displayName = "backup.json";
+            try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    if (nameIndex >= 0) {
+                        String candidate = cursor.getString(nameIndex);
+                        if (candidate != null && !candidate.trim().isEmpty()) {
+                            displayName = candidate.trim();
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // Keep default display name
+            }
+
+            final int maxBytes = 10 * 1024 * 1024;
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) {
+                    sendBackupFilePicked(false, displayName, "Tidak dapat membaca file backup.");
+                    return;
+                }
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                byte[] chunk = new byte[8192];
+                int read;
+                int total = 0;
+                while ((read = in.read(chunk)) != -1) {
+                    total += read;
+                    if (total > maxBytes) {
+                        sendBackupFilePicked(false, displayName, "Ukuran file backup melebihi batas 10 MB.");
+                        return;
+                    }
+                    buffer.write(chunk, 0, read);
+                }
+                String text = buffer.toString(StandardCharsets.UTF_8.name());
+                sendBackupFilePicked(true, displayName, text);
+            } catch (Exception e) {
+                sendBackupFilePicked(false, displayName, "Gagal membaca isi file backup.");
+            }
+        }, "kotolog-backup-import");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void sendWrappedShareResult(boolean ok, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onWrappedShareResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onShareWrappedCard(String payloadJson) {
+        Thread thread = new Thread(() -> {
+            try {
+                File shareDir = new File(getCacheDir(), "shares");
+                File pngFile = WrappedCardRenderer.renderToPng(shareDir, payloadJson);
+                Uri uri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    pngFile
+                );
+                runOnUiThread(() -> {
+                    try {
+                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                        shareIntent.setType("image/png");
+                        shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
+                        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(shareIntent, "Bagikan KotoLog Wrapped"));
+                        sendWrappedShareResult(true, "Kartu PNG siap dibagikan.");
+                    } catch (Exception e) {
+                        sendWrappedShareResult(false, "Tidak ada aplikasi untuk membagikan gambar.");
+                    }
+                });
+            } catch (Exception e) {
+                sendWrappedShareResult(false, "Gagal membuat gambar kartu Wrapped.");
+            }
+        }, "kotolog-wrapped-share");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     @Override
     public void onOpenExternalUrl(String url) {
         runOnUiThread(() -> {
@@ -809,6 +1014,177 @@ public class MainActivity extends AppCompatActivity
                 // Ignore if no browser / handler is available
             }
         });
+    }
+
+    private void sendAvatarPicked(boolean ok, String dataUriOrError) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(dataUriOrError != null ? dataUriOrError : "");
+                lynxView.sendGlobalEvent("onAvatarPicked", args);
+            }
+        });
+    }
+
+    private String encodeAvatarBitmap(Bitmap source) {
+        if (source == null) {
+            return null;
+        }
+        int w = source.getWidth();
+        int h = source.getHeight();
+        int size = Math.min(w, h);
+        int x = Math.max(0, (w - size) / 2);
+        int y = Math.max(0, (h - size) / 2);
+        Bitmap squared = Bitmap.createBitmap(source, x, y, size, size);
+        Bitmap scaled = Bitmap.createScaledBitmap(squared, 256, 256, true);
+        if (squared != source && squared != scaled) {
+            squared.recycle();
+        }
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        scaled.compress(Bitmap.CompressFormat.JPEG, 82, baos);
+        if (scaled != source) {
+            scaled.recycle();
+        }
+        byte[] bytes = baos.toByteArray();
+        return "data:image/jpeg;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP);
+    }
+
+    private void handlePickedAvatarUri(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) {
+                    sendAvatarPicked(false, "Tidak dapat membuka gambar yang dipilih.");
+                    return;
+                }
+                Bitmap decoded = BitmapFactory.decodeStream(in);
+                if (decoded == null) {
+                    sendAvatarPicked(false, "Format gambar tidak didukung.");
+                    return;
+                }
+                String dataUri = encodeAvatarBitmap(decoded);
+                decoded.recycle();
+                if (dataUri == null) {
+                    sendAvatarPicked(false, "Gagal memproses foto avatar.");
+                    return;
+                }
+                sendAvatarPicked(true, dataUri);
+            } catch (Exception e) {
+                sendAvatarPicked(false, "Gagal membaca gambar dari galeri.");
+            }
+        }, "kotolog-avatar-gallery");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void handleCapturedAvatarBitmap(Bitmap bitmap) {
+        if (bitmap == null) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            try {
+                String dataUri = encodeAvatarBitmap(bitmap);
+                if (dataUri == null) {
+                    sendAvatarPicked(false, "Gagal memproses foto kamera.");
+                    return;
+                }
+                sendAvatarPicked(true, dataUri);
+            } catch (Exception e) {
+                sendAvatarPicked(false, "Gagal menyimpan foto kamera.");
+            }
+        }, "kotolog-avatar-camera");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    @Override
+    public void onPickAvatar(String source) {
+        runOnUiThread(() -> {
+            try {
+                if ("camera".equals(source)) {
+                    avatarCameraLauncher.launch(null);
+                } else {
+                    avatarGalleryLauncher.launch("image/*");
+                }
+            } catch (Exception e) {
+                sendAvatarPicked(false, "Gagal membuka kamera atau galeri.");
+            }
+        });
+    }
+
+    private void sendCloudAuthEvent(boolean signedIn, String email, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(signedIn);
+                args.pushString(email != null ? email : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCloudAuthState", args);
+            }
+        });
+    }
+
+    private void sendCloudPullEvent(boolean ok, String stateJson, String updatedAt, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(stateJson != null ? stateJson : "");
+                args.pushString(updatedAt != null ? updatedAt : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCloudSyncPullResult", args);
+            }
+        });
+    }
+
+    private void sendCloudPushEvent(boolean ok, String updatedAt, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(updatedAt != null ? updatedAt : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCloudSyncPushResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCloudAuthGetUser() {
+        FirebaseSyncManager.getCurrentUser(this::sendCloudAuthEvent);
+    }
+
+    @Override
+    public void onCloudAuthSignIn(String email, String password) {
+        FirebaseSyncManager.signIn(email, password, this::sendCloudAuthEvent);
+    }
+
+    @Override
+    public void onCloudAuthSignInWithProvider(String provider) {
+        runOnUiThread(() -> FirebaseSyncManager.signInWithProvider(this, provider, this::sendCloudAuthEvent));
+    }
+
+    @Override
+    public void onCloudAuthSignUp(String email, String password) {
+        FirebaseSyncManager.signUp(email, password, this::sendCloudAuthEvent);
+    }
+
+    @Override
+    public void onCloudAuthSignOut() {
+        FirebaseSyncManager.signOut(this::sendCloudAuthEvent);
+    }
+
+    @Override
+    public void onCloudSyncPull() {
+        FirebaseSyncManager.pullState(this::sendCloudPullEvent);
+    }
+
+    @Override
+    public void onCloudSyncPush(String stateJson, int logCount, int schemaVersion) {
+        FirebaseSyncManager.pushState(stateJson, logCount, schemaVersion, this::sendCloudPushEvent);
     }
 
     public void onOpenOemBackgroundSettings(boolean appDetailsOnly) {
@@ -1026,8 +1402,70 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
+    private boolean isNetworkOnline() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network active = cm.getActiveNetwork();
+            if (active == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+            return caps != null
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void sendNetworkStatusEvent(boolean online) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(online);
+                lynxView.sendGlobalEvent("onNetworkStatusChanged", args);
+            }
+        });
+    }
+
+    private void registerNetworkCallback() {
+        try {
+            connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (connectivityManager == null) return;
+            NetworkRequest request = new NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build();
+            networkCallback = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    sendNetworkStatusEvent(isNetworkOnline());
+                }
+
+                @Override
+                public void onLost(Network network) {
+                    sendNetworkStatusEvent(isNetworkOnline());
+                }
+
+                @Override
+                public void onCapabilitiesChanged(Network network, NetworkCapabilities networkCapabilities) {
+                    sendNetworkStatusEvent(isNetworkOnline());
+                }
+            };
+            connectivityManager.registerNetworkCallback(request, networkCallback);
+        } catch (Throwable ignored) {
+            // Ignore restricted environments
+        }
+    }
+
     @Override
     protected void onDestroy() {
+        if (connectivityManager != null && networkCallback != null) {
+            try {
+                connectivityManager.unregisterNetworkCallback(networkCallback);
+            } catch (Throwable ignored) {
+                // Already unregistered
+            }
+            networkCallback = null;
+        }
         restoreFocusDndIfNeeded();
         TimerForegroundService.clearActionListener(this);
         if (timerActive && isNotificationPermissionGranted()) {

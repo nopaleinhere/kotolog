@@ -67,6 +67,7 @@ export function useTimerSlice({
   const [sessionTitle, setSessionTitle] = useState<string>(liveSnapshot?.title ?? '');
   const [sessionActivity, setSessionActivity] = useState<string>(liveSnapshot?.activity ?? '');
   const [sessionNotes, setSessionNotes] = useState<string>(liveSnapshot?.notes ?? '');
+  const [sessionComprehension, setSessionComprehension] = useState<number | null>(null);
 
   const [timerMode, setTimerModeState] = useState<TimerMode>(initialMode);
   const [timerSeconds, setTimerSeconds] = useState<number>(
@@ -118,6 +119,7 @@ export function useTimerSlice({
     setSessionTitle('');
     setSessionActivity('');
     setSessionNotes('');
+    setSessionComprehension(null);
   }, []);
 
   const setTimerMode = useCallback(
@@ -257,6 +259,7 @@ export function useTimerSlice({
     sessionTitle,
     sessionActivity,
     sessionNotes,
+    sessionComprehension,
     timerMode,
     timerSeconds,
     countdownTargetSeconds,
@@ -268,6 +271,7 @@ export function useTimerSlice({
     setSessionTitle,
     setSessionActivity,
     setSessionNotes,
+    setSessionComprehension,
     clearSessionMeta,
     setTimerMode,
     setCountdownMinutes,

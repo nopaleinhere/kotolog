@@ -13,16 +13,19 @@ import { TitleUnlockCelebration } from './components/TitleUnlockCelebration';
 import { CATEGORY_MAP, LANGUAGE_MAP, LANGUAGES, MEDIA_MAP } from './constants/immersion';
 import {
   getInitialActiveLiveTimer,
+  getInitialNetworkOnline,
   getInitialShortcutAction,
   type ProfileView,
   resolveBackStep,
   syncTimerNotification,
   useAndroidBackHandler,
+  useNetworkStatusListener,
   useShortcutActionListener,
   useSystemBars,
   useTimerNotificationActionListener,
 } from './hooks/useAndroidBackHandler';
 import { DashboardScreen } from './screens/DashboardScreen';
+import { AuthScreen } from './screens/AuthScreen';
 import { EditProfileScreen } from './screens/EditProfileScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
@@ -43,9 +46,10 @@ const TAB_ORDER: Record<TabId, number> = {
 
 interface AppProps {
   skipSplash?: boolean;
+  skipAuth?: boolean;
 }
 
-export function App({ skipSplash = false }: AppProps) {
+export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   const store = useKotoLogStore();
   const initialShortcutRef = useRef<string | null>(getInitialShortcutAction());
   const [resumedLiveTimer] = useState(() => getInitialActiveLiveTimer() !== null);
@@ -59,7 +63,13 @@ export function App({ skipSplash = false }: AppProps) {
   const [requestedTrackMode, setRequestedTrackMode] = useState<'timer' | 'quick'>('timer');
   const [tabDirection, setTabDirection] = useState<'none' | 'forward' | 'backward'>('none');
   const [profileView, setProfileView] = useState<ProfileView>('none');
+  const [showAuthFromProfile, setShowAuthFromProfile] = useState(false);
+  const [isNetworkOnline, setIsNetworkOnline] = useState<boolean>(() => getInitialNetworkOnline());
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
+
+  useNetworkStatusListener((online) => {
+    setIsNetworkOnline(online);
+  });
   const [splashPhase, setSplashPhase] = useState<'visible' | 'exiting' | 'done'>(
     skipSplash || jumpDirectlyToTimer ? 'done' : 'visible',
   );
@@ -68,6 +78,29 @@ export function App({ skipSplash = false }: AppProps) {
   );
   const [unlockQueue, setUnlockQueue] = useState<AchievementProgress[]>([]);
   const [focusMode, setFocusMode] = useState(false);
+  const [appToast, setAppToast] = useState<{ text: string; tone: 'danger' | 'success' } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showAppToast = (text: string, tone: 'danger' | 'success' = 'danger') => {
+    if (toastTimerRef.current !== null) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setAppToast({ text, tone });
+    toastTimerRef.current = setTimeout(() => {
+      setAppToast(null);
+      toastTimerRef.current = null;
+    }, 3000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const handleSelectTab = (nextTab: TabId, trackMode?: 'timer' | 'quick') => {
     if (trackMode) {
@@ -188,8 +221,12 @@ export function App({ skipSplash = false }: AppProps) {
     }
   });
 
-  useAndroidBackHandler(canGoBack, () => {
+  useAndroidBackHandler(canGoBack || showAuthFromProfile, () => {
     if (splashPhase !== 'done' || onboardingStep !== 'done') {
+      return true;
+    }
+    if (showAuthFromProfile) {
+      setShowAuthFromProfile(false);
       return true;
     }
     if (unlockQueue.length > 0) {
@@ -274,11 +311,16 @@ export function App({ skipSplash = false }: AppProps) {
           <view className="ProfileHeader" bindtap={() => setProfileView('profile')}>
             <view className="ProfileAvatarFrame">
               <view className="ProfileAvatarWrap" style={{ borderColor: rarityMeta.color }}>
-                <image src={avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+                <image src={store.avatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
               </view>
-              <view className="ProfileTierBadge" style={{ backgroundColor: rarityMeta.color }}>
-                <text className="ProfileTierBadge__text">{rarityMeta.tierCode}</text>
-              </view>
+              <view
+                data-testid="header-auth-status-dot"
+                className={
+                  isNetworkOnline
+                    ? 'ProfileStatusDot ProfileStatusDot--online'
+                    : 'ProfileStatusDot ProfileStatusDot--offline'
+                }
+              />
             </view>
             <view className="ProfileInfo">
               <view className="ProfileNameRow">
@@ -421,6 +463,13 @@ export function App({ skipSplash = false }: AppProps) {
           onBack={() => setProfileView('none')}
           onOpenEditProfile={() => setProfileView('edit-profile')}
           onOpenAchievements={() => setProfileView('achievements')}
+          onOpenAuth={() => setShowAuthFromProfile(true)}
+          authOpen={showAuthFromProfile}
+          onLoggedOut={() => {
+            setProfileView('none');
+            handleSelectTab('dashboard');
+            showAppToast('Kamu telah logout dari akun.', 'danger');
+          }}
         />
       </PageTransitionLayer>
 
@@ -445,7 +494,26 @@ export function App({ skipSplash = false }: AppProps) {
         onClose={() => setProfileView('profile')}
       />
 
-      {splashPhase === 'done' && onboardingStep !== 'done' && (
+      <PageTransitionLayer
+        visible={
+          splashPhase === 'done' &&
+          (showAuthFromProfile || (!skipAuth && store.authMode === 'unselected'))
+        }
+        zIndex={45}
+      >
+        <AuthScreen
+          store={store}
+          canGoBack={showAuthFromProfile}
+          onAuthenticated={() => setShowAuthFromProfile(false)}
+          onContinueOffline={() => setShowAuthFromProfile(false)}
+          onBack={() => setShowAuthFromProfile(false)}
+        />
+      </PageTransitionLayer>
+
+      {splashPhase === 'done' &&
+        !showAuthFromProfile &&
+        (skipAuth || store.authMode !== 'unselected') &&
+        onboardingStep !== 'done' && (
         <OnboardingDialogs
           step={onboardingStep}
           userName={store.userName}
@@ -471,6 +539,19 @@ export function App({ skipSplash = false }: AppProps) {
         }}
         onDismiss={() => setUnlockQueue((q) => q.slice(1))}
       />
+
+      {appToast && (
+        <view
+          data-testid="app-toast"
+          className={
+            appToast.tone === 'danger'
+              ? 'AppToast AppToast--danger'
+              : 'AppToast AppToast--success'
+          }
+        >
+          <text className="AppToast__text">{appToast.text}</text>
+        </view>
+      )}
 
       {splashPhase !== 'done' && <SplashScreen exiting={splashPhase === 'exiting'} />}
     </view>

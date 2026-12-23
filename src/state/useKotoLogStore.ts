@@ -7,14 +7,17 @@ import {
   loadPersistedState,
   savePersistedState,
 } from '../services/storage';
+import { mergePersistedStates, replacePersistedState } from '../services/backup';
 import { trackDatadogAction } from '../services/datadogRum';
 import type {
   AppSettings,
+  AuthMode,
   DailyGoalByLanguage,
   ImmersionCategory,
   ImmersionLog,
   LanguageCode,
   MediaType,
+  PersistedState,
   SessionMetaInput,
   TimerMode,
 } from '../types/immersion';
@@ -28,15 +31,18 @@ export interface KotoLogStore {
   dailyGoalMinutes: number;
   dailyGoalsByLanguage: DailyGoalByLanguage;
   userName: string;
+  avatarUri: string | null;
   equippedTitleId: string | null;
   selectedLanguage: LanguageCode;
   settings: AppSettings;
   onboardingCompleted: boolean;
+  authMode: AuthMode;
   selectedCategory: ImmersionCategory;
   selectedMedia: MediaType;
   sessionTitle: string;
   sessionActivity: string;
   sessionNotes: string;
+  sessionComprehension: number | null;
   timerMode: TimerMode;
   timerSeconds: number;
   countdownTargetSeconds: number;
@@ -49,6 +55,7 @@ export interface KotoLogStore {
   setSessionTitle: (title: string) => void;
   setSessionActivity: (activity: string) => void;
   setSessionNotes: (notes: string) => void;
+  setSessionComprehension: (score: number | null) => void;
   clearSessionMeta: () => void;
   setTimerMode: (mode: TimerMode) => void;
   setCountdownMinutes: (minutes: number) => void;
@@ -70,9 +77,16 @@ export interface KotoLogStore {
   getDailyGoalForLanguage: (language?: LanguageCode) => number;
   setDailyGoalMinutes: (minutes: number, language?: LanguageCode) => void;
   setUserName: (name: string) => void;
+  setAvatarUri: (uri: string | null) => void;
   setEquippedTitleId: (titleId: string | null) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   completeOnboarding: () => void;
+  setAuthMode: (mode: AuthMode) => void;
+  getPersistedStateSnapshot: () => PersistedState;
+  importBackupState: (
+    incoming: PersistedState,
+    mode: 'merge' | 'replace',
+  ) => { addedLogs: number; skippedDuplicates: number; totalLogs: number };
 }
 
 export function useKotoLogStore(): KotoLogStore {
@@ -89,6 +103,7 @@ export function useKotoLogStore(): KotoLogStore {
     initial.dailyGoalsByLanguage ?? {},
   );
   const [userName, setUserNameState] = useState<string>(initial.userName);
+  const [avatarUri, setAvatarUriState] = useState<string | null>(initial.avatarUri ?? null);
   const [equippedTitleId, setEquippedTitleIdState] = useState<string | null>(
     initial.equippedTitleId,
   );
@@ -96,6 +111,9 @@ export function useKotoLogStore(): KotoLogStore {
   const [settings, setSettingsState] = useState<AppSettings>(initial.settings);
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean>(
     initial.onboardingCompleted,
+  );
+  const [authMode, setAuthModeState] = useState<AuthMode>(
+    initial.authMode ?? (initial.onboardingCompleted ? 'offline' : 'unselected'),
   );
 
   const onCommitSessionRef = useRef<
@@ -108,13 +126,14 @@ export function useKotoLogStore(): KotoLogStore {
     onCommitSessionRef,
   });
 
-  const { logs, addLog, updateLog, deleteLog } = useLogsSlice({
+  const { logs, addLog, updateLog, deleteLog, replaceLogs } = useLogsSlice({
     initialLogs: initial.logs,
     endOfDayHour: settings.endOfDayHour,
     selectedLanguage,
     sessionTitle: timer.sessionTitle,
     sessionActivity: timer.sessionActivity,
     sessionNotes: timer.sessionNotes,
+    sessionComprehension: timer.sessionComprehension,
     clearSessionMeta: timer.clearSessionMeta,
   });
 
@@ -147,20 +166,24 @@ export function useKotoLogStore(): KotoLogStore {
       dailyGoalMinutes: baseDailyGoalMinutes,
       dailyGoalsByLanguage,
       userName,
+      avatarUri,
       equippedTitleId,
       selectedLanguage,
       settings,
       onboardingCompleted,
+      authMode,
     });
   }, [
     logs,
     baseDailyGoalMinutes,
     dailyGoalsByLanguage,
     userName,
+    avatarUri,
     equippedTitleId,
     selectedLanguage,
     settings,
     onboardingCompleted,
+    authMode,
   ]);
 
   const setSelectedLanguage = useCallback((language: LanguageCode) => {
@@ -203,6 +226,14 @@ export function useKotoLogStore(): KotoLogStore {
     }
   }, []);
 
+  const setAvatarUri = useCallback((uri: string | null) => {
+    if (uri && uri.startsWith('data:image/') && uri.length <= 250000) {
+      setAvatarUriState(uri);
+    } else {
+      setAvatarUriState(null);
+    }
+  }, []);
+
   const setEquippedTitleId = useCallback((titleId: string | null) => {
     setEquippedTitleIdState(titleId);
   }, []);
@@ -218,20 +249,90 @@ export function useKotoLogStore(): KotoLogStore {
     trackDatadogAction('onboarding_complete');
   }, [onboardingCompleted]);
 
+  const setAuthMode = useCallback((mode: AuthMode) => {
+    setAuthModeState(mode);
+  }, []);
+
+  const getPersistedStateSnapshot = useCallback((): PersistedState => {
+    return {
+      schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
+      logs,
+      dailyGoalMinutes: baseDailyGoalMinutes,
+      dailyGoalsByLanguage,
+      userName,
+      avatarUri,
+      equippedTitleId,
+      selectedLanguage,
+      settings,
+      onboardingCompleted,
+      authMode,
+    };
+  }, [
+    logs,
+    baseDailyGoalMinutes,
+    dailyGoalsByLanguage,
+    userName,
+    avatarUri,
+    equippedTitleId,
+    selectedLanguage,
+    settings,
+    onboardingCompleted,
+    authMode,
+  ]);
+
+  const importBackupState = useCallback(
+    (incoming: PersistedState, mode: 'merge' | 'replace') => {
+      const current = getPersistedStateSnapshot();
+      if (mode === 'merge') {
+        const merged = mergePersistedStates(current, incoming);
+        replaceLogs(merged.state.logs);
+        setDailyGoalsByLanguage(merged.state.dailyGoalsByLanguage ?? {});
+        setOnboardingCompleted(true);
+        savePersistedState(merged.state);
+        return {
+          addedLogs: merged.addedLogs,
+          skippedDuplicates: merged.skippedDuplicates,
+          totalLogs: merged.state.logs.length,
+        };
+      }
+
+      const replaced = replacePersistedState(current, incoming);
+      replaceLogs(replaced.logs);
+      setBaseDailyGoalState(replaced.dailyGoalMinutes);
+      setDailyGoalsByLanguage(replaced.dailyGoalsByLanguage ?? {});
+      setUserNameState(replaced.userName);
+      setAvatarUriState(replaced.avatarUri ?? null);
+      setEquippedTitleIdState(replaced.equippedTitleId);
+      setSelectedLanguageState(replaced.selectedLanguage);
+      setSettingsState(replaced.settings);
+      setOnboardingCompleted(true);
+      savePersistedState(replaced);
+      return {
+        addedLogs: replaced.logs.length,
+        skippedDuplicates: 0,
+        totalLogs: replaced.logs.length,
+      };
+    },
+    [getPersistedStateSnapshot, replaceLogs],
+  );
+
   return {
     logs,
     dailyGoalMinutes,
     dailyGoalsByLanguage,
     userName,
+    avatarUri,
     equippedTitleId,
     selectedLanguage,
     settings,
     onboardingCompleted,
+    authMode,
     selectedCategory: timer.selectedCategory,
     selectedMedia: timer.selectedMedia,
     sessionTitle: timer.sessionTitle,
     sessionActivity: timer.sessionActivity,
     sessionNotes: timer.sessionNotes,
+    sessionComprehension: timer.sessionComprehension,
     timerMode: timer.timerMode,
     timerSeconds: timer.timerSeconds,
     countdownTargetSeconds: timer.countdownTargetSeconds,
@@ -244,6 +345,7 @@ export function useKotoLogStore(): KotoLogStore {
     setSessionTitle: timer.setSessionTitle,
     setSessionActivity: timer.setSessionActivity,
     setSessionNotes: timer.setSessionNotes,
+    setSessionComprehension: timer.setSessionComprehension,
     clearSessionMeta: timer.clearSessionMeta,
     setTimerMode: timer.setTimerMode,
     setCountdownMinutes: timer.setCountdownMinutes,
@@ -260,8 +362,12 @@ export function useKotoLogStore(): KotoLogStore {
     getDailyGoalForLanguage,
     setDailyGoalMinutes,
     setUserName,
+    setAvatarUri,
     setEquippedTitleId,
     updateSettings,
     completeOnboarding,
+    setAuthMode,
+    getPersistedStateSnapshot,
+    importBackupState,
   };
 }

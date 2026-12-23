@@ -19,6 +19,37 @@ def asBuildConfigString = { String value ->
 def datadogClientToken = System.getenv('DATADOG_CLIENT_TOKEN') ?: ''
 def datadogRumApplicationId = System.getenv('DATADOG_RUM_APPLICATION_ID') ?: ''
 
+def fbFallbackAppId = ''
+def fbFallbackApiKey = ''
+def fbFallbackProjectId = ''
+def fbFallbackGcmSenderId = ''
+def fbFallbackStorageBucket = ''
+def devGsFile = file('src/dev/google-services.json')
+if (devGsFile.exists()) {
+    try {
+        def gs = new groovy.json.JsonSlurper().parse(devGsFile)
+        fbFallbackProjectId = (gs.project_info?.project_id ?: '').toString()
+        fbFallbackGcmSenderId = (gs.project_info?.project_number ?: '').toString()
+        fbFallbackStorageBucket = (gs.project_info?.storage_bucket ?: '').toString()
+        def firstClient = gs.client?.getAt(0)
+        if (firstClient != null) {
+            fbFallbackAppId = (firstClient.client_info?.mobilesdk_app_id ?: '').toString()
+            fbFallbackApiKey = (firstClient.api_key?.getAt(0)?.current_key ?: '').toString()
+        }
+    } catch (Exception ignored) {
+        // Leave fallback empty if JSON cannot be parsed
+    }
+}
+
+def pkgJson = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
+def pkgVersion = pkgJson.version.toString()
+def versionMatcher = (pkgVersion =~ /^(\d+)\.(\d+)\.(\d+)/)
+def computedVersionCode = versionMatcher.find()
+    ? (versionMatcher.group(1).toInteger() * 10000
+        + versionMatcher.group(2).toInteger() * 100
+        + versionMatcher.group(3).toInteger())
+    : 10000
+
 android {
     namespace 'com.sedate.kotolog'
     compileSdk 37
@@ -28,8 +59,8 @@ android {
         applicationId "com.sedate.kotolog"
         minSdk 24
         targetSdk 36
-        versionCode project.hasProperty('versionCodeOverride') ? project.property('versionCodeOverride').toInteger() : 152
-        versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : "1.7.0"
+        versionCode project.hasProperty('versionCodeOverride') ? project.property('versionCodeOverride').toInteger() : computedVersionCode
+        versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : pkgVersion
         buildConfigField 'String', 'DATADOG_CLIENT_TOKEN', asBuildConfigString(datadogClientToken)
         buildConfigField 'String', 'DATADOG_RUM_APPLICATION_ID', asBuildConfigString(datadogRumApplicationId)
     }
@@ -43,14 +74,25 @@ android {
     productFlavors {
         dev {
             dimension "environment"
+            applicationIdSuffix ".dev"
             versionNameSuffix "-dev"
             resValue "string", "app_name", "KotoLog Dev"
             buildConfigField "String", "APP_ENV", '"development"'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_APP_ID', asBuildConfigString(fbFallbackAppId)
+            buildConfigField 'String', 'FIREBASE_FALLBACK_API_KEY', asBuildConfigString(fbFallbackApiKey)
+            buildConfigField 'String', 'FIREBASE_FALLBACK_PROJECT_ID', asBuildConfigString(fbFallbackProjectId)
+            buildConfigField 'String', 'FIREBASE_FALLBACK_GCM_SENDER_ID', asBuildConfigString(fbFallbackGcmSenderId)
+            buildConfigField 'String', 'FIREBASE_FALLBACK_STORAGE_BUCKET', asBuildConfigString(fbFallbackStorageBucket)
         }
         prod {
             dimension "environment"
             resValue "string", "app_name", "KotoLog"
             buildConfigField "String", "APP_ENV", '"production"'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_APP_ID', '""'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_API_KEY', '""'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_PROJECT_ID', '""'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_GCM_SENDER_ID', '""'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_STORAGE_BUCKET', '""'
         }
     }
 
@@ -101,11 +143,14 @@ android {
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.browser:browser:1.8.0'
     implementation 'androidx.core:core:1.17.0'
 
     // Firebase (auto-configured per flavor via android/app/src/<flavor>/google-services.json)
     implementation platform('com.google.firebase:firebase-bom:33.12.0')
     implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
 
     implementation 'com.datadoghq:dd-sdk-android-rum:3.18.0'
     implementation 'com.datadoghq:dd-sdk-android-ndk:3.18.0'
@@ -124,13 +169,19 @@ dependencies {
     implementation 'com.facebook.fresco:animated-base:2.3.0'
 }
 
-// Apply Google Services plugin automatically when google-services.json is placed for dev or prod
-def hasGoogleServicesJson =
-    file('src/dev/google-services.json').exists() ||
-    file('src/prod/google-services.json').exists()
+// Apply Google Services plugin automatically when google-services.json matches each flavor's applicationId
+def devGoogleServicesFile = file('src/dev/google-services.json')
+def devHasMatchingPackage =
+    devGoogleServicesFile.exists() && devGoogleServicesFile.text.contains('"com.sedate.kotolog.dev"')
+def prodGoogleServicesFile = file('src/prod/google-services.json')
 
-if (hasGoogleServicesJson) {
+if (devHasMatchingPackage || prodGoogleServicesFile.exists()) {
     apply plugin: 'com.google.gms.google-services'
+    tasks.configureEach { task ->
+        if (!devHasMatchingPackage && task.name.startsWith('processDev') && task.name.endsWith('GoogleServices')) {
+            task.enabled = false
+        }
+    }
 } else {
     logger.lifecycle('KotoLog Firebase: google-services.json belum ditemukan di android/app/src/{dev,prod}/. Plugin Google Services dilewati sementara.')
 }

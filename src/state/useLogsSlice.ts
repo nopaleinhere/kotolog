@@ -17,6 +17,7 @@ export interface UpdateLogInput {
   title?: string;
   activity?: string;
   notes?: string;
+  comprehension?: number | null;
 }
 
 export interface CreateLogEntryParams {
@@ -29,7 +30,14 @@ export interface CreateLogEntryParams {
   activity?: string;
   notes?: string;
   source?: LogSource;
+  comprehension?: number | null;
   now?: Date;
+}
+
+function normalizeComprehension(value?: number | null): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  const rounded = Math.round(value);
+  return rounded >= 1 && rounded <= 5 ? rounded : undefined;
 }
 
 function createId(): string {
@@ -43,6 +51,7 @@ export function createImmersionLogEntry(params: CreateLogEntryParams): Immersion
   const rawActivity = (params.activity ?? '').trim();
   const rawNotes = (params.notes ?? '').trim();
   const source: LogSource = params.source ?? 'quick_log';
+  const comprehension = normalizeComprehension(params.comprehension);
 
   return {
     id: createId(),
@@ -57,6 +66,7 @@ export function createImmersionLogEntry(params: CreateLogEntryParams): Immersion
     ...(rawTitle.length > 0 ? { title: rawTitle } : {}),
     ...(rawActivity.length > 0 ? { activity: rawActivity } : {}),
     ...(rawNotes.length > 0 ? { notes: rawNotes } : {}),
+    ...(comprehension !== undefined ? { comprehension } : {}),
   };
 }
 
@@ -69,6 +79,10 @@ export function applyLogUpdate(item: ImmersionLog, patch: UpdateLogInput): Immer
   const nextActivity =
     patch.activity !== undefined ? patch.activity.trim() || undefined : item.activity;
   const nextNotes = patch.notes !== undefined ? patch.notes.trim() || undefined : item.notes;
+  const nextComprehension =
+    patch.comprehension !== undefined
+      ? normalizeComprehension(patch.comprehension)
+      : item.comprehension;
   const prevVerified =
     item.source === 'quick_log'
       ? 0
@@ -85,6 +99,7 @@ export function applyLogUpdate(item: ImmersionLog, patch: UpdateLogInput): Immer
     title: nextTitle,
     activity: nextActivity,
     notes: nextNotes,
+    comprehension: nextComprehension,
   };
 }
 
@@ -95,6 +110,7 @@ interface UseLogsSliceOptions {
   sessionTitle: string;
   sessionActivity: string;
   sessionNotes: string;
+  sessionComprehension: number | null;
   clearSessionMeta: () => void;
 }
 
@@ -105,6 +121,7 @@ export function useLogsSlice({
   sessionTitle,
   sessionActivity,
   sessionNotes,
+  sessionComprehension,
   clearSessionMeta,
 }: UseLogsSliceOptions) {
   const [logs, setLogs] = useState<ImmersionLog[]>(initialLogs);
@@ -126,11 +143,20 @@ export function useLogsSlice({
         activity: meta?.activity ?? sessionActivity,
         notes: meta?.notes ?? sessionNotes,
         source: meta?.source,
+        comprehension: meta?.comprehension !== undefined ? meta.comprehension : sessionComprehension,
       });
       setLogs((prev) => [entry, ...prev]);
       clearSessionMeta();
     },
-    [endOfDayHour, selectedLanguage, sessionTitle, sessionActivity, sessionNotes, clearSessionMeta],
+    [
+      endOfDayHour,
+      selectedLanguage,
+      sessionTitle,
+      sessionActivity,
+      sessionNotes,
+      sessionComprehension,
+      clearSessionMeta,
+    ],
   );
 
   const updateLog = useCallback((id: string, patch: UpdateLogInput) => {
@@ -141,10 +167,15 @@ export function useLogsSlice({
     setLogs((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  const replaceLogs = useCallback((nextLogs: ImmersionLog[]) => {
+    setLogs(nextLogs);
+  }, []);
+
   return {
     logs,
     addLog,
     updateLog,
     deleteLog,
+    replaceLogs,
   };
 }

@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   width: 100%;
   height: 100%;
   background-color: #0b0f17;
@@ -2163,7 +2163,7 @@ text {
 }
 
 .PageLayer--exit {
-  animation: pageSlideOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: pageSlideOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .SplashScreen {
@@ -5666,6 +5666,67 @@ text {
   height: 38px;
 }
 
+.BackupActionRow {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.BackupImportBtn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.BackupNotice {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+  line-height: 17px;
+}
+
+.BackupNotice--success {
+  color: #34d399;
+}
+
+.AppShell--light .BackupNotice--success {
+  color: #059669;
+}
+
+.BackupNotice--error {
+  color: #f87171;
+}
+
+.AppShell--light .BackupNotice--error {
+  color: #dc2626;
+}
+
+.BackupReplaceBtn {
+  background-color: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.AppShell--light .BackupReplaceBtn {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.3);
+}
+
+.BackupReplaceBtn__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f87171;
+}
+
+.AppShell--light .BackupReplaceBtn__text {
+  color: #dc2626;
+}
+
+.BackupCancelBtn {
+  width: 100%;
+  margin-top: 8px;
+}
+
 /* ===== Statistik Streak Hero & Flag Breakdown ===== */
 
 .StatsStreakHero {
@@ -6104,4 +6165,1856 @@ text {
 .FocusSaveBtn__text {
   font-size: 14px;
   font-weight: 700;
+}
+
+/* ===== KTL-020: Comprehension Pulse ===== */
+
+.ComprehensionBlock {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ComprehensionRow {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 6px;
+}
+
+.ComprehensionPill {
+  flex: 1;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background-color: rgba(148, 163, 184, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--midnight .ComprehensionPill {
+  background-color: rgba(15, 23, 42, 0.8);
+  border-color: rgba(100, 116, 139, 0.28);
+}
+
+.AppShell--light .ComprehensionPill {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.ComprehensionPill--active {
+  border-width: 1.5px;
+}
+
+.ComprehensionPill__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.AppShell--light .ComprehensionPill__text {
+  color: #475569;
+}
+
+.PulseScopeToggle {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.12);
+}
+
+.AppShell--light .PulseScopeToggle {
+  background-color: #e2e8f0;
+}
+
+.PulseScopeToggle__item {
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.PulseScopeToggle__item--active {
+  background-color: rgba(56, 189, 248, 0.22);
+}
+
+.AppShell--light .PulseScopeToggle__item--active {
+  background-color: #ffffff;
+}
+
+.PulseScopeToggle__text {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.PulseScopeToggle__text--active {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.AppShell--light .PulseScopeToggle__text--active {
+  color: #0284c7;
+}
+
+.PulseSummaryRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.PulseDeltaBadge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.14);
+}
+
+.PulseDeltaBadge--up {
+  background-color: rgba(52, 211, 153, 0.16);
+}
+
+.PulseDeltaBadge--down {
+  background-color: rgba(248, 113, 113, 0.16);
+}
+
+.PulseDeltaBadge__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.PulseDeltaBadge__text--up {
+  color: #34d399;
+}
+
+.AppShell--light .PulseDeltaBadge__text--up {
+  color: #059669;
+}
+
+.PulseDeltaBadge__text--down {
+  color: #f87171;
+}
+
+.AppShell--light .PulseDeltaBadge__text--down {
+  color: #dc2626;
+}
+
+.PulseChart {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 14px;
+  margin-bottom: 12px;
+}
+
+.PulseChart__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.PulseChart__track {
+  width: 100%;
+  height: 82px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.PulseBar {
+  width: 18px;
+  border-radius: 6px;
+}
+
+/* ===== KTL-021: Annual Heatmap (365 Days) ===== */
+
+.AnnualScopeToggle {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.12);
+}
+
+.AppShell--light .AnnualScopeToggle {
+  background-color: #e2e8f0;
+}
+
+.AnnualScopeToggle__item {
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.AnnualScopeToggle__item--active {
+  background-color: rgba(56, 189, 248, 0.22);
+}
+
+.AppShell--light .AnnualScopeToggle__item--active {
+  background-color: #ffffff;
+}
+
+.AnnualScopeToggle__text {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.AnnualScopeToggle__text--active {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.AppShell--light .AnnualScopeToggle__text--active {
+  color: #0284c7;
+}
+
+.AnnualHeatmapSummary {
+  margin-top: 6px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.AnnualHeatmapScroll {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.AnnualHeatmapGrid {
+  display: flex;
+  flex-direction: row;
+  gap: 3px;
+  padding-bottom: 4px;
+}
+
+.AnnualHeatmapCol {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.AnnualCell {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.AnnualCell--empty {
+  background-color: transparent;
+}
+
+.AnnualCell--today {
+  border: 1px solid #f8fafc;
+}
+
+.AppShell--light .AnnualCell--today {
+  border-color: #0f172a;
+}
+
+.AnnualCell--selected {
+  border: 1.5px solid #fbbf24;
+}
+
+.AnnualCellDetail {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.1);
+  margin-bottom: 10px;
+}
+
+.AppShell--light .AnnualCellDetail {
+  background-color: #f1f5f9;
+}
+
+.AnnualCellDetail__date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.AppShell--light .AnnualCellDetail__date {
+  color: #0f172a;
+}
+
+.AnnualCellDetail__value {
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .AnnualCellDetail__value {
+  color: #0284c7;
+}
+
+/* ===== KTL-022: Weekly Wrapped Share Card ===== */
+
+.WrappedTriggerCard {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.WrappedTriggerCard__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.WrappedTriggerCard__btn {
+  width: 108px;
+  height: 36px;
+}
+
+.WrappedModalCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 22px;
+  padding: 16px;
+  gap: 12px;
+}
+
+.AppShell--midnight .WrappedModalCard {
+  background-color: #0c1222;
+}
+
+.AppShell--light .WrappedModalCard {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.WrappedPeriodToggle {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.12);
+}
+
+.AppShell--light .WrappedPeriodToggle {
+  background-color: #e2e8f0;
+}
+
+.WrappedPeriodToggle__item {
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.WrappedPeriodToggle__item--active {
+  background-color: rgba(56, 189, 248, 0.22);
+}
+
+.AppShell--light .WrappedPeriodToggle__item--active {
+  background-color: #ffffff;
+}
+
+.WrappedPeriodToggle__text {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.WrappedPeriodToggle__text--active {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.AppShell--light .WrappedPeriodToggle__text--active {
+  color: #0284c7;
+}
+
+.WrappedPreview {
+  display: flex;
+  flex-direction: column;
+  background-color: #0b1120;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 18px;
+  padding: 16px;
+  gap: 6px;
+}
+
+.WrappedPreview__brandRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.WrappedPreview__logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background-color: #0ea5e9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.WrappedPreview__logoText {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.WrappedPreview__brand {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.WrappedPreview__pill {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.WrappedPreview__date {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+
+.WrappedPreview__heroLabel {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.6px;
+}
+
+.WrappedPreview__heroValue {
+  font-size: 32px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.WrappedPreview__sessions {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.WrappedPreview__grid {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.WrappedPreview__tile {
+  flex: 1;
+  background-color: rgba(19, 29, 49, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.WrappedPreview__tileLabel {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.WrappedPreview__tileVal {
+  font-size: 15px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.WrappedPreview__footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.WrappedPreview__user {
+  font-size: 11px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.WrappedPreview__watermark {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.WrappedPreview__watermarkBold {
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.WrappedNotice {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.WrappedNotice--success {
+  color: #34d399;
+}
+
+.WrappedNotice--error {
+  color: #f87171;
+}
+
+.WrappedActions {
+  margin-top: 2px;
+}
+
+/* ===== v2.0.0-rc.1 UI/UX Polish ===== */
+
+/* 1. Consistent button heights across the entire app */
+.PrimaryButton,
+.SecondaryButton,
+.SuccessButton,
+.DangerButton,
+.FocusSaveBtn,
+.UpdateDownloadBtn,
+.UpdateCheckBtn,
+.BackupImportBtn,
+.BackupCancelBtn,
+.HistoryDetailEditBtn {
+  height: 44px;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.WrappedTriggerCard__btn {
+  width: auto;
+  min-width: 108px;
+  height: 44px;
+  padding: 0 16px;
+}
+
+.TimerResetBtn {
+  min-width: 88px;
+  padding: 0 18px;
+}
+
+/* 2. Theme-aware placeholder contrast */
+.InlineTitleInput::placeholder,
+.InlineNoteArea::placeholder,
+.TextInput::placeholder,
+.EditLogTitleInput::placeholder,
+.EditLogNotesArea::placeholder {
+  color: rgba(148, 163, 184, 0.78);
+}
+
+.AppShell--midnight .InlineTitleInput::placeholder,
+.AppShell--midnight .InlineNoteArea::placeholder,
+.AppShell--midnight .TextInput::placeholder,
+.AppShell--midnight .EditLogTitleInput::placeholder,
+.AppShell--midnight .EditLogNotesArea::placeholder {
+  color: rgba(148, 163, 184, 0.72);
+}
+
+.AppShell--light .InlineTitleInput::placeholder,
+.AppShell--light .InlineNoteArea::placeholder,
+.AppShell--light .TextInput::placeholder,
+.AppShell--light .EditLogTitleInput::placeholder,
+.AppShell--light .EditLogNotesArea::placeholder {
+  color: #64748b;
+}
+
+/* 3. Timer & Quick Log grouped session details & spacing */
+.SessionMetaBox {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
+  margin-top: 12px;
+  margin-bottom: 18px;
+  padding: 12px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .SessionMetaBox {
+  background-color: rgba(15, 23, 42, 0.7);
+  border-color: rgba(100, 116, 139, 0.22);
+}
+
+.AppShell--light .SessionMetaBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.QuickDurationHero {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 14px 12px;
+  border-radius: 16px;
+  background-color: rgba(56, 189, 248, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  box-sizing: border-box;
+}
+
+.AppShell--light .QuickDurationHero {
+  background-color: #f0f9ff;
+  border-color: rgba(2, 132, 199, 0.18);
+}
+
+.QuickPresetRow {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 6px;
+}
+
+.QuickPresetPill {
+  flex: 1;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.AppShell--light .QuickPresetPill {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.QuickPresetPill--active {
+  background-color: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+}
+
+.AppShell--light .QuickPresetPill--active {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: #0284c7;
+}
+
+.QuickPresetPill__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.AppShell--light .QuickPresetPill__text {
+  color: #334155;
+}
+
+.QuickPresetPill__text--active {
+  color: #38bdf8;
+}
+
+.AppShell--light .QuickPresetPill__text--active {
+  color: #0284c7;
+}
+
+.ComprehensionBlock {
+  gap: 8px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+.ComprehensionMetaText {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.AppShell--light .ComprehensionMetaText {
+  color: #475569;
+}
+
+.ComprehensionPill {
+  height: 36px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.ComprehensionPill__text {
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.AppShell--light .ComprehensionPill {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.AppShell--light .ComprehensionPill__text {
+  color: #334155;
+}
+
+/* 4. Stats 2-row non-wrapping headers & segmented scope bars */
+.StatsCardHeader {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.StatsSegmentBar {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  padding: 3px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.12);
+  box-sizing: border-box;
+  gap: 4px;
+}
+
+.AppShell--midnight .StatsSegmentBar {
+  background-color: rgba(15, 23, 42, 0.9);
+}
+
+.AppShell--light .StatsSegmentBar {
+  background-color: #e2e8f0;
+}
+
+.StatsSegmentBar__item {
+  flex: 1;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.StatsSegmentBar__item--active {
+  background-color: rgba(56, 189, 248, 0.24);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.AppShell--light .StatsSegmentBar__item--active {
+  background-color: #ffffff;
+  border: 1px solid rgba(2, 132, 199, 0.35);
+}
+
+.StatsSegmentBar__text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.AppShell--light .StatsSegmentBar__text {
+  color: #475569;
+}
+
+.StatsSegmentBar__text--active {
+  color: #e0f2fe;
+  font-weight: 700;
+}
+
+.AppShell--light .StatsSegmentBar__text--active {
+  color: #0284c7;
+}
+
+.AnnualMiniStats {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.AnnualHeatmapFrame {
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  background-color: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+
+.AppShell--light .AnnualHeatmapFrame {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+/* 5. Wrapped Share Card Showcase upgrades */
+.WrappedPreview {
+  gap: 10px;
+  padding: 16px;
+}
+
+.WrappedPreview__topRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.WrappedPreview__pillBox {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #38bdf8;
+}
+
+.WrappedPreview__userBox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background-color: rgba(19, 29, 49, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.WrappedPreview__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background-color: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.WrappedPreview__avatarText {
+  font-size: 16px;
+  font-weight: 800;
+  color: #082f49;
+}
+
+.WrappedPreview__userMeta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.WrappedPreview__user {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.WrappedPreview__title {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.WrappedPreview__datePill {
+  align-self: center;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background-color: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.WrappedPreview__date {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-bottom: 0;
+}
+
+.WrappedPreview__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+}
+
+.WrappedPreview__footer {
+  justify-content: center;
+  margin-top: 4px;
+}
+
+/* 6. Filter Riwayat Bottom Sheet polish */
+.FilterBottomSheet {
+  background-color: #111827;
+}
+
+.AppShell--midnight .FilterBottomSheet {
+  background-color: #0c1222;
+}
+
+.AppShell--light .FilterBottomSheet {
+  background-color: #ffffff;
+}
+
+.FilterSheetHeader {
+  margin-bottom: 8px;
+}
+
+.FilterResetPill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background-color: rgba(248, 113, 113, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.FilterResetPill__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f87171;
+}
+
+.FilterCloseIconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--light .FilterCloseIconBtn {
+  background-color: #e2e8f0;
+}
+
+.FilterCloseIconBtn__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.AppShell--light .FilterCloseIconBtn__text {
+  color: #0f172a;
+}
+
+.FilterGroupCard {
+  padding: 12px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.AppShell--midnight .FilterGroupCard {
+  background-color: rgba(15, 23, 42, 0.72);
+  border-color: rgba(100, 116, 139, 0.22);
+}
+
+.AppShell--light .FilterGroupCard {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+/* ===== v2.0.0-rc.1 Round 2: Pulse Timeline, Wrapped Showcase, Gelar & Watermark ===== */
+
+.WrappedShowcaseCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background-color: rgba(14, 165, 233, 0.08);
+}
+
+.AppShell--midnight .WrappedShowcaseCard {
+  background-color: rgba(12, 24, 48, 0.92);
+  border-color: rgba(56, 189, 248, 0.34);
+}
+
+.AppShell--light .WrappedShowcaseCard {
+  background-color: #f0f9ff;
+  border-color: rgba(2, 132, 199, 0.28);
+}
+
+.WrappedShowcaseCard__badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.2);
+}
+
+.AppShell--light .WrappedShowcaseCard__badge {
+  background-color: rgba(2, 132, 199, 0.14);
+}
+
+.WrappedShowcaseCard__badgeText {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #38bdf8;
+}
+
+.AppShell--light .WrappedShowcaseCard__badgeText {
+  color: #0284c7;
+}
+
+.WrappedShowcaseCard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.WrappedShowcaseCard__stats {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 8px;
+}
+
+.PulseHeroBox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  margin-bottom: 12px;
+}
+
+.AppShell--light .PulseHeroBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.PulseHeroBox__left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.PulseHeroBox__value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.AppShell--light .PulseHeroBox__value {
+  color: #0f172a;
+}
+
+.PulseTimelineBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  margin-bottom: 14px;
+}
+
+.AppShell--light .PulseTimelineBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.PulseTimelineBox__title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+}
+
+.AppShell--light .PulseTimelineBox__title {
+  color: #64748b;
+}
+
+.PulseRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+.PulseRow__date {
+  width: 52px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.AppShell--light .PulseRow__date {
+  color: #334155;
+}
+
+.PulseRow__track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.AppShell--light .PulseRow__track {
+  background-color: #e2e8f0;
+}
+
+.PulseRow__fill {
+  height: 10px;
+  border-radius: 999px;
+}
+
+.PulseRow__meta {
+  width: 60px;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+
+.PulseRow__pct {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.PulseRow__count {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.WrappedPreview__avatar {
+  width: 42px;
+  height: 42px;
+}
+
+.WrappedPreview__avatarText {
+  font-size: 18px;
+}
+
+.WrappedPreview__user {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.WrappedPreview__titleBadge {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #38bdf8;
+  margin-top: 2px;
+}
+
+.WrappedPreview__footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 6px;
+}
+
+/* ===== v2.0.0-rc.1 Round 3: 40px Buttons & Editorial Wrapped Identity ===== */
+
+.PrimaryButton,
+.SecondaryButton,
+.SuccessButton,
+.DangerButton,
+.FocusSaveBtn,
+.UpdateDownloadBtn,
+.UpdateCheckBtn,
+.BackupImportBtn,
+.BackupCancelBtn,
+.HistoryDetailEditBtn,
+.WrappedTriggerCard__btn {
+  height: 40px;
+}
+
+.WrappedPreview__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding-top: 6px;
+  padding-bottom: 4px;
+}
+
+.WrappedPreview__userName {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+}
+
+.WrappedPreview__gelar {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.WrappedPreview__date {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #94a3b8;
+  text-align: center;
+  margin-top: 2px;
+  margin-bottom: 0;
+}
+
+.WrappedPreview__divider {
+  width: 72%;
+  height: 1px;
+  align-self: center;
+  background-color: rgba(148, 163, 184, 0.18);
+  margin: 4px 0;
+}
+
+/* ===== TrackScreen Bottom-Sheet Pickers, Avatar Picker & Cloud Sync ===== */
+
+.TrackPickerCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 0;
+  padding: 14px 14px;
+}
+
+.TrackPickerCard__title {
+  margin-bottom: 8px;
+}
+
+.TrackPickerRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 6px 2px;
+}
+
+.TrackPickerRow__label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.AppShell--light .TrackPickerRow__label {
+  color: #0f172a;
+}
+
+.TrackPickerRow__right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+
+.TrackPickerRow__value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .TrackPickerRow__value {
+  color: #0284c7;
+}
+
+.TrackPickerRow__chevron {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.TrackPickerDivider {
+  width: 100%;
+  height: 1px;
+  background-color: rgba(148, 163, 184, 0.14);
+}
+
+.TrackPickerSheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 70%;
+  background-color: #111827;
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  padding: 12px 16px 20px 16px;
+  box-sizing: border-box;
+  gap: 10px;
+}
+
+.AppShell--midnight .TrackPickerSheet {
+  background-color: #0c1222;
+}
+
+.AppShell--light .TrackPickerSheet {
+  background-color: #ffffff;
+}
+
+.TrackPickerSheet__header {
+  margin-bottom: 2px;
+}
+
+.TrackPickerSheet__scroll {
+  width: 100%;
+  max-height: 360px;
+}
+
+.TrackPickerOptionLeft {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.AvatarPickerRow {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.AvatarResetBtn {
+  min-width: 78px;
+  padding: 0 14px;
+}
+
+.CloudAuthForm {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.PulseTrendIndicator {
+  background-color: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.PulseTrendIndicator__text {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* ===== Avatar Picker Bottom Sheet, AuthScreen & Offline Warning ===== */
+
+.AvatarChangeBtn {
+  width: 136px;
+  margin-top: 10px;
+}
+
+.AvatarSheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: #111827;
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  padding: 12px 16px 24px 16px;
+  box-sizing: border-box;
+  gap: 12px;
+}
+
+.AppShell--midnight .AvatarSheet {
+  background-color: #0c1222;
+}
+
+.AppShell--light .AvatarSheet {
+  background-color: #ffffff;
+}
+
+.AvatarSheet__header {
+  margin-bottom: 2px;
+}
+
+.AvatarSheet__list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+}
+
+.AvatarSheetOption {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.AppShell--light .AvatarSheetOption {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.AvatarSheetOption--danger {
+  background-color: rgba(248, 113, 113, 0.08);
+  border-color: rgba(248, 113, 113, 0.28);
+}
+
+.AvatarSheetOption__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.AvatarSheetOption__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.AppShell--light .AvatarSheetOption__title {
+  color: #0f172a;
+}
+
+.AvatarSheetOption__title--danger {
+  color: #f87171;
+}
+
+.AppShell--light .AvatarSheetOption__title--danger {
+  color: #dc2626;
+}
+
+.AvatarSheetOption__arrow {
+  font-size: 20px;
+  color: #94a3b8;
+  margin-left: 8px;
+}
+
+/* Dedicated AuthScreen */
+.AuthScreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  background-color: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+}
+
+.AppShell--light .AuthScreen {
+  background-color: #f1f5f9;
+}
+
+.AuthScreen__topBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 12px 16px 4px 16px;
+}
+
+.AuthScreen__scroll {
+  flex: 1;
+  width: 100%;
+}
+
+.AuthScreen__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px 36px 20px;
+  gap: 18px;
+}
+
+.AuthHero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.AuthHero__logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background-color: #0ea5e9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AuthHero__logoText {
+  font-size: 30px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.AuthHero__title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.AppShell--light .AuthHero__title {
+  color: #0f172a;
+}
+
+.AuthHero__subtitle {
+  font-size: 13px;
+  line-height: 19px;
+  color: #94a3b8;
+  text-align: center;
+  max-width: 280px;
+}
+
+.AppShell--light .AuthHero__subtitle {
+  color: #475569;
+}
+
+.AuthCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 12px;
+}
+
+.AuthFieldGroup {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+}
+
+.AuthSubmitBtn {
+  width: 100%;
+}
+
+.AuthDividerRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  margin: 2px 0;
+}
+
+.AuthDividerLine {
+  flex: 1;
+  height: 1px;
+  background-color: rgba(148, 163, 184, 0.22);
+}
+
+.AuthDividerText {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.AuthProviderStack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+}
+
+.AuthProviderBtn {
+  width: 100%;
+}
+
+.AuthOfflineBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+}
+
+.AuthOfflineBtn {
+  width: 100%;
+}
+
+.AuthOfflineHint {
+  font-size: 11.5px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+/* Profile Offline Warning Banner */
+.OfflineWarningCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  box-sizing: border-box;
+}
+
+.AppShell--light .OfflineWarningCard {
+  background-color: rgba(245, 158, 11, 0.1);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+.OfflineWarningCard__title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+.AppShell--light .OfflineWarningCard__title {
+  color: #b45309;
+}
+
+.OfflineWarningCard__desc {
+  font-size: 12px;
+  line-height: 17px;
+  color: #e2e8f0;
+}
+
+.AppShell--light .OfflineWarningCard__desc {
+  color: #334155;
+}
+
+.OfflineWarningCard__btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Header Avatar Online/Offline Status Dot */
+.ProfileStatusDot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid #0b0f17;
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .ProfileStatusDot {
+  border-color: #050811;
+}
+
+.AppShell--light .ProfileStatusDot {
+  border-color: #f1f5f9;
+}
+
+.ProfileStatusDot--online {
+  background-color: #22c55e;
+}
+
+.ProfileStatusDot--offline {
+  background-color: #64748b;
+}
+
+.AppShell--light .ProfileStatusDot--offline {
+  background-color: #94a3b8;
+}
+
+/* ===== Network Status Dot (Green/Red) & AuthScreen Clean Route + Brand Icons ===== */
+.ProfileStatusDot--online {
+  background-color: #22c55e;
+}
+
+.ProfileStatusDot--offline,
+.AppShell--light .ProfileStatusDot--offline {
+  background-color: #ef4444;
+}
+
+.AuthScreen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: #0b0f17;
+  display: flex;
+  flex-direction: column;
+}
+
+.AppShell--midnight .AuthScreen {
+  background-color: #050811;
+}
+
+.AppShell--light .AuthScreen {
+  background-color: #f1f5f9;
+}
+
+.AuthProviderBtn__inner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.AuthProviderIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.AuthFieldItem {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 4px;
+}
+
+.TextInput--error {
+  border-color: #f87171;
+}
+
+.AppShell--light .TextInput--error {
+  border-color: #dc2626;
+}
+
+.FieldErrorText {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 15px;
+  color: #f87171;
+  padding-left: 2px;
+}
+
+.AppShell--light .FieldErrorText {
+  color: #dc2626;
+}
+
+.SubFooter__btn {
+  width: 100%;
+  height: 40px;
+}
+
+.AvatarChangeLink {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -6px;
+  margin-bottom: 0;
+  padding: 3px 10px;
+  background-color: transparent;
+  border: none;
+}
+
+.AvatarChangeLink__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .AvatarChangeLink__text {
+  color: #0284c7;
+}
+
+.CloudConnectedInfo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.CloudConnectedDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #22c55e;
+  flex-shrink: 0;
+}
+
+.CloudConnectedInfo__text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+  flex: 1;
+}
+
+.AppShell--light .CloudConnectedInfo__text {
+  color: #334155;
+}
+
+.CloudSyncSingleBtn {
+  width: 100%;
+  height: 40px;
+  margin-top: 10px;
+}
+
+.ProfileLogoutWrap {
+  width: 100%;
+  margin-top: 2px;
+  padding-bottom: 0;
+}
+
+.ProfileLogoutBtn {
+  width: 100%;
+  height: 40px;
+}
+
+@keyframes appToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+.AppToast {
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  top: 56px;
+  z-index: 90;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 16px;
+  border-radius: 12px;
+  box-sizing: border-box;
+  animation: appToastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.AppToast--danger {
+  background-color: #dc2626;
+  border: 1px solid rgba(254, 202, 202, 0.28);
+}
+
+.AppToast--success {
+  background-color: #16a34a;
+  border: 1px solid rgba(187, 247, 208, 0.28);
+}
+
+.AppToast__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
 }

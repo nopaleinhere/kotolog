@@ -7,6 +7,8 @@ import {
   ACTIVITY_PRESETS,
   CATEGORIES,
   CATEGORY_MAP,
+  COMPREHENSION_LEVELS,
+  getComprehensionMeta,
   MEDIA_MAP,
   MEDIA_TYPES,
   QUICK_DURATION_PRESETS,
@@ -44,6 +46,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
   const [editActivity, setEditActivity] = useState('');
   const [editNotes, setEditNotes] = useState('');
   const [editNotesKey, setEditNotesKey] = useState(0);
+  const [editComprehension, setEditComprehension] = useState<number | null>(null);
   const [editOpenPicker, setEditOpenPicker] = useState<'category' | 'media' | 'activity' | null>(
     null,
   );
@@ -77,6 +80,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
     setEditMedia(log.media);
     setEditActivity(log.activity ?? '');
     setEditNotes(log.notes ?? '');
+    setEditComprehension(log.comprehension ?? null);
     setEditOpenPicker(null);
   };
 
@@ -94,6 +98,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
       media: editMedia,
       activity: editActivity,
       notes: editNotes,
+      comprehension: editComprehension,
     });
     setEditingLog(null);
   };
@@ -426,6 +431,21 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                                       {hasActivity ? log.activity : 'Tidak ditentukan'}
                                     </text>
                                   </view>
+                                  {(() => {
+                                    const compMeta = getComprehensionMeta(log.comprehension);
+                                    if (!compMeta) return null;
+                                    return (
+                                      <view className="HistoryDetailRow">
+                                        <text className="HistoryDetailRow__label">Pemahaman</text>
+                                        <text
+                                          className="HistoryDetailRow__value"
+                                          style={{ color: compMeta.color }}
+                                        >
+                                          {`${compMeta.percent}% • ${compMeta.label}`}
+                                        </text>
+                                      </view>
+                                    );
+                                  })()}
                                   {hasNotes && (
                                     <view className="HistoryDetailNotes">
                                       <text className="HistoryDetailRow__label">Catatan Sesi</text>
@@ -466,16 +486,16 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
           <view className="FilterBottomSheet ModalSheet--enter">
             <view className="BottomSheetHandle" />
 
-            <view className="RowBetween">
+            <view className="RowBetween FilterSheetHeader">
               <text className="SectionTitle">Filter Riwayat</text>
               <view className="FilterBottomSheet__headerRight">
                 {hasActiveFilter && (
-                  <view bindtap={resetAllFilters}>
-                    <text className="LinkText">Reset</text>
+                  <view className="FilterResetPill" bindtap={resetAllFilters}>
+                    <text className="FilterResetPill__text">Reset</text>
                   </view>
                 )}
-                <view className="ModalCloseBtn" bindtap={() => setFilterSheetOpen(false)}>
-                  <text className="ModalCloseBtn__text">Tutup</text>
+                <view className="FilterCloseIconBtn" bindtap={() => setFilterSheetOpen(false)}>
+                  <text className="FilterCloseIconBtn__text">✕</text>
                 </view>
               </view>
             </view>
@@ -483,7 +503,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
             <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
               <view className="FilterBottomSheet__content">
                 {/* 1. Tanggal */}
-                <view className="FilterSection">
+                <view className="FilterSection FilterGroupCard">
                   <text className="FilterSection__title">Tanggal</text>
                   <view className="ChipGrid">
                     {[
@@ -514,7 +534,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                 </view>
 
                 {/* 2. Kategori */}
-                <view className="FilterSection">
+                <view className="FilterSection FilterGroupCard">
                   <text className="FilterSection__title">Kategori Refold</text>
                   <view className="ChipGrid">
                     <view
@@ -558,7 +578,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                 </view>
 
                 {/* 3. Jenis Media */}
-                <view className="FilterSection">
+                <view className="FilterSection FilterGroupCard">
                   <text className="FilterSection__title">Jenis Media</text>
                   <view className="ChipGrid">
                     <view
@@ -595,7 +615,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                 </view>
 
                 {/* 4. Aktivitas */}
-                <view className="FilterSection">
+                <view className="FilterSection FilterGroupCard">
                   <text className="FilterSection__title">Aktivitas</text>
                   <view className="ChipGrid">
                     <view
@@ -802,6 +822,47 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                         maxlength={80}
                         bindinput={(e) => setEditTitle(e.detail.value)}
                       />
+                    </view>
+
+                    <view className="EditLogField">
+                      <view className="RowBetween">
+                        <text className="CardLabel">Pemahaman Sesi (Opsional)</text>
+                        <text className="MutedText">
+                          {editComprehension ? `${editComprehension * 20}%` : 'Belum dipilih'}
+                        </text>
+                      </view>
+                      <view className="ComprehensionRow">
+                        {COMPREHENSION_LEVELS.map((lvl) => {
+                          const selected = editComprehension === lvl.score;
+                          return (
+                            <view
+                              key={lvl.score}
+                              data-testid={`edit-comprehension-${lvl.score}`}
+                              className={
+                                selected
+                                  ? 'ComprehensionPill ComprehensionPill--active'
+                                  : 'ComprehensionPill'
+                              }
+                              style={
+                                selected
+                                  ? {
+                                      borderColor: lvl.color,
+                                      backgroundColor: `${lvl.color}26`,
+                                    }
+                                  : undefined
+                              }
+                              bindtap={() => setEditComprehension(selected ? null : lvl.score)}
+                            >
+                              <text
+                                className="ComprehensionPill__text"
+                                style={selected ? { color: lvl.color } : undefined}
+                              >
+                                {`${lvl.percent}%`}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
                     </view>
 
                     <view className="EditLogField">

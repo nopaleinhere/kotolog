@@ -1,4 +1,5 @@
 import backIcon from '../assets/icons/back.png';
+import cameraIcon from '../assets/icons/camera.png';
 import compassIcon from '../assets/icons/compass.png';
 import crownIcon from '../assets/icons/crown.png';
 import flameIcon from '../assets/icons/flame.png';
@@ -16,6 +17,8 @@ import swordsIcon from '../assets/icons/swords.png';
 import timerIcon from '../assets/icons/timer.png';
 import tomeIcon from '../assets/icons/tome.png';
 import trashIcon from '../assets/icons/trash.png';
+import trendDownIcon from '../assets/icons/trend-down.png';
+import trendUpIcon from '../assets/icons/trend-up.png';
 import tridentIcon from '../assets/icons/trident.png';
 import wingsIcon from '../assets/icons/wings.png';
 
@@ -36,10 +39,13 @@ export type IconName =
   | 'wings'
   | 'swords'
   | 'back'
+  | 'camera'
   | 'trash'
   | 'play'
   | 'pause'
-  | 'reset';
+  | 'reset'
+  | 'trend-up'
+  | 'trend-down';
 
 const ICON_ASSETS: Record<IconName, string> = {
   home: homeIcon,
@@ -58,10 +64,13 @@ const ICON_ASSETS: Record<IconName, string> = {
   wings: wingsIcon,
   swords: swordsIcon,
   back: backIcon,
+  camera: cameraIcon,
   trash: trashIcon,
   play: playIcon,
   pause: pauseIcon,
   reset: resetIcon,
+  'trend-up': trendUpIcon,
+  'trend-down': trendDownIcon,
 };
 
 interface IconProps {

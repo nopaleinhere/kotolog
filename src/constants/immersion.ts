@@ -240,3 +240,24 @@ export const REFOLD_MILESTONES: readonly Milestone[] = [
   { hours: 1000, title: 'Deep Immersion', stage: 'Stage 2C' },
   { hours: 1500, title: 'Refold Fluency', stage: 'Stage 3' },
 ] as const;
+
+export interface ComprehensionLevelMeta {
+  score: 1 | 2 | 3 | 4 | 5;
+  percent: number;
+  label: string;
+  color: string;
+}
+
+export const COMPREHENSION_LEVELS: readonly ComprehensionLevelMeta[] = [
+  { score: 1, percent: 20, label: 'Samar', color: '#F87171' },
+  { score: 2, percent: 40, label: 'Sebagian', color: '#FB923C' },
+  { score: 3, percent: 60, label: 'Cukup', color: '#FBBF24' },
+  { score: 4, percent: 80, label: 'Paham', color: '#38BDF8' },
+  { score: 5, percent: 100, label: 'Sangat Paham', color: '#34D399' },
+] as const;
+
+export function getComprehensionMeta(score?: number | null): ComprehensionLevelMeta | undefined {
+  if (typeof score !== 'number' || !Number.isFinite(score)) return undefined;
+  const rounded = Math.round(score);
+  return COMPREHENSION_LEVELS.find((lvl) => lvl.score === rounded);
+}
