@@ -3,7 +3,9 @@ import { useState } from '@lynx-js/react';
 import { Icon } from '../components/Icon';
 import { ProgressBar } from '../components/ProgressBar';
 import { RuleInfoButton, RuleInfoDialog } from '../components/RuleInfoDialog';
+import { WrappedModal } from '../components/WrappedModal';
 import { REFOLD_MILESTONES } from '../constants/immersion';
+import { evaluateAchievements, getActiveTitle } from '../services/achievements';
 import {
   formatDuration,
   getCategoryBreakdown,
@@ -30,8 +32,11 @@ const HEATMAP_LEVEL_BG: Record<0 | 1 | 2 | 3, string> = {
 
 export function StatsScreen({ store }: StatsScreenProps) {
   const [showRuleInfo, setShowRuleInfo] = useState(false);
+  const [showWrapped, setShowWrapped] = useState(false);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const totalMinutes = getTotalMinutes(store.logs);
+  const achievements = evaluateAchievements(store.logs, todayKey, store.dailyGoalMinutes);
+  const activeTitle = getActiveTitle(achievements, store.equippedTitleId);
   const languageBreakdown = getLanguageBreakdown(store.logs);
   const categoryBreakdown = getCategoryBreakdown(store.logs);
   const activeCategories = categoryBreakdown.filter((item) => item.minutes > 0);
@@ -110,6 +115,23 @@ export function StatsScreen({ store }: StatsScreenProps) {
               <text className="StatsMiniStat__label">Konsistensi</text>
               <text className="StatsMiniStat__value">{`${habit.consistencyRate30d}%`}</text>
             </view>
+          </view>
+        </view>
+
+        {/* Ringkasan Global Lintas Bahasa */}
+        <view className="Card WrappedTriggerCard">
+          <view className="WrappedTriggerCard__info">
+            <text className="SectionTitle">Weekly Wrapped</text>
+            <text className="MutedText">
+              Bagikan ringkasan imersi mingguan & bulanan sebagai kartu PNG estetik
+            </text>
+          </view>
+          <view
+            data-testid="open-wrapped-btn"
+            className="PrimaryButton WrappedTriggerCard__btn"
+            bindtap={() => setShowWrapped(true)}
+          >
+            <text className="PrimaryButton__text">Lihat Kartu</text>
           </view>
         </view>
 
@@ -330,6 +352,13 @@ export function StatsScreen({ store }: StatsScreenProps) {
         </view>
       </view>
       <RuleInfoDialog visible={showRuleInfo} onClose={() => setShowRuleInfo(false)} />
+      <WrappedModal
+        open={showWrapped}
+        store={store}
+        todayKey={todayKey}
+        activeTitleName={activeTitle.name}
+        onClose={() => setShowWrapped(false)}
+      />
     </scroll-view>
   );
 }

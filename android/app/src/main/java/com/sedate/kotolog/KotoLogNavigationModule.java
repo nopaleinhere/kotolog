@@ -24,6 +24,7 @@ public class KotoLogNavigationModule extends LynxModule {
         void onFetchGitHubReleases(String url);
         void onDownloadAndInstallApk(String url, String fileName);
         void onTestDailyReminder();
+        void onShareWrappedCard(String payloadJson);
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -193,6 +194,14 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onOpenOemBackgroundSettings(appDetailsOnly);
+        }
+    }
+
+    @LynxMethod
+    public void shareWrappedCard(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onShareWrappedCard(payloadJson != null ? payloadJson : "{}");
         }
     }
 

@@ -795,6 +795,48 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
+    private void sendWrappedShareResult(boolean ok, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onWrappedShareResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onShareWrappedCard(String payloadJson) {
+        Thread thread = new Thread(() -> {
+            try {
+                File shareDir = new File(getCacheDir(), "shares");
+                File pngFile = WrappedCardRenderer.renderToPng(shareDir, payloadJson);
+                Uri uri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    pngFile
+                );
+                runOnUiThread(() -> {
+                    try {
+                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                        shareIntent.setType("image/png");
+                        shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
+                        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(shareIntent, "Bagikan KotoLog Wrapped"));
+                        sendWrappedShareResult(true, "Kartu PNG siap dibagikan.");
+                    } catch (Exception e) {
+                        sendWrappedShareResult(false, "Tidak ada aplikasi untuk membagikan gambar.");
+                    }
+                });
+            } catch (Exception e) {
+                sendWrappedShareResult(false, "Gagal membuat gambar kartu Wrapped.");
+            }
+        }, "kotolog-wrapped-share");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     @Override
     public void onOpenExternalUrl(String url) {
         runOnUiThread(() -> {
