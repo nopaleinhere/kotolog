@@ -721,7 +721,6 @@ public class TimerForegroundService extends Service {
         liveCountdownMode = countdownMode;
         liveCountdownTargetSeconds = countdownTargetSeconds;
         KotoLogTimerWidgetProvider.requestUpdate(this);
-        KotoLogCountdownWidgetProvider.requestUpdate(this);
     }
 
     private void syncOverlay() {
