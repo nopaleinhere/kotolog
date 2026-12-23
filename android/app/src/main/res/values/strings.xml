@@ -4,4 +4,10 @@
     <string name="shortcut_start_timer_long">Mulai Timer Imersi</string>
     <string name="shortcut_start_countdown_short">Hitung Mundur</string>
     <string name="shortcut_start_countdown_long">Mulai Hitung Mundur</string>
+    <string name="stopwatch_siap">Stopwatch • Siap</string>
+    <string name="_5m">-5m</string>
+    <string name="__5m">+5m</string>
+    <string name="_00_00">00:00</string>
+    <string name="stopwatch">Stopwatch</string>
+    <string name="hitung_mundur">Hitung Mundur</string>
 </resources>
