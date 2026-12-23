@@ -270,7 +270,25 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_timer_reset_btn, View.GONE);
             views.setViewVisibility(R.id.widget_timer_save_btn, View.GONE);
         } else {
-            views.setViewVisibility(R.id.widget_timer_idle_bar, View.GONE);
+            views.setViewVisibility(R.id.widget_timer_idle_bar, View.VISIBLE);
+            views.setInt(
+                R.id.widget_timer_mode_stopwatch,
+                "setBackgroundResource",
+                isCountdownActive ? android.R.color.transparent : R.drawable.bg_widget_segment_disabled
+            );
+            views.setTextColor(
+                R.id.widget_timer_mode_stopwatch,
+                Color.parseColor(isCountdownActive ? "#475569" : "#64748B")
+            );
+            views.setInt(
+                R.id.widget_timer_mode_countdown,
+                "setBackgroundResource",
+                isCountdownActive ? R.drawable.bg_widget_segment_disabled : android.R.color.transparent
+            );
+            views.setTextColor(
+                R.id.widget_timer_mode_countdown,
+                Color.parseColor(isCountdownActive ? "#64748B" : "#475569")
+            );
             views.setViewVisibility(R.id.widget_timer_step_group, View.GONE);
             views.setViewVisibility(R.id.widget_timer_reset_btn, View.VISIBLE);
             views.setViewVisibility(R.id.widget_timer_save_btn, View.VISIBLE);
