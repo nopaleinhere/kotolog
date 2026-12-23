@@ -84,7 +84,7 @@ public final class FirebaseSyncManager {
         try {
             FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
             if (user != null) {
-                callback.onResult(true, user.getEmail() != null ? user.getEmail() : "", "Terhubung");
+                callback.onResult(true, user.getEmail() != null ? user.getEmail() : "", "");
             } else {
                 callback.onResult(false, "", "");
             }
