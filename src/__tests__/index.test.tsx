@@ -119,11 +119,11 @@ test('supports countdown adjustment, focus mode inline title/notes, activity dro
   // Open Catat tab, switch to Countdown mode and adjust minutes
   fireEvent.tap(await findByText('Catat'));
   fireEvent.tap(await findByTestId('timer-mode-countdown'));
-  expect(await findByText('25 menit')).toBeInTheDocument();
   expect(await findByText('00:25:00')).toBeInTheDocument();
+  expect(queryByText('Berjalan: 0m')).not.toBeInTheDocument();
   fireEvent.tap(await findByTestId('countdown-plus-5'));
-  expect(await findByText('30 menit')).toBeInTheDocument();
   expect(await findByText('00:30:00')).toBeInTheDocument();
+  expect(queryByText('Durasi: 30m')).not.toBeInTheDocument();
 
   // Open Mode Fokus (minimal: no title/notes inputs, X icon closes cleanly)
   fireEvent.tap(await findByText('Mode Fokus'));

@@ -255,18 +255,22 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
 
               {isCountdown && (
                 <view className="CountdownBlock">
-                  <ProgressBar
-                    percentage={countdownProgress}
-                    color={store.countdownCompleted ? '#34D399' : '#38BDF8'}
-                  />
-                  <view className="RowBetween">
-                    <text className="MutedText">
-                      {`Berjalan: ${formatDuration(Math.floor(store.timerSeconds / 60))}`}
-                    </text>
-                    <text className="AccentText">
-                      {`Durasi: ${formatDuration(countdownTargetMinutes)}`}
-                    </text>
-                  </view>
+                  {!isTimerIdle && (
+                    <>
+                      <ProgressBar
+                        percentage={countdownProgress}
+                        color={store.countdownCompleted ? '#34D399' : '#38BDF8'}
+                      />
+                      <view className="RowBetween">
+                        <text className="MutedText">
+                          {`Berjalan: ${formatDuration(Math.floor(store.timerSeconds / 60))}`}
+                        </text>
+                        <text className="AccentText">
+                          {`Durasi: ${formatDuration(countdownTargetMinutes)}`}
+                        </text>
+                      </view>
+                    </>
+                  )}
 
                   {isTimerIdle ? (
                     <view className="CountdownSetup">
@@ -285,7 +289,7 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
                         >
                           <text className="StepButton__text">-1m</text>
                         </view>
-                        <text className="CountdownMinutesBadge">{`${countdownTargetMinutes} menit`}</text>
+                        <text className="CountdownMinutesBadge">Durasi</text>
                         <view
                           data-testid="countdown-plus-1"
                           className="StepButton StepButton--compact"
