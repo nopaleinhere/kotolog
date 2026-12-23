@@ -5,6 +5,7 @@ import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.media.AudioAttributes;
@@ -17,6 +18,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.view.MotionEvent;
 import android.view.View;
@@ -43,6 +45,7 @@ import com.lynx.tasm.LynxViewBuilder;
 import com.lynx.tasm.TemplateData;
 import com.lynx.xelement.XElementBehaviors;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -78,6 +81,12 @@ public class MainActivity extends AppCompatActivity
         registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
             isGranted -> sendNotificationPermissionEvent(Boolean.TRUE.equals(isGranted))
+        );
+
+    private final ActivityResultLauncher<String[]> backupFilePickerLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            this::handlePickedBackupUri
         );
 
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
@@ -793,6 +802,136 @@ public class MainActivity extends AppCompatActivity
             DailyReminderReceiver.scheduleFromState(this);
             DailyReminderReceiver.showReminderNotification(this, true);
         });
+    }
+
+    private void sendBackupExportResult(boolean ok, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onBackupExportResult", args);
+            }
+        });
+    }
+
+    private void sendBackupFilePicked(boolean ok, String fileName, String contentOrError) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(fileName != null ? fileName : "");
+                args.pushString(contentOrError != null ? contentOrError : "");
+                lynxView.sendGlobalEvent("onBackupFilePicked", args);
+            }
+        });
+    }
+
+    @Override
+    public void onExportBackupFile(String fileName, String mimeType, String content) {
+        String safeName = (fileName == null || fileName.trim().isEmpty())
+            ? "kotolog-backup.json"
+            : fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_");
+        String safeMime = (mimeType == null || mimeType.trim().isEmpty())
+            ? "application/json"
+            : mimeType.trim();
+        String safeContent = content != null ? content : "";
+
+        Thread thread = new Thread(() -> {
+            try {
+                File backupDir = new File(getCacheDir(), "backups");
+                if (!backupDir.exists() && !backupDir.mkdirs()) {
+                    sendBackupExportResult(false, "Gagal membuat folder sementara untuk ekspor.");
+                    return;
+                }
+                File outFile = new File(backupDir, safeName);
+                try (FileOutputStream out = new FileOutputStream(outFile)) {
+                    out.write(safeContent.getBytes(StandardCharsets.UTF_8));
+                }
+                Uri contentUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    outFile
+                );
+                runOnUiThread(() -> {
+                    try {
+                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                        shareIntent.setType(safeMime);
+                        shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                        shareIntent.putExtra(Intent.EXTRA_SUBJECT, safeName);
+                        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        Intent chooser = Intent.createChooser(shareIntent, "Simpan atau Bagikan Backup KotoLog");
+                        startActivity(chooser);
+                        sendBackupExportResult(true, "File " + safeName + " siap disimpan atau dibagikan.");
+                    } catch (Exception e) {
+                        sendBackupExportResult(false, "Tidak ada aplikasi untuk menyimpan/membagikan file.");
+                    }
+                });
+            } catch (Exception e) {
+                sendBackupExportResult(false, "Gagal mengekspor file backup.");
+            }
+        }, "kotolog-backup-export");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    @Override
+    public void onPickBackupFile() {
+        runOnUiThread(() -> {
+            try {
+                backupFilePickerLauncher.launch(new String[]{"application/json", "text/plain", "*/*"});
+            } catch (Exception e) {
+                sendBackupFilePicked(false, "", "Gagal membuka pemilih file perangkat.");
+            }
+        });
+    }
+
+    private void handlePickedBackupUri(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            String displayName = "backup.json";
+            try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    if (nameIndex >= 0) {
+                        String candidate = cursor.getString(nameIndex);
+                        if (candidate != null && !candidate.trim().isEmpty()) {
+                            displayName = candidate.trim();
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // Keep default display name
+            }
+
+            final int maxBytes = 10 * 1024 * 1024;
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) {
+                    sendBackupFilePicked(false, displayName, "Tidak dapat membaca file backup.");
+                    return;
+                }
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                byte[] chunk = new byte[8192];
+                int read;
+                int total = 0;
+                while ((read = in.read(chunk)) != -1) {
+                    total += read;
+                    if (total > maxBytes) {
+                        sendBackupFilePicked(false, displayName, "Ukuran file backup melebihi batas 10 MB.");
+                        return;
+                    }
+                    buffer.write(chunk, 0, read);
+                }
+                String text = buffer.toString(StandardCharsets.UTF_8.name());
+                sendBackupFilePicked(true, displayName, text);
+            } catch (Exception e) {
+                sendBackupFilePicked(false, displayName, "Gagal membaca isi file backup.");
+            }
+        }, "kotolog-backup-import");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     @Override

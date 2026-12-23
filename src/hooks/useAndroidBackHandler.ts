@@ -77,6 +77,8 @@ interface KotoLogNavigationNativeModule {
   fetchGitHubReleases?: (url: string) => void;
   downloadAndInstallApk?: (url: string, fileName: string) => void;
   testDailyReminder?: () => void;
+  exportBackupFile?: (fileName: string, mimeType: string, content: string) => void;
+  pickBackupFile?: () => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -814,6 +816,71 @@ export function sendTestDailyReminder(): boolean {
     // No-op when running without native host module
   }
   return false;
+}
+
+export function exportSystemBackupFile(
+  fileName: string,
+  mimeType: string,
+  content: string,
+): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.exportBackupFile === 'function') {
+      mod.exportBackupFile(fileName, mimeType, content);
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+export function pickSystemBackupFile(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.pickBackupFile === 'function') {
+      mod.pickBackupFile();
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+export function useBackupEventsListener(handlers: {
+  onExportResult: (ok: boolean, message: string) => void;
+  onFilePicked: (ok: boolean, fileName: string, contentOrError: string) => void;
+}): void {
+  const ref = useRef(handlers);
+  ref.current = handlers;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const exportListener = (...args: unknown[]) => {
+      const ok = args[0] === true;
+      const message = typeof args[1] === 'string' ? args[1] : '';
+      ref.current.onExportResult(ok, message);
+    };
+    const pickListener = (...args: unknown[]) => {
+      const ok = args[0] === true;
+      const fileName = typeof args[1] === 'string' ? args[1] : '';
+      const contentOrError = typeof args[2] === 'string' ? args[2] : '';
+      ref.current.onFilePicked(ok, fileName, contentOrError);
+    };
+    emitter.addListener('onBackupExportResult', exportListener);
+    emitter.addListener('onBackupFilePicked', pickListener);
+    return () => {
+      emitter.removeListener('onBackupExportResult', exportListener);
+      emitter.removeListener('onBackupFilePicked', pickListener);
+    };
+  }, []);
 }
 
 /**

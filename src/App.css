@@ -5666,6 +5666,67 @@ text {
   height: 38px;
 }
 
+.BackupActionRow {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.BackupImportBtn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.BackupNotice {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+  line-height: 17px;
+}
+
+.BackupNotice--success {
+  color: #34d399;
+}
+
+.AppShell--light .BackupNotice--success {
+  color: #059669;
+}
+
+.BackupNotice--error {
+  color: #f87171;
+}
+
+.AppShell--light .BackupNotice--error {
+  color: #dc2626;
+}
+
+.BackupReplaceBtn {
+  background-color: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.AppShell--light .BackupReplaceBtn {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.3);
+}
+
+.BackupReplaceBtn__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f87171;
+}
+
+.AppShell--light .BackupReplaceBtn__text {
+  color: #dc2626;
+}
+
+.BackupCancelBtn {
+  width: 100%;
+  margin-top: 8px;
+}
+
 /* ===== Statistik Streak Hero & Flag Breakdown ===== */
 
 .StatsStreakHero {
