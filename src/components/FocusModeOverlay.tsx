@@ -193,7 +193,9 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
 
   const handleWakeFromDim = () => {
     setIsDimmed(false);
-    if (store.isTimerRunning && !inputFocused) {
+    setInputFocused(false);
+    hideSystemKeyboard();
+    if (store.isTimerRunning) {
       scheduleDim(5000);
     }
   };
@@ -253,7 +255,15 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   const dimClass = isDimmed ? 'FocusDimTarget FocusDimTarget--dimmed' : 'FocusDimTarget';
 
   return (
-    <view className={overlayClass}>
+    <view
+      className={overlayClass}
+      bindtap={() => {
+        if (inputFocused) {
+          setInputFocused(false);
+          hideSystemKeyboard();
+        }
+      }}
+    >
       <view className={`FocusTopBar ${dimClass}`}>
         <view className="FocusStatusChip">
           <view

@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioManager;
@@ -17,9 +18,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -100,6 +103,8 @@ public class MainActivity extends AppCompatActivity
         rootLayout.setBackgroundColor(Color.parseColor("#0B0F17"));
         rootLayout.setFocusable(true);
         rootLayout.setFocusableInTouchMode(true);
+        rootLayout.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
+        rootLayout.requestFocus();
 
         statusBarSpacer = new View(this);
         statusBarSpacer.setBackgroundColor(Color.parseColor("#0B0F17"));
@@ -460,6 +465,29 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onPlayTimerSound(String kind) {
         BellSoundPlayer.play(this, "complete".equals(kind));
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            View current = getCurrentFocus();
+            if (current instanceof EditText) {
+                Rect outRect = new Rect();
+                current.getGlobalVisibleRect(outRect);
+                if (!outRect.contains((int) ev.getRawX(), (int) ev.getRawY())) {
+                    current.clearFocus();
+                    if (rootLayout != null) {
+                        rootLayout.requestFocus();
+                    }
+                    InputMethodManager imm =
+                        (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) {
+                        imm.hideSoftInputFromWindow(current.getWindowToken(), 0);
+                    }
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     @Override
