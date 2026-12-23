@@ -144,6 +144,8 @@ export interface AppSettings {
 
 export type DailyGoalByLanguage = Partial<Record<LanguageCode, number>>;
 
+export type AuthMode = 'unselected' | 'cloud' | 'offline';
+
 export interface PersistedState {
   schemaVersion: number;
   logs: ImmersionLog[];
@@ -155,4 +157,5 @@ export interface PersistedState {
   selectedLanguage: LanguageCode;
   settings: AppSettings;
   onboardingCompleted: boolean;
+  authMode?: AuthMode;
 }

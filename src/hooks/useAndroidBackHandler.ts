@@ -83,6 +83,7 @@ interface KotoLogNavigationNativeModule {
   pickAvatar?: (source: 'gallery' | 'camera') => void;
   cloudAuthGetUser?: () => void;
   cloudAuthSignIn?: (email: string, password: string) => void;
+  cloudAuthSignInWithProvider?: (provider: 'google' | 'github') => void;
   cloudAuthSignUp?: (email: string, password: string) => void;
   cloudAuthSignOut?: () => void;
   cloudSyncPull?: () => void;
@@ -983,6 +984,19 @@ export function cloudAuthSignIn(email: string, password: string): boolean {
     const mod = getNavigationModule();
     if (mod && typeof mod.cloudAuthSignIn === 'function') {
       mod.cloudAuthSignIn(email, password);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function cloudAuthSignInWithProvider(provider: 'google' | 'github'): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.cloudAuthSignInWithProvider === 'function') {
+      mod.cloudAuthSignInWithProvider(provider);
       return true;
     }
   } catch {

@@ -8,6 +8,7 @@ import {
 import type {
   AppSettings,
   AppTheme,
+  AuthMode,
   DailyGoalByLanguage,
   ImmersionCategory,
   ImmersionLog,
@@ -58,6 +59,7 @@ export function createDefaultPersistedState(): PersistedState {
     selectedLanguage: DEFAULT_LANGUAGE,
     settings: { ...DEFAULT_SETTINGS },
     onboardingCompleted: false,
+    authMode: 'unselected',
   };
 }
 
@@ -198,6 +200,15 @@ export function migratePersistedState(raw: unknown): PersistedState {
       ? parsed.onboardingCompleted
       : logs.length > 0;
 
+  const authMode: AuthMode =
+    parsed.authMode === 'cloud' ||
+    parsed.authMode === 'offline' ||
+    parsed.authMode === 'unselected'
+      ? parsed.authMode
+      : onboardingCompleted
+        ? 'offline'
+        : 'unselected';
+
   const rawSettings: Partial<AppSettings> & { notificationsEnabled?: boolean } =
     parsed.settings ?? {};
   const permission: NotificationPermissionState =
@@ -248,5 +259,6 @@ export function migratePersistedState(raw: unknown): PersistedState {
     selectedLanguage,
     settings,
     onboardingCompleted,
+    authMode,
   };
 }

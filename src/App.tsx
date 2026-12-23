@@ -23,6 +23,7 @@ import {
   useTimerNotificationActionListener,
 } from './hooks/useAndroidBackHandler';
 import { DashboardScreen } from './screens/DashboardScreen';
+import { AuthScreen } from './screens/AuthScreen';
 import { EditProfileScreen } from './screens/EditProfileScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
@@ -43,9 +44,10 @@ const TAB_ORDER: Record<TabId, number> = {
 
 interface AppProps {
   skipSplash?: boolean;
+  skipAuth?: boolean;
 }
 
-export function App({ skipSplash = false }: AppProps) {
+export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   const store = useKotoLogStore();
   const initialShortcutRef = useRef<string | null>(getInitialShortcutAction());
   const [resumedLiveTimer] = useState(() => getInitialActiveLiveTimer() !== null);
@@ -59,6 +61,7 @@ export function App({ skipSplash = false }: AppProps) {
   const [requestedTrackMode, setRequestedTrackMode] = useState<'timer' | 'quick'>('timer');
   const [tabDirection, setTabDirection] = useState<'none' | 'forward' | 'backward'>('none');
   const [profileView, setProfileView] = useState<ProfileView>('none');
+  const [showAuthFromProfile, setShowAuthFromProfile] = useState(false);
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
   const [splashPhase, setSplashPhase] = useState<'visible' | 'exiting' | 'done'>(
     skipSplash || jumpDirectlyToTimer ? 'done' : 'visible',
@@ -421,6 +424,7 @@ export function App({ skipSplash = false }: AppProps) {
           onBack={() => setProfileView('none')}
           onOpenEditProfile={() => setProfileView('edit-profile')}
           onOpenAchievements={() => setProfileView('achievements')}
+          onOpenAuth={() => setShowAuthFromProfile(true)}
         />
       </PageTransitionLayer>
 
@@ -445,7 +449,21 @@ export function App({ skipSplash = false }: AppProps) {
         onClose={() => setProfileView('profile')}
       />
 
-      {splashPhase === 'done' && onboardingStep !== 'done' && (
+      {splashPhase === 'done' &&
+        (showAuthFromProfile || (!skipAuth && store.authMode === 'unselected')) && (
+          <AuthScreen
+            store={store}
+            canGoBack={showAuthFromProfile}
+            onAuthenticated={() => setShowAuthFromProfile(false)}
+            onContinueOffline={() => setShowAuthFromProfile(false)}
+            onBack={() => setShowAuthFromProfile(false)}
+          />
+        )}
+
+      {splashPhase === 'done' &&
+        !showAuthFromProfile &&
+        (skipAuth || store.authMode !== 'unselected') &&
+        onboardingStep !== 'done' && (
         <OnboardingDialogs
           step={onboardingStep}
           userName={store.userName}

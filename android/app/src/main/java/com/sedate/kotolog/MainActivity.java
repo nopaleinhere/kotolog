@@ -1154,6 +1154,11 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
+    public void onCloudAuthSignInWithProvider(String provider) {
+        runOnUiThread(() -> FirebaseSyncManager.signInWithProvider(this, provider, this::sendCloudAuthEvent));
+    }
+
+    @Override
     public void onCloudAuthSignUp(String email, String password) {
         FirebaseSyncManager.signUp(email, password, this::sendCloudAuthEvent);
     }

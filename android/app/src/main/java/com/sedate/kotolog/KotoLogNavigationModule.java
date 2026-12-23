@@ -30,6 +30,7 @@ public class KotoLogNavigationModule extends LynxModule {
         void onPickAvatar(String source);
         void onCloudAuthGetUser();
         void onCloudAuthSignIn(String email, String password);
+        void onCloudAuthSignInWithProvider(String provider);
         void onCloudAuthSignUp(String email, String password);
         void onCloudAuthSignOut();
         void onCloudSyncPull();
@@ -255,6 +256,14 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onCloudAuthSignIn(email != null ? email : "", password != null ? password : "");
+        }
+    }
+
+    @LynxMethod
+    public void cloudAuthSignInWithProvider(String provider) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCloudAuthSignInWithProvider(provider != null ? provider : "google");
         }
     }
 

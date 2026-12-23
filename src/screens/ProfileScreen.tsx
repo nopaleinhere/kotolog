@@ -69,6 +69,7 @@ interface ProfileScreenProps {
   onBack: () => void;
   onOpenEditProfile: () => void;
   onOpenAchievements: () => void;
+  onOpenAuth: () => void;
 }
 
 const NOTIFICATION_TIMES = ['19:00', '20:00', '21:00', '22:00'] as const;
@@ -107,6 +108,7 @@ export function ProfileScreen({
   onBack,
   onOpenEditProfile,
   onOpenAchievements,
+  onOpenAuth,
 }: ProfileScreenProps) {
   const [showPermissionPrompt, setShowPermissionPrompt] = useState(false);
   const [permissionNotice, setPermissionNotice] = useState<string | null>(null);
@@ -922,53 +924,29 @@ export function ProfileScreen({
               </view>
             </view>
 
-            {/* Cloud Backup & Sync (Firebase Auth + Firestore) */}
+            {/* Akun & Sinkronisasi Cloud */}
             <view className="SettingBlock" data-testid="cloud-sync-card">
               <view className="SettingBlock__info">
-                <text className="SettingBlock__label">Cloud Backup & Sync (Firebase)</text>
+                <text className="SettingBlock__label">Akun & Sinkronisasi Cloud</text>
                 <text className="MutedText">
                   {cloudSignedIn
                     ? `Terhubung: ${cloudEmail} • ${formatSyncTimestamp(cloudLastSync)}`
-                    : 'Opsional • Sinkronkan sesi imersi antar perangkat (tetap offline-first)'}
+                    : 'Mode Offline aktif • Cadangkan data dengan akun cloud'}
                 </text>
               </view>
 
               {!cloudSignedIn ? (
-                <view className="CloudAuthForm">
-                  <input
-                    data-testid="cloud-email-input"
-                    className="TextInput"
-                    default-value={cloudDraftEmail}
-                    placeholder="Email akun cloud"
-                    maxlength={80}
-                    bindinput={(e) => setCloudDraftEmail(e.detail.value)}
-                  />
-                  <input
-                    data-testid="cloud-password-input"
-                    className="TextInput"
-                    type="password"
-                    default-value={cloudDraftPassword}
-                    placeholder="Kata sandi (min. 6 karakter)"
-                    maxlength={64}
-                    bindinput={(e) => setCloudDraftPassword(e.detail.value)}
-                  />
-                  <view className="BackupActionRow">
-                    <view
-                      data-testid="cloud-signin-btn"
-                      className="PrimaryButton ButtonFlex"
-                      bindtap={() => handleCloudAuth('signin')}
-                    >
-                      <text className="PrimaryButton__text">
-                        {cloudBusy ? 'Memproses...' : 'Masuk'}
-                      </text>
-                    </view>
-                    <view
-                      data-testid="cloud-signup-btn"
-                      className="SecondaryButton ButtonFlex"
-                      bindtap={() => handleCloudAuth('signup')}
-                    >
-                      <text className="SecondaryButton__text">Daftar</text>
-                    </view>
+                <view className="OfflineWarningCard" data-testid="profile-offline-warning">
+                  <text className="OfflineWarningCard__title">Mode Offline Aktif</text>
+                  <text className="OfflineWarningCard__desc">
+                    Data imersi kamu saat ini hanya disimpan di perangkat ini. Masuk atau daftar akun agar data aman dan tidak hilang saat ganti HP atau uninstall aplikasi.
+                  </text>
+                  <view
+                    data-testid="profile-open-auth-btn"
+                    className="PrimaryButton OfflineWarningCard__btn"
+                    bindtap={onOpenAuth}
+                  >
+                    <text className="PrimaryButton__text">Masuk / Daftar Akun</text>
                   </view>
                 </view>
               ) : (

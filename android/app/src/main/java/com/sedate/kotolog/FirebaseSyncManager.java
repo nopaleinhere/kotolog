@@ -1,7 +1,9 @@
 package com.sedate.kotolog;
 
+import android.app.Activity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.OAuthProvider;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import java.nio.charset.StandardCharsets;
@@ -33,7 +35,7 @@ public final class FirebaseSyncManager {
     private FirebaseSyncManager() {}
 
     private static String notConfiguredMessage() {
-        return "Firebase belum dikonfigurasi pada build ini.";
+        return "Layanan Cloud Sync belum aktif pada build ini.";
     }
 
     private static String formatIsoUtcNow() {
@@ -83,7 +85,41 @@ public final class FirebaseSyncManager {
                     }
                 });
         } catch (Throwable t) {
-            callback.onResult(false, "", "Gagal menghubungi Firebase Auth.");
+            callback.onResult(false, "", "Gagal menghubungi layanan Cloud Sync.");
+        }
+    }
+
+    public static void signInWithProvider(Activity activity, String providerKey, AuthCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, "", notConfiguredMessage());
+            return;
+        }
+        String providerId = "github".equals(providerKey) ? "github.com" : "google.com";
+        String providerLabel = "github".equals(providerKey) ? "GitHub" : "Google";
+        try {
+            OAuthProvider.Builder provider = OAuthProvider.newBuilder(providerId);
+            if ("google".equals(providerKey)) {
+                provider.addCustomParameter("prompt", "select_account");
+            }
+            FirebaseAuth.getInstance()
+                .startActivityForSignInWithProvider(activity, provider.build())
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                        callback.onResult(
+                            true,
+                            user != null && user.getEmail() != null ? user.getEmail() : providerLabel,
+                            "Berhasil masuk dengan " + providerLabel + "."
+                        );
+                    } else {
+                        String msg = task.getException() != null && task.getException().getMessage() != null
+                            ? task.getException().getMessage()
+                            : "Gagal masuk dengan " + providerLabel + ".";
+                        callback.onResult(false, "", msg);
+                    }
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "", "Gagal membuka login " + providerLabel + ".");
         }
     }
 
@@ -111,7 +147,7 @@ public final class FirebaseSyncManager {
                     }
                 });
         } catch (Throwable t) {
-            callback.onResult(false, "", "Gagal menghubungi Firebase Auth.");
+            callback.onResult(false, "", "Gagal menghubungi layanan Cloud Sync.");
         }
     }
 
@@ -161,7 +197,7 @@ public final class FirebaseSyncManager {
                     callback.onResult(true, stateJson != null ? stateJson : "", updatedAt, "Data cloud diterima.");
                 });
         } catch (Throwable t) {
-            callback.onResult(false, "", "", "Gagal membaca Cloud Firestore.");
+            callback.onResult(false, "", "", "Gagal membaca data cloud.");
         }
     }
 
@@ -206,7 +242,7 @@ public final class FirebaseSyncManager {
                     }
                 });
         } catch (Throwable t) {
-            callback.onResult(false, "", "Gagal menulis ke Cloud Firestore.");
+            callback.onResult(false, "", "Gagal menulis data ke cloud.");
         }
     }
 }

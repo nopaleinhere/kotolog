@@ -11,6 +11,7 @@ import { mergePersistedStates, replacePersistedState } from '../services/backup'
 import { trackDatadogAction } from '../services/datadogRum';
 import type {
   AppSettings,
+  AuthMode,
   DailyGoalByLanguage,
   ImmersionCategory,
   ImmersionLog,
@@ -35,6 +36,7 @@ export interface KotoLogStore {
   selectedLanguage: LanguageCode;
   settings: AppSettings;
   onboardingCompleted: boolean;
+  authMode: AuthMode;
   selectedCategory: ImmersionCategory;
   selectedMedia: MediaType;
   sessionTitle: string;
@@ -79,6 +81,7 @@ export interface KotoLogStore {
   setEquippedTitleId: (titleId: string | null) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   completeOnboarding: () => void;
+  setAuthMode: (mode: AuthMode) => void;
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -108,6 +111,9 @@ export function useKotoLogStore(): KotoLogStore {
   const [settings, setSettingsState] = useState<AppSettings>(initial.settings);
   const [onboardingCompleted, setOnboardingCompleted] = useState<boolean>(
     initial.onboardingCompleted,
+  );
+  const [authMode, setAuthModeState] = useState<AuthMode>(
+    initial.authMode ?? (initial.onboardingCompleted ? 'offline' : 'unselected'),
   );
 
   const onCommitSessionRef = useRef<
@@ -165,6 +171,7 @@ export function useKotoLogStore(): KotoLogStore {
       selectedLanguage,
       settings,
       onboardingCompleted,
+      authMode,
     });
   }, [
     logs,
@@ -176,6 +183,7 @@ export function useKotoLogStore(): KotoLogStore {
     selectedLanguage,
     settings,
     onboardingCompleted,
+    authMode,
   ]);
 
   const setSelectedLanguage = useCallback((language: LanguageCode) => {
@@ -241,6 +249,10 @@ export function useKotoLogStore(): KotoLogStore {
     trackDatadogAction('onboarding_complete');
   }, [onboardingCompleted]);
 
+  const setAuthMode = useCallback((mode: AuthMode) => {
+    setAuthModeState(mode);
+  }, []);
+
   const getPersistedStateSnapshot = useCallback((): PersistedState => {
     return {
       schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
@@ -253,6 +265,7 @@ export function useKotoLogStore(): KotoLogStore {
       selectedLanguage,
       settings,
       onboardingCompleted,
+      authMode,
     };
   }, [
     logs,
@@ -264,6 +277,7 @@ export function useKotoLogStore(): KotoLogStore {
     selectedLanguage,
     settings,
     onboardingCompleted,
+    authMode,
   ]);
 
   const importBackupState = useCallback(
@@ -312,6 +326,7 @@ export function useKotoLogStore(): KotoLogStore {
     selectedLanguage,
     settings,
     onboardingCompleted,
+    authMode,
     selectedCategory: timer.selectedCategory,
     selectedMedia: timer.selectedMedia,
     sessionTitle: timer.sessionTitle,
@@ -351,6 +366,7 @@ export function useKotoLogStore(): KotoLogStore {
     setEquippedTitleId,
     updateSettings,
     completeOnboarding,
+    setAuthMode,
     getPersistedStateSnapshot,
     importBackupState,
   };
