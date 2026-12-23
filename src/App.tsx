@@ -30,6 +30,7 @@ import { StatsScreen } from './screens/StatsScreen';
 import { TrackScreen } from './screens/TrackScreen';
 import { evaluateAchievements, getActiveTitle, RARITY_META } from './services/achievements';
 import { getLocalDateKey } from './services/analytics';
+import { trackDatadogView, type DatadogView } from './services/datadogRum';
 import { useKotoLogStore } from './state/useKotoLogStore';
 import type { AchievementProgress, TabId } from './types/immersion';
 
@@ -49,7 +50,9 @@ export function App({ skipSplash = false }: AppProps) {
   const initialShortcutRef = useRef<string | null>(getInitialShortcutAction());
   const [resumedLiveTimer] = useState(() => getInitialActiveLiveTimer() !== null);
   const handledColdShortcutRef = useRef(false);
-  const startFromShortcut = initialShortcutRef.current === 'start_timer';
+  const startFromShortcut =
+    initialShortcutRef.current === 'start_timer' ||
+    initialShortcutRef.current === 'start_countdown';
   const jumpDirectlyToTimer = startFromShortcut || resumedLiveTimer;
 
   const [activeTab, setActiveTab] = useState<TabId>(jumpDirectlyToTimer ? 'track' : 'dashboard');
@@ -143,7 +146,11 @@ export function App({ skipSplash = false }: AppProps) {
   ]);
 
   useTimerNotificationActionListener((action, elapsedSeconds) => {
-    if (action === 'toggle') {
+    if (action === 'start_countdown') {
+      store.startCountdownFromWidget(elapsedSeconds);
+    } else if (action === 'start_stopwatch') {
+      store.startStopwatchFromWidget();
+    } else if (action === 'toggle') {
       store.syncTimerFromNotification(!store.isTimerRunning, elapsedSeconds);
     } else if (action === 'reset') {
       store.resetTimer();
@@ -155,22 +162,27 @@ export function App({ skipSplash = false }: AppProps) {
   useEffect(() => {
     if (handledColdShortcutRef.current) return;
     handledColdShortcutRef.current = true;
-    if (
-      initialShortcutRef.current === 'start_timer' &&
-      store.onboardingCompleted &&
-      !store.isTimerRunning
-    ) {
-      store.toggleTimer();
+    const action = initialShortcutRef.current;
+    if ((action === 'start_timer' || action === 'start_countdown') && store.onboardingCompleted) {
+      if (action === 'start_countdown') {
+        store.setTimerMode('countdown');
+      }
+      if (!store.isTimerRunning) {
+        store.toggleTimer();
+      }
     }
   }, [store]);
 
   useShortcutActionListener((action) => {
-    if (action !== 'start_timer') return;
+    if (action !== 'start_timer' && action !== 'start_countdown') return;
     setSplashPhase('done');
     setProfileView('none');
     setLanguageModalOpen(false);
     setRequestedTrackMode('timer');
     setActiveTab('track');
+    if (action === 'start_countdown') {
+      store.setTimerMode('countdown');
+    }
     if (onboardingStep === 'done' && !store.isTimerRunning) {
       store.toggleTimer();
     }
@@ -224,6 +236,29 @@ export function App({ skipSplash = false }: AppProps) {
   const rarityMeta = RARITY_META[activeTitle.rarity];
   const isLight = store.settings.theme === 'light';
   const headerTitleColor = isLight ? rarityMeta.lightColor : rarityMeta.color;
+  const datadogView: DatadogView | null =
+    splashPhase !== 'done'
+      ? null
+      : onboardingStep !== 'done'
+        ? 'onboarding'
+        : languageModalOpen
+          ? 'language_picker'
+          : focusMode
+            ? 'focus_mode'
+            : profileView === 'edit-profile'
+              ? 'edit_profile'
+              : profileView === 'achievements'
+                ? 'achievements'
+                : profileView === 'profile'
+                  ? 'profile'
+                  : activeTab;
+
+  useEffect(() => {
+    'background only';
+    if (datadogView) {
+      trackDatadogView(datadogView);
+    }
+  }, [datadogView]);
 
   const appContentClass =
     splashPhase === 'visible'

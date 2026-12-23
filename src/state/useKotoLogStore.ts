@@ -7,6 +7,7 @@ import {
   loadPersistedState,
   savePersistedState,
 } from '../services/storage';
+import { trackDatadogAction } from '../services/datadogRum';
 import type {
   AppSettings,
   DailyGoalByLanguage,
@@ -56,6 +57,8 @@ export interface KotoLogStore {
   resetTimer: () => void;
   saveTimerSession: (overrideSeconds?: number) => boolean;
   syncTimerFromNotification: (running: boolean, elapsedSeconds: number) => void;
+  startCountdownFromWidget: (targetSeconds: number) => void;
+  startStopwatchFromWidget: () => void;
   addLog: (
     category: ImmersionCategory,
     media: MediaType,
@@ -101,6 +104,7 @@ export function useKotoLogStore(): KotoLogStore {
 
   const timer = useTimerSlice({
     liveSnapshot,
+    timerSoundEnabled: settings.timerSoundEnabled,
     onCommitSessionRef,
   });
 
@@ -114,7 +118,27 @@ export function useKotoLogStore(): KotoLogStore {
     clearSessionMeta: timer.clearSessionMeta,
   });
 
-  onCommitSessionRef.current = addLog;
+  const addLogWithTelemetry = useCallback(
+    (
+      category: ImmersionCategory,
+      media: MediaType,
+      durationMinutes: number,
+      meta?: SessionMetaInput,
+    ) => {
+      'background only';
+      addLog(category, media, durationMinutes, meta);
+      trackDatadogAction('immersion_save');
+    },
+    [addLog],
+  );
+  const commitLiveTimerSession = useCallback(
+    (category: ImmersionCategory, media: MediaType, durationMinutes: number) => {
+      'background only';
+      addLogWithTelemetry(category, media, durationMinutes, { source: 'live_timer' });
+    },
+    [addLogWithTelemetry],
+  );
+  onCommitSessionRef.current = commitLiveTimerSession;
 
   useEffect(() => {
     savePersistedState({
@@ -140,8 +164,11 @@ export function useKotoLogStore(): KotoLogStore {
   ]);
 
   const setSelectedLanguage = useCallback((language: LanguageCode) => {
+    'background only';
+    if (language === selectedLanguage) return;
     setSelectedLanguageState(language);
-  }, []);
+    trackDatadogAction('language_change');
+  }, [selectedLanguage]);
 
   const getDailyGoalForLanguage = useCallback(
     (language?: LanguageCode) => {
@@ -185,8 +212,11 @@ export function useKotoLogStore(): KotoLogStore {
   }, []);
 
   const completeOnboarding = useCallback(() => {
+    'background only';
+    if (onboardingCompleted) return;
     setOnboardingCompleted(true);
-  }, []);
+    trackDatadogAction('onboarding_complete');
+  }, [onboardingCompleted]);
 
   return {
     logs,
@@ -222,7 +252,9 @@ export function useKotoLogStore(): KotoLogStore {
     resetTimer: timer.resetTimer,
     saveTimerSession: timer.saveTimerSession,
     syncTimerFromNotification: timer.syncTimerFromNotification,
-    addLog,
+    startCountdownFromWidget: timer.startCountdownFromWidget,
+    startStopwatchFromWidget: timer.startStopwatchFromWidget,
+    addLog: addLogWithTelemetry,
     updateLog,
     deleteLog,
     getDailyGoalForLanguage,

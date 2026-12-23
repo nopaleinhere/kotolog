@@ -8,6 +8,7 @@ on:
       - "feat/**"
       - "fix/**"
     tags:
+      - "dev-latest"
       - "v*"
   pull_request:
     branches:
@@ -75,10 +76,14 @@ jobs:
           retention-days: 7
 
   android-debug-build:
-    name: Build Android Dev Debug APK
+    name: Build Android Test APK
     runs-on: ubuntu-latest
     needs: test-and-bundle
-    if: github.ref_type != 'tag' || contains(github.ref, '-rc.')
+    if: >-
+      github.event_name == 'push' &&
+      github.ref_type == 'tag' &&
+      (github.ref_name == 'dev-latest' ||
+      (startsWith(github.ref, 'refs/tags/v') && contains(github.ref, '-rc.')))
 
     steps:
       - name: Checkout repository
@@ -108,189 +113,39 @@ jobs:
         with:
           gradle-version: "9.9.3"
 
-      - name: Determine APK version
+      - name: Determine test APK version
         id: app-version
         run: |
-          BASE_VERSION=$(node -p "require('./package.json').version")
-          VERSION_CORE="${BASE_VERSION%%-*}"
-          CURRENT_RC=0
-
-          if [[ "$BASE_VERSION" =~ -rc\.([0-9]+)$ ]]; then
-            CURRENT_RC="${BASH_REMATCH[1]}"
-          fi
-
-          if [[ ! "$VERSION_CORE" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Unsupported application version: $BASE_VERSION"
-            exit 1
-          fi
-
-          if [[ "$GITHUB_REF" == "refs/heads/staging" ]]; then
-            APP_VERSION="${VERSION_CORE}-rc.$((CURRENT_RC + GITHUB_RUN_NUMBER))"
+          if [[ "$GITHUB_REF_NAME" == "dev-latest" ]]; then
+            BASE_VERSION=$(node -p "require('./package.json').version")
+            APP_VERSION="${BASE_VERSION%%-*}"
+            if [[ ! "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Unsupported application version: $BASE_VERSION"
+              exit 1
+            fi
           else
-            APP_VERSION="$BASE_VERSION"
+            if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]; then
+              echo "::error::Expected an RC tag like v1.7.0-rc.1, got: $GITHUB_REF_NAME"
+              exit 1
+            fi
+            APP_VERSION="${GITHUB_REF_NAME#v}"
           fi
-
           echo "version_name=$APP_VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Configure stable staging signing
-        if: github.ref == 'refs/heads/staging'
-        env:
-          STAGING_KEYSTORE_BASE64: ${{ secrets.STAGING_KEYSTORE_BASE64 }}
-          STAGING_STORE_PASSWORD: ${{ secrets.STAGING_STORE_PASSWORD }}
-          STAGING_KEY_ALIAS: ${{ secrets.STAGING_KEY_ALIAS }}
-          STAGING_KEY_PASSWORD: ${{ secrets.STAGING_KEY_PASSWORD }}
-        run: |
-          : "${STAGING_KEYSTORE_BASE64:?Add the STAGING_KEYSTORE_BASE64 GitHub Actions secret}"
-          : "${STAGING_STORE_PASSWORD:?Add the STAGING_STORE_PASSWORD GitHub Actions secret}"
-          : "${STAGING_KEY_ALIAS:?Add the STAGING_KEY_ALIAS GitHub Actions secret}"
-          : "${STAGING_KEY_PASSWORD:?Add the STAGING_KEY_PASSWORD GitHub Actions secret}"
-          printf '%s' "$STAGING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kotolog-staging.jks"
-
-      - name: Build Dev Debug APK
-        env:
-          STAGING_STORE_PASSWORD: ${{ secrets.STAGING_STORE_PASSWORD }}
-          STAGING_KEY_ALIAS: ${{ secrets.STAGING_KEY_ALIAS }}
-          STAGING_KEY_PASSWORD: ${{ secrets.STAGING_KEY_PASSWORD }}
+      - name: Build Android test APK
         run: |
           CI_VERSION_CODE=$((15000 + GITHUB_RUN_NUMBER))
-          if [[ "$GITHUB_REF" == "refs/heads/staging" ]]; then
-            export ORG_GRADLE_PROJECT_stagingSigningStoreFile="$RUNNER_TEMP/kotolog-staging.jks"
-            export ORG_GRADLE_PROJECT_stagingSigningStorePassword="$STAGING_STORE_PASSWORD"
-            export ORG_GRADLE_PROJECT_stagingSigningKeyAlias="$STAGING_KEY_ALIAS"
-            export ORG_GRADLE_PROJECT_stagingSigningKeyPassword="$STAGING_KEY_PASSWORD"
-          fi
           gradle -p android assembleDevDebug \
             -PversionCodeOverride="$CI_VERSION_CODE" \
             -PversionNameOverride="${{ steps.app-version.outputs.version_name }}" \
             --no-daemon
 
-      - name: Remove staging signing key
-        if: always() && github.ref == 'refs/heads/staging'
-        run: rm -f "$RUNNER_TEMP/kotolog-staging.jks"
-
-      - name: Upload Dev Debug APK
+      - name: Upload test APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kotolog-dev-debug-apk
+          name: ${{ github.ref_name == 'dev-latest' && 'kotolog-dev-latest-apk' || 'kotolog-rc-apk' }}
           path: android/app/build/outputs/apk/dev/debug/*.apk
           retention-days: 7
-
-  publish-staging-prerelease:
-    name: Publish Staging APK Pre-Release
-    runs-on: ubuntu-latest
-    needs: android-debug-build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Determine release version
-        id: app-version
-        run: |
-          BASE_VERSION=$(node -p "require('./package.json').version")
-          VERSION_CORE="${BASE_VERSION%%-*}"
-          CURRENT_RC=0
-
-          if [[ "$BASE_VERSION" =~ -rc\.([0-9]+)$ ]]; then
-            CURRENT_RC="${BASH_REMATCH[1]}"
-          fi
-
-          APP_VERSION="${VERSION_CORE}-rc.$((CURRENT_RC + GITHUB_RUN_NUMBER))"
-          echo "version_name=$APP_VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag_name=v$APP_VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Download Dev Debug APK
-        uses: actions/download-artifact@v4
-        with:
-          name: kotolog-dev-debug-apk
-          path: release-apk
-
-      - name: Prepare APK release asset
-        env:
-          APP_VERSION: ${{ steps.app-version.outputs.version_name }}
-        run: |
-          APK_FILE=$(ls release-apk/*.apk | head -n 1)
-          cp "$APK_FILE" "release-apk/kotolog-v${APP_VERSION}.apk"
-
-      - name: Publish Staging APK Pre-Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.app-version.outputs.tag_name }}
-          target_commitish: ${{ github.sha }}
-          name: KotoLog ${{ steps.app-version.outputs.tag_name }} (Staging)
-          body: |
-            Automated staging build from commit ${{ github.sha }}.
-
-            Download the APK below and confirm installation on your Android device.
-          prerelease: true
-          make_latest: "false"
-          files: release-apk/kotolog-${{ steps.app-version.outputs.tag_name }}.apk
-
-  distribute-firebase-dev:
-    name: Distribute Dev APK (Firebase App Distribution)
-    runs-on: ubuntu-latest
-    needs: android-debug-build
-    environment: development
-    if: >-
-      github.event_name == 'push' &&
-      (github.ref == 'refs/heads/staging' || startsWith(github.ref, 'refs/heads/feat/') || startsWith(github.ref, 'refs/heads/fix/'))
-
-    steps:
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Download Dev Debug APK
-        uses: actions/download-artifact@v4
-        with:
-          name: kotolog-dev-debug-apk
-          path: release-apk
-
-      - name: Upload to Firebase App Distribution
-        env:
-          FIREBASE_APP_ID: ${{ secrets.PUBLIC_FIREBASE_APP_ID }}
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEV }}
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-          FIREBASE_TESTERS: ${{ secrets.FIREBASE_TESTERS || 'naufalulwan63@gmail.com' }}
-          FIREBASE_TESTER_GROUPS: ${{ secrets.FIREBASE_TESTER_GROUPS }}
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
-        run: |
-          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] && [ -z "$FIREBASE_TOKEN" ]; then
-            echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_DEV (atau FIREBASE_TOKEN) belum ditambahkan di GitHub Repository Secrets. Distribusi Firebase dilewati."
-            exit 0
-          fi
-
-          APK_FILE=$(ls release-apk/*.apk | head -n 1)
-          NOTES="Branch: ${GITHUB_REF_NAME}
-          Run: #${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})
-          Commit: ${COMMIT_MSG}"
-
-          AUTH_ARGS=()
-          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
-            CRED_FILE="${RUNNER_TEMP}/firebase-sa.json"
-            printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$CRED_FILE"
-            export GOOGLE_APPLICATION_CREDENTIALS="$CRED_FILE"
-          elif [ -n "$FIREBASE_TOKEN" ]; then
-            AUTH_ARGS+=(--token "$FIREBASE_TOKEN")
-          fi
-
-          GROUP_ARGS=()
-          if [ -n "$FIREBASE_TESTER_GROUPS" ]; then
-            GROUP_ARGS+=(--groups "$FIREBASE_TESTER_GROUPS")
-          fi
-
-          npx --yes firebase-tools@latest appdistribution:distribute "$APK_FILE" \
-            --app "$FIREBASE_APP_ID" \
-            --testers "$FIREBASE_TESTERS" \
-            --release-notes "$NOTES" \
-            "${GROUP_ARGS[@]}" \
-            "${AUTH_ARGS[@]}"
-
-          rm -f "${RUNNER_TEMP}/firebase-sa.json"
 
   publish-rc-prerelease:
     name: Publish RC Pre-Release
@@ -301,10 +156,10 @@ jobs:
       contents: write
 
     steps:
-      - name: Download Dev Debug APK
+      - name: Download RC APK
         uses: actions/download-artifact@v4
         with:
-          name: kotolog-dev-debug-apk
+          name: kotolog-rc-apk
           path: release-apk
 
       - name: Prepare RC APK filename
@@ -329,7 +184,7 @@ jobs:
     if: >-
       github.event_name == 'push' &&
       startsWith(github.ref, 'refs/tags/v') &&
-      !contains(github.ref, '-rc.')
+      !contains(github.ref, '-')
     environment: production
     permissions:
       contents: write
@@ -404,6 +259,27 @@ jobs:
           echo "version_name=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "version_code=$((25000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
 
+      - name: Validate production release notes
+        env:
+          APP_VERSION: ${{ steps.app-version.outputs.version_name }}
+        run: |
+          if grep -Fq '<!-- RELEASE_NOTES_DRAFT -->' WHATS-NEW.md || grep -Fq '{{' WHATS-NEW.md; then
+            echo "::error::Replace the WHATS-NEW.md template and get approval before publishing a release"
+            exit 1
+          fi
+          if ! grep -Fq "v${APP_VERSION}" WHATS-NEW.md; then
+            echo "::error::WHATS-NEW.md must identify release version v${APP_VERSION}"
+            exit 1
+          fi
+          if ! grep -Fq "Version-${APP_VERSION}-" README.md ||
+            ! grep -Fq "alt=\"Version ${APP_VERSION}\"" README.md ||
+            ! grep -Fq "/releases/download/v${APP_VERSION}/kotolog-v${APP_VERSION}-release.apk" README.md ||
+            ! grep -Fq "kotolog-v${APP_VERSION}-release.apk" README.md ||
+            ! grep -Fq "/releases/tag/v${APP_VERSION}" README.md; then
+            echo "::error::Update the README.md version badge, APK download, and installation links to v${APP_VERSION}"
+            exit 1
+          fi
+
       - name: Configure production signing
         env:
           PRODUCTION_KEYSTORE_BASE64: ${{ secrets.PRODUCTION_KEYSTORE_BASE64 }}
@@ -423,6 +299,8 @@ jobs:
           PRODUCTION_STORE_PASSWORD: ${{ secrets.PRODUCTION_STORE_PASSWORD }}
           PRODUCTION_KEY_ALIAS: ${{ secrets.PRODUCTION_KEY_ALIAS }}
           PRODUCTION_KEY_PASSWORD: ${{ secrets.PRODUCTION_KEY_PASSWORD }}
+          DATADOG_CLIENT_TOKEN: ${{ secrets.DATADOG_CLIENT_TOKEN }}
+          DATADOG_RUM_APPLICATION_ID: ${{ secrets.DATADOG_RUM_APPLICATION_ID }}
         run: |
           export ORG_GRADLE_PROJECT_releaseSigningStoreFile="$RUNNER_TEMP/kotolog-production.jks"
           export ORG_GRADLE_PROJECT_releaseSigningStorePassword="$PRODUCTION_STORE_PASSWORD"
@@ -451,17 +329,5 @@ jobs:
           name: KotoLog ${{ github.ref_name }}
           prerelease: false
           make_latest: true
-          body: |
-            ### ✨ Update Besar KotoLog v1.6.0!
-
-            KotoLog v1.6.0 hadir dengan pencatatan imersi yang makin fleksibel, timer yang makin konsisten, dan pembaruan aplikasi yang lebih mudah.
-
-            **Yang baru di versi ini:**
-
-            * 📝 **Edit Riwayat & Target Harian per Bahasa** — edit sesi yang sudah tersimpan dan atur target harian secara terpisah untuk setiap bahasa.
-            * ⏳ **Sinkronisasi Hitung Mundur & Update APK** — waktu hitung mundur tersinkron di kapsul, notifikasi, dan widget timer; KotoLog juga dapat memeriksa pembaruan APK dari GitHub.
-            * 📱 **Diagnostik & Panduan Whitelist OEM** — cek pengaturan latar belakang dan ikuti panduan visual untuk Flyme, HyperOS/MIUI, ColorOS, serta ROM terkait.
-            * ⚡ **Bundle Lebih Ringan & Penyimpanan v2** — optimasi bundle aplikasi dan migrasi skema penyimpanan untuk pengelolaan data lokal yang lebih baik.
-
-            > **Cara pasang:** Download file **kotolog-v1.6.0-release.apk** di bagian **Assets** di bawah, buka di HP Android kamu, dan lanjutkan sesi imersimu!
+          body_path: WHATS-NEW.md
           files: android/app/build/outputs/apk/prod/release/kotolog-v${{ steps.app-version.outputs.version_name }}-release.apk

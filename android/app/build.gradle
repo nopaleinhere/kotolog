@@ -8,6 +8,17 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
 
+def asBuildConfigString = { String value ->
+    '"' + value
+        .replace('\\', '\\\\')
+        .replace('"', '\\"')
+        .replace('\n', '\\n')
+        .replace('\r', '\\r') + '"'
+}
+
+def datadogClientToken = System.getenv('DATADOG_CLIENT_TOKEN') ?: ''
+def datadogRumApplicationId = System.getenv('DATADOG_RUM_APPLICATION_ID') ?: ''
+
 android {
     namespace 'com.sedate.kotolog'
     compileSdk 37
@@ -18,7 +29,9 @@ android {
         minSdk 24
         targetSdk 36
         versionCode project.hasProperty('versionCodeOverride') ? project.property('versionCodeOverride').toInteger() : 152
-        versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : "1.6.0"
+        versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : "1.7.0"
+        buildConfigField 'String', 'DATADOG_CLIENT_TOKEN', asBuildConfigString(datadogClientToken)
+        buildConfigField 'String', 'DATADOG_RUM_APPLICATION_ID', asBuildConfigString(datadogRumApplicationId)
     }
 
     buildFeatures {
@@ -93,6 +106,9 @@ dependencies {
     // Firebase (auto-configured per flavor via android/app/src/<flavor>/google-services.json)
     implementation platform('com.google.firebase:firebase-bom:33.12.0')
     implementation 'com.google.firebase:firebase-analytics'
+
+    implementation 'com.datadoghq:dd-sdk-android-rum:3.18.0'
+    implementation 'com.datadoghq:dd-sdk-android-ndk:3.18.0'
 
     implementation 'org.lynxsdk.lynx:lynx:4.2.0'
     implementation 'org.lynxsdk.lynx:lynx-jssdk:4.2.0'

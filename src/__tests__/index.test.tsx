@@ -46,13 +46,9 @@ test('renders onboarding welcome & goal dialogs, profile daily goal card, and qu
   fireEvent.tap(await findByText('Catat Imersi'));
 
   expect(await findByText('Tercatat 30m ke riwayat imersi!')).toBeInTheDocument();
+  // KTL-013: Quick Log does NOT unlock Live Timer-only achievements
   expect(queryByText('Immersion Initiate')).not.toBeInTheDocument();
-  expect(await findByText('Gelar Baru Terbuka!')).toBeInTheDocument();
-  fireEvent.tap(await findByText('Pakai Sekarang'));
-  expect(await findByText('Immersion Initiate')).toBeInTheDocument();
-  await waitFor(() => {
-    expect(queryByText('Gelar Baru Terbuka!')).not.toBeInTheDocument();
-  });
+  expect(queryByText('Gelar Baru Terbuka!')).not.toBeInTheDocument();
 
   // Tap profile header to open dedicated Profile screen with Target Harian & App Settings
   fireEvent.tap(await findByText('Naufal'));
@@ -81,8 +77,8 @@ test('renders onboarding welcome & goal dialogs, profile daily goal card, and qu
   expect(await findByText('Nama Profil')).toBeInTheDocument();
   fireEvent.tap(await findByTestId('edit-profile-back-btn'));
 
-  // Open Achievement modal from Profile screen and close it
-  fireEvent.tap(await findByText('Achievement (2/11)'));
+  // Open Achievement modal from Profile screen and close it (1/11 since Quick Log does not unlock)
+  fireEvent.tap(await findByText('Achievement (1/11)'));
   expect(await findByText('Gelar & Achievement')).toBeInTheDocument();
   fireEvent.tap(await findByText('Tutup'));
   await waitFor(() => {
@@ -123,20 +119,24 @@ test('supports countdown adjustment, focus mode inline title/notes, activity dro
   // Open Catat tab, switch to Countdown mode and adjust minutes
   fireEvent.tap(await findByText('Catat'));
   fireEvent.tap(await findByTestId('timer-mode-countdown'));
-  expect(await findByText('25 menit')).toBeInTheDocument();
   expect(await findByText('00:25:00')).toBeInTheDocument();
+  expect(queryByText('Berjalan: 0m')).not.toBeInTheDocument();
   fireEvent.tap(await findByTestId('countdown-plus-5'));
-  expect(await findByText('30 menit')).toBeInTheDocument();
   expect(await findByText('00:30:00')).toBeInTheDocument();
+  expect(queryByText('Durasi: 30m')).not.toBeInTheDocument();
 
-  // Edit Title & Notes inside Mode Fokus, then exit Focus Mode
+  // Open Mode Fokus (minimal: no title/notes inputs, X icon closes cleanly)
   fireEvent.tap(await findByText('Mode Fokus'));
-  fireLynxInput(await findByTestId('focus-title-input'), 'Sousou no Frieren Ep 10');
-  fireLynxInput(await findByTestId('focus-notes-input'), 'Paham 85% dialog utama');
-  fireEvent.tap(await findByText('Keluar'));
+  expect(queryByText('focus-title-input')).not.toBeInTheDocument();
+  expect(queryByText('focus-notes-input')).not.toBeInTheDocument();
+  fireEvent.tap(await findByTestId('focus-exit-btn'));
   await waitFor(() => {
-    expect(queryByText('Keluar')).not.toBeInTheDocument();
+    expect(queryByText('Mode Fokus • Hitung Mundur')).not.toBeInTheDocument();
   });
+
+  // Fill Title & Notes in TrackScreen before logging via Quick Log
+  fireLynxInput(await findByTestId('session-title-input'), 'Sousou no Frieren Ep 10');
+  fireLynxInput(await findByTestId('session-notes-input'), 'Paham 85% dialog utama');
 
   // Select Activity from dropdown, pick Refold Category & Media, and log via Quick Log
   fireEvent.tap(await findByTestId('activity-dropdown-trigger'));
@@ -180,9 +180,67 @@ test('supports countdown adjustment, focus mode inline title/notes, activity dro
   // Statistik remains global across languages (shows Jepang breakdown & Streak)
   fireEvent.tap(await findByText('Statistik'));
   expect(await findByText('Streak Imersi')).toBeInTheDocument();
-  expect(await findByText('Hari ini tercatat')).toBeInTheDocument();
+  // KTL-016: Quick Log does NOT mark today's streak as completed
+  expect(await findByText('Belum imersi hari ini')).toBeInTheDocument();
   expect(await findByText('Distribusi Bahasa')).toBeInTheDocument();
   expect(await findByText('Jepang')).toBeInTheDocument();
+  // KTL-015: Info icon opens and closes the rule explanation dialog
+  fireEvent.tap(await findByTestId('stats-rule-info-btn'));
+  expect(await findByText('Aturan Progres Streak & Gelar')).toBeInTheDocument();
+  fireEvent.tap(await findByTestId('rule-info-close-btn'));
+  expect(queryByText('Aturan Progres Streak & Gelar')).not.toBeInTheDocument();
+});
+
+test('tracks approved Datadog views and actions without attaching user-entered values', async () => {
+  const telemetryEvents: string[] = [];
+  const previousNativeModules = Object.getOwnPropertyDescriptor(globalThis, 'NativeModules');
+  Object.defineProperty(globalThis, 'NativeModules', {
+    configurable: true,
+    value: {
+      KotoLogDatadog: {
+        trackView: (viewName: string) => telemetryEvents.push(`view:${viewName}`),
+        trackAction: (actionName: string) => telemetryEvents.push(`action:${actionName}`),
+      },
+    },
+  });
+
+  try {
+    const { findByText, findByTestId } = render(<App skipSplash />);
+
+    fireEvent.tap(await findByText('Lanjut'));
+    fireEvent.tap(await findByText('Mulai Imersi'));
+    await waitFor(() => {
+      expect(telemetryEvents).toContain('action:onboarding_complete');
+      expect(telemetryEvents).toContain('view:dashboard');
+    });
+
+    fireEvent.tap(await findByText('Catat'));
+    fireEvent.tap(await findByText('Mulai'));
+    fireEvent.tap(await findByText('Jeda'));
+    fireEvent.tap(await findByText('Quick Log'));
+    fireEvent.tap(await findByText('Catat Imersi'));
+    fireEvent.tap(await findByTestId('header-language-btn'));
+    fireEvent.tap(await findByTestId('lang-option-en'));
+
+    await waitFor(() => {
+      expect(telemetryEvents).toEqual(
+        expect.arrayContaining([
+          'view:onboarding',
+          'view:track',
+          'action:immersion_start',
+          'action:immersion_save',
+          'action:language_change',
+        ]),
+      );
+    });
+    expect(telemetryEvents.some((event) => event.includes('Naufal'))).toBe(false);
+  } finally {
+    if (previousNativeModules) {
+      Object.defineProperty(globalThis, 'NativeModules', previousNativeModules);
+    } else {
+      Reflect.deleteProperty(globalThis, 'NativeModules');
+    }
+  }
 });
 
 test('allows editing saved history logs and configuring per-language daily goals', async () => {
@@ -197,7 +255,7 @@ test('allows editing saved history logs and configuring per-language daily goals
   expect(await findByText('Target Harian per Bahasa')).toBeInTheDocument();
   fireEvent.tap(await findByTestId('goal-lang-en'));
   fireEvent.tap(await findByTestId('goal-option-30'));
-  expect(await findByTestId('profile-goal-value')).toHaveTextContent('Inggris • 30m');
+  expect(await findByTestId('goal-lang-en')).toHaveTextContent('30m');
 
   fireEvent.tap(await findByTestId('profile-back-btn'));
   await waitFor(() => {

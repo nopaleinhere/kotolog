@@ -1,4 +1,6 @@
-export const APP_VERSION = '1.6.0';
+import { fetchGitHubReleasesNative } from '../hooks/useAndroidBackHandler';
+
+export const APP_VERSION = '1.7.0';
 export const GITHUB_RELEASES_API = 'https://api.github.com/repos/nopaleinhere/kotolog/releases?per_page=10';
 export const GITHUB_RELEASES_PAGE = 'https://github.com/nopaleinhere/kotolog/releases';
 
@@ -106,27 +108,50 @@ export function selectLatestRelease(
 
 export async function checkForAppUpdate(
   currentVersion = getInstalledAppVersion(),
-  fetcher: typeof fetch = fetch,
+  fetcher?: typeof fetch,
 ): Promise<UpdateCheckResult> {
   const currentParsed = parseVersion(currentVersion);
   const includePrereleases = Boolean(currentParsed?.prerelease);
 
   try {
-    const response = await fetcher(GITHUB_RELEASES_API, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-      },
-    });
-    if (!response.ok) {
-      return {
-        status: 'error',
-        currentVersion,
-        releaseUrl: GITHUB_RELEASES_PAGE,
-        message: `Gagal memeriksa update (HTTP ${response.status}).`,
-      };
+    let payload: GitHubReleaseItem[];
+    const nativeRes = fetcher ? null : await fetchGitHubReleasesNative(GITHUB_RELEASES_API);
+
+    if (nativeRes !== null) {
+      if (nativeRes.status === 0) {
+        return {
+          status: 'error',
+          currentVersion,
+          releaseUrl: GITHUB_RELEASES_PAGE,
+          message: 'Tidak dapat terhubung ke GitHub. Periksa koneksi internetmu.',
+        };
+      }
+      if (nativeRes.status < 200 || nativeRes.status >= 300) {
+        return {
+          status: 'error',
+          currentVersion,
+          releaseUrl: GITHUB_RELEASES_PAGE,
+          message: `Gagal memeriksa update (HTTP ${nativeRes.status}).`,
+        };
+      }
+      payload = JSON.parse(nativeRes.body) as GitHubReleaseItem[];
+    } else {
+      const response = await (fetcher ?? fetch)(GITHUB_RELEASES_API, {
+        headers: {
+          Accept: 'application/vnd.github+json',
+        },
+      });
+      if (!response.ok) {
+        return {
+          status: 'error',
+          currentVersion,
+          releaseUrl: GITHUB_RELEASES_PAGE,
+          message: `Gagal memeriksa update (HTTP ${response.status}).`,
+        };
+      }
+      payload = (await response.json()) as GitHubReleaseItem[];
     }
 
-    const payload = (await response.json()) as GitHubReleaseItem[];
     if (!Array.isArray(payload)) {
       return {
         status: 'error',

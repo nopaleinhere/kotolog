@@ -1,17 +1,28 @@
 package com.sedate.kotolog;
 
 import android.Manifest;
+import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.Rect;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioTrack;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -21,6 +32,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -30,12 +42,21 @@ import com.lynx.tasm.LynxView;
 import com.lynx.tasm.LynxViewBuilder;
 import com.lynx.tasm.TemplateData;
 import com.lynx.xelement.XElementBehaviors;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
 public class MainActivity extends AppCompatActivity
     implements KotoLogNavigationModule.Listener, TimerForegroundService.ActionListener {
     public static final String ACTION_SHORTCUT_START_TIMER = "com.sedate.kotolog.action.SHORTCUT_START_TIMER";
+    public static final String ACTION_SHORTCUT_START_COUNTDOWN = "com.sedate.kotolog.action.SHORTCUT_START_COUNTDOWN";
     private static final String KEY_NOTIF_PERM_ASKED = "notif_perm_asked";
 
     private LinearLayout rootLayout;
@@ -45,7 +66,13 @@ public class MainActivity extends AppCompatActivity
     private boolean awaitingNotificationSettings = false;
     private boolean awaitingOverlaySettings = false;
     private boolean awaitingBatterySettings = false;
+    private boolean awaitingDndSettings = false;
+    private boolean awaitingInstallPermission = false;
+    private File pendingInstallApk = null;
+    private boolean focusDndApplied = false;
+    private int savedInterruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL;
     private boolean timerActive = false;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
         registerForActivityResult(
@@ -74,6 +101,10 @@ public class MainActivity extends AppCompatActivity
         rootLayout = new LinearLayout(this);
         rootLayout.setOrientation(LinearLayout.VERTICAL);
         rootLayout.setBackgroundColor(Color.parseColor("#0B0F17"));
+        rootLayout.setFocusable(true);
+        rootLayout.setFocusableInTouchMode(true);
+        rootLayout.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
+        rootLayout.requestFocus();
 
         statusBarSpacer = new View(this);
         statusBarSpacer.setBackgroundColor(Color.parseColor("#0B0F17"));
@@ -86,6 +117,7 @@ public class MainActivity extends AppCompatActivity
         builder.addBehaviors(new XElementBehaviors().create());
         builder.setTemplateProvider(new KotoLogTemplateProvider(this));
         builder.registerModule("KotoLogNavigation", KotoLogNavigationModule.class);
+        builder.registerModule("KotoLogDatadog", KotoLogDatadogModule.class);
 
         lynxView = builder.build(this);
         LinearLayout.LayoutParams lynxParams = new LinearLayout.LayoutParams(
@@ -133,6 +165,8 @@ public class MainActivity extends AppCompatActivity
         Map<String, Object> globalProps = new HashMap<>();
         globalProps.put("overlayPermissionGranted", isOverlayPermissionGranted());
         globalProps.put("batteryOptimizationIgnored", isBatteryOptimizationIgnored());
+        globalProps.put("dndPermissionGranted", isDndPermissionGranted());
+        globalProps.put("activeAppIcon", getActiveAppIconKey());
         globalProps.put("deviceManufacturer", Build.MANUFACTURER != null ? Build.MANUFACTURER : "");
         globalProps.put("deviceBrand", Build.BRAND != null ? Build.BRAND : "");
         globalProps.put("deviceModel", Build.MODEL != null ? Build.MODEL : "");
@@ -142,8 +176,12 @@ public class MainActivity extends AppCompatActivity
         globalProps.put("appEnv", BuildConfig.APP_ENV);
         globalProps.put("firebaseInitialized", KotoLogApplication.isFirebaseInitialized());
         Intent launchIntent = getIntent();
-        if (launchIntent != null && ACTION_SHORTCUT_START_TIMER.equals(launchIntent.getAction())) {
-            globalProps.put("initialShortcutAction", "start_timer");
+        if (launchIntent != null) {
+            if (ACTION_SHORTCUT_START_COUNTDOWN.equals(launchIntent.getAction())) {
+                globalProps.put("initialShortcutAction", "start_countdown");
+            } else if (ACTION_SHORTCUT_START_TIMER.equals(launchIntent.getAction())) {
+                globalProps.put("initialShortcutAction", "start_timer");
+            }
         }
         if (savedState != null && !savedState.isEmpty()) {
             globalProps.put("persistedState", savedState);
@@ -206,6 +244,9 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void sendNotificationPermissionEvent(boolean granted) {
+        if (granted) {
+            DailyReminderReceiver.scheduleFromState(this);
+        }
         if (lynxView != null) {
             JavaOnlyArray args = new JavaOnlyArray();
             args.pushString(granted ? "granted" : "denied");
@@ -341,6 +382,419 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
+    private boolean isDndPermissionGranted() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            return nm != null && nm.isNotificationPolicyAccessGranted();
+        }
+        return true;
+    }
+
+    private void sendDndPermissionEvent(boolean granted) {
+        if (lynxView != null) {
+            JavaOnlyArray args = new JavaOnlyArray();
+            args.pushString(granted ? "granted" : "denied");
+            lynxView.sendGlobalEvent("onDndPermissionResult", args);
+        }
+    }
+
+    @Override
+    public void onRequestDndPermission() {
+        runOnUiThread(() -> {
+            if (isDndPermissionGranted()) {
+                sendDndPermissionEvent(true);
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                awaitingDndSettings = true;
+                try {
+                    startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
+                } catch (Exception ignored) {
+                    awaitingDndSettings = false;
+                    sendDndPermissionEvent(false);
+                }
+            } else {
+                sendDndPermissionEvent(true);
+            }
+        });
+    }
+
+    private void restoreFocusDndIfNeeded() {
+        if (!focusDndApplied) {
+            return;
+        }
+        focusDndApplied = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null && nm.isNotificationPolicyAccessGranted()) {
+                    nm.setInterruptionFilter(savedInterruptionFilter);
+                }
+            } catch (SecurityException | IllegalArgumentException ignored) {
+                // Ignore if permission was revoked while active
+            }
+        }
+    }
+
+    @Override
+    public void onSetFocusModeDnd(boolean active) {
+        runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+                return;
+            }
+            if (!active) {
+                restoreFocusDndIfNeeded();
+                return;
+            }
+            if (focusDndApplied) {
+                return;
+            }
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null && nm.isNotificationPolicyAccessGranted()) {
+                    savedInterruptionFilter = nm.getCurrentInterruptionFilter();
+                    nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
+                    focusDndApplied = true;
+                }
+            } catch (SecurityException | IllegalArgumentException ignored) {
+                focusDndApplied = false;
+            }
+        });
+    }
+
+    @Override
+    public void onPlayTimerSound(String kind) {
+        BellSoundPlayer.play(this, "complete".equals(kind));
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            View current = getCurrentFocus();
+            if (current instanceof EditText) {
+                Rect outRect = new Rect();
+                current.getGlobalVisibleRect(outRect);
+                if (!outRect.contains((int) ev.getRawX(), (int) ev.getRawY())) {
+                    current.clearFocus();
+                    if (rootLayout != null) {
+                        rootLayout.requestFocus();
+                    }
+                    InputMethodManager imm =
+                        (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) {
+                        imm.hideSoftInputFromWindow(current.getWindowToken(), 0);
+                    }
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
+    public void onHideKeyboard() {
+        runOnUiThread(() -> {
+            try {
+                View focused = getCurrentFocus();
+                View target = focused != null ? focused : rootLayout;
+                if (focused != null) {
+                    focused.clearFocus();
+                }
+                if (rootLayout != null) {
+                    rootLayout.requestFocus();
+                }
+                if (target != null) {
+                    InputMethodManager imm =
+                        (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                    if (imm != null) {
+                        imm.hideSoftInputFromWindow(target.getWindowToken(), 0);
+                    }
+                }
+            } catch (Exception ignored) {
+                // Ignore if window token is not attached
+            }
+        });
+    }
+
+    private String getAliasClassForIcon(String iconKey) {
+        if ("light".equals(iconKey)) return getPackageName() + ".MainActivityLight";
+        if ("midnight".equals(iconKey)) return getPackageName() + ".MainActivityMidnight";
+        if ("sakura".equals(iconKey)) return getPackageName() + ".MainActivitySakura";
+        return getPackageName() + ".MainActivityDefault";
+    }
+
+    private String getActiveAppIconKey() {
+        try {
+            PackageManager pm = getPackageManager();
+            String[] keys = new String[] { "light", "midnight", "sakura", "default" };
+            for (String key : keys) {
+                ComponentName cn = new ComponentName(getPackageName(), getAliasClassForIcon(key));
+                if (pm.getComponentEnabledSetting(cn) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                    return key;
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall back to default icon
+        }
+        return "default";
+    }
+
+    @Override
+    public void onSetAppIcon(String iconKey) {
+        runOnUiThread(() -> {
+            String normalized =
+                ("light".equals(iconKey) || "midnight".equals(iconKey) || "sakura".equals(iconKey))
+                    ? iconKey
+                    : "default";
+            try {
+                PackageManager pm = getPackageManager();
+                String[] allKeys = new String[] { "default", "light", "midnight", "sakura" };
+                for (String key : allKeys) {
+                    ComponentName cn = new ComponentName(getPackageName(), getAliasClassForIcon(key));
+                    int desiredState = key.equals(normalized)
+                        ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+                    if (pm.getComponentEnabledSetting(cn) != desiredState) {
+                        pm.setComponentEnabledSetting(
+                            cn,
+                            desiredState,
+                            PackageManager.DONT_KILL_APP
+                        );
+                    }
+                }
+            } catch (Exception ignored) {
+                // Ignore if launcher alias update is blocked by OEM ROM
+            }
+        });
+    }
+
+    private void sendGitHubReleasesResult(int statusCode, String body) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushInt(statusCode);
+                args.pushString(body != null ? body : "");
+                lynxView.sendGlobalEvent("onGitHubReleasesResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onFetchGitHubReleases(String urlString) {
+        if (urlString == null || !urlString.startsWith("https://api.github.com/")) {
+            sendGitHubReleasesResult(0, "Invalid URL");
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(urlString);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                conn.setRequestProperty("User-Agent", "KotoLog-Android");
+
+                int code = conn.getResponseCode();
+                InputStream stream = (code >= 200 && code < 300)
+                    ? conn.getInputStream()
+                    : conn.getErrorStream();
+                StringBuilder sb = new StringBuilder();
+                if (stream != null) {
+                    try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(stream, StandardCharsets.UTF_8)
+                    )) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            sb.append(line).append('\n');
+                        }
+                    }
+                }
+                sendGitHubReleasesResult(code, sb.toString());
+            } catch (Exception e) {
+                sendGitHubReleasesResult(0, e.getMessage() != null ? e.getMessage() : "Network error");
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
+            }
+        }, "kotolog-update-check");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void sendApkDownloadProgress(String status, int progress, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushString(status);
+                args.pushInt(Math.max(0, Math.min(100, progress)));
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onApkDownloadProgress", args);
+            }
+        });
+    }
+
+    private boolean isAllowedApkUrl(String url) {
+        return url != null && (
+            url.startsWith("https://github.com/nopaleinhere/kotolog/")
+                || url.startsWith("https://objects.githubusercontent.com/")
+                || url.startsWith("https://release-assets.githubusercontent.com/")
+        );
+    }
+
+    private void triggerApkInstall(File apkFile) {
+        runOnUiThread(() -> {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    && !getPackageManager().canRequestPackageInstalls()) {
+                    pendingInstallApk = apkFile;
+                    awaitingInstallPermission = true;
+                    sendApkDownloadProgress(
+                        "permission_required",
+                        100,
+                        "Izinkan pemasangan aplikasi dari KotoLog untuk melanjutkan."
+                    );
+                    Intent permIntent = new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())
+                    );
+                    startActivity(permIntent);
+                    return;
+                }
+                pendingInstallApk = null;
+                Uri apkUri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    apkFile
+                );
+                Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                installIntent.addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK
+                );
+                sendApkDownloadProgress("installing", 100, "Membuka pemasang pembaruan...");
+                startActivity(installIntent);
+            } catch (Exception e) {
+                sendApkDownloadProgress(
+                    "error",
+                    0,
+                    "Gagal membuka pemasang APK. Coba buka halaman rilis."
+                );
+            }
+        });
+    }
+
+    @Override
+    public void onDownloadAndInstallApk(String urlString, String fileName) {
+        if (!isAllowedApkUrl(urlString)) {
+            sendApkDownloadProgress("error", 0, "URL unduhan APK tidak diizinkan.");
+            return;
+        }
+        String safeName = fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
+        if (!safeName.toLowerCase().endsWith(".apk")) {
+            safeName = safeName + ".apk";
+        }
+        final String finalName = safeName;
+
+        Thread thread = new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                sendApkDownloadProgress("downloading", 0, "Menyiapkan unduhan APK...");
+                String currentUrl = urlString;
+                int responseCode = -1;
+                for (int redirect = 0; redirect < 6; redirect++) {
+                    if (!isAllowedApkUrl(currentUrl)) {
+                        sendApkDownloadProgress("error", 0, "Redirect URL tidak diizinkan.");
+                        return;
+                    }
+                    conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                    conn.setInstanceFollowRedirects(false);
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(30000);
+                    conn.setRequestProperty("User-Agent", "KotoLog-Android");
+                    responseCode = conn.getResponseCode();
+                    if (responseCode == HttpURLConnection.HTTP_MOVED_PERM
+                        || responseCode == HttpURLConnection.HTTP_MOVED_TEMP
+                        || responseCode == HttpURLConnection.HTTP_SEE_OTHER
+                        || responseCode == 307
+                        || responseCode == 308) {
+                        String location = conn.getHeaderField("Location");
+                        conn.disconnect();
+                        conn = null;
+                        if (location == null || location.isEmpty()) {
+                            sendApkDownloadProgress("error", 0, "Gagal mengikuti tautan unduhan.");
+                            return;
+                        }
+                        currentUrl = location;
+                        continue;
+                    }
+                    break;
+                }
+                if (conn == null || responseCode < 200 || responseCode >= 300) {
+                    sendApkDownloadProgress(
+                        "error",
+                        0,
+                        "Gagal mengunduh APK (HTTP " + responseCode + ")."
+                    );
+                    return;
+                }
+
+                File updatesDir = new File(getCacheDir(), "updates");
+                if (!updatesDir.exists() && !updatesDir.mkdirs()) {
+                    sendApkDownloadProgress("error", 0, "Gagal menyiapkan folder sementara.");
+                    return;
+                }
+                File apkFile = new File(updatesDir, finalName);
+                long contentLength = conn.getContentLengthLong();
+                long totalRead = 0L;
+                int lastPercent = -1;
+
+                try (InputStream in = conn.getInputStream();
+                     FileOutputStream out = new FileOutputStream(apkFile)) {
+                    byte[] buffer = new byte[16384];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, read);
+                        totalRead += read;
+                        if (contentLength > 0) {
+                            int percent = (int) Math.min(99, (totalRead * 100L) / contentLength);
+                            if (percent != lastPercent) {
+                                lastPercent = percent;
+                                sendApkDownloadProgress(
+                                    "downloading",
+                                    percent,
+                                    "Mengunduh pembaruan..."
+                                );
+                            }
+                        }
+                    }
+                }
+                triggerApkInstall(apkFile);
+            } catch (Exception e) {
+                sendApkDownloadProgress(
+                    "error",
+                    0,
+                    "Unduhan gagal. Periksa koneksi internet dan coba lagi."
+                );
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
+            }
+        }, "kotolog-apk-download");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    @Override
+    public void onTestDailyReminder() {
+        runOnUiThread(() -> {
+            DailyReminderReceiver.scheduleFromState(this);
+            DailyReminderReceiver.showReminderNotification(this, true);
+        });
+    }
+
     @Override
     public void onOpenExternalUrl(String url) {
         runOnUiThread(() -> {
@@ -452,10 +906,16 @@ public class MainActivity extends AppCompatActivity
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (intent != null && ACTION_SHORTCUT_START_TIMER.equals(intent.getAction()) && lynxView != null) {
-            JavaOnlyArray args = new JavaOnlyArray();
-            args.pushString("start_timer");
-            lynxView.sendGlobalEvent("onShortcutAction", args);
+        if (intent != null && lynxView != null) {
+            if (ACTION_SHORTCUT_START_COUNTDOWN.equals(intent.getAction())) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushString("start_countdown");
+                lynxView.sendGlobalEvent("onShortcutAction", args);
+            } else if (ACTION_SHORTCUT_START_TIMER.equals(intent.getAction())) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushString("start_timer");
+                lynxView.sendGlobalEvent("onShortcutAction", args);
+            }
         }
     }
 
@@ -470,6 +930,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onResume() {
         super.onResume();
+        KotoLogDatadogModule.onActivityResumed();
         if (awaitingNotificationSettings) {
             awaitingNotificationSettings = false;
             sendNotificationPermissionEvent(isNotificationPermissionGranted());
@@ -482,7 +943,30 @@ public class MainActivity extends AppCompatActivity
             awaitingBatterySettings = false;
             sendBatteryOptimizationEvent(isBatteryOptimizationIgnored());
         }
+        if (awaitingDndSettings) {
+            awaitingDndSettings = false;
+            sendDndPermissionEvent(isDndPermissionGranted());
+        }
+        if (awaitingInstallPermission && pendingInstallApk != null) {
+            awaitingInstallPermission = false;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O
+                || getPackageManager().canRequestPackageInstalls()) {
+                triggerApkInstall(pendingInstallApk);
+            } else {
+                sendApkDownloadProgress(
+                    "error",
+                    0,
+                    "Izin instalasi belum diberikan. Aktifkan untuk memasang pembaruan."
+                );
+            }
+        }
         KotoLogWidgetProvider.requestUpdate(this);
+    }
+
+    @Override
+    protected void onPause() {
+        KotoLogDatadogModule.onActivityPaused();
+        super.onPause();
     }
 
     @Override
@@ -544,6 +1028,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     protected void onDestroy() {
+        restoreFocusDndIfNeeded();
         TimerForegroundService.clearActionListener(this);
         if (timerActive && isNotificationPermissionGranted()) {
             sendServiceLifecycleAction(TimerForegroundService.ACTION_APP_BACKGROUND);

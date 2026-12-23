@@ -16,6 +16,14 @@ public class KotoLogNavigationModule extends LynxModule {
         void onRequestNotificationPermission();
         void onRequestOverlayPermission();
         void onRequestBatteryOptimizationExemption();
+        void onRequestDndPermission();
+        void onSetFocusModeDnd(boolean active);
+        void onPlayTimerSound(String kind);
+        void onHideKeyboard();
+        void onSetAppIcon(String iconKey);
+        void onFetchGitHubReleases(String url);
+        void onDownloadAndInstallApk(String url, String fileName);
+        void onTestDailyReminder();
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -52,6 +60,8 @@ public class KotoLogNavigationModule extends LynxModule {
             .apply();
         if (STATE_KEY.equals(key)) {
             KotoLogWidgetProvider.requestUpdate(appContext);
+            KotoLogTimerWidgetProvider.requestUpdate(appContext);
+            DailyReminderReceiver.scheduleFromState(appContext);
         }
     }
 
@@ -100,6 +110,73 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onRequestBatteryOptimizationExemption();
+        }
+    }
+
+    @LynxMethod
+    public void requestDndPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onRequestDndPermission();
+        }
+    }
+
+    @LynxMethod
+    public void setFocusModeDnd(boolean active) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onSetFocusModeDnd(active);
+        }
+    }
+
+    @LynxMethod
+    public void playTimerSound(String kind) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onPlayTimerSound(kind != null ? kind : "save");
+        }
+    }
+
+    @LynxMethod
+    public void hideKeyboard() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onHideKeyboard();
+        }
+    }
+
+    @LynxMethod
+    public void setAppIcon(String iconKey) {
+        Listener listener = listenerRef.get();
+        if (listener != null && iconKey != null) {
+            listener.onSetAppIcon(iconKey);
+        }
+    }
+
+    @LynxMethod
+    public void fetchGitHubReleases(String url) {
+        Listener listener = listenerRef.get();
+        if (listener != null && url != null && !url.trim().isEmpty()) {
+            listener.onFetchGitHubReleases(url.trim());
+        }
+    }
+
+    @LynxMethod
+    public void downloadAndInstallApk(String url, String fileName) {
+        Listener listener = listenerRef.get();
+        if (listener != null && url != null && !url.trim().isEmpty()) {
+            listener.onDownloadAndInstallApk(
+                url.trim(),
+                fileName != null && !fileName.trim().isEmpty() ? fileName.trim() : "kotolog-update.apk"
+            );
+        }
+    }
+
+    @LynxMethod
+    public void testDailyReminder() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onTestDailyReminder();
         }
     }
 
