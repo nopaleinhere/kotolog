@@ -657,3 +657,107 @@ export function getComprehensionPulse(
     byMedia,
   };
 }
+
+export interface AnnualHeatmapCell {
+  dateKey: string;
+  minutes: number;
+  sessions: number;
+  level: 0 | 1 | 2 | 3 | 4;
+  isToday: boolean;
+  readableDate: string;
+}
+
+export interface AnnualHeatmapSummary {
+  weeks: (AnnualHeatmapCell | null)[][];
+  activeDays: number;
+  goalHitDays: number;
+  totalMinutes: number;
+  totalDays: number;
+}
+
+export function getAnnualHeatmap(
+  logs: readonly ImmersionLog[],
+  todayKey: string,
+  dailyGoalMinutes: number,
+  language?: LanguageCode,
+): AnnualHeatmapSummary {
+  const safeGoal = Math.max(1, dailyGoalMinutes);
+  const filtered = language ? filterLogsByLanguage(logs, language) : logs;
+  const totals = new Map<string, { minutes: number; sessions: number }>();
+
+  for (const log of filtered) {
+    const entry = totals.get(log.dateKey) ?? { minutes: 0, sessions: 0 };
+    entry.minutes += log.durationMinutes;
+    entry.sessions += 1;
+    totals.set(log.dateKey, entry);
+  }
+
+  const totalDays = 365;
+  const days: AnnualHeatmapCell[] = [];
+  let activeDays = 0;
+  let goalHitDays = 0;
+  let totalMinutes = 0;
+
+  for (let offset = -(totalDays - 1); offset <= 0; offset += 1) {
+    const dateKey = shiftDateKey(todayKey, offset);
+    const agg = totals.get(dateKey);
+    const minutes = agg?.minutes ?? 0;
+    const sessions = agg?.sessions ?? 0;
+    let level: 0 | 1 | 2 | 3 | 4 = 0;
+    if (minutes > 0) {
+      activeDays += 1;
+      totalMinutes += minutes;
+      const ratio = minutes / safeGoal;
+      if (ratio >= 1) {
+        level = 4;
+        goalHitDays += 1;
+      } else if (ratio >= 0.66) {
+        level = 3;
+      } else if (ratio >= 0.33) {
+        level = 2;
+      } else {
+        level = 1;
+      }
+    }
+
+    days.push({
+      dateKey,
+      minutes,
+      sessions,
+      level,
+      isToday: dateKey === todayKey,
+      readableDate: formatReadableDate(dateKey, todayKey),
+    });
+  }
+
+  const weeks: (AnnualHeatmapCell | null)[][] = [];
+  let currentWeek: (AnnualHeatmapCell | null)[] = [];
+  const firstDateParts = days[0].dateKey.split('-').map(Number);
+  const firstDate = new Date(firstDateParts[0], (firstDateParts[1] ?? 1) - 1, firstDateParts[2] ?? 1);
+  const leadingPad = firstDate.getDay();
+  for (let p = 0; p < leadingPad; p += 1) {
+    currentWeek.push(null);
+  }
+
+  for (const cell of days) {
+    currentWeek.push(cell);
+    if (currentWeek.length === 7) {
+      weeks.push(currentWeek);
+      currentWeek = [];
+    }
+  }
+  if (currentWeek.length > 0) {
+    while (currentWeek.length < 7) {
+      currentWeek.push(null);
+    }
+    weeks.push(currentWeek);
+  }
+
+  return {
+    weeks,
+    activeDays,
+    goalHitDays,
+    totalMinutes,
+    totalDays,
+  };
+}
