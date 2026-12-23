@@ -279,9 +279,14 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
               <view className="ProfileAvatarWrap" style={{ borderColor: rarityMeta.color }}>
                 <image src={store.avatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
               </view>
-              <view className="ProfileTierBadge" style={{ backgroundColor: rarityMeta.color }}>
-                <text className="ProfileTierBadge__text">{rarityMeta.tierCode}</text>
-              </view>
+              <view
+                data-testid="header-auth-status-dot"
+                className={
+                  store.authMode === 'cloud'
+                    ? 'ProfileStatusDot ProfileStatusDot--online'
+                    : 'ProfileStatusDot ProfileStatusDot--offline'
+                }
+              />
             </view>
             <view className="ProfileInfo">
               <view className="ProfileNameRow">

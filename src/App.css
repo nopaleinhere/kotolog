@@ -7803,3 +7803,35 @@ text {
   width: 100%;
   margin-top: 4px;
 }
+
+/* Header Avatar Online/Offline Status Dot */
+.ProfileStatusDot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid #0b0f17;
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .ProfileStatusDot {
+  border-color: #050811;
+}
+
+.AppShell--light .ProfileStatusDot {
+  border-color: #f1f5f9;
+}
+
+.ProfileStatusDot--online {
+  background-color: #22c55e;
+}
+
+.ProfileStatusDot--offline {
+  background-color: #64748b;
+}
+
+.AppShell--light .ProfileStatusDot--offline {
+  background-color: #94a3b8;
+}

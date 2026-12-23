@@ -175,7 +175,10 @@ export function ProfileScreen({
         setCloudNotice({ text: message, tone: signedIn || message.includes('keluar') ? 'success' : 'error' });
       }
       if (signedIn) {
+        store.setAuthMode('cloud');
         setCloudDraftPassword('');
+      } else if (message && message.includes('keluar')) {
+        store.setAuthMode('offline');
       }
     },
     onPullResult: (ok, stateJson, updatedAt, message) => {
@@ -258,6 +261,7 @@ export function ProfileScreen({
       setCloudBusy(false);
       setCloudSignedIn(false);
       setCloudEmail('');
+      store.setAuthMode('offline');
     }
   };
 
