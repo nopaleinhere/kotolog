@@ -19,6 +19,15 @@ def asBuildConfigString = { String value ->
 def datadogClientToken = System.getenv('DATADOG_CLIENT_TOKEN') ?: ''
 def datadogRumApplicationId = System.getenv('DATADOG_RUM_APPLICATION_ID') ?: ''
 
+def pkgJson = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json'))
+def pkgVersion = pkgJson.version.toString()
+def versionMatcher = (pkgVersion =~ /^(\d+)\.(\d+)\.(\d+)/)
+def computedVersionCode = versionMatcher.find()
+    ? (versionMatcher.group(1).toInteger() * 10000
+        + versionMatcher.group(2).toInteger() * 100
+        + versionMatcher.group(3).toInteger())
+    : 10000
+
 android {
     namespace 'com.sedate.kotolog'
     compileSdk 37
@@ -28,8 +37,8 @@ android {
         applicationId "com.sedate.kotolog"
         minSdk 24
         targetSdk 36
-        versionCode project.hasProperty('versionCodeOverride') ? project.property('versionCodeOverride').toInteger() : 152
-        versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : "1.7.0"
+        versionCode project.hasProperty('versionCodeOverride') ? project.property('versionCodeOverride').toInteger() : computedVersionCode
+        versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : pkgVersion
         buildConfigField 'String', 'DATADOG_CLIENT_TOKEN', asBuildConfigString(datadogClientToken)
         buildConfigField 'String', 'DATADOG_RUM_APPLICATION_ID', asBuildConfigString(datadogRumApplicationId)
     }
