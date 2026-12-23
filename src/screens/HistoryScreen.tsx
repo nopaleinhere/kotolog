@@ -1,6 +1,7 @@
 import { useEffect, useState } from '@lynx-js/react';
 
 import emptyHistoryImg from '../assets/empty-history.png';
+import { AnkiMiningSheet } from '../components/AnkiMiningSheet';
 import { CategoryBadge } from '../components/CategoryBadge';
 import { Icon } from '../components/Icon';
 import {
@@ -36,6 +37,7 @@ type ActivityFilterValue = 'all' | '__none__' | string;
 
 export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
   const [pendingDelete, setPendingDelete] = useState<ImmersionLog | null>(null);
+  const [ankiLog, setAnkiLog] = useState<ImmersionLog | null>(null);
   const [editingLog, setEditingLog] = useState<ImmersionLog | null>(null);
   const [editDurationText, setEditDurationText] = useState('');
   const [editDurationKey, setEditDurationKey] = useState(0);
@@ -67,6 +69,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
     setActivityFilter('all');
     setFilterSheetOpen(false);
     setPendingDelete(null);
+    setAnkiLog(null);
     setEditingLog(null);
     setExpandedDates({});
     setExpandedItems({});
@@ -453,6 +456,13 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                                     </view>
                                   )}
                                   <view className="HistoryDetailActions">
+                                    <view
+                                      data-testid={`anki-mine-btn-${log.id}`}
+                                      className="AnkiMineBtn"
+                                      bindtap={() => setAnkiLog(log)}
+                                    >
+                                      <text className="AnkiMineBtn__text">Anki</text>
+                                    </view>
                                     <view
                                       data-testid="history-edit-btn"
                                       className="HistoryDetailEditBtn"
@@ -1103,6 +1113,8 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
           </view>
         );
       })()}
+
+      <AnkiMiningSheet log={ankiLog} onClose={() => setAnkiLog(null)} />
 
       {pendingDelete && (
         <view

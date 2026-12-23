@@ -88,6 +88,9 @@ interface KotoLogNavigationNativeModule {
   cloudAuthSignOut?: () => void;
   cloudSyncPull?: () => void;
   cloudSyncPush?: (stateJson: string, logCount: number, schemaVersion: number) => void;
+  checkAnkiDroidStatus?: () => void;
+  requestAnkiDroidPermission?: () => void;
+  sendToAnkiDroid?: (front: string, back: string, deckName: string, tagsCsv: string) => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -1161,4 +1164,82 @@ export function hideSystemKeyboard(): boolean {
     // No-op when running without native host module
   }
   return false;
+}
+
+export function checkAnkiDroidStatus(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.checkAnkiDroidStatus === 'function') {
+      mod.checkAnkiDroidStatus();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function requestAnkiDroidPermission(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.requestAnkiDroidPermission === 'function') {
+      mod.requestAnkiDroidPermission();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function sendToAnkiDroid(
+  front: string,
+  back: string,
+  deckName: string,
+  tagsCsv: string,
+): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.sendToAnkiDroid === 'function') {
+      mod.sendToAnkiDroid(front, back, deckName, tagsCsv);
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function useAnkiMiningListener(handlers: {
+  onStatus: (installed: boolean, permitted: boolean) => void;
+  onResult: (ok: boolean, status: string, message: string) => void;
+}): void {
+  const ref = useRef(handlers);
+  ref.current = handlers;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const statusListener = (...args: unknown[]) => {
+      ref.current.onStatus(args[0] === true, args[1] === true);
+    };
+    const resultListener = (...args: unknown[]) => {
+      ref.current.onResult(
+        args[0] === true,
+        typeof args[1] === 'string' ? args[1] : '',
+        typeof args[2] === 'string' ? args[2] : '',
+      );
+    };
+    emitter.addListener('onAnkiDroidStatus', statusListener);
+    emitter.addListener('onAnkiDroidResult', resultListener);
+    return () => {
+      emitter.removeListener('onAnkiDroidStatus', statusListener);
+      emitter.removeListener('onAnkiDroidResult', resultListener);
+    };
+  }, []);
 }
