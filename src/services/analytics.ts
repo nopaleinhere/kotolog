@@ -612,15 +612,17 @@ export function getComprehensionPulse(
     dayMap.set(log.dateKey, entry);
   }
 
+  const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const recentTrend: ComprehensionTrendPoint[] = Array.from(dayMap.entries())
     .sort((a, b) => a[0].localeCompare(b[0]))
     .slice(-8)
     .map(([dateKey, agg]) => {
       const avgPct = Math.round((agg.sum / agg.count) * 20);
       const [, m, d] = dateKey.split('-');
+      const mLabel = MONTH_SHORT_ID[Math.max(0, Math.min(11, Number(m ?? 1) - 1))];
       return {
         dateKey,
-        shortLabel: `${Number(d ?? 1)}/${Number(m ?? 1)}`,
+        shortLabel: `${Number(d ?? 1)} ${mLabel}`,
         avgPercent: avgPct,
         sessions: agg.count,
         color: getComprehensionColor(avgPct),

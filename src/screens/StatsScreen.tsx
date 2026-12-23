@@ -146,20 +146,43 @@ export function StatsScreen({ store }: StatsScreenProps) {
           </view>
         </view>
 
-        {/* Ringkasan Global Lintas Bahasa */}
-        <view className="Card WrappedTriggerCard">
-          <view className="WrappedTriggerCard__info">
-            <text className="SectionTitle">Weekly Wrapped</text>
+        {/* Weekly Wrapped Showcase Card */}
+        <view className="Card WrappedShowcaseCard">
+          <view className="RowBetween">
+            <view className="WrappedShowcaseCard__badge">
+              <text className="WrappedShowcaseCard__badgeText">WRAPPED RECAP</text>
+            </view>
+            <text className="MutedText">Mingguan & Bulanan</text>
+          </view>
+
+          <view className="WrappedShowcaseCard__body">
+            <text className="SectionTitle">KotoLog Wrapped</text>
             <text className="MutedText">
-              Bagikan ringkasan imersi mingguan & bulanan sebagai kartu PNG estetik
+              Kartu statistik estetik siap pamer ke IG Story, X, & Discord
             </text>
           </view>
+
+          <view className="WrappedShowcaseCard__stats">
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">7 Hari</text>
+              <text className="StatsMiniStat__value">{formatDuration(habit.totalMinutes7d)}</text>
+            </view>
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Streak</text>
+              <text className="StatsMiniStat__value">{`${habit.currentStreak} hari`}</text>
+            </view>
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Total Sesi</text>
+              <text className="StatsMiniStat__value">{`${store.logs.length}`}</text>
+            </view>
+          </view>
+
           <view
             data-testid="open-wrapped-btn"
-            className="PrimaryButton WrappedTriggerCard__btn"
+            className="PrimaryButton"
             bindtap={() => setShowWrapped(true)}
           >
-            <text className="PrimaryButton__text">Lihat Kartu</text>
+            <text className="PrimaryButton__text">Lihat & Bagikan Kartu</text>
           </view>
         </view>
 
@@ -475,10 +498,10 @@ export function StatsScreen({ store }: StatsScreenProps) {
             </text>
           ) : (
             <>
-              <view className="PulseSummaryRow">
-                <view>
+              <view className="PulseHeroBox">
+                <view className="PulseHeroBox__left">
                   <text className="CardLabel">Rata-rata Pemahaman</text>
-                  <text className="MetricValue">{`${comprehensionPulse.avgPercent}%`}</text>
+                  <text className="PulseHeroBox__value">{`${comprehensionPulse.avgPercent}%`}</text>
                   <text className="MutedText">{`${comprehensionPulse.ratedSessions} sesi dinilai`}</text>
                 </view>
                 {comprehensionPulse.deltaPercent !== null && (
@@ -501,34 +524,37 @@ export function StatsScreen({ store }: StatsScreenProps) {
                       }
                     >
                       {comprehensionPulse.deltaPercent > 0
-                        ? `+${comprehensionPulse.deltaPercent}%`
+                        ? `↗ +${comprehensionPulse.deltaPercent}%`
                         : comprehensionPulse.deltaPercent < 0
-                          ? `${comprehensionPulse.deltaPercent}%`
-                          : 'Stabil'}
+                          ? `↘ ${comprehensionPulse.deltaPercent}%`
+                          : '• Stabil'}
                     </text>
                   </view>
                 )}
               </view>
 
-              <view className="PulseChart">
-                {comprehensionPulse.recentTrend.map((point) => {
-                  const barHeightPx = Math.max(8, Math.round((point.avgPercent / 100) * 80));
-                  return (
-                    <view key={point.dateKey} className="PulseChart__col">
-                      <text className="BarChart__value">{`${point.avgPercent}%`}</text>
-                      <view className="PulseChart__track">
-                        <view
-                          className="PulseBar"
-                          style={{
-                            height: `${barHeightPx}px`,
-                            backgroundColor: point.color,
-                          }}
-                        />
-                      </view>
-                      <text className="BarChart__label">{point.shortLabel}</text>
+              <view className="PulseTimelineBox">
+                <text className="PulseTimelineBox__title">Tren Harian Terbaru</text>
+                {comprehensionPulse.recentTrend.map((point) => (
+                  <view key={point.dateKey} className="PulseRow">
+                    <text className="PulseRow__date">{point.shortLabel}</text>
+                    <view className="PulseRow__track">
+                      <view
+                        className="PulseRow__fill"
+                        style={{
+                          width: `${Math.max(8, point.avgPercent)}%`,
+                          backgroundColor: point.color,
+                        }}
+                      />
                     </view>
-                  );
-                })}
+                    <view className="PulseRow__meta">
+                      <text className="PulseRow__pct" style={{ color: point.color }}>
+                        {`${point.avgPercent}%`}
+                      </text>
+                      <text className="PulseRow__count">{`${point.sessions}x`}</text>
+                    </view>
+                  </view>
+                ))}
               </view>
 
               {comprehensionPulse.byMedia.length > 0 && (
@@ -641,7 +667,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
         open={showWrapped}
         store={store}
         todayKey={todayKey}
-        activeTitleName={activeTitle.name}
+        activeTitle={activeTitle}
         onClose={() => setShowWrapped(false)}
       />
     </scroll-view>

@@ -4,14 +4,16 @@ import {
   shareSystemWrappedCard,
   useWrappedShareResultListener,
 } from '../hooks/useAndroidBackHandler';
+import { RARITY_META } from '../services/achievements';
 import { formatDuration, getWrappedSummary, type WrappedPeriod } from '../services/analytics';
 import type { KotoLogStore } from '../state/useKotoLogStore';
+import type { AchievementProgress } from '../types/immersion';
 
 interface WrappedModalProps {
   open: boolean;
   store: KotoLogStore;
   todayKey: string;
-  activeTitleName: string;
+  activeTitle: AchievementProgress;
   onClose: () => void;
 }
 
@@ -19,7 +21,7 @@ export function WrappedModal({
   open,
   store,
   todayKey,
-  activeTitleName,
+  activeTitle,
   onClose,
 }: WrappedModalProps) {
   const [period, setPeriod] = useState<WrappedPeriod>('weekly');
@@ -35,6 +37,8 @@ export function WrappedModal({
   if (!open) return null;
 
   const summary = getWrappedSummary(store.logs, todayKey, store.dailyGoalMinutes, period);
+  const rarityMeta = RARITY_META[activeTitle.rarity];
+  const displayTitle = activeTitle.title || activeTitle.name;
 
   const handleShare = () => {
     const payload = JSON.stringify({
@@ -48,7 +52,8 @@ export function WrappedModal({
       topLanguageColor: summary.topLanguageColor,
       topMediaLabel: summary.topMediaLabel,
       userName: store.userName,
-      titleName: activeTitleName,
+      titleName: displayTitle,
+      titleColor: rarityMeta.color,
     });
     const launched = shareSystemWrappedCard(payload);
     if (!launched) {
@@ -133,18 +138,24 @@ export function WrappedModal({
 
           {/* Prominent User Showcase */}
           <view className="WrappedPreview__userBox">
-            <view className="WrappedPreview__avatar">
+            <view
+              className="WrappedPreview__avatar"
+              style={{ backgroundColor: rarityMeta.color }}
+            >
               <text className="WrappedPreview__avatarText">
                 {(store.userName || 'K').slice(0, 1).toUpperCase()}
               </text>
             </view>
             <view className="WrappedPreview__userMeta">
               <text className="WrappedPreview__user">{store.userName}</text>
-              {activeTitleName && (
-                <text className="WrappedPreview__title" style={{ color: summary.topLanguageColor }}>
-                  {activeTitleName}
+              <view
+                className="WrappedPreview__titleBadge"
+                style={{ borderColor: rarityMeta.color, backgroundColor: `${rarityMeta.color}24` }}
+              >
+                <text className="WrappedPreview__title" style={{ color: rarityMeta.color }}>
+                  {`✦ ${displayTitle}`}
                 </text>
-              )}
+              </view>
             </view>
           </view>
 

@@ -7127,3 +7127,206 @@ text {
   background-color: #f8fafc;
   border-color: rgba(15, 23, 42, 0.08);
 }
+
+/* ===== v2.0.0-rc.1 Round 2: Pulse Timeline, Wrapped Showcase, Gelar & Watermark ===== */
+
+.WrappedShowcaseCard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background-color: rgba(14, 165, 233, 0.08);
+}
+
+.AppShell--midnight .WrappedShowcaseCard {
+  background-color: rgba(12, 24, 48, 0.92);
+  border-color: rgba(56, 189, 248, 0.34);
+}
+
+.AppShell--light .WrappedShowcaseCard {
+  background-color: #f0f9ff;
+  border-color: rgba(2, 132, 199, 0.28);
+}
+
+.WrappedShowcaseCard__badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.2);
+}
+
+.AppShell--light .WrappedShowcaseCard__badge {
+  background-color: rgba(2, 132, 199, 0.14);
+}
+
+.WrappedShowcaseCard__badgeText {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #38bdf8;
+}
+
+.AppShell--light .WrappedShowcaseCard__badgeText {
+  color: #0284c7;
+}
+
+.WrappedShowcaseCard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.WrappedShowcaseCard__stats {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 8px;
+}
+
+.PulseHeroBox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  margin-bottom: 12px;
+}
+
+.AppShell--light .PulseHeroBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.PulseHeroBox__left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.PulseHeroBox__value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.AppShell--light .PulseHeroBox__value {
+  color: #0f172a;
+}
+
+.PulseTimelineBox {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  margin-bottom: 14px;
+}
+
+.AppShell--light .PulseTimelineBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.PulseTimelineBox__title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+}
+
+.AppShell--light .PulseTimelineBox__title {
+  color: #64748b;
+}
+
+.PulseRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+}
+
+.PulseRow__date {
+  width: 52px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.AppShell--light .PulseRow__date {
+  color: #334155;
+}
+
+.PulseRow__track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.AppShell--light .PulseRow__track {
+  background-color: #e2e8f0;
+}
+
+.PulseRow__fill {
+  height: 10px;
+  border-radius: 999px;
+}
+
+.PulseRow__meta {
+  width: 60px;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+
+.PulseRow__pct {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.PulseRow__count {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.WrappedPreview__avatar {
+  width: 42px;
+  height: 42px;
+}
+
+.WrappedPreview__avatarText {
+  font-size: 18px;
+}
+
+.WrappedPreview__user {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.WrappedPreview__titleBadge {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #38bdf8;
+  margin-top: 2px;
+}
+
+.WrappedPreview__footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 6px;
+}

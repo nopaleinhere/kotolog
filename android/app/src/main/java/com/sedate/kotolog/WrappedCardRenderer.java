@@ -30,6 +30,7 @@ public final class WrappedCardRenderer {
         String topMedia = data.optString("topMediaLabel", "-");
         String userName = data.optString("userName", "KotoLog User");
         String titleName = data.optString("titleName", "");
+        String titleColorHex = data.optString("titleColor", "#38BDF8");
         String accentHex = data.optString("topLanguageColor", "#38BDF8");
 
         int accentColor;
@@ -37,6 +38,12 @@ public final class WrappedCardRenderer {
             accentColor = Color.parseColor(accentHex);
         } catch (Exception ignored) {
             accentColor = Color.parseColor("#38BDF8");
+        }
+        int titleColor;
+        try {
+            titleColor = Color.parseColor(titleColorHex);
+        } catch (Exception ignored) {
+            titleColor = accentColor;
         }
 
         Bitmap bitmap = Bitmap.createBitmap(CARD_WIDTH, CARD_HEIGHT, Bitmap.Config.ARGB_8888);
@@ -119,28 +126,39 @@ public final class WrappedCardRenderer {
 
         // Avatar circle
         Paint avatarBg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        avatarBg.setColor(accentColor);
-        canvas.drawCircle(164f, 296f, 44f, avatarBg);
+        avatarBg.setColor(titleColor);
+        canvas.drawCircle(164f, 296f, 46f, avatarBg);
         Paint avatarTxt = new Paint(Paint.ANTI_ALIAS_FLAG);
         avatarTxt.setColor(Color.parseColor("#082F49"));
         avatarTxt.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        avatarTxt.setTextSize(42f);
+        avatarTxt.setTextSize(44f);
         avatarTxt.setTextAlign(Paint.Align.CENTER);
         String initial = userName.isEmpty() ? "K" : userName.substring(0, 1).toUpperCase();
-        canvas.drawText(initial, 164f, 311f, avatarTxt);
+        canvas.drawText(initial, 164f, 312f, avatarTxt);
 
         Paint userPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         userPaint.setColor(Color.WHITE);
         userPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        userPaint.setTextSize(46f);
-        canvas.drawText(userName, 232f, titleName.isEmpty() ? 312f : 292f, userPaint);
+        userPaint.setTextSize(50f);
+        canvas.drawText(userName, 236f, titleName.isEmpty() ? 314f : 288f, userPaint);
 
         if (!titleName.isEmpty()) {
+            String gelarText = "✦ " + titleName;
             Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            titlePaint.setColor(accentColor);
+            titlePaint.setColor(titleColor);
             titlePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-            titlePaint.setTextSize(26f);
-            canvas.drawText(titleName, 232f, 336f, titlePaint);
+            titlePaint.setTextSize(24f);
+            float tWidth = titlePaint.measureText(gelarText) + 38f;
+            RectF tRect = new RectF(236f, 304f, Math.min(CARD_WIDTH - 120f, 236f + tWidth), 348f);
+            Paint tBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+            tBg.setColor(Color.argb(46, Color.red(titleColor), Color.green(titleColor), Color.blue(titleColor)));
+            canvas.drawRoundRect(tRect, 999f, 999f, tBg);
+            Paint tStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            tStroke.setStyle(Paint.Style.STROKE);
+            tStroke.setStrokeWidth(2f);
+            tStroke.setColor(Color.argb(128, Color.red(titleColor), Color.green(titleColor), Color.blue(titleColor)));
+            canvas.drawRoundRect(tRect, 999f, 999f, tStroke);
+            canvas.drawText(gelarText, tRect.left + 19f, 334f, titlePaint);
         }
 
         // Readable Date range pill
@@ -187,7 +205,7 @@ public final class WrappedCardRenderer {
         drawTile(canvas, 92f, 992f, 524f, 1172f, "BAHASA DOMINAN", topLanguage, accentHex);
         drawTile(canvas, 556f, 992f, 988f, 1172f, "MEDIA FAVORIT", topMedia, "#F8FAFC");
 
-        // Bottom centered watermark: "It's Sedate Time" (bold Sedate)
+        // Bottom-right watermark: "It's Sedate Time" (bold Sedate)
         Paint wmRegular = new Paint(Paint.ANTI_ALIAS_FLAG);
         wmRegular.setColor(Color.parseColor("#CBD5E1"));
         wmRegular.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
@@ -202,7 +220,7 @@ public final class WrappedCardRenderer {
         String p2 = "Sedate";
         String p3 = " Time";
         float totalW = wmRegular.measureText(p1) + wmBold.measureText(p2) + wmRegular.measureText(p3);
-        float startX = (CARD_WIDTH - totalW) / 2f;
+        float startX = CARD_WIDTH - 92f - totalW;
         float baseY = 1244f;
         canvas.drawText(p1, startX, baseY, wmRegular);
         float x2 = startX + wmRegular.measureText(p1);
