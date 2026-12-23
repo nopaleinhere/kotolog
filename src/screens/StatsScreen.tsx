@@ -5,7 +5,9 @@ import { ProgressBar } from '../components/ProgressBar';
 import { RuleInfoButton, RuleInfoDialog } from '../components/RuleInfoDialog';
 import { REFOLD_MILESTONES } from '../constants/immersion';
 import {
+  type AnnualHeatmapCell,
   formatDuration,
+  getAnnualHeatmap,
   getCategoryBreakdown,
   getHabitStats,
   getLanguageBreakdown,
@@ -28,8 +30,18 @@ const HEATMAP_LEVEL_BG: Record<0 | 1 | 2 | 3, string> = {
   3: '#34D399',
 };
 
+const ANNUAL_LEVEL_BG: Record<0 | 1 | 2 | 3 | 4, string> = {
+  0: 'rgba(148, 163, 184, 0.14)',
+  1: 'rgba(56, 189, 248, 0.28)',
+  2: 'rgba(56, 189, 248, 0.58)',
+  3: '#38BDF8',
+  4: '#34D399',
+};
+
 export function StatsScreen({ store }: StatsScreenProps) {
   const [showRuleInfo, setShowRuleInfo] = useState(false);
+  const [annualScope, setAnnualScope] = useState<'active' | 'all'>('all');
+  const [selectedAnnualCell, setSelectedAnnualCell] = useState<AnnualHeatmapCell | null>(null);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const totalMinutes = getTotalMinutes(store.logs);
   const languageBreakdown = getLanguageBreakdown(store.logs);
@@ -38,6 +50,16 @@ export function StatsScreen({ store }: StatsScreenProps) {
   const mediaBreakdown = getMediaBreakdown(store.logs);
   const last7Days = getLast7DaysSummary(store.logs, todayKey);
   const habit = getHabitStats(store.logs, todayKey, store.dailyGoalMinutes);
+  const annualGoal =
+    annualScope === 'active'
+      ? store.getDailyGoalForLanguage(store.selectedLanguage)
+      : store.dailyGoalMinutes;
+  const annualHeatmap = getAnnualHeatmap(
+    store.logs,
+    todayKey,
+    annualGoal,
+    annualScope === 'active' ? store.selectedLanguage : undefined,
+  );
   const milestone = getNextMilestone(totalMinutes);
   const maxDayMinutes = Math.max(store.dailyGoalMinutes, ...last7Days.map((d) => d.minutes));
 
@@ -238,6 +260,115 @@ export function StatsScreen({ store }: StatsScreenProps) {
               <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[3] }} />
             </view>
             <text className="MutedText">Target tercapai</text>
+          </view>
+        </view>
+
+        {/* Heatmap Tahunan (365 Hari) */}
+        <view className="Card" data-testid="annual-heatmap-card">
+          <view className="RowBetween">
+            <text className="SectionTitle">Heatmap Tahunan (365 Hari)</text>
+            <view className="AnnualScopeToggle">
+              <view
+                data-testid="annual-scope-active"
+                className={
+                  annualScope === 'active'
+                    ? 'AnnualScopeToggle__item AnnualScopeToggle__item--active'
+                    : 'AnnualScopeToggle__item'
+                }
+                bindtap={() => {
+                  setAnnualScope('active');
+                  setSelectedAnnualCell(null);
+                }}
+              >
+                <text
+                  className={
+                    annualScope === 'active'
+                      ? 'AnnualScopeToggle__text AnnualScopeToggle__text--active'
+                      : 'AnnualScopeToggle__text'
+                  }
+                >
+                  Bahasa Aktif
+                </text>
+              </view>
+              <view
+                data-testid="annual-scope-all"
+                className={
+                  annualScope === 'all'
+                    ? 'AnnualScopeToggle__item AnnualScopeToggle__item--active'
+                    : 'AnnualScopeToggle__item'
+                }
+                bindtap={() => {
+                  setAnnualScope('all');
+                  setSelectedAnnualCell(null);
+                }}
+              >
+                <text
+                  className={
+                    annualScope === 'all'
+                      ? 'AnnualScopeToggle__text AnnualScopeToggle__text--active'
+                      : 'AnnualScopeToggle__text'
+                  }
+                >
+                  Semua
+                </text>
+              </view>
+            </view>
+          </view>
+
+          <text className="MutedText AnnualHeatmapSummary">
+            {`${annualHeatmap.activeDays} hari aktif • ${annualHeatmap.goalHitDays} capai target • ${formatDuration(annualHeatmap.totalMinutes)}`}
+          </text>
+
+          <scroll-view scroll-orientation="horizontal" className="AnnualHeatmapScroll">
+            <view className="AnnualHeatmapGrid">
+              {annualHeatmap.weeks.map((week, wIdx) => (
+                <view key={wIdx} className="AnnualHeatmapCol">
+                  {week.map((cell, dIdx) => {
+                    if (!cell) {
+                      return <view key={`pad-${wIdx}-${dIdx}`} className="AnnualCell AnnualCell--empty" />;
+                    }
+                    const isSelected = selectedAnnualCell?.dateKey === cell.dateKey;
+                    return (
+                      <view
+                        key={cell.dateKey}
+                        className={
+                          isSelected
+                            ? 'AnnualCell AnnualCell--selected'
+                            : cell.isToday
+                              ? 'AnnualCell AnnualCell--today'
+                              : 'AnnualCell'
+                        }
+                        style={{ backgroundColor: ANNUAL_LEVEL_BG[cell.level] }}
+                        bindtap={() => setSelectedAnnualCell(cell)}
+                      />
+                    );
+                  })}
+                </view>
+              ))}
+            </view>
+          </scroll-view>
+
+          {selectedAnnualCell && (
+            <view className="AnnualCellDetail" data-testid="annual-cell-detail">
+              <text className="AnnualCellDetail__date">{selectedAnnualCell.readableDate}</text>
+              <text className="AnnualCellDetail__value">
+                {selectedAnnualCell.minutes > 0
+                  ? `${formatDuration(selectedAnnualCell.minutes)} (${selectedAnnualCell.sessions} sesi)`
+                  : 'Belum ada sesi'}
+              </text>
+            </view>
+          )}
+
+          <view className="HeatmapLegend">
+            <text className="MutedText">Kosong</text>
+            <view className="HeatmapLegend__swatches">
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[0] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[1] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[2] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[3] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[4] }} />
+            </view>
+            <text className="MutedText">Target</text>
           </view>
         </view>
 
