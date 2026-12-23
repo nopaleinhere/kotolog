@@ -136,32 +136,16 @@ export function WrappedModal({
             </view>
           </view>
 
-          {/* Prominent User Showcase */}
-          <view className="WrappedPreview__userBox">
-            <view
-              className="WrappedPreview__avatar"
-              style={{ backgroundColor: rarityMeta.color }}
-            >
-              <text className="WrappedPreview__avatarText">
-                {(store.userName || 'K').slice(0, 1).toUpperCase()}
-              </text>
-            </view>
-            <view className="WrappedPreview__userMeta">
-              <text className="WrappedPreview__user">{store.userName}</text>
-              <view
-                className="WrappedPreview__titleBadge"
-                style={{ borderColor: rarityMeta.color, backgroundColor: `${rarityMeta.color}24` }}
-              >
-                <text className="WrappedPreview__title" style={{ color: rarityMeta.color }}>
-                  {`✦ ${displayTitle}`}
-                </text>
-              </view>
-            </view>
-          </view>
-
-          <view className="WrappedPreview__datePill">
+          {/* Clean Editorial Identity Block (no card box, no avatar, plain Gelar text) */}
+          <view className="WrappedPreview__identity">
+            <text className="WrappedPreview__userName">{store.userName}</text>
+            <text className="WrappedPreview__gelar" style={{ color: rarityMeta.color }}>
+              {`✦ ${displayTitle}`}
+            </text>
             <text className="WrappedPreview__date">{summary.dateRangeLabel}</text>
           </view>
+
+          <view className="WrappedPreview__divider" />
 
           <view className="WrappedPreview__hero">
             <text className="WrappedPreview__heroLabel">TOTAL IMERSI</text>

@@ -114,68 +114,39 @@ public final class WrappedCardRenderer {
         canvas.drawRoundRect(pillRect, 999f, 999f, pillStroke);
         canvas.drawText(periodLabel, pillRect.left + 28f, 144f, pillText);
 
-        // Prominent User Showcase card
-        Paint userCardBg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        userCardBg.setColor(Color.argb(150, 19, 29, 49));
-        canvas.drawRoundRect(new RectF(92f, 224f, CARD_WIDTH - 92f, 368f), 32f, 32f, userCardBg);
-        Paint userCardStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-        userCardStroke.setStyle(Paint.Style.STROKE);
-        userCardStroke.setStrokeWidth(2f);
-        userCardStroke.setColor(Color.argb(56, 148, 163, 184));
-        canvas.drawRoundRect(new RectF(92f, 224f, CARD_WIDTH - 92f, 368f), 32f, 32f, userCardStroke);
-
-        // Avatar circle
-        Paint avatarBg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        avatarBg.setColor(titleColor);
-        canvas.drawCircle(164f, 296f, 46f, avatarBg);
-        Paint avatarTxt = new Paint(Paint.ANTI_ALIAS_FLAG);
-        avatarTxt.setColor(Color.parseColor("#082F49"));
-        avatarTxt.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        avatarTxt.setTextSize(44f);
-        avatarTxt.setTextAlign(Paint.Align.CENTER);
-        String initial = userName.isEmpty() ? "K" : userName.substring(0, 1).toUpperCase();
-        canvas.drawText(initial, 164f, 312f, avatarTxt);
+        // Clean centered editorial identity block (no card, no avatar, plain Gelar text)
+        float cx = CARD_WIDTH / 2f;
 
         Paint userPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         userPaint.setColor(Color.WHITE);
         userPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        userPaint.setTextSize(50f);
-        canvas.drawText(userName, 236f, titleName.isEmpty() ? 314f : 288f, userPaint);
+        userPaint.setTextSize(58f);
+        userPaint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText(userName, cx, 294f, userPaint);
 
         if (!titleName.isEmpty()) {
-            String gelarText = "✦ " + titleName;
             Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             titlePaint.setColor(titleColor);
             titlePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-            titlePaint.setTextSize(24f);
-            float tWidth = titlePaint.measureText(gelarText) + 38f;
-            RectF tRect = new RectF(236f, 304f, Math.min(CARD_WIDTH - 120f, 236f + tWidth), 348f);
-            Paint tBg = new Paint(Paint.ANTI_ALIAS_FLAG);
-            tBg.setColor(Color.argb(46, Color.red(titleColor), Color.green(titleColor), Color.blue(titleColor)));
-            canvas.drawRoundRect(tRect, 999f, 999f, tBg);
-            Paint tStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-            tStroke.setStyle(Paint.Style.STROKE);
-            tStroke.setStrokeWidth(2f);
-            tStroke.setColor(Color.argb(128, Color.red(titleColor), Color.green(titleColor), Color.blue(titleColor)));
-            canvas.drawRoundRect(tRect, 999f, 999f, tStroke);
-            canvas.drawText(gelarText, tRect.left + 19f, 334f, titlePaint);
+            titlePaint.setTextSize(28f);
+            titlePaint.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText("✦ " + titleName, cx, 342f, titlePaint);
         }
 
-        // Readable Date range pill
         if (!dateRange.isEmpty()) {
             Paint datePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            datePaint.setColor(Color.parseColor("#E2E8F0"));
-            datePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-            datePaint.setTextSize(28f);
+            datePaint.setColor(Color.parseColor("#94A3B8"));
+            datePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
+            datePaint.setTextSize(26f);
             datePaint.setTextAlign(Paint.Align.CENTER);
-            float dateW = datePaint.measureText(dateRange) + 64f;
-            float cx = CARD_WIDTH / 2f;
-            RectF dateRect = new RectF(cx - dateW / 2f, 404f, cx + dateW / 2f, 466f);
-            Paint dateBg = new Paint(Paint.ANTI_ALIAS_FLAG);
-            dateBg.setColor(Color.argb(120, 30, 41, 59));
-            canvas.drawRoundRect(dateRect, 999f, 999f, dateBg);
-            canvas.drawText(dateRange, cx, 444f, datePaint);
+            canvas.drawText(dateRange, cx, titleName.isEmpty() ? 348f : 390f, datePaint);
         }
+
+        // Subtle hairline divider
+        Paint dividerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dividerPaint.setColor(Color.argb(46, 148, 163, 184));
+        dividerPaint.setStrokeWidth(2f);
+        canvas.drawLine(180f, 434f, CARD_WIDTH - 180f, 434f, dividerPaint);
 
         // Hero total time centered
         Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -183,21 +154,21 @@ public final class WrappedCardRenderer {
         labelPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         labelPaint.setTextSize(26f);
         labelPaint.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText("TOTAL IMERSI", CARD_WIDTH / 2f, 544f, labelPaint);
+        canvas.drawText("TOTAL IMERSI", cx, 520f, labelPaint);
 
         Paint heroPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         heroPaint.setColor(Color.WHITE);
         heroPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         heroPaint.setTextSize(134f);
         heroPaint.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText(totalDuration, CARD_WIDTH / 2f, 676f, heroPaint);
+        canvas.drawText(totalDuration, cx, 654f, heroPaint);
 
         Paint sessionSub = new Paint(Paint.ANTI_ALIAS_FLAG);
         sessionSub.setColor(accentColor);
         sessionSub.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         sessionSub.setTextSize(32f);
         sessionSub.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText(totalSessions + " sesi tercatat", CARD_WIDTH / 2f, 732f, sessionSub);
+        canvas.drawText(totalSessions + " sesi tercatat", cx, 712f, sessionSub);
 
         // 2x2 Metric tiles
         drawTile(canvas, 92f, 782f, 524f, 962f, "STREAK SAAT INI", currentStreak + " hari", "#FBBF24");
