@@ -177,6 +177,13 @@ export function migratePersistedState(raw: unknown): PersistedState {
       ? parsed.userName.trim()
       : DEFAULT_USER_NAME;
 
+  const avatarUri =
+    typeof parsed.avatarUri === 'string' &&
+    parsed.avatarUri.startsWith('data:image/') &&
+    parsed.avatarUri.length <= 250000
+      ? parsed.avatarUri
+      : null;
+
   const equippedTitleId =
     typeof parsed.equippedTitleId === 'string' && parsed.equippedTitleId.length > 0
       ? parsed.equippedTitleId
@@ -236,6 +243,7 @@ export function migratePersistedState(raw: unknown): PersistedState {
     dailyGoalMinutes,
     dailyGoalsByLanguage,
     userName,
+    avatarUri,
     equippedTitleId,
     selectedLanguage,
     settings,

@@ -3,6 +3,10 @@ import { useState } from '@lynx-js/react';
 import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
 import { RARITY_META } from '../services/achievements';
+import {
+  pickSystemAvatar,
+  useAvatarPickedListener,
+} from '../hooks/useAndroidBackHandler';
 import type { KotoLogStore } from '../state/useKotoLogStore';
 import type { AchievementProgress } from '../types/immersion';
 
@@ -20,7 +24,25 @@ export function EditProfileScreen({
   onBack,
 }: EditProfileScreenProps) {
   const [draftName, setDraftName] = useState(store.userName);
+  const [draftAvatarUri, setDraftAvatarUri] = useState<string | null>(store.avatarUri);
+  const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
   const [draftTitleId, setDraftTitleId] = useState<string>(activeTitle.id);
+
+  useAvatarPickedListener((ok, dataUriOrError) => {
+    if (!ok) {
+      setAvatarNotice(dataUriOrError || 'Gagal mengambil gambar.');
+      return;
+    }
+    setDraftAvatarUri(dataUriOrError);
+    setAvatarNotice(null);
+  });
+
+  const handlePickAvatar = (source: 'gallery' | 'camera') => {
+    const launched = pickSystemAvatar(source);
+    if (!launched) {
+      setAvatarNotice('Fitur ganti avatar hanya tersedia pada aplikasi Android.');
+    }
+  };
 
   const unlockedTitles = achievements.filter((a) => a.unlocked);
   const previewTitle =
@@ -33,6 +55,7 @@ export function EditProfileScreen({
     if (trimmed.length > 0) {
       store.setUserName(trimmed);
     }
+    store.setAvatarUri(draftAvatarUri);
     store.setEquippedTitleId(previewTitle.id);
     onBack();
   };
@@ -56,7 +79,7 @@ export function EditProfileScreen({
                 className="ProfileAvatarWrap ProfileAvatarWrap--lg"
                 style={{ borderColor: previewRarity.color }}
               >
-                <image src={avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+                <image src={draftAvatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
               </view>
               <view
                 className="ProfileTierBadge ProfileTierBadge--lg"
@@ -86,6 +109,32 @@ export function EditProfileScreen({
                 </text>
               </view>
             </view>
+            <view className="AvatarPickerRow">
+              <view
+                data-testid="avatar-gallery-btn"
+                className="SecondaryButton ButtonFlex"
+                bindtap={() => handlePickAvatar('gallery')}
+              >
+                <text className="SecondaryButton__text">Galeri</text>
+              </view>
+              <view
+                data-testid="avatar-camera-btn"
+                className="SecondaryButton ButtonFlex"
+                bindtap={() => handlePickAvatar('camera')}
+              >
+                <text className="SecondaryButton__text">Foto</text>
+              </view>
+              {draftAvatarUri && (
+                <view
+                  data-testid="avatar-reset-btn"
+                  className="SecondaryButton AvatarResetBtn"
+                  bindtap={() => setDraftAvatarUri(null)}
+                >
+                  <text className="SecondaryButton__text">Reset</text>
+                </view>
+              )}
+            </view>
+            {avatarNotice && <text className="BackupNotice BackupNotice--error">{avatarNotice}</text>}
           </view>
 
           {/* Nama Profil */}

@@ -1,0 +1,98 @@
+import type { PersistedState } from '../types/immersion';
+import { mergePersistedStates, parseBackupJson } from './backup';
+
+export interface CloudAuthValidationResult {
+  ok: boolean;
+  email: string;
+  password: string;
+  error?: string;
+}
+
+export function validateCloudAuthInput(
+  emailRaw: string,
+  passwordRaw: string,
+  mode: 'signin' | 'signup',
+): CloudAuthValidationResult {
+  const email = emailRaw.trim();
+  const password = passwordRaw;
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return {
+      ok: false,
+      email,
+      password,
+      error: 'Masukkan alamat email yang valid.',
+    };
+  }
+  if (mode === 'signup' && password.length < 6) {
+    return {
+      ok: false,
+      email,
+      password,
+      error: 'Kata sandi minimal 6 karakter.',
+    };
+  }
+  if (password.length === 0) {
+    return {
+      ok: false,
+      email,
+      password,
+      error: 'Masukkan kata sandi terlebih dahulu.',
+    };
+  }
+  return { ok: true, email, password };
+}
+
+export interface CloudSyncMergeOutcome {
+  state: PersistedState;
+  addedFromCloud: number;
+  skippedDuplicates: number;
+  serializedForCloud: string;
+}
+
+/**
+ * Safely merges remote Firestore backup JSON with current local state.
+ * Deduplicates logs by ID so neither device loses sessions.
+ */
+export function resolveCloudSyncMerge(
+  localState: PersistedState,
+  remoteStateJson: string | null | undefined,
+): CloudSyncMergeOutcome {
+  if (!remoteStateJson || remoteStateJson.trim().length === 0) {
+    return {
+      state: localState,
+      addedFromCloud: 0,
+      skippedDuplicates: 0,
+      serializedForCloud: JSON.stringify(localState),
+    };
+  }
+
+  const parsed = parseBackupJson(remoteStateJson);
+  if (!parsed.ok) {
+    return {
+      state: localState,
+      addedFromCloud: 0,
+      skippedDuplicates: 0,
+      serializedForCloud: JSON.stringify(localState),
+    };
+  }
+
+  const merged = mergePersistedStates(localState, parsed.state);
+  return {
+    state: merged.state,
+    addedFromCloud: merged.addedLogs,
+    skippedDuplicates: merged.skippedDuplicates,
+    serializedForCloud: JSON.stringify(merged.state),
+  };
+}
+
+export function formatSyncTimestamp(iso: string | null | undefined): string {
+  if (!iso || iso.trim().length === 0) return 'Belum pernah disinkronkan';
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso;
+  const hh = String(dt.getHours()).padStart(2, '0');
+  const mm = String(dt.getMinutes()).padStart(2, '0');
+  const dd = String(dt.getDate()).padStart(2, '0');
+  const mo = String(dt.getMonth() + 1).padStart(2, '0');
+  return `${dd}/${mo} • ${hh}:${mm}`;
+}

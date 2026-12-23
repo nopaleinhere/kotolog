@@ -274,7 +274,7 @@ export function App({ skipSplash = false }: AppProps) {
           <view className="ProfileHeader" bindtap={() => setProfileView('profile')}>
             <view className="ProfileAvatarFrame">
               <view className="ProfileAvatarWrap" style={{ borderColor: rarityMeta.color }}>
-                <image src={avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+                <image src={store.avatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
               </view>
               <view className="ProfileTierBadge" style={{ backgroundColor: rarityMeta.color }}>
                 <text className="ProfileTierBadge__text">{rarityMeta.tierCode}</text>

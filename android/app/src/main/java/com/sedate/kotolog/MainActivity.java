@@ -6,6 +6,8 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.media.AudioAttributes;
@@ -20,6 +22,7 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -87,6 +90,18 @@ public class MainActivity extends AppCompatActivity
         registerForActivityResult(
             new ActivityResultContracts.OpenDocument(),
             this::handlePickedBackupUri
+        );
+
+    private final ActivityResultLauncher<String> avatarGalleryLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.GetContent(),
+            this::handlePickedAvatarUri
+        );
+
+    private final ActivityResultLauncher<Void> avatarCameraLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.TakePicturePreview(),
+            this::handleCapturedAvatarBitmap
         );
 
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
@@ -990,6 +1005,172 @@ public class MainActivity extends AppCompatActivity
                 // Ignore if no browser / handler is available
             }
         });
+    }
+
+    private void sendAvatarPicked(boolean ok, String dataUriOrError) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(dataUriOrError != null ? dataUriOrError : "");
+                lynxView.sendGlobalEvent("onAvatarPicked", args);
+            }
+        });
+    }
+
+    private String encodeAvatarBitmap(Bitmap source) {
+        if (source == null) {
+            return null;
+        }
+        int w = source.getWidth();
+        int h = source.getHeight();
+        int size = Math.min(w, h);
+        int x = Math.max(0, (w - size) / 2);
+        int y = Math.max(0, (h - size) / 2);
+        Bitmap squared = Bitmap.createBitmap(source, x, y, size, size);
+        Bitmap scaled = Bitmap.createScaledBitmap(squared, 256, 256, true);
+        if (squared != source && squared != scaled) {
+            squared.recycle();
+        }
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        scaled.compress(Bitmap.CompressFormat.JPEG, 82, baos);
+        if (scaled != source) {
+            scaled.recycle();
+        }
+        byte[] bytes = baos.toByteArray();
+        return "data:image/jpeg;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP);
+    }
+
+    private void handlePickedAvatarUri(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) {
+                    sendAvatarPicked(false, "Tidak dapat membuka gambar yang dipilih.");
+                    return;
+                }
+                Bitmap decoded = BitmapFactory.decodeStream(in);
+                if (decoded == null) {
+                    sendAvatarPicked(false, "Format gambar tidak didukung.");
+                    return;
+                }
+                String dataUri = encodeAvatarBitmap(decoded);
+                decoded.recycle();
+                if (dataUri == null) {
+                    sendAvatarPicked(false, "Gagal memproses foto avatar.");
+                    return;
+                }
+                sendAvatarPicked(true, dataUri);
+            } catch (Exception e) {
+                sendAvatarPicked(false, "Gagal membaca gambar dari galeri.");
+            }
+        }, "kotolog-avatar-gallery");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void handleCapturedAvatarBitmap(Bitmap bitmap) {
+        if (bitmap == null) {
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            try {
+                String dataUri = encodeAvatarBitmap(bitmap);
+                if (dataUri == null) {
+                    sendAvatarPicked(false, "Gagal memproses foto kamera.");
+                    return;
+                }
+                sendAvatarPicked(true, dataUri);
+            } catch (Exception e) {
+                sendAvatarPicked(false, "Gagal menyimpan foto kamera.");
+            }
+        }, "kotolog-avatar-camera");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    @Override
+    public void onPickAvatar(String source) {
+        runOnUiThread(() -> {
+            try {
+                if ("camera".equals(source)) {
+                    avatarCameraLauncher.launch(null);
+                } else {
+                    avatarGalleryLauncher.launch("image/*");
+                }
+            } catch (Exception e) {
+                sendAvatarPicked(false, "Gagal membuka kamera atau galeri.");
+            }
+        });
+    }
+
+    private void sendCloudAuthEvent(boolean signedIn, String email, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(signedIn);
+                args.pushString(email != null ? email : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCloudAuthState", args);
+            }
+        });
+    }
+
+    private void sendCloudPullEvent(boolean ok, String stateJson, String updatedAt, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(stateJson != null ? stateJson : "");
+                args.pushString(updatedAt != null ? updatedAt : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCloudSyncPullResult", args);
+            }
+        });
+    }
+
+    private void sendCloudPushEvent(boolean ok, String updatedAt, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(updatedAt != null ? updatedAt : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCloudSyncPushResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCloudAuthGetUser() {
+        FirebaseSyncManager.getCurrentUser(this::sendCloudAuthEvent);
+    }
+
+    @Override
+    public void onCloudAuthSignIn(String email, String password) {
+        FirebaseSyncManager.signIn(email, password, this::sendCloudAuthEvent);
+    }
+
+    @Override
+    public void onCloudAuthSignUp(String email, String password) {
+        FirebaseSyncManager.signUp(email, password, this::sendCloudAuthEvent);
+    }
+
+    @Override
+    public void onCloudAuthSignOut() {
+        FirebaseSyncManager.signOut(this::sendCloudAuthEvent);
+    }
+
+    @Override
+    public void onCloudSyncPull() {
+        FirebaseSyncManager.pullState(this::sendCloudPullEvent);
+    }
+
+    @Override
+    public void onCloudSyncPush(String stateJson, int logCount, int schemaVersion) {
+        FirebaseSyncManager.pushState(stateJson, logCount, schemaVersion, this::sendCloudPushEvent);
     }
 
     public void onOpenOemBackgroundSettings(boolean appDetailsOnly) {

@@ -1,0 +1,103 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structure:
+//
+// Collection path: users/{uid}/backups
+// Document ID: state (single backup document per authenticated user)
+// Fields:
+//   - schemaVersion: int (required, 1..100) - Backup schema version written by the Android client.
+//   - updatedAt: string | timestamp (required) - ISO 8601 UTC timestamp string (1..64 chars)
+//     or Firestore Timestamp representing when the backup was written.
+//   - stateJson: string (required, 1..900000 chars) - Serialized PersistedState JSON payload.
+//   - logCount: int (required, 0..100000) - Total number of logs contained in the backup.
+//
+// No other collections or documents are authorized.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated user.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path identified by userId.
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate that all required keys are present in the document map.
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate that the document map contains only the explicitly allowed keys.
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate an ISO 8601 UTC timestamp string format (up to 64 chars).
+    // Supports optional fractional seconds and 'Z' or '+00:00' UTC offset.
+    // Note: regex validates format only, not calendar logic (e.g., Feb 31).
+    function isValidIso8601Utc(value) {
+      return value is string &&
+        value.size() > 0 &&
+        value.size() <= 64 &&
+        value.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?(Z|\\+00:00)$");
+    }
+
+    // Accept either a Firestore Timestamp or a bounded ISO 8601 UTC string.
+    function isValidUpdatedAt(value) {
+      return (value is timestamp) || isValidIso8601Utc(value);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    // Validate the full backup document schema on both create and update.
+    function isValidBackupState(data) {
+      let allowedFields = ['schemaVersion', 'updatedAt', 'stateJson', 'logCount'];
+      return data is map &&
+        hasRequiredFields(data, allowedFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        data.schemaVersion is int &&
+        data.schemaVersion >= 1 &&
+        data.schemaVersion <= 100 &&
+        isValidUpdatedAt(data.updatedAt) &&
+        data.stateJson is string &&
+        data.stateJson.size() > 0 &&
+        data.stateJson.size() <= 900000 &&
+        data.logCount is int &&
+        data.logCount >= 0 &&
+        data.logCount <= 100000;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Single per-user cloud backup document written by FirebaseSyncManager.java.
+    match /users/{uid}/backups/state {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidBackupState(request.resource.data);
+      allow update: if isOwner(uid) && isValidBackupState(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // Default deny for all other paths.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

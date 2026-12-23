@@ -143,7 +143,9 @@ test('supports countdown adjustment, focus mode inline title/notes, activity dro
   fireEvent.tap(await findByTestId('activity-option-Tanpa Subtitle'));
   expect(await findByText('Tanpa Subtitle')).toBeInTheDocument();
 
+  fireEvent.tap(await findByTestId('track-picker-category'));
   fireEvent.tap(await findByText('Intensive Reading'));
+  fireEvent.tap(await findByTestId('track-picker-media'));
   fireEvent.tap(await findByText('Visual Novel'));
   fireEvent.tap(await findByText('Quick Log'));
   fireEvent.tap(await findByText('Catat Imersi'));

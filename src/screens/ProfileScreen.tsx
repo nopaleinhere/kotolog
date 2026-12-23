@@ -1,4 +1,4 @@
-import { useState } from '@lynx-js/react';
+import { useEffect, useState } from '@lynx-js/react';
 
 import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
@@ -9,6 +9,12 @@ import { getAppEnvironment } from '../config/firebase';
 import {
   type ApkDownloadProgress,
   type AppIconKey,
+  cloudAuthGetUser,
+  cloudAuthSignIn,
+  cloudAuthSignOut,
+  cloudAuthSignUp,
+  cloudSyncPull,
+  cloudSyncPush,
   downloadAndInstallSystemApk,
   exportSystemBackupFile,
   getInitialAppIcon,
@@ -26,6 +32,7 @@ import {
   useApkDownloadProgressListener,
   useBackupEventsListener,
   useBatteryOptimizationListener,
+  useCloudSyncListeners,
   useDndPermissionListener,
   useNotificationPermissionListener,
   useOverlayPermissionListener,
@@ -38,6 +45,12 @@ import {
   buildJsonBackup,
   parseBackupJson,
 } from '../services/backup';
+import {
+  formatSyncTimestamp,
+  resolveCloudSyncMerge,
+  validateCloudAuthInput,
+} from '../services/cloudSync';
+import { CURRENT_STORAGE_SCHEMA_VERSION } from '../services/storageMigration';
 import {
   checkForAppUpdate,
   getInstalledAppVersion,
@@ -111,6 +124,13 @@ export function ProfileScreen({
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [apkDownload, setApkDownload] = useState<ApkDownloadProgress | null>(null);
   const [backupNotice, setBackupNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const [cloudEmail, setCloudEmail] = useState<string>('');
+  const [cloudSignedIn, setCloudSignedIn] = useState<boolean>(false);
+  const [cloudDraftEmail, setCloudDraftEmail] = useState<string>('');
+  const [cloudDraftPassword, setCloudDraftPassword] = useState<string>('');
+  const [cloudLastSync, setCloudLastSync] = useState<string | null>(null);
+  const [cloudBusy, setCloudBusy] = useState<boolean>(false);
+  const [cloudNotice, setCloudNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
   const [pendingImport, setPendingImport] = useState<{
     fileName: string;
     exportedAt: string | null;
@@ -139,6 +159,105 @@ export function ProfileScreen({
   useApkDownloadProgressListener((evt) => {
     setApkDownload(evt);
   });
+
+  useEffect(() => {
+    cloudAuthGetUser();
+  }, []);
+
+  useCloudSyncListeners({
+    onAuthState: (signedIn, email, message) => {
+      setCloudBusy(false);
+      setCloudSignedIn(signedIn);
+      setCloudEmail(email);
+      if (message) {
+        setCloudNotice({ text: message, tone: signedIn || message.includes('keluar') ? 'success' : 'error' });
+      }
+      if (signedIn) {
+        setCloudDraftPassword('');
+      }
+    },
+    onPullResult: (ok, stateJson, updatedAt, message) => {
+      if (!ok) {
+        setCloudBusy(false);
+        setCloudNotice({ text: message || 'Gagal menarik data cloud.', tone: 'error' });
+        return;
+      }
+      const snapshot = store.getPersistedStateSnapshot();
+      const merged = resolveCloudSyncMerge(snapshot, stateJson);
+      if (merged.addedFromCloud > 0) {
+        store.importBackupState(merged.state, 'merge');
+      }
+      if (updatedAt) {
+        setCloudLastSync(updatedAt);
+      }
+      const pushed = cloudSyncPush(
+        merged.serializedForCloud,
+        merged.state.logs.length,
+        CURRENT_STORAGE_SCHEMA_VERSION,
+      );
+      if (!pushed) {
+        setCloudBusy(false);
+        setCloudNotice({ text: 'Sinkronisasi cloud hanya tersedia pada aplikasi Android.', tone: 'error' });
+      }
+    },
+    onPushResult: (ok, updatedAt, message) => {
+      setCloudBusy(false);
+      if (ok && updatedAt) {
+        setCloudLastSync(updatedAt);
+      }
+      setCloudNotice({
+        text: message || (ok ? 'Sinkronisasi selesai.' : 'Gagal menyimpan ke cloud.'),
+        tone: ok ? 'success' : 'error',
+      });
+    },
+  });
+
+  const handleCloudAuth = (mode: 'signin' | 'signup') => {
+    if (cloudBusy) return;
+    const valid = validateCloudAuthInput(cloudDraftEmail, cloudDraftPassword, mode);
+    if (!valid.ok) {
+      setCloudNotice({ text: valid.error || 'Input tidak valid.', tone: 'error' });
+      return;
+    }
+    setCloudBusy(true);
+    setCloudNotice(null);
+    const ok =
+      mode === 'signin'
+        ? cloudAuthSignIn(valid.email, valid.password)
+        : cloudAuthSignUp(valid.email, valid.password);
+    if (!ok) {
+      setCloudBusy(false);
+      setCloudNotice({
+        text: 'Cloud Sync (Firebase Auth) hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleCloudSyncNow = () => {
+    if (cloudBusy) return;
+    setCloudBusy(true);
+    setCloudNotice({ text: 'Menyinkronkan data dengan cloud...', tone: 'success' });
+    const ok = cloudSyncPull();
+    if (!ok) {
+      setCloudBusy(false);
+      setCloudNotice({
+        text: 'Sinkronisasi cloud hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleCloudSignOut = () => {
+    if (cloudBusy) return;
+    setCloudBusy(true);
+    const ok = cloudAuthSignOut();
+    if (!ok) {
+      setCloudBusy(false);
+      setCloudSignedIn(false);
+      setCloudEmail('');
+    }
+  };
 
   useBackupEventsListener({
     onExportResult: (ok, message) => {
@@ -357,7 +476,7 @@ export function ProfileScreen({
                 className="ProfileAvatarWrap ProfileAvatarWrap--lg"
                 style={{ borderColor: rarityMeta.color }}
               >
-                <image src={avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+                <image src={store.avatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
               </view>
               <view
                 className="ProfileTierBadge ProfileTierBadge--lg"
@@ -801,6 +920,90 @@ export function ProfileScreen({
                   );
                 })}
               </view>
+            </view>
+
+            {/* Cloud Backup & Sync (Firebase Auth + Firestore) */}
+            <view className="SettingBlock" data-testid="cloud-sync-card">
+              <view className="SettingBlock__info">
+                <text className="SettingBlock__label">Cloud Backup & Sync (Firebase)</text>
+                <text className="MutedText">
+                  {cloudSignedIn
+                    ? `Terhubung: ${cloudEmail} • ${formatSyncTimestamp(cloudLastSync)}`
+                    : 'Opsional • Sinkronkan sesi imersi antar perangkat (tetap offline-first)'}
+                </text>
+              </view>
+
+              {!cloudSignedIn ? (
+                <view className="CloudAuthForm">
+                  <input
+                    data-testid="cloud-email-input"
+                    className="TextInput"
+                    default-value={cloudDraftEmail}
+                    placeholder="Email akun cloud"
+                    maxlength={80}
+                    bindinput={(e) => setCloudDraftEmail(e.detail.value)}
+                  />
+                  <input
+                    data-testid="cloud-password-input"
+                    className="TextInput"
+                    type="password"
+                    default-value={cloudDraftPassword}
+                    placeholder="Kata sandi (min. 6 karakter)"
+                    maxlength={64}
+                    bindinput={(e) => setCloudDraftPassword(e.detail.value)}
+                  />
+                  <view className="BackupActionRow">
+                    <view
+                      data-testid="cloud-signin-btn"
+                      className="PrimaryButton ButtonFlex"
+                      bindtap={() => handleCloudAuth('signin')}
+                    >
+                      <text className="PrimaryButton__text">
+                        {cloudBusy ? 'Memproses...' : 'Masuk'}
+                      </text>
+                    </view>
+                    <view
+                      data-testid="cloud-signup-btn"
+                      className="SecondaryButton ButtonFlex"
+                      bindtap={() => handleCloudAuth('signup')}
+                    >
+                      <text className="SecondaryButton__text">Daftar</text>
+                    </view>
+                  </view>
+                </view>
+              ) : (
+                <view className="BackupActionRow">
+                  <view
+                    data-testid="cloud-sync-btn"
+                    className="PrimaryButton ButtonFlex"
+                    bindtap={handleCloudSyncNow}
+                  >
+                    <text className="PrimaryButton__text">
+                      {cloudBusy ? 'Menyinkron...' : 'Sync Sekarang'}
+                    </text>
+                  </view>
+                  <view
+                    data-testid="cloud-signout-btn"
+                    className="SecondaryButton AvatarResetBtn"
+                    bindtap={handleCloudSignOut}
+                  >
+                    <text className="SecondaryButton__text">Keluar</text>
+                  </view>
+                </view>
+              )}
+
+              {cloudNotice && (
+                <text
+                  data-testid="cloud-sync-notice"
+                  className={
+                    cloudNotice.tone === 'error'
+                      ? 'BackupNotice BackupNotice--error'
+                      : 'BackupNotice BackupNotice--success'
+                  }
+                >
+                  {cloudNotice.text}
+                </text>
+              )}
             </view>
 
             {/* Backup & Restore Data (Lokal JSON / CSV) */}

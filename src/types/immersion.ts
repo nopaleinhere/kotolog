@@ -150,6 +150,7 @@ export interface PersistedState {
   dailyGoalMinutes: number;
   dailyGoalsByLanguage?: DailyGoalByLanguage;
   userName: string;
+  avatarUri?: string | null;
   equippedTitleId: string | null;
   selectedLanguage: LanguageCode;
   settings: AppSettings;

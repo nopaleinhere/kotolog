@@ -30,6 +30,7 @@ export interface KotoLogStore {
   dailyGoalMinutes: number;
   dailyGoalsByLanguage: DailyGoalByLanguage;
   userName: string;
+  avatarUri: string | null;
   equippedTitleId: string | null;
   selectedLanguage: LanguageCode;
   settings: AppSettings;
@@ -74,6 +75,7 @@ export interface KotoLogStore {
   getDailyGoalForLanguage: (language?: LanguageCode) => number;
   setDailyGoalMinutes: (minutes: number, language?: LanguageCode) => void;
   setUserName: (name: string) => void;
+  setAvatarUri: (uri: string | null) => void;
   setEquippedTitleId: (titleId: string | null) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   completeOnboarding: () => void;
@@ -98,6 +100,7 @@ export function useKotoLogStore(): KotoLogStore {
     initial.dailyGoalsByLanguage ?? {},
   );
   const [userName, setUserNameState] = useState<string>(initial.userName);
+  const [avatarUri, setAvatarUriState] = useState<string | null>(initial.avatarUri ?? null);
   const [equippedTitleId, setEquippedTitleIdState] = useState<string | null>(
     initial.equippedTitleId,
   );
@@ -157,6 +160,7 @@ export function useKotoLogStore(): KotoLogStore {
       dailyGoalMinutes: baseDailyGoalMinutes,
       dailyGoalsByLanguage,
       userName,
+      avatarUri,
       equippedTitleId,
       selectedLanguage,
       settings,
@@ -167,6 +171,7 @@ export function useKotoLogStore(): KotoLogStore {
     baseDailyGoalMinutes,
     dailyGoalsByLanguage,
     userName,
+    avatarUri,
     equippedTitleId,
     selectedLanguage,
     settings,
@@ -213,6 +218,14 @@ export function useKotoLogStore(): KotoLogStore {
     }
   }, []);
 
+  const setAvatarUri = useCallback((uri: string | null) => {
+    if (uri && uri.startsWith('data:image/') && uri.length <= 250000) {
+      setAvatarUriState(uri);
+    } else {
+      setAvatarUriState(null);
+    }
+  }, []);
+
   const setEquippedTitleId = useCallback((titleId: string | null) => {
     setEquippedTitleIdState(titleId);
   }, []);
@@ -235,6 +248,7 @@ export function useKotoLogStore(): KotoLogStore {
       dailyGoalMinutes: baseDailyGoalMinutes,
       dailyGoalsByLanguage,
       userName,
+      avatarUri,
       equippedTitleId,
       selectedLanguage,
       settings,
@@ -245,6 +259,7 @@ export function useKotoLogStore(): KotoLogStore {
     baseDailyGoalMinutes,
     dailyGoalsByLanguage,
     userName,
+    avatarUri,
     equippedTitleId,
     selectedLanguage,
     settings,
@@ -272,6 +287,7 @@ export function useKotoLogStore(): KotoLogStore {
       setBaseDailyGoalState(replaced.dailyGoalMinutes);
       setDailyGoalsByLanguage(replaced.dailyGoalsByLanguage ?? {});
       setUserNameState(replaced.userName);
+      setAvatarUriState(replaced.avatarUri ?? null);
       setEquippedTitleIdState(replaced.equippedTitleId);
       setSelectedLanguageState(replaced.selectedLanguage);
       setSettingsState(replaced.settings);
@@ -291,6 +307,7 @@ export function useKotoLogStore(): KotoLogStore {
     dailyGoalMinutes,
     dailyGoalsByLanguage,
     userName,
+    avatarUri,
     equippedTitleId,
     selectedLanguage,
     settings,
@@ -330,6 +347,7 @@ export function useKotoLogStore(): KotoLogStore {
     getDailyGoalForLanguage,
     setDailyGoalMinutes,
     setUserName,
+    setAvatarUri,
     setEquippedTitleId,
     updateSettings,
     completeOnboarding,

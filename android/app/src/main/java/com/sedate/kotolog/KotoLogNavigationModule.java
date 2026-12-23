@@ -27,6 +27,13 @@ public class KotoLogNavigationModule extends LynxModule {
         void onExportBackupFile(String fileName, String mimeType, String content);
         void onPickBackupFile();
         void onShareWrappedCard(String payloadJson);
+        void onPickAvatar(String source);
+        void onCloudAuthGetUser();
+        void onCloudAuthSignIn(String email, String password);
+        void onCloudAuthSignUp(String email, String password);
+        void onCloudAuthSignOut();
+        void onCloudSyncPull();
+        void onCloudSyncPush(String stateJson, int logCount, int schemaVersion);
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -224,6 +231,66 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onShareWrappedCard(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void pickAvatar(String source) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onPickAvatar(source != null ? source : "gallery");
+        }
+    }
+
+    @LynxMethod
+    public void cloudAuthGetUser() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCloudAuthGetUser();
+        }
+    }
+
+    @LynxMethod
+    public void cloudAuthSignIn(String email, String password) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCloudAuthSignIn(email != null ? email : "", password != null ? password : "");
+        }
+    }
+
+    @LynxMethod
+    public void cloudAuthSignUp(String email, String password) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCloudAuthSignUp(email != null ? email : "", password != null ? password : "");
+        }
+    }
+
+    @LynxMethod
+    public void cloudAuthSignOut() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCloudAuthSignOut();
+        }
+    }
+
+    @LynxMethod
+    public void cloudSyncPull() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCloudSyncPull();
+        }
+    }
+
+    @LynxMethod
+    public void cloudSyncPush(String stateJson, int logCount, int schemaVersion) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCloudSyncPush(
+                stateJson != null ? stateJson : "",
+                Math.max(0, logCount),
+                Math.max(1, schemaVersion)
+            );
         }
     }
 

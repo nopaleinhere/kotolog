@@ -1,0 +1,212 @@
+package com.sedate.kotolog;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TimeZone;
+
+public final class FirebaseSyncManager {
+    private static final String COLLECTION_USERS = "users";
+    private static final String COLLECTION_BACKUPS = "backups";
+    private static final String DOC_STATE = "state";
+    private static final int MAX_STATE_BYTES = 850000;
+
+    public interface AuthCallback {
+        void onResult(boolean ok, String email, String message);
+    }
+
+    public interface PullCallback {
+        void onResult(boolean ok, String stateJson, String updatedAt, String message);
+    }
+
+    public interface PushCallback {
+        void onResult(boolean ok, String updatedAt, String message);
+    }
+
+    private FirebaseSyncManager() {}
+
+    private static String notConfiguredMessage() {
+        return "Firebase belum dikonfigurasi pada build ini.";
+    }
+
+    private static String formatIsoUtcNow() {
+        SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+        fmt.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return fmt.format(new Date());
+    }
+
+    public static void getCurrentUser(AuthCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, "", notConfiguredMessage());
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user != null) {
+                callback.onResult(true, user.getEmail() != null ? user.getEmail() : "", "Terhubung");
+            } else {
+                callback.onResult(false, "", "");
+            }
+        } catch (Throwable t) {
+            callback.onResult(false, "", "");
+        }
+    }
+
+    public static void signIn(String email, String password, AuthCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, "", notConfiguredMessage());
+            return;
+        }
+        try {
+            FirebaseAuth.getInstance()
+                .signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                        callback.onResult(
+                            true,
+                            user != null && user.getEmail() != null ? user.getEmail() : email,
+                            "Berhasil masuk ke Cloud Sync."
+                        );
+                    } else {
+                        String msg = task.getException() != null && task.getException().getMessage() != null
+                            ? task.getException().getMessage()
+                            : "Gagal masuk. Periksa email dan kata sandi.";
+                        callback.onResult(false, "", msg);
+                    }
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "", "Gagal menghubungi Firebase Auth.");
+        }
+    }
+
+    public static void signUp(String email, String password, AuthCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, "", notConfiguredMessage());
+            return;
+        }
+        try {
+            FirebaseAuth.getInstance()
+                .createUserWithEmailAndPassword(email, password)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                        callback.onResult(
+                            true,
+                            user != null && user.getEmail() != null ? user.getEmail() : email,
+                            "Akun Cloud Sync berhasil dibuat."
+                        );
+                    } else {
+                        String msg = task.getException() != null && task.getException().getMessage() != null
+                            ? task.getException().getMessage()
+                            : "Gagal membuat akun.";
+                        callback.onResult(false, "", msg);
+                    }
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "", "Gagal menghubungi Firebase Auth.");
+        }
+    }
+
+    public static void signOut(AuthCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, "", "");
+            return;
+        }
+        try {
+            FirebaseAuth.getInstance().signOut();
+            callback.onResult(false, "", "Berhasil keluar dari akun cloud.");
+        } catch (Throwable t) {
+            callback.onResult(false, "", "Gagal keluar dari akun.");
+        }
+    }
+
+    public static void pullState(PullCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, "", "", notConfiguredMessage());
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                callback.onResult(false, "", "", "Silakan masuk ke akun cloud terlebih dahulu.");
+                return;
+            }
+            FirebaseFirestore.getInstance()
+                .collection(COLLECTION_USERS)
+                .document(user.getUid())
+                .collection(COLLECTION_BACKUPS)
+                .document(DOC_STATE)
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (!task.isSuccessful()) {
+                        callback.onResult(false, "", "", "Gagal mengambil data dari cloud.");
+                        return;
+                    }
+                    DocumentSnapshot snap = task.getResult();
+                    if (snap == null || !snap.exists()) {
+                        callback.onResult(true, "", "", "Belum ada backup di cloud.");
+                        return;
+                    }
+                    String stateJson = snap.getString("stateJson");
+                    Object rawUpdated = snap.get("updatedAt");
+                    String updatedAt = rawUpdated != null ? String.valueOf(rawUpdated) : "";
+                    callback.onResult(true, stateJson != null ? stateJson : "", updatedAt, "Data cloud diterima.");
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "", "", "Gagal membaca Cloud Firestore.");
+        }
+    }
+
+    public static void pushState(String stateJson, int logCount, int schemaVersion, PushCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, "", notConfiguredMessage());
+            return;
+        }
+        if (stateJson == null || stateJson.isEmpty()) {
+            callback.onResult(false, "", "Data lokal kosong.");
+            return;
+        }
+        int byteLen = stateJson.getBytes(StandardCharsets.UTF_8).length;
+        if (byteLen > MAX_STATE_BYTES) {
+            callback.onResult(false, "", "Ukuran data melebihi batas sinkronisasi cloud.");
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                callback.onResult(false, "", "Silakan masuk ke akun cloud terlebih dahulu.");
+                return;
+            }
+            String updatedAt = formatIsoUtcNow();
+            Map<String, Object> doc = new HashMap<>();
+            doc.put("schemaVersion", Math.max(1, Math.min(100, schemaVersion)));
+            doc.put("updatedAt", updatedAt);
+            doc.put("stateJson", stateJson);
+            doc.put("logCount", Math.max(0, Math.min(100000, logCount)));
+
+            FirebaseFirestore.getInstance()
+                .collection(COLLECTION_USERS)
+                .document(user.getUid())
+                .collection(COLLECTION_BACKUPS)
+                .document(DOC_STATE)
+                .set(doc)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        callback.onResult(true, updatedAt, "Sinkronisasi ke cloud berhasil.");
+                    } else {
+                        callback.onResult(false, "", "Gagal menyimpan backup ke cloud.");
+                    }
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "", "Gagal menulis ke Cloud Firestore.");
+        }
+    }
+}

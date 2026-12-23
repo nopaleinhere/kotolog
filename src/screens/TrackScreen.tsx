@@ -4,9 +4,11 @@ import { ProgressBar } from '../components/ProgressBar';
 import {
   ACTIVITY_PRESETS,
   CATEGORIES,
+  CATEGORY_MAP,
   COMPREHENSION_LEVELS,
   COUNTDOWN_INCREMENT_OPTIONS,
   COUNTDOWN_PRESETS,
+  MEDIA_MAP,
   MEDIA_TYPES,
   QUICK_DURATION_PRESETS,
 } from '../constants/immersion';
@@ -32,6 +34,7 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
   const [mode, setMode] = useState<TrackMode>(initialMode);
   const [quickMinutes, setQuickMinutes] = useState<number>(30);
   const [activityDropdownOpen, setActivityDropdownOpen] = useState(false);
+  const [metaPickerOpen, setMetaPickerOpen] = useState<'category' | 'media' | null>(null);
 
   const [titleSyncKey, setTitleSyncKey] = useState(0);
   const [notesSyncKey, setNotesSyncKey] = useState(0);
@@ -592,54 +595,126 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
             </view>
           )}
 
-          <view className="Card">
-            <text className="CardLabel">Kategori Refold</text>
-            <view className="ChipGrid">
-              {CATEGORIES.map((cat) => {
-                const selected = store.selectedCategory === cat.id;
-                return (
-                  <view
-                    key={cat.id}
-                    className={selected ? 'Chip Chip--active' : 'Chip'}
-                    style={
-                      selected ? { borderColor: cat.color, backgroundColor: cat.softBg } : undefined
-                    }
-                    bindtap={() => store.setSelectedCategory(cat.id)}
-                  >
-                    <view className="Badge__dot" style={{ backgroundColor: cat.color }} />
-                    <text
-                      className={selected ? 'Chip__text Chip__text--active' : 'Chip__text'}
-                      style={selected ? { color: cat.color } : undefined}
-                    >
-                      {cat.label}
-                    </text>
-                  </view>
-                );
-              })}
+          {/* Klasifikasi Sesi (Bottom-Sheet Picker skalabel untuk banyak kategori & media) */}
+          <view className="Card TrackPickerCard">
+            <text className="CardLabel TrackPickerCard__title">Klasifikasi Sesi</text>
+            <view
+              data-testid="track-picker-category"
+              className="TrackPickerRow"
+              bindtap={() => setMetaPickerOpen('category')}
+            >
+              <text className="TrackPickerRow__label">Kategori Refold</text>
+              <view className="TrackPickerRow__right">
+                <view
+                  className="Badge__dot"
+                  style={{ backgroundColor: CATEGORY_MAP[store.selectedCategory]?.color ?? '#38BDF8' }}
+                />
+                <text className="TrackPickerRow__value">
+                  {CATEGORY_MAP[store.selectedCategory]?.label ?? store.selectedCategory}
+                </text>
+                <text className="TrackPickerRow__chevron">▾</text>
+              </view>
             </view>
-          </view>
 
-          <view className="Card">
-            <text className="CardLabel">Jenis Media</text>
-            <view className="ChipGrid">
-              {MEDIA_TYPES.map((media) => {
-                const selected = store.selectedMedia === media.id;
-                return (
-                  <view
-                    key={media.id}
-                    className={selected ? 'Chip Chip--active' : 'Chip'}
-                    bindtap={() => store.setSelectedMedia(media.id)}
-                  >
-                    <text className={selected ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                      {media.label}
-                    </text>
-                  </view>
-                );
-              })}
+            <view className="TrackPickerDivider" />
+
+            <view
+              data-testid="track-picker-media"
+              className="TrackPickerRow"
+              bindtap={() => setMetaPickerOpen('media')}
+            >
+              <text className="TrackPickerRow__label">Jenis Media</text>
+              <view className="TrackPickerRow__right">
+                <text className="TrackPickerRow__value">
+                  {MEDIA_MAP[store.selectedMedia]?.label ?? store.selectedMedia}
+                </text>
+                <text className="TrackPickerRow__chevron">▾</text>
+              </view>
             </view>
           </view>
         </view>
       </scroll-view>
+
+      {metaPickerOpen && (
+        <view
+          className="ModalBackdrop ModalBackdrop--sheet"
+          bindtap={() => setMetaPickerOpen(null)}
+        >
+          <view className="TrackPickerSheet ModalSheet--enter" catchtap={() => {}}>
+            <view className="BottomSheetHandle" />
+            <view className="RowBetween TrackPickerSheet__header">
+              <text className="SectionTitle">
+                {metaPickerOpen === 'category' ? 'Pilih Kategori Refold' : 'Pilih Jenis Media'}
+              </text>
+              <view className="FilterCloseIconBtn" bindtap={() => setMetaPickerOpen(null)}>
+                <text className="FilterCloseIconBtn__text">✕</text>
+              </view>
+            </view>
+            <scroll-view scroll-orientation="vertical" className="TrackPickerSheet__scroll">
+              <view className="PickerDialog__list">
+                {metaPickerOpen === 'category'
+                  ? CATEGORIES.map((cat) => {
+                      const selected = store.selectedCategory === cat.id;
+                      return (
+                        <view
+                          key={cat.id}
+                          className={selected ? 'PickerOption PickerOption--active' : 'PickerOption'}
+                          style={
+                            selected
+                              ? { borderColor: cat.color, backgroundColor: cat.softBg }
+                              : undefined
+                          }
+                          bindtap={() => {
+                            store.setSelectedCategory(cat.id);
+                            setMetaPickerOpen(null);
+                          }}
+                        >
+                          <view className="TrackPickerOptionLeft">
+                            <view className="Badge__dot" style={{ backgroundColor: cat.color }} />
+                            <text
+                              className={
+                                selected ? 'PickerOption__text PickerOption__text--active' : 'PickerOption__text'
+                              }
+                              style={selected ? { color: cat.color } : undefined}
+                            >
+                              {cat.label}
+                            </text>
+                          </view>
+                          {selected && (
+                            <text className="PickerOption__check" style={{ color: cat.color }}>
+                              ✓
+                            </text>
+                          )}
+                        </view>
+                      );
+                    })
+                  : MEDIA_TYPES.map((media) => {
+                      const selected = store.selectedMedia === media.id;
+                      return (
+                        <view
+                          key={media.id}
+                          className={selected ? 'PickerOption PickerOption--active' : 'PickerOption'}
+                          bindtap={() => {
+                            store.setSelectedMedia(media.id);
+                            setMetaPickerOpen(null);
+                          }}
+                        >
+                          <text
+                            className={
+                              selected ? 'PickerOption__text PickerOption__text--active' : 'PickerOption__text'
+                            }
+                          >
+                            {media.label}
+                          </text>
+                          {selected && <text className="PickerOption__check">✓</text>}
+                        </view>
+                      );
+                    })}
+              </view>
+            </scroll-view>
+          </view>
+        </view>
+      )}
 
       {activityDropdownOpen && (
         <view
