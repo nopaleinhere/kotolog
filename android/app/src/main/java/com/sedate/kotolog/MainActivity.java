@@ -117,6 +117,9 @@ public class MainActivity extends AppCompatActivity
             isGranted -> sendAnkiStatusEvent(
                 AnkiDroidBridge.isInstalled(this),
                 Boolean.TRUE.equals(isGranted)
+            )
+        );
+
     private final ActivityResultLauncher<String> micPermissionLauncher =
         registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
