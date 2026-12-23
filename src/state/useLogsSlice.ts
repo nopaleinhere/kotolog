@@ -141,10 +141,15 @@ export function useLogsSlice({
     setLogs((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  const replaceLogs = useCallback((nextLogs: ImmersionLog[]) => {
+    setLogs(nextLogs);
+  }, []);
+
   return {
     logs,
     addLog,
     updateLog,
     deleteLog,
+    replaceLogs,
   };
 }

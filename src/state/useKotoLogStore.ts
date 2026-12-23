@@ -7,6 +7,7 @@ import {
   loadPersistedState,
   savePersistedState,
 } from '../services/storage';
+import { mergePersistedStates, replacePersistedState } from '../services/backup';
 import { trackDatadogAction } from '../services/datadogRum';
 import type {
   AppSettings,
@@ -15,6 +16,7 @@ import type {
   ImmersionLog,
   LanguageCode,
   MediaType,
+  PersistedState,
   SessionMetaInput,
   TimerMode,
 } from '../types/immersion';
@@ -73,6 +75,11 @@ export interface KotoLogStore {
   setEquippedTitleId: (titleId: string | null) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   completeOnboarding: () => void;
+  getPersistedStateSnapshot: () => PersistedState;
+  importBackupState: (
+    incoming: PersistedState,
+    mode: 'merge' | 'replace',
+  ) => { addedLogs: number; skippedDuplicates: number; totalLogs: number };
 }
 
 export function useKotoLogStore(): KotoLogStore {
@@ -108,7 +115,7 @@ export function useKotoLogStore(): KotoLogStore {
     onCommitSessionRef,
   });
 
-  const { logs, addLog, updateLog, deleteLog } = useLogsSlice({
+  const { logs, addLog, updateLog, deleteLog, replaceLogs } = useLogsSlice({
     initialLogs: initial.logs,
     endOfDayHour: settings.endOfDayHour,
     selectedLanguage,
@@ -218,6 +225,64 @@ export function useKotoLogStore(): KotoLogStore {
     trackDatadogAction('onboarding_complete');
   }, [onboardingCompleted]);
 
+  const getPersistedStateSnapshot = useCallback((): PersistedState => {
+    return {
+      schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
+      logs,
+      dailyGoalMinutes: baseDailyGoalMinutes,
+      dailyGoalsByLanguage,
+      userName,
+      equippedTitleId,
+      selectedLanguage,
+      settings,
+      onboardingCompleted,
+    };
+  }, [
+    logs,
+    baseDailyGoalMinutes,
+    dailyGoalsByLanguage,
+    userName,
+    equippedTitleId,
+    selectedLanguage,
+    settings,
+    onboardingCompleted,
+  ]);
+
+  const importBackupState = useCallback(
+    (incoming: PersistedState, mode: 'merge' | 'replace') => {
+      const current = getPersistedStateSnapshot();
+      if (mode === 'merge') {
+        const merged = mergePersistedStates(current, incoming);
+        replaceLogs(merged.state.logs);
+        setDailyGoalsByLanguage(merged.state.dailyGoalsByLanguage ?? {});
+        setOnboardingCompleted(true);
+        savePersistedState(merged.state);
+        return {
+          addedLogs: merged.addedLogs,
+          skippedDuplicates: merged.skippedDuplicates,
+          totalLogs: merged.state.logs.length,
+        };
+      }
+
+      const replaced = replacePersistedState(current, incoming);
+      replaceLogs(replaced.logs);
+      setBaseDailyGoalState(replaced.dailyGoalMinutes);
+      setDailyGoalsByLanguage(replaced.dailyGoalsByLanguage ?? {});
+      setUserNameState(replaced.userName);
+      setEquippedTitleIdState(replaced.equippedTitleId);
+      setSelectedLanguageState(replaced.selectedLanguage);
+      setSettingsState(replaced.settings);
+      setOnboardingCompleted(true);
+      savePersistedState(replaced);
+      return {
+        addedLogs: replaced.logs.length,
+        skippedDuplicates: 0,
+        totalLogs: replaced.logs.length,
+      };
+    },
+    [getPersistedStateSnapshot, replaceLogs],
+  );
+
   return {
     logs,
     dailyGoalMinutes,
@@ -263,5 +328,7 @@ export function useKotoLogStore(): KotoLogStore {
     setEquippedTitleId,
     updateSettings,
     completeOnboarding,
+    getPersistedStateSnapshot,
+    importBackupState,
   };
 }

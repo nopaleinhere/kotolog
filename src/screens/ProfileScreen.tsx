@@ -10,11 +10,13 @@ import {
   type ApkDownloadProgress,
   type AppIconKey,
   downloadAndInstallSystemApk,
+  exportSystemBackupFile,
   getInitialAppIcon,
   getInitialBatteryOptimizationIgnored,
   getInitialDndPermission,
   getInitialOverlayPermission,
   openExternalUrl,
+  pickSystemBackupFile,
   requestSystemBatteryOptimizationExemption,
   requestSystemDndPermission,
   requestSystemNotificationPermission,
@@ -22,6 +24,7 @@ import {
   sendTestDailyReminder,
   setSystemAppIcon,
   useApkDownloadProgressListener,
+  useBackupEventsListener,
   useBatteryOptimizationListener,
   useDndPermissionListener,
   useNotificationPermissionListener,
@@ -30,6 +33,12 @@ import {
 import { RARITY_META } from '../services/achievements';
 import { formatDuration } from '../services/analytics';
 import {
+  buildBackupFilename,
+  buildCsvExport,
+  buildJsonBackup,
+  parseBackupJson,
+} from '../services/backup';
+import {
   checkForAppUpdate,
   getInstalledAppVersion,
   GITHUB_RELEASES_PAGE,
@@ -37,7 +46,7 @@ import {
   type UpdateCheckStatus,
 } from '../services/updateChecker';
 import type { KotoLogStore } from '../state/useKotoLogStore';
-import type { AchievementProgress, AppTheme, LanguageCode } from '../types/immersion';
+import type { AchievementProgress, AppTheme, LanguageCode, PersistedState } from '../types/immersion';
 
 interface ProfileScreenProps {
   store: KotoLogStore;
@@ -101,6 +110,12 @@ export function ProfileScreen({
   const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>('idle');
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [apkDownload, setApkDownload] = useState<ApkDownloadProgress | null>(null);
+  const [backupNotice, setBackupNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const [pendingImport, setPendingImport] = useState<{
+    fileName: string;
+    exportedAt: string | null;
+    state: PersistedState;
+  } | null>(null);
   const [showOemGuide, setShowOemGuide] = useState(false);
   const [goalLanguage, setGoalLanguage] = useState<LanguageCode>(store.selectedLanguage);
   const installedAppVersion = getInstalledAppVersion();
@@ -124,6 +139,82 @@ export function ProfileScreen({
   useApkDownloadProgressListener((evt) => {
     setApkDownload(evt);
   });
+
+  useBackupEventsListener({
+    onExportResult: (ok, message) => {
+      setBackupNotice({ text: message || (ok ? 'Backup siap dibagikan.' : 'Ekspor gagal.'), tone: ok ? 'success' : 'error' });
+    },
+    onFilePicked: (ok, fileName, contentOrError) => {
+      if (!ok) {
+        setBackupNotice({ text: contentOrError || 'Gagal membaca file backup.', tone: 'error' });
+        return;
+      }
+      const parsed = parseBackupJson(contentOrError);
+      if (!parsed.ok) {
+        setBackupNotice({ text: parsed.error, tone: 'error' });
+        return;
+      }
+      setBackupNotice(null);
+      setPendingImport({
+        fileName: fileName || 'backup.json',
+        exportedAt: parsed.exportedAt,
+        state: parsed.state,
+      });
+    },
+  });
+
+  const handleExportJson = () => {
+    const fileName = buildBackupFilename('json');
+    const json = buildJsonBackup(store.getPersistedStateSnapshot());
+    const launched = exportSystemBackupFile(fileName, 'application/json', json);
+    if (!launched) {
+      setBackupNotice({
+        text: 'Fitur ekspor file hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleExportCsv = () => {
+    const fileName = buildBackupFilename('csv');
+    const csv = buildCsvExport(store.logs);
+    const launched = exportSystemBackupFile(fileName, 'text/csv', csv);
+    if (!launched) {
+      setBackupNotice({
+        text: 'Fitur ekspor CSV hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleImportPick = () => {
+    const launched = pickSystemBackupFile();
+    if (!launched) {
+      setBackupNotice({
+        text: 'Fitur impor backup hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleConfirmImport = (mode: 'merge' | 'replace') => {
+    if (!pendingImport) return;
+    const summary = store.importBackupState(pendingImport.state, mode);
+    setPendingImport(null);
+    if (mode === 'merge') {
+      const skippedNote =
+        summary.skippedDuplicates > 0 ? ` (${summary.skippedDuplicates} duplikat dilewati)` : '';
+      setBackupNotice({
+        text: `Berhasil menggabungkan ${summary.addedLogs} sesi baru${skippedNote}.`,
+        tone: 'success',
+      });
+    } else {
+      setBackupNotice({
+        text: `Data berhasil dipulihkan (${summary.totalLogs} sesi).`,
+        tone: 'success',
+      });
+    }
+  };
 
   const handleOpenDownload = () => {
     const targetUrl = updateResult?.downloadUrl || updateResult?.releaseUrl || GITHUB_RELEASES_PAGE;
@@ -712,6 +803,51 @@ export function ProfileScreen({
               </view>
             </view>
 
+            {/* Backup & Restore Data (Lokal JSON / CSV) */}
+            <view className="SettingBlock">
+              <view className="SettingBlock__info">
+                <text className="SettingBlock__label">Backup & Restore Data</text>
+                <text className="MutedText">
+                  {`${store.logs.length} sesi tersimpan • Ekspor JSON/CSV atau pulihkan cadangan lokal`}
+                </text>
+              </view>
+              <view className="BackupActionRow">
+                <view
+                  data-testid="backup-export-json-btn"
+                  className="SecondaryButton ButtonFlex"
+                  bindtap={handleExportJson}
+                >
+                  <text className="SecondaryButton__text">Export JSON</text>
+                </view>
+                <view
+                  data-testid="backup-export-csv-btn"
+                  className="SecondaryButton ButtonFlex"
+                  bindtap={handleExportCsv}
+                >
+                  <text className="SecondaryButton__text">Export CSV</text>
+                </view>
+              </view>
+              <view
+                data-testid="backup-import-btn"
+                className="SecondaryButton BackupImportBtn"
+                bindtap={handleImportPick}
+              >
+                <text className="SecondaryButton__text">Import Backup (.json)</text>
+              </view>
+              {backupNotice && (
+                <text
+                  data-testid="backup-status-notice"
+                  className={
+                    backupNotice.tone === 'error'
+                      ? 'BackupNotice BackupNotice--error'
+                      : 'BackupNotice BackupNotice--success'
+                  }
+                >
+                  {backupNotice.text}
+                </text>
+              )}
+            </view>
+
             {/* Pembaruan Aplikasi (Cek Update APK GitHub Releases) */}
             <view className="SettingBlock">
               <view className="RowBetween">
@@ -805,6 +941,47 @@ export function ProfileScreen({
               <view className="PrimaryButton ButtonFlex" bindtap={handleAllowPermission}>
                 <text className="PrimaryButton__text">Izinkan</text>
               </view>
+            </view>
+          </view>
+        </view>
+      )}
+
+      {pendingImport && (
+        <view className="ModalBackdrop">
+          <view className="PermissionDialog" data-testid="backup-import-dialog">
+            <text className="SectionTitle">Pulihkan Backup Data?</text>
+            <text className="MutedText">
+              {`File: ${pendingImport.fileName} • ${pendingImport.state.logs.length} sesi${
+                pendingImport.exportedAt
+                  ? ` • Diekspor ${pendingImport.exportedAt.slice(0, 10)}`
+                  : ''
+              }`}
+            </text>
+            <text className="MutedText">
+              Pilih Gabungkan untuk menambah sesi baru tanpa menghapus data saat ini, atau Ganti Semua untuk memulihkan penuh.
+            </text>
+            <view className="ButtonRow">
+              <view
+                data-testid="backup-import-merge-btn"
+                className="PrimaryButton ButtonFlex"
+                bindtap={() => handleConfirmImport('merge')}
+              >
+                <text className="PrimaryButton__text">Gabungkan</text>
+              </view>
+              <view
+                data-testid="backup-import-replace-btn"
+                className="SecondaryButton ButtonFlex BackupReplaceBtn"
+                bindtap={() => handleConfirmImport('replace')}
+              >
+                <text className="BackupReplaceBtn__text">Ganti Semua</text>
+              </view>
+            </view>
+            <view
+              data-testid="backup-import-cancel-btn"
+              className="SecondaryButton BackupCancelBtn"
+              bindtap={() => setPendingImport(null)}
+            >
+              <text className="SecondaryButton__text">Batal</text>
             </view>
           </view>
         </view>

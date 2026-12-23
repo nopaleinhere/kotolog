@@ -24,6 +24,8 @@ public class KotoLogNavigationModule extends LynxModule {
         void onFetchGitHubReleases(String url);
         void onDownloadAndInstallApk(String url, String fileName);
         void onTestDailyReminder();
+        void onExportBackupFile(String fileName, String mimeType, String content);
+        void onPickBackupFile();
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -193,6 +195,26 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onOpenOemBackgroundSettings(appDetailsOnly);
+        }
+    }
+
+    @LynxMethod
+    public void exportBackupFile(String fileName, String mimeType, String content) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onExportBackupFile(
+                fileName != null ? fileName : "kotolog-backup.json",
+                mimeType != null ? mimeType : "application/json",
+                content != null ? content : ""
+            );
+        }
+    }
+
+    @LynxMethod
+    public void pickBackupFile() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onPickBackupFile();
         }
     }
 
