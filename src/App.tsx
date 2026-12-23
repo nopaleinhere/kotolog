@@ -78,6 +78,29 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   );
   const [unlockQueue, setUnlockQueue] = useState<AchievementProgress[]>([]);
   const [focusMode, setFocusMode] = useState(false);
+  const [appToast, setAppToast] = useState<{ text: string; tone: 'danger' | 'success' } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showAppToast = (text: string, tone: 'danger' | 'success' = 'danger') => {
+    if (toastTimerRef.current !== null) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setAppToast({ text, tone });
+    toastTimerRef.current = setTimeout(() => {
+      setAppToast(null);
+      toastTimerRef.current = null;
+    }, 3000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const handleSelectTab = (nextTab: TabId, trackMode?: 'timer' | 'quick') => {
     if (trackMode) {
@@ -442,6 +465,11 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           onOpenAchievements={() => setProfileView('achievements')}
           onOpenAuth={() => setShowAuthFromProfile(true)}
           authOpen={showAuthFromProfile}
+          onLoggedOut={() => {
+            setProfileView('none');
+            handleSelectTab('dashboard');
+            showAppToast('Kamu telah logout dari akun.', 'danger');
+          }}
         />
       </PageTransitionLayer>
 
@@ -511,6 +539,19 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         }}
         onDismiss={() => setUnlockQueue((q) => q.slice(1))}
       />
+
+      {appToast && (
+        <view
+          data-testid="app-toast"
+          className={
+            appToast.tone === 'danger'
+              ? 'AppToast AppToast--danger'
+              : 'AppToast AppToast--success'
+          }
+        >
+          <text className="AppToast__text">{appToast.text}</text>
+        </view>
+      )}
 
       {splashPhase !== 'done' && <SplashScreen exiting={splashPhase === 'exiting'} />}
     </view>

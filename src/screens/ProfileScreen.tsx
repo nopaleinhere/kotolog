@@ -71,6 +71,7 @@ interface ProfileScreenProps {
   onOpenAchievements: () => void;
   onOpenAuth: () => void;
   authOpen?: boolean;
+  onLoggedOut?: () => void;
 }
 
 const NOTIFICATION_TIMES = ['19:00', '20:00', '21:00', '22:00'] as const;
@@ -111,6 +112,7 @@ export function ProfileScreen({
   onOpenAchievements,
   onOpenAuth,
   authOpen = false,
+  onLoggedOut,
 }: ProfileScreenProps) {
   const [showPermissionPrompt, setShowPermissionPrompt] = useState(false);
   const [permissionNotice, setPermissionNotice] = useState<string | null>(null);
@@ -135,6 +137,7 @@ export function ProfileScreen({
   const [cloudLastSync, setCloudLastSync] = useState<string | null>(null);
   const [cloudBusy, setCloudBusy] = useState<boolean>(false);
   const [cloudNotice, setCloudNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [pendingImport, setPendingImport] = useState<{
     fileName: string;
     exportedAt: string | null;
@@ -183,9 +186,9 @@ export function ProfileScreen({
         );
       } else if (message && message.includes('keluar')) {
         store.setAuthMode('offline');
-        if (!authOpen) {
-          setCloudNotice({ text: message, tone: 'success' });
-        }
+        setCloudNotice(null);
+        setShowLogoutConfirm(false);
+        onLoggedOut?.();
       }
     },
     onPullResult: (ok, stateJson, updatedAt, message) => {
@@ -262,13 +265,21 @@ export function ProfileScreen({
 
   const handleCloudSignOut = () => {
     if (cloudBusy) return;
+    setShowLogoutConfirm(true);
+  };
+
+  const handleConfirmCloudSignOut = () => {
+    if (cloudBusy) return;
+    setShowLogoutConfirm(false);
     setCloudBusy(true);
+    setCloudNotice(null);
     const ok = cloudAuthSignOut();
     if (!ok) {
       setCloudBusy(false);
       setCloudSignedIn(false);
       setCloudEmail('');
       store.setAuthMode('offline');
+      onLoggedOut?.();
     }
   };
 
@@ -1188,6 +1199,40 @@ export function ProfileScreen({
               bindtap={() => setPendingImport(null)}
             >
               <text className="SecondaryButton__text">Batal</text>
+            </view>
+          </view>
+        </view>
+      )}
+
+      {showLogoutConfirm && (
+        <view
+          className="ModalBackdrop ModalBackdrop--center"
+          bindtap={() => setShowLogoutConfirm(false)}
+        >
+          <view
+            className="PermissionDialog ConfirmDialog--enter"
+            data-testid="logout-confirm-dialog"
+            catchtap={() => {}}
+          >
+            <text className="SectionTitle">Keluar dari Akun?</text>
+            <text className="MutedText">
+              Data lokal di perangkat ini tetap aman, namun sinkronisasi cloud akan berhenti sampai kamu masuk kembali.
+            </text>
+            <view className="ButtonRow">
+              <view
+                data-testid="logout-cancel-btn"
+                className="SecondaryButton ButtonFlex"
+                bindtap={() => setShowLogoutConfirm(false)}
+              >
+                <text className="SecondaryButton__text">Batal</text>
+              </view>
+              <view
+                data-testid="logout-confirm-btn"
+                className="DangerButton ButtonFlex"
+                bindtap={handleConfirmCloudSignOut}
+              >
+                <text className="DangerButton__text">Logout</text>
+              </view>
             </view>
           </view>
         </view>
