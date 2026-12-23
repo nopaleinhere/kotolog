@@ -7504,3 +7504,17 @@ text {
   gap: 8px;
   margin-top: 8px;
 }
+
+.PulseTrendIndicator {
+  background-color: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.PulseTrendIndicator__text {
+  font-size: 14px;
+  font-weight: 800;
+}

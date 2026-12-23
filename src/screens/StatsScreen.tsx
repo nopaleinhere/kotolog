@@ -504,33 +504,38 @@ export function StatsScreen({ store }: StatsScreenProps) {
                   <text className="PulseHeroBox__value">{`${comprehensionPulse.avgPercent}%`}</text>
                   <text className="MutedText">{`${comprehensionPulse.ratedSessions} sesi dinilai`}</text>
                 </view>
-                {comprehensionPulse.deltaPercent !== null && (
-                  <view
-                    className={
-                      comprehensionPulse.deltaPercent > 0
-                        ? 'PulseDeltaBadge PulseDeltaBadge--up'
-                        : comprehensionPulse.deltaPercent < 0
-                          ? 'PulseDeltaBadge PulseDeltaBadge--down'
-                          : 'PulseDeltaBadge'
-                    }
-                  >
-                    <text
-                      className={
-                        comprehensionPulse.deltaPercent > 0
-                          ? 'PulseDeltaBadge__text PulseDeltaBadge__text--up'
-                          : comprehensionPulse.deltaPercent < 0
-                            ? 'PulseDeltaBadge__text PulseDeltaBadge__text--down'
-                            : 'PulseDeltaBadge__text'
-                      }
-                    >
-                      {comprehensionPulse.deltaPercent > 0
-                        ? `↗ +${comprehensionPulse.deltaPercent}%`
-                        : comprehensionPulse.deltaPercent < 0
-                          ? `↘ ${comprehensionPulse.deltaPercent}%`
-                          : '• Stabil'}
-                    </text>
-                  </view>
-                )}
+                {comprehensionPulse.deltaPercent !== null && (() => {
+                  const isLight = store.settings.theme === 'light';
+                  const trendColor =
+                    comprehensionPulse.deltaPercent > 0
+                      ? isLight
+                        ? '#059669'
+                        : '#34d399'
+                      : comprehensionPulse.deltaPercent < 0
+                        ? isLight
+                          ? '#dc2626'
+                          : '#f87171'
+                        : '#94a3b8';
+                  const trendLabel =
+                    comprehensionPulse.deltaPercent > 0
+                      ? `+${comprehensionPulse.deltaPercent}%`
+                      : comprehensionPulse.deltaPercent < 0
+                        ? `${comprehensionPulse.deltaPercent}%`
+                        : 'Stabil';
+                  return (
+                    <view className="PulseTrendIndicator">
+                      {comprehensionPulse.deltaPercent > 0 && (
+                        <Icon name="trend-up" size={24} color={trendColor} />
+                      )}
+                      {comprehensionPulse.deltaPercent < 0 && (
+                        <Icon name="trend-down" size={24} color={trendColor} />
+                      )}
+                      <text className="PulseTrendIndicator__text" style={{ color: trendColor }}>
+                        {trendLabel}
+                      </text>
+                    </view>
+                  );
+                })()}
               </view>
 
               <view className="PulseTimelineBox">
