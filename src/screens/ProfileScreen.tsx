@@ -4,7 +4,7 @@ import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
 import { OemGuideSheet } from '../components/OemGuideSheet';
 import { ProgressBar } from '../components/ProgressBar';
-import { DAILY_GOAL_OPTIONS, LANGUAGES, LANGUAGE_MAP } from '../constants/immersion';
+import { DAILY_GOAL_OPTIONS, LANGUAGES } from '../constants/immersion';
 import { getAppEnvironment } from '../config/firebase';
 import {
   type ApkDownloadProgress,
@@ -106,7 +106,6 @@ export function ProfileScreen({
   const installedAppVersion = getInstalledAppVersion();
   const appEnv = getAppEnvironment();
   const activeGoalMinutes = store.getDailyGoalForLanguage(goalLanguage);
-  const goalLangMeta = LANGUAGE_MAP[goalLanguage];
 
   const rarityMeta = RARITY_META[activeTitle.rarity];
   const { settings, updateSettings } = store;
@@ -310,12 +309,7 @@ export function ProfileScreen({
 
           {/* Card Target Harian per Bahasa */}
           <view className="Card">
-            <view className="RowBetween">
-              <text className="SectionTitle">Target Harian per Bahasa</text>
-              <text className="AccentText" data-testid="profile-goal-value">
-                {`${goalLangMeta.label} • ${formatDuration(activeGoalMinutes)}`}
-              </text>
-            </view>
+            <text className="SectionTitle">Target Harian per Bahasa</text>
             <text className="MutedText">
               Atur target durasi imersi harian khusus untuk setiap bahasa
             </text>

@@ -255,7 +255,7 @@ test('allows editing saved history logs and configuring per-language daily goals
   expect(await findByText('Target Harian per Bahasa')).toBeInTheDocument();
   fireEvent.tap(await findByTestId('goal-lang-en'));
   fireEvent.tap(await findByTestId('goal-option-30'));
-  expect(await findByTestId('profile-goal-value')).toHaveTextContent('Inggris • 30m');
+  expect(await findByTestId('goal-lang-en')).toHaveTextContent('30m');
 
   fireEvent.tap(await findByTestId('profile-back-btn'));
   await waitFor(() => {

@@ -289,7 +289,7 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
                         >
                           <text className="StepButton__text">-1m</text>
                         </view>
-                        <text className="CountdownMinutesBadge">Durasi</text>
+                        <view className="CountdownStepperDivider" />
                         <view
                           data-testid="countdown-plus-1"
                           className="StepButton StepButton--compact"
