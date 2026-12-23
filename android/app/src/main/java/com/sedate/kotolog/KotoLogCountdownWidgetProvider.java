@@ -121,7 +121,11 @@ public class KotoLogCountdownWidgetProvider extends AppWidgetProvider {
                 );
             }
         } else if (ACTION_COUNTDOWN_RESET.equals(action)) {
-            if (TimerForegroundService.isTimerActive()) {
+            boolean isCountdownActive =
+                TimerForegroundService.isTimerActive()
+                    && TimerForegroundService.isCountdownMode()
+                    && TimerForegroundService.getLiveCountdownTargetSeconds() > 0;
+            if (isCountdownActive) {
                 startServiceCommand(
                     context,
                     new Intent(context, TimerForegroundService.class)
@@ -130,7 +134,11 @@ public class KotoLogCountdownWidgetProvider extends AppWidgetProvider {
             }
             requestUpdate(context);
         } else if (ACTION_COUNTDOWN_SAVE.equals(action)) {
-            if (TimerForegroundService.isTimerActive()) {
+            boolean isCountdownActive =
+                TimerForegroundService.isTimerActive()
+                    && TimerForegroundService.isCountdownMode()
+                    && TimerForegroundService.getLiveCountdownTargetSeconds() > 0;
+            if (isCountdownActive) {
                 startServiceCommand(
                     context,
                     new Intent(context, TimerForegroundService.class)
@@ -191,6 +199,7 @@ public class KotoLogCountdownWidgetProvider extends AppWidgetProvider {
         } else {
             int currentElapsed = TimerForegroundService.getCurrentLiveElapsedSeconds();
             int remaining = Math.max(0, targetSeconds - currentElapsed);
+            String label = TimerForegroundService.getLiveLabel();
             views.setTextViewText(R.id.widget_countdown_time, formatSeconds(remaining));
             views.setViewVisibility(R.id.widget_countdown_dec_btn, View.GONE);
             views.setViewVisibility(R.id.widget_countdown_inc_btn, View.GONE);
@@ -203,7 +212,7 @@ public class KotoLogCountdownWidgetProvider extends AppWidgetProvider {
                     "setBackgroundResource",
                     R.drawable.bg_overlay_circle_save
                 );
-                views.setTextViewText(R.id.widget_countdown_status, "Selesai! Ketuk ✓ untuk simpan");
+                views.setTextViewText(R.id.widget_countdown_status, label + " • Selesai");
                 views.setInt(
                     R.id.widget_countdown_toggle_btn,
                     "setBackgroundResource",
@@ -216,7 +225,7 @@ public class KotoLogCountdownWidgetProvider extends AppWidgetProvider {
                     "setBackgroundResource",
                     R.drawable.bg_overlay_circle_red
                 );
-                views.setTextViewText(R.id.widget_countdown_status, "Hitung Mundur • Berjalan");
+                views.setTextViewText(R.id.widget_countdown_status, label + " • Berjalan");
                 views.setInt(
                     R.id.widget_countdown_toggle_btn,
                     "setBackgroundResource",
@@ -229,7 +238,7 @@ public class KotoLogCountdownWidgetProvider extends AppWidgetProvider {
                     "setBackgroundResource",
                     R.drawable.bg_overlay_circle_amber
                 );
-                views.setTextViewText(R.id.widget_countdown_status, "Hitung Mundur • Dijeda");
+                views.setTextViewText(R.id.widget_countdown_status, label + " • Dijeda");
                 views.setInt(
                     R.id.widget_countdown_toggle_btn,
                     "setBackgroundResource",

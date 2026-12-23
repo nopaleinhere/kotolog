@@ -58,6 +58,7 @@ export interface KotoLogStore {
   saveTimerSession: (overrideSeconds?: number) => boolean;
   syncTimerFromNotification: (running: boolean, elapsedSeconds: number) => void;
   startCountdownFromWidget: (targetSeconds: number) => void;
+  startStopwatchFromWidget: () => void;
   addLog: (
     category: ImmersionCategory,
     media: MediaType,
@@ -252,6 +253,7 @@ export function useKotoLogStore(): KotoLogStore {
     saveTimerSession: timer.saveTimerSession,
     syncTimerFromNotification: timer.syncTimerFromNotification,
     startCountdownFromWidget: timer.startCountdownFromWidget,
+    startStopwatchFromWidget: timer.startStopwatchFromWidget,
     addLog: addLogWithTelemetry,
     updateLog,
     deleteLog,

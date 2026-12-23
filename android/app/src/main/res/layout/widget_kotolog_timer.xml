@@ -62,7 +62,7 @@
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:singleLine="true"
-            android:text="Siap fokus • Ketuk ▶"
+            android:text="Stopwatch • Siap"
             android:textColor="#94A3B8"
             android:textSize="11sp" />
     </LinearLayout>

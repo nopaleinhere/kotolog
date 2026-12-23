@@ -432,7 +432,7 @@ public class TimerForegroundService extends Service {
             if (incomingCountdownMode) {
                 notifyActionListener("start_countdown", countdownTargetSeconds);
             } else {
-                notifyActionListener("toggle", 0);
+                notifyActionListener("start_stopwatch", 0);
             }
         }
         return START_STICKY;

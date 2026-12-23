@@ -508,7 +508,12 @@ export function syncTimerNotification(
   }
 }
 
-export type TimerNotificationAction = 'toggle' | 'reset' | 'save' | 'start_countdown';
+export type TimerNotificationAction =
+  | 'toggle'
+  | 'reset'
+  | 'save'
+  | 'start_countdown'
+  | 'start_stopwatch';
 
 /**
  * Listens for action button taps (`Jeda`/`Lanjut`, `Reset`, `Simpan`) from the timer notification
@@ -537,7 +542,8 @@ export function useTimerNotificationActionListener(
         action === 'toggle' ||
         action === 'reset' ||
         action === 'save' ||
-        action === 'start_countdown'
+        action === 'start_countdown' ||
+        action === 'start_stopwatch'
       ) {
         handlerRef.current(action, elapsedSeconds);
       }

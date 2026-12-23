@@ -11,6 +11,7 @@ import android.view.View;
 import android.widget.RemoteViews;
 import androidx.core.content.ContextCompat;
 import java.util.Locale;
+import org.json.JSONObject;
 
 public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_WIDGET_TOGGLE = "com.sedate.kotolog.widget.TIMER_TOGGLE";
@@ -41,15 +42,31 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
         if (context == null || intent == null) {
             return;
         }
+        TimerForegroundService.hydrateStaticStateFromPrefs(context);
+        boolean isStopwatchActive =
+            TimerForegroundService.isTimerActive()
+                && !(TimerForegroundService.isCountdownMode()
+                    && TimerForegroundService.getLiveCountdownTargetSeconds() > 0);
         String action = intent.getAction();
         if (ACTION_WIDGET_TOGGLE.equals(action)) {
-            if (TimerForegroundService.isTimerActive()) {
+            if (isStopwatchActive) {
                 startServiceCommand(
                     context,
                     new Intent(context, TimerForegroundService.class)
                         .setAction(TimerForegroundService.ACTION_TOGGLE_PAUSE)
                 );
             } else {
+                String metaJson = "";
+                try {
+                    JSONObject meta = new JSONObject();
+                    meta.put("timerMode", "stopwatch");
+                    meta.put("countdownTargetSeconds", 0);
+                    meta.put("category", "listening_active");
+                    meta.put("media", "anime");
+                    metaJson = meta.toString();
+                } catch (Exception ignored) {
+                    // Fallback empty meta JSON
+                }
                 startServiceCommand(
                     context,
                     new Intent(context, TimerForegroundService.class)
@@ -57,11 +74,14 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
                         .putExtra(TimerForegroundService.EXTRA_RUNNING, true)
                         .putExtra(TimerForegroundService.EXTRA_ELAPSED_SECONDS, 0)
                         .putExtra(TimerForegroundService.EXTRA_LABEL, "Active Listening • Anime")
+                        .putExtra(TimerForegroundService.EXTRA_META_JSON, metaJson)
+                        .putExtra(TimerForegroundService.EXTRA_IS_COUNTDOWN, false)
+                        .putExtra(TimerForegroundService.EXTRA_COUNTDOWN_TARGET_SECONDS, 0)
                         .putExtra(TimerForegroundService.EXTRA_FROM_WIDGET, true)
                 );
             }
         } else if (ACTION_WIDGET_RESET.equals(action)) {
-            if (TimerForegroundService.isTimerActive()) {
+            if (isStopwatchActive) {
                 startServiceCommand(
                     context,
                     new Intent(context, TimerForegroundService.class)
@@ -70,7 +90,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             }
             requestUpdate(context);
         } else if (ACTION_WIDGET_SAVE.equals(action)) {
-            if (TimerForegroundService.isTimerActive()) {
+            if (isStopwatchActive) {
                 startServiceCommand(
                     context,
                     new Intent(context, TimerForegroundService.class)
@@ -83,6 +103,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
+        TimerForegroundService.hydrateStaticStateFromPrefs(context);
         for (int widgetId : appWidgetIds) {
             updateAppWidget(context, appWidgetManager, widgetId);
         }
@@ -109,11 +130,11 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
         boolean isCountdownActive =
             TimerForegroundService.isCountdownMode()
                 && TimerForegroundService.getLiveCountdownTargetSeconds() > 0;
-        int countdownTarget = TimerForegroundService.getLiveCountdownTargetSeconds();
+        boolean isStopwatchActive = active && !isCountdownActive;
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_kotolog_timer);
 
-        if (!active) {
+        if (!isStopwatchActive) {
             views.setInt(
                 R.id.widget_timer_icon_bg,
                 "setBackgroundResource",
@@ -129,7 +150,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE);
             views.setViewVisibility(R.id.widget_timer_static, View.VISIBLE);
             views.setTextViewText(R.id.widget_timer_static, "00:00");
-            views.setTextViewText(R.id.widget_timer_status, "Siap fokus • Ketuk ▶");
+            views.setTextViewText(R.id.widget_timer_status, "Stopwatch • Siap");
             views.setInt(
                 R.id.widget_timer_toggle_btn,
                 "setBackgroundResource",
@@ -139,35 +160,17 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_timer_reset_btn, View.GONE);
             views.setViewVisibility(R.id.widget_timer_save_btn, View.GONE);
         } else if (running) {
+            long base = startElapsedMs - (long) accumulatedSeconds * 1000L;
             views.setInt(
                 R.id.widget_timer_icon_bg,
                 "setBackgroundResource",
                 R.drawable.bg_overlay_circle_red
             );
-            if (isCountdownActive) {
-                int currentElapsed = TimerForegroundService.getCurrentLiveElapsedSeconds();
-                int currentRemaining = Math.max(0, countdownTarget - currentElapsed);
-                views.setChronometer(
-                    R.id.widget_timer_chronometer,
-                    SystemClock.elapsedRealtime(),
-                    null,
-                    false
-                );
-                views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE);
-                views.setViewVisibility(R.id.widget_timer_static, View.VISIBLE);
-                views.setTextViewText(R.id.widget_timer_static, formatSeconds(currentRemaining));
-                views.setTextViewText(
-                    R.id.widget_timer_status,
-                    label + (currentRemaining > 0 ? " • Hitung Mundur" : " • Selesai")
-                );
-            } else {
-                long base = startElapsedMs - (long) accumulatedSeconds * 1000L;
-                views.setChronometerCountDown(R.id.widget_timer_chronometer, false);
-                views.setChronometer(R.id.widget_timer_chronometer, base, null, true);
-                views.setViewVisibility(R.id.widget_timer_chronometer, View.VISIBLE);
-                views.setViewVisibility(R.id.widget_timer_static, View.GONE);
-                views.setTextViewText(R.id.widget_timer_status, label + " • Berjalan");
-            }
+            views.setChronometerCountDown(R.id.widget_timer_chronometer, false);
+            views.setChronometer(R.id.widget_timer_chronometer, base, null, true);
+            views.setViewVisibility(R.id.widget_timer_chronometer, View.VISIBLE);
+            views.setViewVisibility(R.id.widget_timer_static, View.GONE);
+            views.setTextViewText(R.id.widget_timer_status, label + " • Berjalan");
             views.setInt(
                 R.id.widget_timer_toggle_btn,
                 "setBackgroundResource",
@@ -178,15 +181,12 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_timer_save_btn, View.VISIBLE);
         } else {
             int currentElapsed = TimerForegroundService.getCurrentLiveElapsedSeconds();
-            int displaySeconds = isCountdownActive
-                ? Math.max(0, countdownTarget - currentElapsed)
-                : currentElapsed;
             views.setInt(
                 R.id.widget_timer_icon_bg,
                 "setBackgroundResource",
                 R.drawable.bg_overlay_circle_amber
             );
-            views.setChronometerCountDown(R.id.widget_timer_chronometer, isCountdownActive);
+            views.setChronometerCountDown(R.id.widget_timer_chronometer, false);
             views.setChronometer(
                 R.id.widget_timer_chronometer,
                 SystemClock.elapsedRealtime(),
@@ -195,11 +195,8 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             );
             views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE);
             views.setViewVisibility(R.id.widget_timer_static, View.VISIBLE);
-            views.setTextViewText(R.id.widget_timer_static, formatSeconds(displaySeconds));
-            views.setTextViewText(
-                R.id.widget_timer_status,
-                label + (isCountdownActive ? " • Mundur Dijeda" : " • Dijeda")
-            );
+            views.setTextViewText(R.id.widget_timer_static, formatSeconds(currentElapsed));
+            views.setTextViewText(R.id.widget_timer_status, label + " • Dijeda");
             views.setInt(
                 R.id.widget_timer_toggle_btn,
                 "setBackgroundResource",
