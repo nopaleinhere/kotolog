@@ -4,6 +4,7 @@ import { ProgressBar } from '../components/ProgressBar';
 import {
   ACTIVITY_PRESETS,
   CATEGORIES,
+  COMPREHENSION_LEVELS,
   COUNTDOWN_INCREMENT_OPTIONS,
   COUNTDOWN_PRESETS,
   MEDIA_TYPES,
@@ -391,6 +392,47 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
                 bindinput={(e) => handleNotesInput(e.detail.value)}
               />
 
+              <view className="ComprehensionBlock">
+                <view className="RowBetween">
+                  <text className="CardLabel">Pemahaman Sesi (Opsional)</text>
+                  <text className="MutedText">
+                    {store.sessionComprehension
+                      ? `${store.sessionComprehension * 20}%`
+                      : 'Belum dipilih'}
+                  </text>
+                </view>
+                <view className="ComprehensionRow">
+                  {COMPREHENSION_LEVELS.map((lvl) => {
+                    const selected = store.sessionComprehension === lvl.score;
+                    return (
+                      <view
+                        key={lvl.score}
+                        data-testid={`comprehension-level-${lvl.score}`}
+                        className={selected ? 'ComprehensionPill ComprehensionPill--active' : 'ComprehensionPill'}
+                        style={
+                          selected
+                            ? {
+                                borderColor: lvl.color,
+                                backgroundColor: `${lvl.color}26`,
+                              }
+                            : undefined
+                        }
+                        bindtap={() =>
+                          store.setSessionComprehension(selected ? null : lvl.score)
+                        }
+                      >
+                        <text
+                          className="ComprehensionPill__text"
+                          style={selected ? { color: lvl.color } : undefined}
+                        >
+                          {`${lvl.percent}%`}
+                        </text>
+                      </view>
+                    );
+                  })}
+                </view>
+              </view>
+
               <view className="ButtonRow">
                 <view className="PrimaryButton ButtonFlex" bindtap={store.toggleTimer}>
                   <text className="PrimaryButton__text">
@@ -493,6 +535,47 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
                 maxlines={4}
                 bindinput={(e) => handleNotesInput(e.detail.value)}
               />
+
+              <view className="ComprehensionBlock">
+                <view className="RowBetween">
+                  <text className="CardLabel">Pemahaman Sesi (Opsional)</text>
+                  <text className="MutedText">
+                    {store.sessionComprehension
+                      ? `${store.sessionComprehension * 20}%`
+                      : 'Belum dipilih'}
+                  </text>
+                </view>
+                <view className="ComprehensionRow">
+                  {COMPREHENSION_LEVELS.map((lvl) => {
+                    const selected = store.sessionComprehension === lvl.score;
+                    return (
+                      <view
+                        key={lvl.score}
+                        data-testid={`comprehension-level-${lvl.score}`}
+                        className={selected ? 'ComprehensionPill ComprehensionPill--active' : 'ComprehensionPill'}
+                        style={
+                          selected
+                            ? {
+                                borderColor: lvl.color,
+                                backgroundColor: `${lvl.color}26`,
+                              }
+                            : undefined
+                        }
+                        bindtap={() =>
+                          store.setSessionComprehension(selected ? null : lvl.score)
+                        }
+                      >
+                        <text
+                          className="ComprehensionPill__text"
+                          style={selected ? { color: lvl.color } : undefined}
+                        >
+                          {`${lvl.percent}%`}
+                        </text>
+                      </view>
+                    );
+                  })}
+                </view>
+              </view>
 
               <view className="PrimaryButton" bindtap={handleQuickLog}>
                 <text className="PrimaryButton__text">Catat Imersi</text>

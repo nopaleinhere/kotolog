@@ -37,6 +37,7 @@ export interface KotoLogStore {
   sessionTitle: string;
   sessionActivity: string;
   sessionNotes: string;
+  sessionComprehension: number | null;
   timerMode: TimerMode;
   timerSeconds: number;
   countdownTargetSeconds: number;
@@ -49,6 +50,7 @@ export interface KotoLogStore {
   setSessionTitle: (title: string) => void;
   setSessionActivity: (activity: string) => void;
   setSessionNotes: (notes: string) => void;
+  setSessionComprehension: (score: number | null) => void;
   clearSessionMeta: () => void;
   setTimerMode: (mode: TimerMode) => void;
   setCountdownMinutes: (minutes: number) => void;
@@ -115,6 +117,7 @@ export function useKotoLogStore(): KotoLogStore {
     sessionTitle: timer.sessionTitle,
     sessionActivity: timer.sessionActivity,
     sessionNotes: timer.sessionNotes,
+    sessionComprehension: timer.sessionComprehension,
     clearSessionMeta: timer.clearSessionMeta,
   });
 
@@ -232,6 +235,7 @@ export function useKotoLogStore(): KotoLogStore {
     sessionTitle: timer.sessionTitle,
     sessionActivity: timer.sessionActivity,
     sessionNotes: timer.sessionNotes,
+    sessionComprehension: timer.sessionComprehension,
     timerMode: timer.timerMode,
     timerSeconds: timer.timerSeconds,
     countdownTargetSeconds: timer.countdownTargetSeconds,
@@ -244,6 +248,7 @@ export function useKotoLogStore(): KotoLogStore {
     setSessionTitle: timer.setSessionTitle,
     setSessionActivity: timer.setSessionActivity,
     setSessionNotes: timer.setSessionNotes,
+    setSessionComprehension: timer.setSessionComprehension,
     clearSessionMeta: timer.clearSessionMeta,
     setTimerMode: timer.setTimerMode,
     setCountdownMinutes: timer.setCountdownMinutes,

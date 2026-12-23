@@ -63,6 +63,8 @@ export interface ImmersionLog {
   source?: LogSource;
   /** Verified duration in minutes earned via Live Timer (capped on manual edit) */
   verifiedLiveMinutes?: number;
+  /** Optional comprehension pulse score (1-5 -> 20%-100%) */
+  comprehension?: number;
 }
 
 export interface SessionMetaInput {
@@ -71,6 +73,7 @@ export interface SessionMetaInput {
   notes?: string;
   language?: LanguageCode;
   source?: LogSource;
+  comprehension?: number | null;
 }
 
 export interface CategoryMeta {
