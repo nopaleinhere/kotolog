@@ -38,6 +38,9 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCheckAnkiDroidStatus();
         void onRequestAnkiDroidPermission();
         void onSendToAnkiDroid(String front, String back, String deckName, String tagsCsv);
+        void onCheckMediaDetectPermission();
+        void onOpenMediaDetectSettings();
+        void onScanActiveMedia();
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -311,6 +314,10 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onCheckAnkiDroidStatus();
+    public void checkMediaDetectPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCheckMediaDetectPermission();
         }
     }
 
@@ -319,6 +326,10 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onRequestAnkiDroidPermission();
+    public void openMediaDetectSettings() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onOpenMediaDetectSettings();
         }
     }
 
@@ -332,6 +343,10 @@ public class KotoLogNavigationModule extends LynxModule {
                 deckName != null ? deckName : "",
                 tagsCsv != null ? tagsCsv : ""
             );
+    public void scanActiveMedia() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onScanActiveMedia();
         }
     }
 

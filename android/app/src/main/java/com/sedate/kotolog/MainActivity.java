@@ -1203,6 +1203,12 @@ public class MainActivity extends AppCompatActivity
                 args.pushBoolean(installed);
                 args.pushBoolean(permitted);
                 lynxView.sendGlobalEvent("onAnkiDroidStatus", args);
+    private void sendMediaDetectPermissionEvent(boolean granted) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(granted);
+                lynxView.sendGlobalEvent("onMediaDetectPermission", args);
             }
         });
     }
@@ -1215,6 +1221,31 @@ public class MainActivity extends AppCompatActivity
                 args.pushString(status != null ? status : "");
                 args.pushString(message != null ? message : "");
                 lynxView.sendGlobalEvent("onAnkiDroidResult", args);
+    @Override
+    public void onCheckMediaDetectPermission() {
+        sendMediaDetectPermissionEvent(KotoLogMediaListenerService.isEnabled(this));
+    }
+
+    @Override
+    public void onOpenMediaDetectSettings() {
+        runOnUiThread(() -> KotoLogMediaListenerService.openSettings(this));
+    }
+
+    @Override
+    public void onScanActiveMedia() {
+        KotoLogMediaListenerService.DetectedSession session =
+            KotoLogMediaListenerService.queryActiveSession(this);
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(session.active);
+                args.pushString(session.title);
+                args.pushString(session.artist);
+                args.pushString(session.packageName);
+                args.pushBoolean(session.isPlaying);
+                args.pushInt(session.durationSeconds);
+                args.pushInt(session.positionSeconds);
+                lynxView.sendGlobalEvent("onMediaDetected", args);
             }
         });
     }

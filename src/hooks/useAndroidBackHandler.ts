@@ -91,6 +91,9 @@ interface KotoLogNavigationNativeModule {
   checkAnkiDroidStatus?: () => void;
   requestAnkiDroidPermission?: () => void;
   sendToAnkiDroid?: (front: string, back: string, deckName: string, tagsCsv: string) => void;
+  checkMediaDetectPermission?: () => void;
+  openMediaDetectSettings?: () => void;
+  scanActiveMedia?: () => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -1171,6 +1174,11 @@ export function checkAnkiDroidStatus(): boolean {
     const mod = getNavigationModule();
     if (mod && typeof mod.checkAnkiDroidStatus === 'function') {
       mod.checkAnkiDroidStatus();
+export function checkMediaDetectPermission(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.checkMediaDetectPermission === 'function') {
+      mod.checkMediaDetectPermission();
       return true;
     }
   } catch {
@@ -1184,6 +1192,11 @@ export function requestAnkiDroidPermission(): boolean {
     const mod = getNavigationModule();
     if (mod && typeof mod.requestAnkiDroidPermission === 'function') {
       mod.requestAnkiDroidPermission();
+export function openMediaDetectSettings(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.openMediaDetectSettings === 'function') {
+      mod.openMediaDetectSettings();
       return true;
     }
   } catch {
@@ -1202,6 +1215,11 @@ export function sendToAnkiDroid(
     const mod = getNavigationModule();
     if (mod && typeof mod.sendToAnkiDroid === 'function') {
       mod.sendToAnkiDroid(front, back, deckName, tagsCsv);
+export function scanActiveMedia(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.scanActiveMedia === 'function') {
+      mod.scanActiveMedia();
       return true;
     }
   } catch {
@@ -1213,6 +1231,17 @@ export function sendToAnkiDroid(
 export function useAnkiMiningListener(handlers: {
   onStatus: (installed: boolean, permitted: boolean) => void;
   onResult: (ok: boolean, status: string, message: string) => void;
+export function useMediaDetectListener(handlers: {
+  onPermission: (granted: boolean) => void;
+  onDetected: (session: {
+    active: boolean;
+    title: string;
+    artist: string;
+    packageName: string;
+    isPlaying: boolean;
+    durationSeconds: number;
+    positionSeconds: number;
+  }) => void;
 }): void {
   const ref = useRef(handlers);
   ref.current = handlers;
@@ -1240,6 +1269,25 @@ export function useAnkiMiningListener(handlers: {
     return () => {
       emitter.removeListener('onAnkiDroidStatus', statusListener);
       emitter.removeListener('onAnkiDroidResult', resultListener);
+    const permListener = (...args: unknown[]) => {
+      ref.current.onPermission(args[0] === true);
+    };
+    const mediaListener = (...args: unknown[]) => {
+      ref.current.onDetected({
+        active: args[0] === true,
+        title: typeof args[1] === 'string' ? args[1] : '',
+        artist: typeof args[2] === 'string' ? args[2] : '',
+        packageName: typeof args[3] === 'string' ? args[3] : '',
+        isPlaying: args[4] === true,
+        durationSeconds: typeof args[5] === 'number' ? args[5] : 0,
+        positionSeconds: typeof args[6] === 'number' ? args[6] : 0,
+      });
+    };
+    emitter.addListener('onMediaDetectPermission', permListener);
+    emitter.addListener('onMediaDetected', mediaListener);
+    return () => {
+      emitter.removeListener('onMediaDetectPermission', permListener);
+      emitter.removeListener('onMediaDetected', mediaListener);
     };
   }, []);
 }
