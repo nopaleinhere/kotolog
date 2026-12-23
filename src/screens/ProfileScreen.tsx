@@ -1104,16 +1104,6 @@ export function ProfileScreen({
             </view>
           </view>
 
-          <view className="ProfileFooter">
-            <text className="ProfileFooter__brand">KotoLog</text>
-            <text className="ProfileFooter__tagline">Language Immersion Tracker</text>
-            <text className="ProfileFooter__version">
-              {appEnv === 'production'
-                ? `Versi ${installedAppVersion}`
-                : `Versi ${installedAppVersion} (${appEnv.toUpperCase()})`}
-            </text>
-          </view>
-
           {cloudSignedIn && (
             <view className="ProfileLogoutWrap">
               <view
@@ -1125,6 +1115,16 @@ export function ProfileScreen({
               </view>
             </view>
           )}
+
+          <view className="ProfileFooter">
+            <text className="ProfileFooter__brand">KotoLog</text>
+            <text className="ProfileFooter__tagline">Language Immersion Tracker</text>
+            <text className="ProfileFooter__version">
+              {appEnv === 'production'
+                ? `Versi ${installedAppVersion}`
+                : `Versi ${installedAppVersion} (${appEnv.toUpperCase()})`}
+            </text>
+          </view>
         </view>
       </scroll-view>
 
