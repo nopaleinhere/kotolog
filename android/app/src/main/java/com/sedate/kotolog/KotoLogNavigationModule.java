@@ -41,6 +41,13 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCheckMediaDetectPermission();
         void onOpenMediaDetectSettings();
         void onScanActiveMedia();
+        void onCheckShadowingStatus();
+        void onRequestShadowingMicPermission();
+        void onStartShadowingRecord();
+        void onStopShadowingRecord();
+        void onPlayShadowingTake();
+        void onStopShadowingPlay();
+        void onDeleteShadowingTake();
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -314,6 +321,10 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onCheckAnkiDroidStatus();
+        }
+    }
+
+    @LynxMethod
     public void checkMediaDetectPermission() {
         Listener listener = listenerRef.get();
         if (listener != null) {
@@ -326,6 +337,10 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onRequestAnkiDroidPermission();
+        }
+    }
+
+    @LynxMethod
     public void openMediaDetectSettings() {
         Listener listener = listenerRef.get();
         if (listener != null) {
@@ -343,11 +358,57 @@ public class KotoLogNavigationModule extends LynxModule {
                 deckName != null ? deckName : "",
                 tagsCsv != null ? tagsCsv : ""
             );
+        }
+    }
+
+    @LynxMethod
     public void scanActiveMedia() {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onScanActiveMedia();
         }
+    }
+
+    @LynxMethod
+    public void checkShadowingStatus() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onCheckShadowingStatus();
+    }
+
+    @LynxMethod
+    public void requestShadowingMicPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onRequestShadowingMicPermission();
+    }
+
+    @LynxMethod
+    public void startShadowingRecord() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onStartShadowingRecord();
+    }
+
+    @LynxMethod
+    public void stopShadowingRecord() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onStopShadowingRecord();
+    }
+
+    @LynxMethod
+    public void playShadowingTake() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onPlayShadowingTake();
+    }
+
+    @LynxMethod
+    public void stopShadowingPlay() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onStopShadowingPlay();
+    }
+
+    @LynxMethod
+    public void deleteShadowingTake() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onDeleteShadowingTake();
     }
 
     @LynxMethod

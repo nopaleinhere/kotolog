@@ -94,6 +94,13 @@ interface KotoLogNavigationNativeModule {
   checkMediaDetectPermission?: () => void;
   openMediaDetectSettings?: () => void;
   scanActiveMedia?: () => void;
+  checkShadowingStatus?: () => void;
+  requestShadowingMicPermission?: () => void;
+  startShadowingRecord?: () => void;
+  stopShadowingRecord?: () => void;
+  playShadowingTake?: () => void;
+  stopShadowingPlay?: () => void;
+  deleteShadowingTake?: () => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -1174,11 +1181,6 @@ export function checkAnkiDroidStatus(): boolean {
     const mod = getNavigationModule();
     if (mod && typeof mod.checkAnkiDroidStatus === 'function') {
       mod.checkAnkiDroidStatus();
-export function checkMediaDetectPermission(): boolean {
-  try {
-    const mod = getNavigationModule();
-    if (mod && typeof mod.checkMediaDetectPermission === 'function') {
-      mod.checkMediaDetectPermission();
       return true;
     }
   } catch {
@@ -1192,11 +1194,6 @@ export function requestAnkiDroidPermission(): boolean {
     const mod = getNavigationModule();
     if (mod && typeof mod.requestAnkiDroidPermission === 'function') {
       mod.requestAnkiDroidPermission();
-export function openMediaDetectSettings(): boolean {
-  try {
-    const mod = getNavigationModule();
-    if (mod && typeof mod.openMediaDetectSettings === 'function') {
-      mod.openMediaDetectSettings();
       return true;
     }
   } catch {
@@ -1215,11 +1212,6 @@ export function sendToAnkiDroid(
     const mod = getNavigationModule();
     if (mod && typeof mod.sendToAnkiDroid === 'function') {
       mod.sendToAnkiDroid(front, back, deckName, tagsCsv);
-export function scanActiveMedia(): boolean {
-  try {
-    const mod = getNavigationModule();
-    if (mod && typeof mod.scanActiveMedia === 'function') {
-      mod.scanActiveMedia();
       return true;
     }
   } catch {
@@ -1231,17 +1223,6 @@ export function scanActiveMedia(): boolean {
 export function useAnkiMiningListener(handlers: {
   onStatus: (installed: boolean, permitted: boolean) => void;
   onResult: (ok: boolean, status: string, message: string) => void;
-export function useMediaDetectListener(handlers: {
-  onPermission: (granted: boolean) => void;
-  onDetected: (session: {
-    active: boolean;
-    title: string;
-    artist: string;
-    packageName: string;
-    isPlaying: boolean;
-    durationSeconds: number;
-    positionSeconds: number;
-  }) => void;
 }): void {
   const ref = useRef(handlers);
   ref.current = handlers;
@@ -1269,6 +1250,72 @@ export function useMediaDetectListener(handlers: {
     return () => {
       emitter.removeListener('onAnkiDroidStatus', statusListener);
       emitter.removeListener('onAnkiDroidResult', resultListener);
+    };
+  }, []);
+}
+
+export function checkMediaDetectPermission(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.checkMediaDetectPermission === 'function') {
+      mod.checkMediaDetectPermission();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function openMediaDetectSettings(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.openMediaDetectSettings === 'function') {
+      mod.openMediaDetectSettings();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function scanActiveMedia(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.scanActiveMedia === 'function') {
+      mod.scanActiveMedia();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function useMediaDetectListener(handlers: {
+  onPermission: (granted: boolean) => void;
+  onDetected: (session: {
+    active: boolean;
+    title: string;
+    artist: string;
+    packageName: string;
+    isPlaying: boolean;
+    durationSeconds: number;
+    positionSeconds: number;
+  }) => void;
+}): void {
+  const ref = useRef(handlers);
+  ref.current = handlers;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
     const permListener = (...args: unknown[]) => {
       ref.current.onPermission(args[0] === true);
     };
@@ -1288,6 +1335,133 @@ export function useMediaDetectListener(handlers: {
     return () => {
       emitter.removeListener('onMediaDetectPermission', permListener);
       emitter.removeListener('onMediaDetected', mediaListener);
+    };
+  }, []);
+}
+
+export function checkShadowingStatus(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.checkShadowingStatus === 'function') {
+      mod.checkShadowingStatus();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function requestShadowingMicPermission(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.requestShadowingMicPermission === 'function') {
+      mod.requestShadowingMicPermission();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function startShadowingRecord(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.startShadowingRecord === 'function') {
+      mod.startShadowingRecord();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function stopShadowingRecord(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.stopShadowingRecord === 'function') {
+      mod.stopShadowingRecord();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function playShadowingTake(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.playShadowingTake === 'function') {
+      mod.playShadowingTake();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function stopShadowingPlay(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.stopShadowingPlay === 'function') {
+      mod.stopShadowingPlay();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function deleteShadowingTake(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.deleteShadowingTake === 'function') {
+      mod.deleteShadowingTake();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function useShadowingAudioListener(
+  onStatus: (status: {
+    hasMicPermission: boolean;
+    hasRecording: boolean;
+    isRecording: boolean;
+    isPlaying: boolean;
+    message: string;
+  }) => void,
+): void {
+  const ref = useRef(onStatus);
+  ref.current = onStatus;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      ref.current({
+        hasMicPermission: args[0] === true,
+        hasRecording: args[1] === true,
+        isRecording: args[2] === true,
+        isPlaying: args[3] === true,
+        message: typeof args[4] === 'string' ? args[4] : '',
+      });
+    };
+    emitter.addListener('onShadowingAudioStatus', listener);
+    return () => {
+      emitter.removeListener('onShadowingAudioStatus', listener);
     };
   }, []);
 }
