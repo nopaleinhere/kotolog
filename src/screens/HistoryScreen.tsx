@@ -486,16 +486,16 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
           <view className="FilterBottomSheet ModalSheet--enter">
             <view className="BottomSheetHandle" />
 
-            <view className="RowBetween">
+            <view className="RowBetween FilterSheetHeader">
               <text className="SectionTitle">Filter Riwayat</text>
               <view className="FilterBottomSheet__headerRight">
                 {hasActiveFilter && (
-                  <view bindtap={resetAllFilters}>
-                    <text className="LinkText">Reset</text>
+                  <view className="FilterResetPill" bindtap={resetAllFilters}>
+                    <text className="FilterResetPill__text">Reset</text>
                   </view>
                 )}
-                <view className="ModalCloseBtn" bindtap={() => setFilterSheetOpen(false)}>
-                  <text className="ModalCloseBtn__text">Tutup</text>
+                <view className="FilterCloseIconBtn" bindtap={() => setFilterSheetOpen(false)}>
+                  <text className="FilterCloseIconBtn__text">✕</text>
                 </view>
               </view>
             </view>
@@ -503,7 +503,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
             <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
               <view className="FilterBottomSheet__content">
                 {/* 1. Tanggal */}
-                <view className="FilterSection">
+                <view className="FilterSection FilterGroupCard">
                   <text className="FilterSection__title">Tanggal</text>
                   <view className="ChipGrid">
                     {[
@@ -534,7 +534,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                 </view>
 
                 {/* 2. Kategori */}
-                <view className="FilterSection">
+                <view className="FilterSection FilterGroupCard">
                   <text className="FilterSection__title">Kategori Refold</text>
                   <view className="ChipGrid">
                     <view
@@ -578,7 +578,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                 </view>
 
                 {/* 3. Jenis Media */}
-                <view className="FilterSection">
+                <view className="FilterSection FilterGroupCard">
                   <text className="FilterSection__title">Jenis Media</text>
                   <view className="ChipGrid">
                     <view
@@ -615,7 +615,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                 </view>
 
                 {/* 4. Aktivitas */}
-                <view className="FilterSection">
+                <view className="FilterSection FilterGroupCard">
                   <text className="FilterSection__title">Aktivitas</text>
                   <view className="ChipGrid">
                     <view

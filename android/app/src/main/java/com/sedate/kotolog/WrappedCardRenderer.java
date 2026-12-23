@@ -47,116 +47,163 @@ public final class WrappedCardRenderer {
         bgPaint.setShader(new LinearGradient(
             0, 0, CARD_WIDTH, CARD_HEIGHT,
             new int[] {
-                Color.parseColor("#0B1120"),
+                Color.parseColor("#0A0F1E"),
                 Color.parseColor("#0F172A"),
-                Color.parseColor("#082032")
+                Color.parseColor("#062135")
             },
-            new float[] { 0f, 0.55f, 1f },
+            new float[] { 0f, 0.52f, 1f },
             Shader.TileMode.CLAMP
         ));
         canvas.drawRect(0, 0, CARD_WIDTH, CARD_HEIGHT, bgPaint);
 
-        // Subtle glow orb
+        // Ambient glow orbs
         Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        glowPaint.setColor(Color.argb(46, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor)));
-        canvas.drawCircle(920f, 220f, 280f, glowPaint);
+        glowPaint.setColor(Color.argb(52, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor)));
+        canvas.drawCircle(900f, 190f, 290f, glowPaint);
+
+        Paint glowBottom = new Paint(Paint.ANTI_ALIAS_FLAG);
+        glowBottom.setColor(Color.argb(28, 52, 211, 153));
+        canvas.drawCircle(160f, 1180f, 260f, glowBottom);
 
         // Outer card border
         Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeWidth(3f);
-        borderPaint.setColor(Color.argb(50, 148, 163, 184));
+        borderPaint.setColor(Color.argb(58, 148, 163, 184));
         canvas.drawRoundRect(new RectF(44f, 44f, CARD_WIDTH - 44f, CARD_HEIGHT - 44f), 48f, 48f, borderPaint);
 
         // Brand badge "K"
         Paint badgeBg = new Paint(Paint.ANTI_ALIAS_FLAG);
         badgeBg.setColor(Color.parseColor("#0EA5E9"));
-        canvas.drawRoundRect(new RectF(92f, 96f, 176f, 180f), 24f, 24f, badgeBg);
+        canvas.drawRoundRect(new RectF(92f, 96f, 172f, 176f), 22f, 22f, badgeBg);
 
         Paint badgeText = new Paint(Paint.ANTI_ALIAS_FLAG);
         badgeText.setColor(Color.WHITE);
         badgeText.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        badgeText.setTextSize(50f);
+        badgeText.setTextSize(48f);
         badgeText.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText("K", 134f, 155f, badgeText);
+        canvas.drawText("K", 132f, 153f, badgeText);
 
-        // Brand name
         Paint brandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         brandPaint.setColor(Color.WHITE);
         brandPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        brandPaint.setTextSize(42f);
-        canvas.drawText("KotoLog", 204f, 152f, brandPaint);
+        brandPaint.setTextSize(40f);
+        canvas.drawText("KotoLog", 198f, 150f, brandPaint);
 
-        // Period pill
-        Paint pillBg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        pillBg.setColor(Color.argb(40, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor)));
-        RectF pillRect = new RectF(92f, 232f, 456f, 294f);
-        canvas.drawRoundRect(pillRect, 999f, 999f, pillBg);
-
+        // Period pill aligned right
         Paint pillText = new Paint(Paint.ANTI_ALIAS_FLAG);
         pillText.setColor(accentColor);
         pillText.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        pillText.setTextSize(26f);
-        canvas.drawText(periodLabel, 126f, 272f, pillText);
+        pillText.setTextSize(24f);
+        float pillW = pillText.measureText(periodLabel) + 56f;
+        RectF pillRect = new RectF(CARD_WIDTH - 92f - pillW, 106f, CARD_WIDTH - 92f, 166f);
+        Paint pillBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pillBg.setColor(Color.argb(44, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor)));
+        canvas.drawRoundRect(pillRect, 999f, 999f, pillBg);
+        Paint pillStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pillStroke.setStyle(Paint.Style.STROKE);
+        pillStroke.setStrokeWidth(2f);
+        pillStroke.setColor(Color.argb(110, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor)));
+        canvas.drawRoundRect(pillRect, 999f, 999f, pillStroke);
+        canvas.drawText(periodLabel, pillRect.left + 28f, 144f, pillText);
 
-        // Date range
-        Paint mutedPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        mutedPaint.setColor(Color.parseColor("#94A3B8"));
-        mutedPaint.setTextSize(30f);
-        if (!dateRange.isEmpty()) {
-            canvas.drawText(dateRange, 92f, 352f, mutedPaint);
+        // Prominent User Showcase card
+        Paint userCardBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        userCardBg.setColor(Color.argb(150, 19, 29, 49));
+        canvas.drawRoundRect(new RectF(92f, 224f, CARD_WIDTH - 92f, 368f), 32f, 32f, userCardBg);
+        Paint userCardStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        userCardStroke.setStyle(Paint.Style.STROKE);
+        userCardStroke.setStrokeWidth(2f);
+        userCardStroke.setColor(Color.argb(56, 148, 163, 184));
+        canvas.drawRoundRect(new RectF(92f, 224f, CARD_WIDTH - 92f, 368f), 32f, 32f, userCardStroke);
+
+        // Avatar circle
+        Paint avatarBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        avatarBg.setColor(accentColor);
+        canvas.drawCircle(164f, 296f, 44f, avatarBg);
+        Paint avatarTxt = new Paint(Paint.ANTI_ALIAS_FLAG);
+        avatarTxt.setColor(Color.parseColor("#082F49"));
+        avatarTxt.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        avatarTxt.setTextSize(42f);
+        avatarTxt.setTextAlign(Paint.Align.CENTER);
+        String initial = userName.isEmpty() ? "K" : userName.substring(0, 1).toUpperCase();
+        canvas.drawText(initial, 164f, 311f, avatarTxt);
+
+        Paint userPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        userPaint.setColor(Color.WHITE);
+        userPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        userPaint.setTextSize(46f);
+        canvas.drawText(userName, 232f, titleName.isEmpty() ? 312f : 292f, userPaint);
+
+        if (!titleName.isEmpty()) {
+            Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            titlePaint.setColor(accentColor);
+            titlePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            titlePaint.setTextSize(26f);
+            canvas.drawText(titleName, 232f, 336f, titlePaint);
         }
 
-        // Hero total time
+        // Readable Date range pill
+        if (!dateRange.isEmpty()) {
+            Paint datePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            datePaint.setColor(Color.parseColor("#E2E8F0"));
+            datePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            datePaint.setTextSize(28f);
+            datePaint.setTextAlign(Paint.Align.CENTER);
+            float dateW = datePaint.measureText(dateRange) + 64f;
+            float cx = CARD_WIDTH / 2f;
+            RectF dateRect = new RectF(cx - dateW / 2f, 404f, cx + dateW / 2f, 466f);
+            Paint dateBg = new Paint(Paint.ANTI_ALIAS_FLAG);
+            dateBg.setColor(Color.argb(120, 30, 41, 59));
+            canvas.drawRoundRect(dateRect, 999f, 999f, dateBg);
+            canvas.drawText(dateRange, cx, 444f, datePaint);
+        }
+
+        // Hero total time centered
         Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        labelPaint.setColor(Color.parseColor("#94A3B8"));
+        labelPaint.setColor(Color.parseColor("#CBD5E1"));
         labelPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         labelPaint.setTextSize(26f);
-        canvas.drawText("TOTAL IMERSI", 92f, 470f, labelPaint);
+        labelPaint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText("TOTAL IMERSI", CARD_WIDTH / 2f, 544f, labelPaint);
 
         Paint heroPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         heroPaint.setColor(Color.WHITE);
         heroPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        heroPaint.setTextSize(124f);
-        canvas.drawText(totalDuration, 92f, 594f, heroPaint);
+        heroPaint.setTextSize(134f);
+        heroPaint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText(totalDuration, CARD_WIDTH / 2f, 676f, heroPaint);
 
         Paint sessionSub = new Paint(Paint.ANTI_ALIAS_FLAG);
         sessionSub.setColor(accentColor);
         sessionSub.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         sessionSub.setTextSize(32f);
-        canvas.drawText(totalSessions + " sesi tercatat", 92f, 650f, sessionSub);
+        sessionSub.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText(totalSessions + " sesi tercatat", CARD_WIDTH / 2f, 732f, sessionSub);
 
         // 2x2 Metric tiles
-        drawTile(canvas, 92f, 718f, 524f, 906f, "STREAK SAAT INI", currentStreak + " hari", "#FBBF24");
-        drawTile(canvas, 556f, 718f, 988f, 906f, "HARI AKTIF", activeDays + " hari", "#34D399");
-        drawTile(canvas, 92f, 938f, 524f, 1126f, "BAHASA DOMINAN", topLanguage, accentHex);
-        drawTile(canvas, 556f, 938f, 988f, 1126f, "MEDIA FAVORIT", topMedia, "#E2E8F0");
+        drawTile(canvas, 92f, 782f, 524f, 962f, "STREAK SAAT INI", currentStreak + " hari", "#FBBF24");
+        drawTile(canvas, 556f, 782f, 988f, 962f, "HARI AKTIF", activeDays + " hari", "#34D399");
+        drawTile(canvas, 92f, 992f, 524f, 1172f, "BAHASA DOMINAN", topLanguage, accentHex);
+        drawTile(canvas, 556f, 992f, 988f, 1172f, "MEDIA FAVORIT", topMedia, "#F8FAFC");
 
-        // User line
-        Paint userPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        userPaint.setColor(Color.parseColor("#E2E8F0"));
-        userPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        userPaint.setTextSize(30f);
-        String userLine = titleName.isEmpty() ? userName : userName + " • " + titleName;
-        canvas.drawText(userLine, 92f, 1208f, userPaint);
-
-        // Bottom watermark: "It's Sedate Time" (bold Sedate)
+        // Bottom centered watermark: "It's Sedate Time" (bold Sedate)
         Paint wmRegular = new Paint(Paint.ANTI_ALIAS_FLAG);
-        wmRegular.setColor(Color.parseColor("#94A3B8"));
+        wmRegular.setColor(Color.parseColor("#CBD5E1"));
         wmRegular.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.NORMAL));
-        wmRegular.setTextSize(28f);
+        wmRegular.setTextSize(30f);
 
         Paint wmBold = new Paint(Paint.ANTI_ALIAS_FLAG);
         wmBold.setColor(Color.WHITE);
         wmBold.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-        wmBold.setTextSize(28f);
+        wmBold.setTextSize(30f);
 
         String p1 = "It's ";
         String p2 = "Sedate";
         String p3 = " Time";
         float totalW = wmRegular.measureText(p1) + wmBold.measureText(p2) + wmRegular.measureText(p3);
-        float startX = CARD_WIDTH - 92f - totalW;
-        float baseY = 1208f;
+        float startX = (CARD_WIDTH - totalW) / 2f;
+        float baseY = 1244f;
         canvas.drawText(p1, startX, baseY, wmRegular);
         float x2 = startX + wmRegular.measureText(p1);
         canvas.drawText(p2, x2, baseY, wmBold);
@@ -185,20 +232,20 @@ public final class WrappedCardRenderer {
         String valueColorHex
     ) {
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        bg.setColor(Color.argb(145, 19, 29, 49));
+        bg.setColor(Color.argb(155, 19, 29, 49));
         canvas.drawRoundRect(new RectF(left, top, right, bottom), 28f, 28f, bg);
 
         Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeWidth(2f);
-        stroke.setColor(Color.argb(46, 148, 163, 184));
+        stroke.setColor(Color.argb(52, 148, 163, 184));
         canvas.drawRoundRect(new RectF(left, top, right, bottom), 28f, 28f, stroke);
 
         Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        labelPaint.setColor(Color.parseColor("#94A3B8"));
+        labelPaint.setColor(Color.parseColor("#CBD5E1"));
         labelPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         labelPaint.setTextSize(22f);
-        canvas.drawText(label, left + 30f, top + 60f, labelPaint);
+        canvas.drawText(label, left + 30f, top + 58f, labelPaint);
 
         int valueColor;
         try {
@@ -211,6 +258,6 @@ public final class WrappedCardRenderer {
         valuePaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         valuePaint.setTextSize(42f);
         String safeVal = value.length() > 14 ? value.substring(0, 13) + "…" : value;
-        canvas.drawText(safeVal, left + 30f, top + 128f, valuePaint);
+        canvas.drawText(safeVal, left + 30f, top + 124f, valuePaint);
     }
 }

@@ -114,23 +114,51 @@ export function WrappedModal({
 
         {/* Live Share Card Preview */}
         <view className="WrappedPreview">
-          <view className="WrappedPreview__brandRow">
-            <view className="WrappedPreview__logo">
-              <text className="WrappedPreview__logoText">K</text>
+          <view className="WrappedPreview__topRow">
+            <view className="WrappedPreview__brandRow">
+              <view className="WrappedPreview__logo">
+                <text className="WrappedPreview__logoText">K</text>
+              </view>
+              <text className="WrappedPreview__brand">KotoLog</text>
             </view>
-            <text className="WrappedPreview__brand">KotoLog</text>
+            <view
+              className="WrappedPreview__pillBox"
+              style={{ borderColor: summary.topLanguageColor, backgroundColor: `${summary.topLanguageColor}22` }}
+            >
+              <text className="WrappedPreview__pill" style={{ color: summary.topLanguageColor }}>
+                {summary.periodLabel}
+              </text>
+            </view>
           </view>
 
-          <text className="WrappedPreview__pill" style={{ color: summary.topLanguageColor }}>
-            {summary.periodLabel}
-          </text>
-          <text className="WrappedPreview__date">{summary.dateRangeLabel}</text>
+          {/* Prominent User Showcase */}
+          <view className="WrappedPreview__userBox">
+            <view className="WrappedPreview__avatar">
+              <text className="WrappedPreview__avatarText">
+                {(store.userName || 'K').slice(0, 1).toUpperCase()}
+              </text>
+            </view>
+            <view className="WrappedPreview__userMeta">
+              <text className="WrappedPreview__user">{store.userName}</text>
+              {activeTitleName && (
+                <text className="WrappedPreview__title" style={{ color: summary.topLanguageColor }}>
+                  {activeTitleName}
+                </text>
+              )}
+            </view>
+          </view>
 
-          <text className="WrappedPreview__heroLabel">TOTAL IMERSI</text>
-          <text className="WrappedPreview__heroValue">{formatDuration(summary.totalMinutes)}</text>
-          <text className="WrappedPreview__sessions" style={{ color: summary.topLanguageColor }}>
-            {`${summary.totalSessions} sesi tercatat`}
-          </text>
+          <view className="WrappedPreview__datePill">
+            <text className="WrappedPreview__date">{summary.dateRangeLabel}</text>
+          </view>
+
+          <view className="WrappedPreview__hero">
+            <text className="WrappedPreview__heroLabel">TOTAL IMERSI</text>
+            <text className="WrappedPreview__heroValue">{formatDuration(summary.totalMinutes)}</text>
+            <text className="WrappedPreview__sessions" style={{ color: summary.topLanguageColor }}>
+              {`${summary.totalSessions} sesi tercatat`}
+            </text>
+          </view>
 
           <view className="WrappedPreview__grid">
             <view className="WrappedPreview__tile">
@@ -160,7 +188,6 @@ export function WrappedModal({
           </view>
 
           <view className="WrappedPreview__footer">
-            <text className="WrappedPreview__user">{store.userName}</text>
             <text className="WrappedPreview__watermark">
               {"It's "}
               <text className="WrappedPreview__watermarkBold">Sedate</text>

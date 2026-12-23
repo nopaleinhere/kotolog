@@ -6685,3 +6685,445 @@ text {
 .WrappedActions {
   margin-top: 2px;
 }
+
+/* ===== v2.0.0-rc.1 UI/UX Polish ===== */
+
+/* 1. Consistent button heights across the entire app */
+.PrimaryButton,
+.SecondaryButton,
+.SuccessButton,
+.DangerButton,
+.FocusSaveBtn,
+.UpdateDownloadBtn,
+.UpdateCheckBtn,
+.BackupImportBtn,
+.BackupCancelBtn,
+.HistoryDetailEditBtn {
+  height: 44px;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.WrappedTriggerCard__btn {
+  width: auto;
+  min-width: 108px;
+  height: 44px;
+  padding: 0 16px;
+}
+
+.TimerResetBtn {
+  min-width: 88px;
+  padding: 0 18px;
+}
+
+/* 2. Theme-aware placeholder contrast */
+.InlineTitleInput::placeholder,
+.InlineNoteArea::placeholder,
+.TextInput::placeholder,
+.EditLogTitleInput::placeholder,
+.EditLogNotesArea::placeholder {
+  color: rgba(148, 163, 184, 0.78);
+}
+
+.AppShell--midnight .InlineTitleInput::placeholder,
+.AppShell--midnight .InlineNoteArea::placeholder,
+.AppShell--midnight .TextInput::placeholder,
+.AppShell--midnight .EditLogTitleInput::placeholder,
+.AppShell--midnight .EditLogNotesArea::placeholder {
+  color: rgba(148, 163, 184, 0.72);
+}
+
+.AppShell--light .InlineTitleInput::placeholder,
+.AppShell--light .InlineNoteArea::placeholder,
+.AppShell--light .TextInput::placeholder,
+.AppShell--light .EditLogTitleInput::placeholder,
+.AppShell--light .EditLogNotesArea::placeholder {
+  color: #64748b;
+}
+
+/* 3. Timer & Quick Log grouped session details & spacing */
+.SessionMetaBox {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
+  margin-top: 12px;
+  margin-bottom: 18px;
+  padding: 12px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .SessionMetaBox {
+  background-color: rgba(15, 23, 42, 0.7);
+  border-color: rgba(100, 116, 139, 0.22);
+}
+
+.AppShell--light .SessionMetaBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.QuickDurationHero {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 14px 12px;
+  border-radius: 16px;
+  background-color: rgba(56, 189, 248, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  box-sizing: border-box;
+}
+
+.AppShell--light .QuickDurationHero {
+  background-color: #f0f9ff;
+  border-color: rgba(2, 132, 199, 0.18);
+}
+
+.QuickPresetRow {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 6px;
+}
+
+.QuickPresetPill {
+  flex: 1;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.AppShell--light .QuickPresetPill {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.QuickPresetPill--active {
+  background-color: rgba(56, 189, 248, 0.22);
+  border-color: #38bdf8;
+}
+
+.AppShell--light .QuickPresetPill--active {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: #0284c7;
+}
+
+.QuickPresetPill__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.AppShell--light .QuickPresetPill__text {
+  color: #334155;
+}
+
+.QuickPresetPill__text--active {
+  color: #38bdf8;
+}
+
+.AppShell--light .QuickPresetPill__text--active {
+  color: #0284c7;
+}
+
+.ComprehensionBlock {
+  gap: 8px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+.ComprehensionMetaText {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.AppShell--light .ComprehensionMetaText {
+  color: #475569;
+}
+
+.ComprehensionPill {
+  height: 36px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.ComprehensionPill__text {
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.AppShell--light .ComprehensionPill {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.AppShell--light .ComprehensionPill__text {
+  color: #334155;
+}
+
+/* 4. Stats 2-row non-wrapping headers & segmented scope bars */
+.StatsCardHeader {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.StatsSegmentBar {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  padding: 3px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.12);
+  box-sizing: border-box;
+  gap: 4px;
+}
+
+.AppShell--midnight .StatsSegmentBar {
+  background-color: rgba(15, 23, 42, 0.9);
+}
+
+.AppShell--light .StatsSegmentBar {
+  background-color: #e2e8f0;
+}
+
+.StatsSegmentBar__item {
+  flex: 1;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.StatsSegmentBar__item--active {
+  background-color: rgba(56, 189, 248, 0.24);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.AppShell--light .StatsSegmentBar__item--active {
+  background-color: #ffffff;
+  border: 1px solid rgba(2, 132, 199, 0.35);
+}
+
+.StatsSegmentBar__text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.AppShell--light .StatsSegmentBar__text {
+  color: #475569;
+}
+
+.StatsSegmentBar__text--active {
+  color: #e0f2fe;
+  font-weight: 700;
+}
+
+.AppShell--light .StatsSegmentBar__text--active {
+  color: #0284c7;
+}
+
+.AnnualMiniStats {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.AnnualHeatmapFrame {
+  width: 100%;
+  padding: 10px;
+  border-radius: 12px;
+  background-color: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+
+.AppShell--light .AnnualHeatmapFrame {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+/* 5. Wrapped Share Card Showcase upgrades */
+.WrappedPreview {
+  gap: 10px;
+  padding: 16px;
+}
+
+.WrappedPreview__topRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.WrappedPreview__pillBox {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #38bdf8;
+}
+
+.WrappedPreview__userBox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background-color: rgba(19, 29, 49, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.WrappedPreview__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background-color: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.WrappedPreview__avatarText {
+  font-size: 16px;
+  font-weight: 800;
+  color: #082f49;
+}
+
+.WrappedPreview__userMeta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.WrappedPreview__user {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.WrappedPreview__title {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.WrappedPreview__datePill {
+  align-self: center;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background-color: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.WrappedPreview__date {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-bottom: 0;
+}
+
+.WrappedPreview__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+}
+
+.WrappedPreview__footer {
+  justify-content: center;
+  margin-top: 4px;
+}
+
+/* 6. Filter Riwayat Bottom Sheet polish */
+.FilterBottomSheet {
+  background-color: #111827;
+}
+
+.AppShell--midnight .FilterBottomSheet {
+  background-color: #0c1222;
+}
+
+.AppShell--light .FilterBottomSheet {
+  background-color: #ffffff;
+}
+
+.FilterSheetHeader {
+  margin-bottom: 8px;
+}
+
+.FilterResetPill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background-color: rgba(248, 113, 113, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.FilterResetPill__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f87171;
+}
+
+.FilterCloseIconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--light .FilterCloseIconBtn {
+  background-color: #e2e8f0;
+}
+
+.FilterCloseIconBtn__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.AppShell--light .FilterCloseIconBtn__text {
+  color: #0f172a;
+}
+
+.FilterGroupCard {
+  padding: 12px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.AppShell--midnight .FilterGroupCard {
+  background-color: rgba(15, 23, 42, 0.72);
+  border-color: rgba(100, 116, 139, 0.22);
+}
+
+.AppShell--light .FilterGroupCard {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}

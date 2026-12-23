@@ -293,15 +293,18 @@ export function StatsScreen({ store }: StatsScreenProps) {
 
         {/* Heatmap Tahunan (365 Hari) */}
         <view className="Card" data-testid="annual-heatmap-card">
-          <view className="RowBetween">
-            <text className="SectionTitle">Heatmap Tahunan (365 Hari)</text>
-            <view className="AnnualScopeToggle">
+          <view className="StatsCardHeader">
+            <view className="RowBetween">
+              <text className="SectionTitle">Heatmap Tahunan</text>
+              <text className="AccentText">365 Hari</text>
+            </view>
+            <view className="StatsSegmentBar">
               <view
                 data-testid="annual-scope-active"
                 className={
                   annualScope === 'active'
-                    ? 'AnnualScopeToggle__item AnnualScopeToggle__item--active'
-                    : 'AnnualScopeToggle__item'
+                    ? 'StatsSegmentBar__item StatsSegmentBar__item--active'
+                    : 'StatsSegmentBar__item'
                 }
                 bindtap={() => {
                   setAnnualScope('active');
@@ -311,8 +314,8 @@ export function StatsScreen({ store }: StatsScreenProps) {
                 <text
                   className={
                     annualScope === 'active'
-                      ? 'AnnualScopeToggle__text AnnualScopeToggle__text--active'
-                      : 'AnnualScopeToggle__text'
+                      ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
+                      : 'StatsSegmentBar__text'
                   }
                 >
                   Bahasa Aktif
@@ -322,8 +325,8 @@ export function StatsScreen({ store }: StatsScreenProps) {
                 data-testid="annual-scope-all"
                 className={
                   annualScope === 'all'
-                    ? 'AnnualScopeToggle__item AnnualScopeToggle__item--active'
-                    : 'AnnualScopeToggle__item'
+                    ? 'StatsSegmentBar__item StatsSegmentBar__item--active'
+                    : 'StatsSegmentBar__item'
                 }
                 bindtap={() => {
                   setAnnualScope('all');
@@ -333,8 +336,8 @@ export function StatsScreen({ store }: StatsScreenProps) {
                 <text
                   className={
                     annualScope === 'all'
-                      ? 'AnnualScopeToggle__text AnnualScopeToggle__text--active'
-                      : 'AnnualScopeToggle__text'
+                      ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
+                      : 'StatsSegmentBar__text'
                   }
                 >
                   Semua
@@ -343,38 +346,51 @@ export function StatsScreen({ store }: StatsScreenProps) {
             </view>
           </view>
 
-          <text className="MutedText AnnualHeatmapSummary">
-            {`${annualHeatmap.activeDays} hari aktif • ${annualHeatmap.goalHitDays} capai target • ${formatDuration(annualHeatmap.totalMinutes)}`}
-          </text>
-
-          <scroll-view scroll-orientation="horizontal" className="AnnualHeatmapScroll">
-            <view className="AnnualHeatmapGrid">
-              {annualHeatmap.weeks.map((week, wIdx) => (
-                <view key={wIdx} className="AnnualHeatmapCol">
-                  {week.map((cell, dIdx) => {
-                    if (!cell) {
-                      return <view key={`pad-${wIdx}-${dIdx}`} className="AnnualCell AnnualCell--empty" />;
-                    }
-                    const isSelected = selectedAnnualCell?.dateKey === cell.dateKey;
-                    return (
-                      <view
-                        key={cell.dateKey}
-                        className={
-                          isSelected
-                            ? 'AnnualCell AnnualCell--selected'
-                            : cell.isToday
-                              ? 'AnnualCell AnnualCell--today'
-                              : 'AnnualCell'
-                        }
-                        style={{ backgroundColor: ANNUAL_LEVEL_BG[cell.level] }}
-                        bindtap={() => setSelectedAnnualCell(cell)}
-                      />
-                    );
-                  })}
-                </view>
-              ))}
+          <view className="AnnualMiniStats">
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Hari Aktif</text>
+              <text className="StatsMiniStat__value">{`${annualHeatmap.activeDays}`}</text>
             </view>
-          </scroll-view>
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Capai Target</text>
+              <text className="StatsMiniStat__value">{`${annualHeatmap.goalHitDays}`}</text>
+            </view>
+            <view className="StatsMiniStat">
+              <text className="StatsMiniStat__label">Total</text>
+              <text className="StatsMiniStat__value">{formatDuration(annualHeatmap.totalMinutes)}</text>
+            </view>
+          </view>
+
+          <view className="AnnualHeatmapFrame">
+            <scroll-view scroll-orientation="horizontal" className="AnnualHeatmapScroll">
+              <view className="AnnualHeatmapGrid">
+                {annualHeatmap.weeks.map((week, wIdx) => (
+                  <view key={wIdx} className="AnnualHeatmapCol">
+                    {week.map((cell, dIdx) => {
+                      if (!cell) {
+                        return <view key={`pad-${wIdx}-${dIdx}`} className="AnnualCell AnnualCell--empty" />;
+                      }
+                      const isSelected = selectedAnnualCell?.dateKey === cell.dateKey;
+                      return (
+                        <view
+                          key={cell.dateKey}
+                          className={
+                            isSelected
+                              ? 'AnnualCell AnnualCell--selected'
+                              : cell.isToday
+                                ? 'AnnualCell AnnualCell--today'
+                                : 'AnnualCell'
+                          }
+                          style={{ backgroundColor: ANNUAL_LEVEL_BG[cell.level] }}
+                          bindtap={() => setSelectedAnnualCell(cell)}
+                        />
+                      );
+                    })}
+                  </view>
+                ))}
+              </view>
+            </scroll-view>
+          </view>
 
           {selectedAnnualCell && (
             <view className="AnnualCellDetail" data-testid="annual-cell-detail">
@@ -400,25 +416,32 @@ export function StatsScreen({ store }: StatsScreenProps) {
           </view>
         </view>
 
-        {/* Distribusi Kategori Refold */}
+        {/* Comprehension Pulse */}
         <view className="Card" data-testid="comprehension-pulse-card">
-          <view className="RowBetween">
-            <text className="SectionTitle">Comprehension Pulse</text>
-            <view className="PulseScopeToggle">
+          <view className="StatsCardHeader">
+            <view className="RowBetween">
+              <text className="SectionTitle">Comprehension Pulse</text>
+              <text className="AccentText">
+                {comprehensionPulse.ratedSessions > 0
+                  ? `${comprehensionPulse.avgPercent}%`
+                  : 'Belum ada'}
+              </text>
+            </view>
+            <view className="StatsSegmentBar">
               <view
                 data-testid="pulse-scope-active"
                 className={
                   pulseScope === 'active'
-                    ? 'PulseScopeToggle__item PulseScopeToggle__item--active'
-                    : 'PulseScopeToggle__item'
+                    ? 'StatsSegmentBar__item StatsSegmentBar__item--active'
+                    : 'StatsSegmentBar__item'
                 }
                 bindtap={() => setPulseScope('active')}
               >
                 <text
                   className={
                     pulseScope === 'active'
-                      ? 'PulseScopeToggle__text PulseScopeToggle__text--active'
-                      : 'PulseScopeToggle__text'
+                      ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
+                      : 'StatsSegmentBar__text'
                   }
                 >
                   Bahasa Aktif
@@ -428,16 +451,16 @@ export function StatsScreen({ store }: StatsScreenProps) {
                 data-testid="pulse-scope-all"
                 className={
                   pulseScope === 'all'
-                    ? 'PulseScopeToggle__item PulseScopeToggle__item--active'
-                    : 'PulseScopeToggle__item'
+                    ? 'StatsSegmentBar__item StatsSegmentBar__item--active'
+                    : 'StatsSegmentBar__item'
                 }
                 bindtap={() => setPulseScope('all')}
               >
                 <text
                   className={
                     pulseScope === 'all'
-                      ? 'PulseScopeToggle__text PulseScopeToggle__text--active'
-                      : 'PulseScopeToggle__text'
+                      ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
+                      : 'StatsSegmentBar__text'
                   }
                 >
                   Semua

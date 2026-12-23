@@ -832,9 +832,15 @@ export function getWrappedSummary(
   }
 
   const habit = getHabitStats(logs, todayKey, dailyGoalMinutes);
+  const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const startParts = startKey.split('-');
   const endParts = todayKey.split('-');
-  const dateRangeLabel = `${Number(startParts[2] ?? 1)}/${Number(startParts[1] ?? 1)} – ${Number(endParts[2] ?? 1)}/${Number(endParts[1] ?? 1)} ${endParts[0] ?? ''}`.trim();
+  const sDay = Number(startParts[2] ?? 1);
+  const sMonth = MONTH_SHORT_ID[Math.max(0, Math.min(11, Number(startParts[1] ?? 1) - 1))];
+  const eDay = Number(endParts[2] ?? 1);
+  const eMonth = MONTH_SHORT_ID[Math.max(0, Math.min(11, Number(endParts[1] ?? 1) - 1))];
+  const eYear = endParts[0] ?? '';
+  const dateRangeLabel = `${sDay} ${sMonth} – ${eDay} ${eMonth} ${eYear}`.trim();
 
   const langMeta = topLang ? LANGUAGE_MAP[topLang] : undefined;
   const mediaMeta = topMedia ? MEDIA_MAP[topMedia] : undefined;
