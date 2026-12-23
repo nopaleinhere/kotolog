@@ -63,11 +63,6 @@ android {
         versionName project.hasProperty('versionNameOverride') ? project.property('versionNameOverride') : pkgVersion
         buildConfigField 'String', 'DATADOG_CLIENT_TOKEN', asBuildConfigString(datadogClientToken)
         buildConfigField 'String', 'DATADOG_RUM_APPLICATION_ID', asBuildConfigString(datadogRumApplicationId)
-        buildConfigField 'String', 'FIREBASE_FALLBACK_APP_ID', asBuildConfigString(fbFallbackAppId)
-        buildConfigField 'String', 'FIREBASE_FALLBACK_API_KEY', asBuildConfigString(fbFallbackApiKey)
-        buildConfigField 'String', 'FIREBASE_FALLBACK_PROJECT_ID', asBuildConfigString(fbFallbackProjectId)
-        buildConfigField 'String', 'FIREBASE_FALLBACK_GCM_SENDER_ID', asBuildConfigString(fbFallbackGcmSenderId)
-        buildConfigField 'String', 'FIREBASE_FALLBACK_STORAGE_BUCKET', asBuildConfigString(fbFallbackStorageBucket)
     }
 
     buildFeatures {
@@ -83,11 +78,21 @@ android {
             versionNameSuffix "-dev"
             resValue "string", "app_name", "KotoLog Dev"
             buildConfigField "String", "APP_ENV", '"development"'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_APP_ID', asBuildConfigString(fbFallbackAppId)
+            buildConfigField 'String', 'FIREBASE_FALLBACK_API_KEY', asBuildConfigString(fbFallbackApiKey)
+            buildConfigField 'String', 'FIREBASE_FALLBACK_PROJECT_ID', asBuildConfigString(fbFallbackProjectId)
+            buildConfigField 'String', 'FIREBASE_FALLBACK_GCM_SENDER_ID', asBuildConfigString(fbFallbackGcmSenderId)
+            buildConfigField 'String', 'FIREBASE_FALLBACK_STORAGE_BUCKET', asBuildConfigString(fbFallbackStorageBucket)
         }
         prod {
             dimension "environment"
             resValue "string", "app_name", "KotoLog"
             buildConfigField "String", "APP_ENV", '"production"'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_APP_ID', '""'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_API_KEY', '""'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_PROJECT_ID', '""'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_GCM_SENDER_ID', '""'
+            buildConfigField 'String', 'FIREBASE_FALLBACK_STORAGE_BUCKET', '""'
         }
     }
 
