@@ -6071,38 +6071,33 @@ text {
   color: #0284c7;
 }
 
-.FocusStaticTitle {
-  max-width: 310px;
-  margin-bottom: 10px;
-  padding: 0 8px;
-  font-size: 21px;
-  font-weight: 800;
-  color: var(--text-primary);
-  text-align: center;
+.FocusExitBtn--icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.AppShell--light .FocusStaticTitle {
+.FocusExitBtn__icon {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 20px;
+  color: #e2e8f0;
+}
+
+.AppShell--light .FocusExitBtn__icon {
   color: #0f172a;
 }
 
-.FocusStaticNotes {
-  width: 100%;
-  margin-bottom: 12px;
-  padding: 11px 13px;
-  border-radius: 12px;
-  background-color: rgba(148, 163, 184, 0.08);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  font-size: 13px;
-  line-height: 19px;
-  color: #cbd5e1;
+.FocusSaveBtn {
+  height: 56px;
+  border-radius: 16px;
 }
 
-.AppShell--midnight .FocusStaticNotes {
-  background-color: #0e1627;
-}
-
-.AppShell--light .FocusStaticNotes {
-  background-color: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.1);
-  color: #334155;
+.FocusSaveBtn__text {
+  font-size: 16px;
+  font-weight: 800;
 }

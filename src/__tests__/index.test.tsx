@@ -125,14 +125,18 @@ test('supports countdown adjustment, focus mode inline title/notes, activity dro
   expect(await findByText('30 menit')).toBeInTheDocument();
   expect(await findByText('00:30:00')).toBeInTheDocument();
 
-  // Edit Title & Notes inside Mode Fokus, then exit Focus Mode
+  // Open Mode Fokus (minimal: no title/notes inputs, X icon closes cleanly)
   fireEvent.tap(await findByText('Mode Fokus'));
-  fireLynxInput(await findByTestId('focus-title-input'), 'Sousou no Frieren Ep 10');
-  fireLynxInput(await findByTestId('focus-notes-input'), 'Paham 85% dialog utama');
-  fireEvent.tap(await findByText('Keluar'));
+  expect(queryByText('focus-title-input')).not.toBeInTheDocument();
+  expect(queryByText('focus-notes-input')).not.toBeInTheDocument();
+  fireEvent.tap(await findByTestId('focus-exit-btn'));
   await waitFor(() => {
-    expect(queryByText('Keluar')).not.toBeInTheDocument();
+    expect(queryByText('Mode Fokus • Hitung Mundur')).not.toBeInTheDocument();
   });
+
+  // Fill Title & Notes in TrackScreen before logging via Quick Log
+  fireLynxInput(await findByTestId('session-title-input'), 'Sousou no Frieren Ep 10');
+  fireLynxInput(await findByTestId('session-notes-input'), 'Paham 85% dialog utama');
 
   // Select Activity from dropdown, pick Refold Category & Media, and log via Quick Log
   fireEvent.tap(await findByTestId('activity-dropdown-trigger'));

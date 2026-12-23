@@ -36,13 +36,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
 
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [isDimmed, setIsDimmed] = useState(false);
-  const [inputFocused, setInputFocused] = useState(false);
   const dimTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const [titleSyncKey, setTitleSyncKey] = useState(0);
-  const [notesSyncKey, setNotesSyncKey] = useState(0);
-  const localTitleRef = useRef(store.sessionTitle);
-  const localNotesRef = useRef(store.sessionNotes);
 
   const [toast, setToast] = useState<ToastState | null>(null);
   const [toastExiting, setToastExiting] = useState(false);
@@ -97,20 +91,6 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   };
 
   useEffect(() => {
-    if (store.sessionTitle !== localTitleRef.current) {
-      localTitleRef.current = store.sessionTitle;
-      setTitleSyncKey((k) => k + 1);
-    }
-  }, [store.sessionTitle]);
-
-  useEffect(() => {
-    if (store.sessionNotes !== localNotesRef.current) {
-      localNotesRef.current = store.sessionNotes;
-      setNotesSyncKey((k) => k + 1);
-    }
-  }, [store.sessionNotes]);
-
-  useEffect(() => {
     if (closeTimerRef.current !== null) {
       clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
@@ -119,16 +99,10 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
     if (visible) {
       setClosing(false);
       setMounted(true);
-      setInputFocused(false);
       hideSystemKeyboard();
-      localTitleRef.current = store.sessionTitle;
-      localNotesRef.current = store.sessionNotes;
-      setTitleSyncKey((k) => k + 1);
-      setNotesSyncKey((k) => k + 1);
     } else if (mounted) {
       setClosing(true);
       setCategoryDropdownOpen(false);
-      setInputFocused(false);
       clearDimTimer();
       setIsDimmed(false);
       dismissToast();
@@ -148,7 +122,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   }, [visible, mounted]);
 
   useEffect(() => {
-    if (visible && store.isTimerRunning && !inputFocused) {
+    if (visible && store.isTimerRunning) {
       setCategoryDropdownOpen(false);
       scheduleDim(600);
     } else {
@@ -159,7 +133,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
     return () => {
       clearDimTimer();
     };
-  }, [visible, store.isTimerRunning, inputFocused]);
+  }, [visible, store.isTimerRunning]);
 
   useEffect(() => {
     if (isDimmed) {
@@ -193,15 +167,12 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
 
   const handleWakeFromDim = () => {
     setIsDimmed(false);
-    setInputFocused(false);
-    hideSystemKeyboard();
     if (store.isTimerRunning) {
       scheduleDim(5000);
     }
   };
 
   const handleExit = () => {
-    setInputFocused(false);
     hideSystemKeyboard();
     if (!closing) {
       onExit();
@@ -209,35 +180,17 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   };
 
   const handleToggleTimer = () => {
-    setInputFocused(false);
     hideSystemKeyboard();
     store.toggleTimer();
   };
 
   const handleSave = () => {
-    setInputFocused(false);
     hideSystemKeyboard();
     const saved = store.saveTimerSession();
     if (saved) {
       showToast('Sesi timer berhasil disimpan!', 'success');
     } else {
       showToast('Jalankan timer terlebih dahulu sebelum menyimpan.', 'error');
-    }
-  };
-
-  const handleFocusTitleInput = (val: string) => {
-    localTitleRef.current = val;
-    store.setSessionTitle(val);
-    if (store.isTimerRunning && !inputFocused) {
-      scheduleDim(5000);
-    }
-  };
-
-  const handleFocusNotesInput = (val: string) => {
-    localNotesRef.current = val;
-    store.setSessionNotes(val);
-    if (store.isTimerRunning && !inputFocused) {
-      scheduleDim(5000);
     }
   };
 
@@ -255,15 +208,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   const dimClass = isDimmed ? 'FocusDimTarget FocusDimTarget--dimmed' : 'FocusDimTarget';
 
   return (
-    <view
-      className={overlayClass}
-      bindtap={() => {
-        if (inputFocused) {
-          setInputFocused(false);
-          hideSystemKeyboard();
-        }
-      }}
-    >
+    <view className={overlayClass}>
       <view className={`FocusTopBar ${dimClass}`}>
         <view className="FocusStatusChip">
           <view
@@ -275,38 +220,17 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
             {isCountdown ? 'Mode Fokus • Hitung Mundur' : 'Mode Fokus'}
           </text>
         </view>
-        <view className="FocusExitBtn" bindtap={handleExit}>
-          <text className="FocusExitBtn__text">Keluar</text>
+        <view
+          data-testid="focus-exit-btn"
+          className="FocusExitBtn FocusExitBtn--icon"
+          bindtap={handleExit}
+        >
+          <text className="FocusExitBtn__icon">✕</text>
         </view>
       </view>
 
       <view className="FocusCenter">
         <view className={`FocusCategoryWrap ${dimClass}`}>
-          {/* Title berukuran besar tanpa garis bawah; read-only text saat timer berjalan */}
-          {store.isTimerRunning ? (
-            store.sessionTitle.trim().length > 0 ? (
-              <text className="FocusStaticTitle">{store.sessionTitle.trim()}</text>
-            ) : null
-          ) : (
-            <input
-              key={`focus-title-${titleSyncKey}`}
-              data-testid="focus-title-input"
-              className="FocusInlineTitleInput"
-              default-value={store.sessionTitle}
-              placeholder="Judul Materi..."
-              maxlength={80}
-              bindfocus={() => {
-                setInputFocused(true);
-                clearDimTimer();
-                setIsDimmed(false);
-              }}
-              bindblur={() => {
-                setInputFocused(false);
-              }}
-              bindinput={(e) => handleFocusTitleInput(e.detail.value)}
-            />
-          )}
-
           <view
             className={
               canChangeCategory ? 'FocusMetaPill FocusMetaPill--interactive' : 'FocusMetaPill'
@@ -372,7 +296,6 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
           <view
             className="FocusResetBtn"
             bindtap={() => {
-              setInputFocused(false);
               hideSystemKeyboard();
               store.resetTimer();
               dismissToast();
@@ -384,32 +307,8 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
       </view>
 
       <view className={`FocusBottomBar ${dimClass}`}>
-        {store.isTimerRunning ? (
-          store.sessionNotes.trim().length > 0 ? (
-            <text className="FocusStaticNotes">{store.sessionNotes.trim()}</text>
-          ) : null
-        ) : (
-          <textarea
-            key={`focus-notes-${notesSyncKey}`}
-            data-testid="focus-notes-input"
-            className="FocusInlineNoteArea"
-            default-value={store.sessionNotes}
-            placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi..."
-            maxlength={320}
-            maxlines={4}
-            bindfocus={() => {
-              setInputFocused(true);
-              clearDimTimer();
-              setIsDimmed(false);
-            }}
-            bindblur={() => {
-              setInputFocused(false);
-            }}
-            bindinput={(e) => handleFocusNotesInput(e.detail.value)}
-          />
-        )}
-        <view className="SuccessButton" bindtap={handleSave}>
-          <text className="SuccessButton__text">Simpan Sesi</text>
+        <view className="SuccessButton FocusSaveBtn" bindtap={handleSave}>
+          <text className="SuccessButton__text FocusSaveBtn__text">Simpan Sesi</text>
         </view>
       </view>
 
