@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -19,6 +20,8 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_WIDGET_RESET = "com.sedate.kotolog.widget.TIMER_RESET";
     public static final String ACTION_WIDGET_SAVE = "com.sedate.kotolog.widget.TIMER_SAVE";
     public static final String ACTION_WIDGET_SWITCH_MODE = "com.sedate.kotolog.widget.TIMER_SWITCH_MODE";
+    public static final String ACTION_WIDGET_MODE_STOPWATCH = "com.sedate.kotolog.widget.TIMER_MODE_STOPWATCH";
+    public static final String ACTION_WIDGET_MODE_COUNTDOWN = "com.sedate.kotolog.widget.TIMER_MODE_COUNTDOWN";
     public static final String ACTION_WIDGET_DEC = "com.sedate.kotolog.widget.TIMER_DEC";
     public static final String ACTION_WIDGET_INC = "com.sedate.kotolog.widget.TIMER_INC";
 
@@ -92,6 +95,16 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
         if (ACTION_WIDGET_SWITCH_MODE.equals(action)) {
             if (!active) {
                 setCountdownPreference(context, !isCountdownPreference(context));
+            }
+            requestUpdate(context);
+        } else if (ACTION_WIDGET_MODE_STOPWATCH.equals(action)) {
+            if (!active) {
+                setCountdownPreference(context, false);
+            }
+            requestUpdate(context);
+        } else if (ACTION_WIDGET_MODE_COUNTDOWN.equals(action)) {
+            if (!active) {
+                setCountdownPreference(context, true);
             }
             requestUpdate(context);
         } else if (ACTION_WIDGET_DEC.equals(action)) {
@@ -220,18 +233,33 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             );
             views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE);
             views.setViewVisibility(R.id.widget_timer_static, View.VISIBLE);
-            views.setViewVisibility(R.id.widget_timer_mode_btn, View.VISIBLE);
-            views.setTextViewText(R.id.widget_timer_mode_btn, wantCountdown ? "Maju" : "Mundur");
+            views.setViewVisibility(R.id.widget_timer_idle_bar, View.VISIBLE);
+            views.setInt(
+                R.id.widget_timer_mode_stopwatch,
+                "setBackgroundResource",
+                wantCountdown ? android.R.color.transparent : R.drawable.bg_widget_segment_active
+            );
+            views.setTextColor(
+                R.id.widget_timer_mode_stopwatch,
+                Color.parseColor(wantCountdown ? "#94A3B8" : "#E0F2FE")
+            );
+            views.setInt(
+                R.id.widget_timer_mode_countdown,
+                "setBackgroundResource",
+                wantCountdown ? R.drawable.bg_widget_segment_active : android.R.color.transparent
+            );
+            views.setTextColor(
+                R.id.widget_timer_mode_countdown,
+                Color.parseColor(wantCountdown ? "#E0F2FE" : "#94A3B8")
+            );
             if (wantCountdown) {
                 views.setTextViewText(R.id.widget_timer_static, formatSeconds(presetMinutes * 60));
                 views.setTextViewText(R.id.widget_timer_status, "Hitung Mundur • Siap");
-                views.setViewVisibility(R.id.widget_timer_dec_btn, View.VISIBLE);
-                views.setViewVisibility(R.id.widget_timer_inc_btn, View.VISIBLE);
+                views.setViewVisibility(R.id.widget_timer_step_group, View.VISIBLE);
             } else {
                 views.setTextViewText(R.id.widget_timer_static, "00:00");
                 views.setTextViewText(R.id.widget_timer_status, "Stopwatch • Siap");
-                views.setViewVisibility(R.id.widget_timer_dec_btn, View.GONE);
-                views.setViewVisibility(R.id.widget_timer_inc_btn, View.GONE);
+                views.setViewVisibility(R.id.widget_timer_step_group, View.GONE);
             }
             views.setInt(
                 R.id.widget_timer_toggle_btn,
@@ -242,9 +270,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_timer_reset_btn, View.GONE);
             views.setViewVisibility(R.id.widget_timer_save_btn, View.GONE);
         } else {
-            views.setViewVisibility(R.id.widget_timer_mode_btn, View.GONE);
-            views.setViewVisibility(R.id.widget_timer_dec_btn, View.GONE);
-            views.setViewVisibility(R.id.widget_timer_inc_btn, View.GONE);
+            views.setViewVisibility(R.id.widget_timer_idle_bar, View.GONE);
             views.setViewVisibility(R.id.widget_timer_reset_btn, View.VISIBLE);
             views.setViewVisibility(R.id.widget_timer_save_btn, View.VISIBLE);
 
@@ -369,8 +395,12 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             buildActionPendingIntent(context, ACTION_WIDGET_INC, 250 + widgetId)
         );
         views.setOnClickPendingIntent(
-            R.id.widget_timer_mode_btn,
-            buildActionPendingIntent(context, ACTION_WIDGET_SWITCH_MODE, 260 + widgetId)
+            R.id.widget_timer_mode_stopwatch,
+            buildActionPendingIntent(context, ACTION_WIDGET_MODE_STOPWATCH, 260 + widgetId)
+        );
+        views.setOnClickPendingIntent(
+            R.id.widget_timer_mode_countdown,
+            buildActionPendingIntent(context, ACTION_WIDGET_MODE_COUNTDOWN, 270 + widgetId)
         );
         views.setOnClickPendingIntent(
             R.id.widget_timer_toggle_btn,

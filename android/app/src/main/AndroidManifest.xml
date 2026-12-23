@@ -128,6 +128,8 @@
                 <action android:name="com.sedate.kotolog.widget.TIMER_RESET" />
                 <action android:name="com.sedate.kotolog.widget.TIMER_SAVE" />
                 <action android:name="com.sedate.kotolog.widget.TIMER_SWITCH_MODE" />
+                <action android:name="com.sedate.kotolog.widget.TIMER_MODE_STOPWATCH" />
+                <action android:name="com.sedate.kotolog.widget.TIMER_MODE_COUNTDOWN" />
                 <action android:name="com.sedate.kotolog.widget.TIMER_DEC" />
                 <action android:name="com.sedate.kotolog.widget.TIMER_INC" />
             </intent-filter>
