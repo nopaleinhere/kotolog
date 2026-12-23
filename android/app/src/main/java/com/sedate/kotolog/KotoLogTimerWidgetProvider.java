@@ -80,7 +80,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
         return "ja";
     }
 
-    private static String getLanguageLabel(String code) {
+    static String getLanguageLabel(String code) {
         if ("en".equals(code)) return "Inggris";
         if ("ko".equals(code)) return "Korea";
         if ("zh".equals(code)) return "Mandarin";
@@ -91,7 +91,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
         return "Jepang";
     }
 
-    private static int getLanguageAccentColor(String code) {
+    static int getLanguageAccentColor(String code) {
         if ("en".equals(code)) return Color.parseColor("#60A5FA");
         if ("ko".equals(code)) return Color.parseColor("#A78BFA");
         if ("zh".equals(code)) return Color.parseColor("#F87171");
