@@ -113,10 +113,15 @@ export function EditProfileScreen({
             </view>
             <view
               data-testid="avatar-change-btn"
-              className="SecondaryButton AvatarChangeBtn"
+              className="AvatarChangeLink"
               bindtap={() => setAvatarSheetOpen(true)}
             >
-              <text className="SecondaryButton__text">Ganti Foto</text>
+              <Icon
+                name="camera"
+                size={15}
+                color={store.settings.theme === 'light' ? '#0284c7' : '#38bdf8'}
+              />
+              <text className="AvatarChangeLink__text">Ganti Foto</text>
             </view>
             {avatarNotice && <text className="BackupNotice BackupNotice--error">{avatarNotice}</text>}
           </view>

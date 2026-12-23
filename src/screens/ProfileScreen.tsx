@@ -962,10 +962,10 @@ export function ProfileScreen({
                   </view>
                 </view>
               ) : (
-                <view className="BackupActionRow">
+                <view className="CloudActionRow">
                   <view
                     data-testid="cloud-sync-btn"
-                    className="PrimaryButton ButtonFlex"
+                    className="PrimaryButton CloudActionBtn"
                     bindtap={handleCloudSyncNow}
                   >
                     <text className="PrimaryButton__text">
@@ -974,10 +974,10 @@ export function ProfileScreen({
                   </view>
                   <view
                     data-testid="cloud-signout-btn"
-                    className="SecondaryButton AvatarResetBtn"
+                    className="DangerButton CloudLogoutBtn"
                     bindtap={handleCloudSignOut}
                   >
-                    <text className="SecondaryButton__text">Keluar</text>
+                    <text className="DangerButton__text">Logout</text>
                   </view>
                 </view>
               )}

@@ -1,4 +1,5 @@
 import backIcon from '../assets/icons/back.png';
+import cameraIcon from '../assets/icons/camera.png';
 import compassIcon from '../assets/icons/compass.png';
 import crownIcon from '../assets/icons/crown.png';
 import flameIcon from '../assets/icons/flame.png';
@@ -38,6 +39,7 @@ export type IconName =
   | 'wings'
   | 'swords'
   | 'back'
+  | 'camera'
   | 'trash'
   | 'play'
   | 'pause'
@@ -62,6 +64,7 @@ const ICON_ASSETS: Record<IconName, string> = {
   wings: wingsIcon,
   swords: swordsIcon,
   back: backIcon,
+  camera: cameraIcon,
   trash: trashIcon,
   play: playIcon,
   pause: pauseIcon,
