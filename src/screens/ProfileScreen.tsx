@@ -939,7 +939,7 @@ export function ProfileScreen({
                 <text className="SettingBlock__label">Akun & Sinkronisasi Cloud</text>
                 <text className="MutedText">
                   {cloudSignedIn
-                    ? `Terhubung: ${cloudEmail} • ${formatSyncTimestamp(cloudLastSync)}`
+                    ? 'Cadangkan dan sinkronkan progres imersi kamu antar perangkat.'
                     : 'Mode Offline aktif • Cadangkan data dengan akun cloud'}
                 </text>
               </view>
@@ -962,24 +962,23 @@ export function ProfileScreen({
                   </view>
                 </view>
               ) : (
-                <view className="CloudActionRow">
+                <>
+                  <view className="CloudConnectedInfo">
+                    <view className="CloudConnectedDot" />
+                    <text className="CloudConnectedInfo__text">
+                      {`Terhubung: ${cloudEmail} • ${formatSyncTimestamp(cloudLastSync)}`}
+                    </text>
+                  </view>
                   <view
                     data-testid="cloud-sync-btn"
-                    className="PrimaryButton CloudActionBtn"
+                    className="PrimaryButton CloudSyncSingleBtn"
                     bindtap={handleCloudSyncNow}
                   >
                     <text className="PrimaryButton__text">
                       {cloudBusy ? 'Menyinkron...' : 'Sync Sekarang'}
                     </text>
                   </view>
-                  <view
-                    data-testid="cloud-signout-btn"
-                    className="DangerButton CloudLogoutBtn"
-                    bindtap={handleCloudSignOut}
-                  >
-                    <text className="DangerButton__text">Logout</text>
-                  </view>
-                </view>
+                </>
               )}
 
               {cloudNotice && (
@@ -1114,6 +1113,18 @@ export function ProfileScreen({
                 : `Versi ${installedAppVersion} (${appEnv.toUpperCase()})`}
             </text>
           </view>
+
+          {cloudSignedIn && (
+            <view className="ProfileLogoutWrap">
+              <view
+                data-testid="cloud-signout-btn"
+                className="DangerButton ProfileLogoutBtn"
+                bindtap={handleCloudSignOut}
+              >
+                <text className="DangerButton__text">Logout</text>
+              </view>
+            </view>
+          )}
         </view>
       </scroll-view>
 

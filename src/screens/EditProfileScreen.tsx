@@ -91,6 +91,20 @@ export function EditProfileScreen({
               </view>
             </view>
 
+            <view
+              data-testid="avatar-change-btn"
+              className="AvatarChangeLink"
+              bindtap={() => setAvatarSheetOpen(true)}
+            >
+              <Icon
+                name="camera"
+                size={15}
+                color={store.settings.theme === 'light' ? '#0284c7' : '#38bdf8'}
+              />
+              <text className="AvatarChangeLink__text">Ganti Foto</text>
+            </view>
+            {avatarNotice && <text className="BackupNotice BackupNotice--error">{avatarNotice}</text>}
+
             <text className="ProfileCard__name">
               {draftName.trim().length > 0 ? draftName.trim() : store.userName}
             </text>
@@ -111,19 +125,6 @@ export function EditProfileScreen({
                 </text>
               </view>
             </view>
-            <view
-              data-testid="avatar-change-btn"
-              className="AvatarChangeLink"
-              bindtap={() => setAvatarSheetOpen(true)}
-            >
-              <Icon
-                name="camera"
-                size={15}
-                color={store.settings.theme === 'light' ? '#0284c7' : '#38bdf8'}
-              />
-              <text className="AvatarChangeLink__text">Ganti Foto</text>
-            </view>
-            {avatarNotice && <text className="BackupNotice BackupNotice--error">{avatarNotice}</text>}
           </view>
 
           {/* Nama Profil */}
