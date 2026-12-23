@@ -414,6 +414,9 @@ public class TimerForegroundService extends Service {
             accumulatedSeconds = incomingElapsed;
             startElapsedRealtimeMs = SystemClock.elapsedRealtime();
             startWallTimeMs = System.currentTimeMillis();
+            if (incomingCountdownMode && incomingElapsed < incomingCountdownTarget) {
+                countdownBellPlayed = false;
+            }
         }
         currentLabel = (label == null || label.trim().isEmpty()) ? "Sesi Imersi" : label;
         if (metaJson != null && !metaJson.isEmpty()) {
@@ -424,8 +427,13 @@ public class TimerForegroundService extends Service {
         showOrUpdateNotification();
         syncOverlay();
         syncLiveSnapshotAndWidget();
+        syncCountdownTicker();
         if (fromWidget && actionListenerRef.get() != null) {
-            notifyActionListener("toggle", 0);
+            if (incomingCountdownMode) {
+                notifyActionListener("start_countdown", countdownTargetSeconds);
+            } else {
+                notifyActionListener("toggle", 0);
+            }
         }
         return START_STICKY;
     }

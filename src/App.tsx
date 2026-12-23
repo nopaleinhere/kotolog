@@ -146,7 +146,9 @@ export function App({ skipSplash = false }: AppProps) {
   ]);
 
   useTimerNotificationActionListener((action, elapsedSeconds) => {
-    if (action === 'toggle') {
+    if (action === 'start_countdown') {
+      store.startCountdownFromWidget(elapsedSeconds);
+    } else if (action === 'toggle') {
       store.syncTimerFromNotification(!store.isTimerRunning, elapsedSeconds);
     } else if (action === 'reset') {
       store.resetTimer();

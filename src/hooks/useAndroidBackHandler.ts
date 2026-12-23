@@ -508,10 +508,11 @@ export function syncTimerNotification(
   }
 }
 
-export type TimerNotificationAction = 'toggle' | 'reset' | 'save';
+export type TimerNotificationAction = 'toggle' | 'reset' | 'save' | 'start_countdown';
 
 /**
- * Listens for action button taps (`Jeda`/`Lanjut`, `Reset`, `Simpan`) from the timer notification.
+ * Listens for action button taps (`Jeda`/`Lanjut`, `Reset`, `Simpan`) from the timer notification
+ * and countdown start events from the countdown widget.
  */
 export function useTimerNotificationActionListener(
   onAction: (action: TimerNotificationAction, elapsedSeconds: number) => void,
@@ -532,7 +533,12 @@ export function useTimerNotificationActionListener(
     const listener = (...args: unknown[]) => {
       const action = args[0];
       const elapsedSeconds = typeof args[1] === 'number' ? args[1] : Number(args[1]) || 0;
-      if (action === 'toggle' || action === 'reset' || action === 'save') {
+      if (
+        action === 'toggle' ||
+        action === 'reset' ||
+        action === 'save' ||
+        action === 'start_countdown'
+      ) {
         handlerRef.current(action, elapsedSeconds);
       }
     };

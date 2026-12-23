@@ -221,6 +221,20 @@ export function useTimerSlice({
     setIsTimerRunning(running);
   }, [isTimerRunning]);
 
+  const startCountdownFromWidget = useCallback((targetSeconds: number) => {
+    'background only';
+    const safeTarget = clampCountdownMinutes(Math.round(targetSeconds / 60)) * 60;
+    trackDatadogAction('immersion_start');
+    timerModeRef.current = 'countdown';
+    countdownTargetRef.current = safeTarget;
+    timerStartMsRef.current = Date.now();
+    setTimerModeState('countdown');
+    setCountdownTargetSeconds(safeTarget);
+    setTimerSeconds(0);
+    setCountdownCompleted(false);
+    setIsTimerRunning(true);
+  }, []);
+
   const countdownRemainingSeconds = computeCountdownRemainingSeconds(
     countdownTargetSeconds,
     timerSeconds,
@@ -251,5 +265,6 @@ export function useTimerSlice({
     resetTimer,
     saveTimerSession,
     syncTimerFromNotification,
+    startCountdownFromWidget,
   };
 }

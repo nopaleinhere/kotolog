@@ -67,6 +67,7 @@ public class KotoLogCountdownWidgetProvider extends AppWidgetProvider {
         if (context == null || intent == null) {
             return;
         }
+        TimerForegroundService.hydrateStaticStateFromPrefs(context);
         String action = intent.getAction();
         if (ACTION_COUNTDOWN_DEC.equals(action)) {
             setPresetMinutes(context, getPresetMinutes(context) - STEP_MINUTES);
@@ -75,7 +76,18 @@ public class KotoLogCountdownWidgetProvider extends AppWidgetProvider {
             setPresetMinutes(context, getPresetMinutes(context) + STEP_MINUTES);
             requestUpdate(context);
         } else if (ACTION_COUNTDOWN_TOGGLE.equals(action)) {
-            if (TimerForegroundService.isTimerActive() && TimerForegroundService.isCountdownMode()) {
+            boolean isCountdownActive =
+                TimerForegroundService.isTimerActive()
+                    && TimerForegroundService.isCountdownMode()
+                    && TimerForegroundService.getLiveCountdownTargetSeconds() > 0;
+            int remaining = isCountdownActive
+                ? Math.max(
+                    0,
+                    TimerForegroundService.getLiveCountdownTargetSeconds()
+                        - TimerForegroundService.getCurrentLiveElapsedSeconds()
+                )
+                : 0;
+            if (isCountdownActive && remaining > 0) {
                 startServiceCommand(
                     context,
                     new Intent(context, TimerForegroundService.class)
@@ -131,6 +143,7 @@ public class KotoLogCountdownWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
+        TimerForegroundService.hydrateStaticStateFromPrefs(context);
         for (int widgetId : appWidgetIds) {
             updateAppWidget(context, appWidgetManager, widgetId);
         }
