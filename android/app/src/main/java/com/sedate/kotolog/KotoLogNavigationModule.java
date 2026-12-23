@@ -26,6 +26,7 @@ public class KotoLogNavigationModule extends LynxModule {
         void onTestDailyReminder();
         void onExportBackupFile(String fileName, String mimeType, String content);
         void onPickBackupFile();
+        void onShareWrappedCard(String payloadJson);
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -215,6 +216,14 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onPickBackupFile();
+        }
+    }
+
+    @LynxMethod
+    public void shareWrappedCard(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onShareWrappedCard(payloadJson != null ? payloadJson : "{}");
         }
     }
 

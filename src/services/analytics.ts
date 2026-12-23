@@ -761,3 +761,97 @@ export function getAnnualHeatmap(
     totalDays,
   };
 }
+
+export type WrappedPeriod = 'weekly' | 'monthly';
+
+export interface WrappedSummary {
+  period: WrappedPeriod;
+  periodLabel: string;
+  dateRangeLabel: string;
+  totalMinutes: number;
+  totalSessions: number;
+  activeDays: number;
+  avgDailyMinutes: number;
+  currentStreak: number;
+  topLanguageLabel: string;
+  topLanguageColor: string;
+  topMediaLabel: string;
+  topCategoryLabel: string;
+}
+
+export function getWrappedSummary(
+  logs: readonly ImmersionLog[],
+  todayKey: string,
+  dailyGoalMinutes: number,
+  period: WrappedPeriod,
+): WrappedSummary {
+  const daysCount = period === 'weekly' ? 7 : 30;
+  const startKey = shiftDateKey(todayKey, -(daysCount - 1));
+  const inWindow = logs.filter((log) => log.dateKey >= startKey && log.dateKey <= todayKey);
+
+  const daySet = new Set<string>();
+  const langTotals = new Map<LanguageCode, number>();
+  const mediaTotals = new Map<MediaType, number>();
+  const categoryTotals = new Map<ImmersionCategory, number>();
+  let totalMinutes = 0;
+
+  for (const log of inWindow) {
+    totalMinutes += log.durationMinutes;
+    daySet.add(log.dateKey);
+    const lang = getLogLanguage(log);
+    langTotals.set(lang, (langTotals.get(lang) ?? 0) + log.durationMinutes);
+    mediaTotals.set(log.media, (mediaTotals.get(log.media) ?? 0) + log.durationMinutes);
+    categoryTotals.set(log.category, (categoryTotals.get(log.category) ?? 0) + log.durationMinutes);
+  }
+
+  let topLang: LanguageCode | null = null;
+  let topLangMins = -1;
+  for (const [lang, mins] of langTotals.entries()) {
+    if (mins > topLangMins) {
+      topLang = lang;
+      topLangMins = mins;
+    }
+  }
+
+  let topMedia: MediaType | null = null;
+  let topMediaMins = -1;
+  for (const [media, mins] of mediaTotals.entries()) {
+    if (mins > topMediaMins) {
+      topMedia = media;
+      topMediaMins = mins;
+    }
+  }
+
+  let topCategory: ImmersionCategory | null = null;
+  let topCategoryMins = -1;
+  for (const [cat, mins] of categoryTotals.entries()) {
+    if (mins > topCategoryMins) {
+      topCategory = cat;
+      topCategoryMins = mins;
+    }
+  }
+
+  const habit = getHabitStats(logs, todayKey, dailyGoalMinutes);
+  const startParts = startKey.split('-');
+  const endParts = todayKey.split('-');
+  const dateRangeLabel = `${Number(startParts[2] ?? 1)}/${Number(startParts[1] ?? 1)} – ${Number(endParts[2] ?? 1)}/${Number(endParts[1] ?? 1)} ${endParts[0] ?? ''}`.trim();
+
+  const langMeta = topLang ? LANGUAGE_MAP[topLang] : undefined;
+  const mediaMeta = topMedia ? MEDIA_MAP[topMedia] : undefined;
+  const catMeta = topCategory ? CATEGORIES.find((c) => c.id === topCategory) : undefined;
+
+  return {
+    period,
+    periodLabel: period === 'weekly' ? 'WEEKLY WRAPPED' : 'MONTHLY WRAPPED',
+    dateRangeLabel,
+    totalMinutes,
+    totalSessions: inWindow.length,
+    activeDays: daySet.size,
+    avgDailyMinutes: Math.round(totalMinutes / daysCount),
+    currentStreak: habit.currentStreak,
+    topLanguageLabel: langMeta?.label ?? '-',
+    topLanguageColor: langMeta?.color ?? '#38BDF8',
+    topMediaLabel: mediaMeta?.label ?? '-',
+    topCategoryLabel: catMeta?.label ?? '-',
+  };
+}

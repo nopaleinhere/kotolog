@@ -79,6 +79,7 @@ interface KotoLogNavigationNativeModule {
   testDailyReminder?: () => void;
   exportBackupFile?: (fileName: string, mimeType: string, content: string) => void;
   pickBackupFile?: () => void;
+  shareWrappedCard?: (payloadJson: string) => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -879,6 +880,43 @@ export function useBackupEventsListener(handlers: {
     return () => {
       emitter.removeListener('onBackupExportResult', exportListener);
       emitter.removeListener('onBackupFilePicked', pickListener);
+    };
+  }, []);
+}
+
+export function shareSystemWrappedCard(payloadJson: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.shareWrappedCard === 'function') {
+      mod.shareWrappedCard(payloadJson);
+      return true;
+    }
+  } catch {
+    // No-op when running without native host module
+  }
+  return false;
+}
+
+export function useWrappedShareResultListener(
+  onResult: (ok: boolean, message: string) => void,
+): void {
+  const ref = useRef(onResult);
+  ref.current = onResult;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      ref.current(args[0] === true, typeof args[1] === 'string' ? args[1] : '');
+    };
+    emitter.addListener('onWrappedShareResult', listener);
+    return () => {
+      emitter.removeListener('onWrappedShareResult', listener);
     };
   }, []);
 }

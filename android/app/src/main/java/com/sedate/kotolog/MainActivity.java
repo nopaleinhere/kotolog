@@ -525,10 +525,10 @@ public class MainActivity extends AppCompatActivity
     }
 
     private String getAliasClassForIcon(String iconKey) {
-        if ("light".equals(iconKey)) return getPackageName() + ".MainActivityLight";
-        if ("midnight".equals(iconKey)) return getPackageName() + ".MainActivityMidnight";
-        if ("sakura".equals(iconKey)) return getPackageName() + ".MainActivitySakura";
-        return getPackageName() + ".MainActivityDefault";
+        if ("light".equals(iconKey)) return "com.sedate.kotolog.AppLight";
+        if ("midnight".equals(iconKey)) return "com.sedate.kotolog.AppMidnight";
+        if ("sakura".equals(iconKey)) return "com.sedate.kotolog.AppSakura";
+        return "com.sedate.kotolog.AppDefault";
     }
 
     private String getActiveAppIconKey() {
@@ -930,6 +930,48 @@ public class MainActivity extends AppCompatActivity
                 sendBackupFilePicked(false, displayName, "Gagal membaca isi file backup.");
             }
         }, "kotolog-backup-import");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void sendWrappedShareResult(boolean ok, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onWrappedShareResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onShareWrappedCard(String payloadJson) {
+        Thread thread = new Thread(() -> {
+            try {
+                File shareDir = new File(getCacheDir(), "shares");
+                File pngFile = WrappedCardRenderer.renderToPng(shareDir, payloadJson);
+                Uri uri = FileProvider.getUriForFile(
+                    this,
+                    getPackageName() + ".fileprovider",
+                    pngFile
+                );
+                runOnUiThread(() -> {
+                    try {
+                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                        shareIntent.setType("image/png");
+                        shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
+                        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(shareIntent, "Bagikan KotoLog Wrapped"));
+                        sendWrappedShareResult(true, "Kartu PNG siap dibagikan.");
+                    } catch (Exception e) {
+                        sendWrappedShareResult(false, "Tidak ada aplikasi untuk membagikan gambar.");
+                    }
+                });
+            } catch (Exception e) {
+                sendWrappedShareResult(false, "Gagal membuat gambar kartu Wrapped.");
+            }
+        }, "kotolog-wrapped-share");
         thread.setDaemon(true);
         thread.start();
     }
