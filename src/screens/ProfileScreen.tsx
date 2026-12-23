@@ -177,7 +177,9 @@ export function ProfileScreen({
         store.setAuthMode('cloud');
         setCloudDraftPassword('');
         setCloudNotice(
-          !authOpen && message ? { text: message, tone: 'success' } : null,
+          !authOpen && message && message !== 'Terhubung'
+            ? { text: message, tone: 'success' }
+            : null,
         );
       } else if (message && message.includes('keluar')) {
         store.setAuthMode('offline');
