@@ -241,7 +241,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             );
             views.setTextColor(
                 R.id.widget_timer_mode_stopwatch,
-                Color.parseColor(wantCountdown ? "#94A3B8" : "#E0F2FE")
+                Color.parseColor(wantCountdown ? "#94A3B8" : "#FFFFFF")
             );
             views.setInt(
                 R.id.widget_timer_mode_countdown,
@@ -250,7 +250,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             );
             views.setTextColor(
                 R.id.widget_timer_mode_countdown,
-                Color.parseColor(wantCountdown ? "#E0F2FE" : "#94A3B8")
+                Color.parseColor(wantCountdown ? "#FFFFFF" : "#94A3B8")
             );
             if (wantCountdown) {
                 views.setTextViewText(R.id.widget_timer_static, formatSeconds(presetMinutes * 60));
@@ -271,6 +271,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_timer_save_btn, View.GONE);
         } else {
             views.setViewVisibility(R.id.widget_timer_idle_bar, View.GONE);
+            views.setViewVisibility(R.id.widget_timer_step_group, View.GONE);
             views.setViewVisibility(R.id.widget_timer_reset_btn, View.VISIBLE);
             views.setViewVisibility(R.id.widget_timer_save_btn, View.VISIBLE);
 
