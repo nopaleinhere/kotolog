@@ -315,6 +315,13 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/kotolog-production.jks"
 
+      - name: Prepare production release APK
+        env:
+          APP_VERSION: ${{ steps.app-version.outputs.version_name }}
+        run: |
+          APK_FILE=$(ls android/app/build/outputs/apk/prod/release/*.apk | head -n 1)
+          cp "$APK_FILE" "android/app/build/outputs/apk/prod/release/kotolog-v${APP_VERSION}-release.apk"
+
       - name: Publish production GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -323,4 +330,4 @@ jobs:
           prerelease: false
           make_latest: true
           body_path: WHATS-NEW.md
-          files: android/app/build/outputs/apk/prod/release/*.apk
+          files: android/app/build/outputs/apk/prod/release/kotolog-v${{ steps.app-version.outputs.version_name }}-release.apk

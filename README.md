@@ -8,12 +8,13 @@
 
 <p>
   <img src="https://img.shields.io/badge/Android-7.0%2B-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android 7.0+" />
+  <img src="https://img.shields.io/badge/Version-1.7.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 1.7.0" />
   <img src="https://img.shields.io/badge/Offline-100%25%20Lokal-818CF8?style=for-the-badge" alt="Offline First" />
   <img src="https://img.shields.io/badge/License-MIT-A855F7?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
-  <a href="https://github.com/nopaleinhere/kotolog/releases">
+  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v1.7.0/kotolog-v1.7.0-release.apk">
     <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20APK%20Terbaru-0EA5E9?style=for-the-badge" alt="Download KotoLog APK" />
   </a>
 </p>
@@ -43,11 +44,11 @@ Belajar bahasa itu maraton, bukan sprint. Kadang lo udah capek nonton anime, mar
   <tr>
     <td width="50%" valign="top">
       <h3>⏱️ Stopwatch, Hitung Mundur &amp; Quick Log</h3>
-      <p>Bebas pilih <b>Stopwatch</b>, <b>Hitung Mundur</b> (menit bisa diatur dan ditambah langsung <code>+1m</code>–<code>+15m</code> pas jalan), atau <b>Quick Log</b>. Tinggal tulis judul materi, pilih aktivitas, dan simpan catatan sesi di berbagai kategori &amp; jenis media.</p>
+      <p>Bebas pilih <b>Stopwatch</b>, <b>Hitung Mundur</b> (menit bisa diatur dan ditambah langsung <code>+1m</code>–<code>+15m</code> pas jalan), atau <b>Quick Log</b>. Sesi dari timer Live ikut dihitung ke streak dan gelar, dengan aturan progres yang dijelaskan langsung di aplikasi.</p>
     </td>
     <td width="50%" valign="top">
       <h3>🌙 Mode Fokus Anti Distraksi</h3>
-      <p>Lagi pengen *locked in*? Gas masuk <b>Mode Fokus</b>—tetap bisa ubah judul, pilih kategori, dan tulis catatan. Setelah <b>5 detik</b> layar otomatis meredup biar mata adem, tinggal tap buat balik terang.</p>
+      <p>Lagi pengen *locked in*? Gas masuk <b>Mode Fokus</b> dengan layar redup otomatis setelah <b>5 detik</b>, opsi senyapkan notifikasi lewat izin DND, dan suara timer yang bisa disesuaikan. Judul dan catatan tetap aman saat timer berjalan.</p>
     </td>
   </tr>
   <tr>
@@ -67,7 +68,7 @@ Belajar bahasa itu maraton, bukan sprint. Kadang lo udah capek nonton anime, mar
     </td>
     <td width="50%" valign="top">
       <h3>📱 Widget Kece &amp; Cek Update APK</h3>
-      <p>Ada <b>2 Widget Home Screen</b> (4×2 &amp; 4×1), pintasan tekan lama <b>Mulai Timer</b>, panduan izin latar belakang buat HP Flyme/HyperOS/ColorOS, plus tombol <b>Cek Update</b> langsung dari Profil.</p>
+      <p>Pakai <b>widget timer terpadu</b> untuk berpindah antara Stopwatch dan Hitung Mundur, mengatur durasi, serta melihat bahasa aktif. Ada juga pintasan mulai timer, pengingat harian Android, dan tombol <b>Cek Update</b> di Profil untuk mengunduh APK terbaru.</p>
     </td>
   </tr>
   <tr>
@@ -99,7 +100,7 @@ Makin rajin ngumpulin jam belajar, makin banyak **11 gelar keren** (lengkap sama
 
 ## Cara Pasang
 
-1. Download APK terbaru dari halaman [**GitHub Releases**](https://github.com/nopaleinhere/kotolog/releases).
+1. Download [**kotolog-v1.7.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v1.7.0) untuk versi 1.7.0.
 2. Buka file APK-nya di HP Android lo, terus izinkan instalasi kalau diminta.
 3. Buka **KotoLog**, isi nama panggilan sama target harianmu, pilih bahasanya, dan langsung gas sesi pertama!
 
