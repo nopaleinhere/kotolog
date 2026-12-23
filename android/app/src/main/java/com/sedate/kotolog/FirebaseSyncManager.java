@@ -150,16 +150,25 @@ public final class FirebaseSyncManager {
                         callback.onResult(false, "", msg);
                     }
                 };
+            Runnable launchFreshFlow = () -> {
+                OAuthProvider.Builder provider = OAuthProvider.newBuilder(providerId);
+                if ("google".equals(providerKey)) {
+                    provider.addCustomParameter("prompt", "select_account");
+                }
+                auth.startActivityForSignInWithProvider(activity, provider.build())
+                    .addOnCompleteListener(handler);
+            };
             if (pending != null) {
-                pending.addOnCompleteListener(handler);
+                pending.addOnCompleteListener(pendingTask -> {
+                    if (pendingTask.isSuccessful()) {
+                        handler.onComplete(pendingTask);
+                    } else {
+                        launchFreshFlow.run();
+                    }
+                });
                 return;
             }
-            OAuthProvider.Builder provider = OAuthProvider.newBuilder(providerId);
-            if ("google".equals(providerKey)) {
-                provider.addCustomParameter("prompt", "select_account");
-            }
-            auth.startActivityForSignInWithProvider(activity, provider.build())
-                .addOnCompleteListener(handler);
+            launchFreshFlow.run();
         } catch (Throwable t) {
             callback.onResult(false, "", "Gagal membuka login " + providerLabel + ".");
         }
