@@ -634,7 +634,6 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
                       }
                       bindtap={() => {
                         store.setSelectedCategory(cat.id);
-                        setMetaPickerOpen(null);
                       }}
                     >
                       <view className="EditCatDot" style={{ backgroundColor: cat.color }} />
@@ -686,7 +685,6 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
                       }
                       bindtap={() => {
                         store.setSelectedMedia(media.id);
-                        setMetaPickerOpen(null);
                       }}
                     >
                       <text
