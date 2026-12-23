@@ -97,15 +97,13 @@ public final class FirebaseSyncManager {
         String providerId = "github".equals(providerKey) ? "github.com" : "google.com";
         String providerLabel = "github".equals(providerKey) ? "GitHub" : "Google";
         try {
-            OAuthProvider.Builder provider = OAuthProvider.newBuilder(providerId);
-            if ("google".equals(providerKey)) {
-                provider.addCustomParameter("prompt", "select_account");
-            }
-            FirebaseAuth.getInstance()
-                .startActivityForSignInWithProvider(activity, provider.build())
-                .addOnCompleteListener(task -> {
+            FirebaseAuth auth = FirebaseAuth.getInstance();
+            com.google.android.gms.tasks.Task<com.google.firebase.auth.AuthResult> pending =
+                auth.getPendingAuthResult();
+            com.google.android.gms.tasks.OnCompleteListener<com.google.firebase.auth.AuthResult> handler =
+                task -> {
                     if (task.isSuccessful()) {
-                        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+                        FirebaseUser user = auth.getCurrentUser();
                         callback.onResult(
                             true,
                             user != null && user.getEmail() != null ? user.getEmail() : providerLabel,
@@ -117,7 +115,17 @@ public final class FirebaseSyncManager {
                             : "Gagal masuk dengan " + providerLabel + ".";
                         callback.onResult(false, "", msg);
                     }
-                });
+                };
+            if (pending != null) {
+                pending.addOnCompleteListener(handler);
+                return;
+            }
+            OAuthProvider.Builder provider = OAuthProvider.newBuilder(providerId);
+            if ("google".equals(providerKey)) {
+                provider.addCustomParameter("prompt", "select_account");
+            }
+            auth.startActivityForSignInWithProvider(activity, provider.build())
+                .addOnCompleteListener(handler);
         } catch (Throwable t) {
             callback.onResult(false, "", "Gagal membuka login " + providerLabel + ".");
         }

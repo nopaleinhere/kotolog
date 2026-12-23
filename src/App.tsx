@@ -13,11 +13,13 @@ import { TitleUnlockCelebration } from './components/TitleUnlockCelebration';
 import { CATEGORY_MAP, LANGUAGE_MAP, LANGUAGES, MEDIA_MAP } from './constants/immersion';
 import {
   getInitialActiveLiveTimer,
+  getInitialNetworkOnline,
   getInitialShortcutAction,
   type ProfileView,
   resolveBackStep,
   syncTimerNotification,
   useAndroidBackHandler,
+  useNetworkStatusListener,
   useShortcutActionListener,
   useSystemBars,
   useTimerNotificationActionListener,
@@ -62,7 +64,12 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   const [tabDirection, setTabDirection] = useState<'none' | 'forward' | 'backward'>('none');
   const [profileView, setProfileView] = useState<ProfileView>('none');
   const [showAuthFromProfile, setShowAuthFromProfile] = useState(false);
+  const [isNetworkOnline, setIsNetworkOnline] = useState<boolean>(() => getInitialNetworkOnline());
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
+
+  useNetworkStatusListener((online) => {
+    setIsNetworkOnline(online);
+  });
   const [splashPhase, setSplashPhase] = useState<'visible' | 'exiting' | 'done'>(
     skipSplash || jumpDirectlyToTimer ? 'done' : 'visible',
   );
@@ -191,8 +198,12 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     }
   });
 
-  useAndroidBackHandler(canGoBack, () => {
+  useAndroidBackHandler(canGoBack || showAuthFromProfile, () => {
     if (splashPhase !== 'done' || onboardingStep !== 'done') {
+      return true;
+    }
+    if (showAuthFromProfile) {
+      setShowAuthFromProfile(false);
       return true;
     }
     if (unlockQueue.length > 0) {
@@ -282,7 +293,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
               <view
                 data-testid="header-auth-status-dot"
                 className={
-                  store.authMode === 'cloud'
+                  isNetworkOnline
                     ? 'ProfileStatusDot ProfileStatusDot--online'
                     : 'ProfileStatusDot ProfileStatusDot--offline'
                 }
@@ -454,16 +465,21 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         onClose={() => setProfileView('profile')}
       />
 
-      {splashPhase === 'done' &&
-        (showAuthFromProfile || (!skipAuth && store.authMode === 'unselected')) && (
-          <AuthScreen
-            store={store}
-            canGoBack={showAuthFromProfile}
-            onAuthenticated={() => setShowAuthFromProfile(false)}
-            onContinueOffline={() => setShowAuthFromProfile(false)}
-            onBack={() => setShowAuthFromProfile(false)}
-          />
-        )}
+      <PageTransitionLayer
+        visible={
+          splashPhase === 'done' &&
+          (showAuthFromProfile || (!skipAuth && store.authMode === 'unselected'))
+        }
+        zIndex={45}
+      >
+        <AuthScreen
+          store={store}
+          canGoBack={showAuthFromProfile}
+          onAuthenticated={() => setShowAuthFromProfile(false)}
+          onContinueOffline={() => setShowAuthFromProfile(false)}
+          onBack={() => setShowAuthFromProfile(false)}
+        />
+      </PageTransitionLayer>
 
       {splashPhase === 'done' &&
         !showAuthFromProfile &&

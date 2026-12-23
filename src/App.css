@@ -7835,3 +7835,43 @@ text {
 .AppShell--light .ProfileStatusDot--offline {
   background-color: #94a3b8;
 }
+
+/* ===== Network Status Dot (Green/Red) & AuthScreen Clean Route + Brand Icons ===== */
+.ProfileStatusDot--online {
+  background-color: #22c55e;
+}
+
+.ProfileStatusDot--offline,
+.AppShell--light .ProfileStatusDot--offline {
+  background-color: #ef4444;
+}
+
+.AuthScreen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: #0b0f17;
+  display: flex;
+  flex-direction: column;
+}
+
+.AppShell--midnight .AuthScreen {
+  background-color: #050811;
+}
+
+.AppShell--light .AuthScreen {
+  background-color: #f1f5f9;
+}
+
+.AuthProviderBtn__inner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.AuthProviderIcon {
+  width: 18px;
+  height: 18px;
+}

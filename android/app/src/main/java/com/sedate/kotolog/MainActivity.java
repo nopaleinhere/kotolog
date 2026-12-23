@@ -3,8 +3,13 @@ package com.sedate.kotolog;
 import android.Manifest;
 import android.app.NotificationManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -79,6 +84,8 @@ public class MainActivity extends AppCompatActivity
     private int savedInterruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL;
     private boolean timerActive = false;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private ConnectivityManager connectivityManager = null;
+    private ConnectivityManager.NetworkCallback networkCallback = null;
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
         registerForActivityResult(
@@ -199,6 +206,8 @@ public class MainActivity extends AppCompatActivity
         globalProps.put("appVersion", BuildConfig.VERSION_NAME);
         globalProps.put("appEnv", BuildConfig.APP_ENV);
         globalProps.put("firebaseInitialized", KotoLogApplication.isFirebaseInitialized());
+        globalProps.put("isNetworkOnline", isNetworkOnline());
+        registerNetworkCallback();
         Intent launchIntent = getIntent();
         if (launchIntent != null) {
             if (ACTION_SHORTCUT_START_COUNTDOWN.equals(launchIntent.getAction())) {
@@ -1393,8 +1402,70 @@ public class MainActivity extends AppCompatActivity
         });
     }
 
+    private boolean isNetworkOnline() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            Network active = cm.getActiveNetwork();
+            if (active == null) return false;
+            NetworkCapabilities caps = cm.getNetworkCapabilities(active);
+            return caps != null
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private void sendNetworkStatusEvent(boolean online) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(online);
+                lynxView.sendGlobalEvent("onNetworkStatusChanged", args);
+            }
+        });
+    }
+
+    private void registerNetworkCallback() {
+        try {
+            connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (connectivityManager == null) return;
+            NetworkRequest request = new NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .build();
+            networkCallback = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    sendNetworkStatusEvent(isNetworkOnline());
+                }
+
+                @Override
+                public void onLost(Network network) {
+                    sendNetworkStatusEvent(isNetworkOnline());
+                }
+
+                @Override
+                public void onCapabilitiesChanged(Network network, NetworkCapabilities networkCapabilities) {
+                    sendNetworkStatusEvent(isNetworkOnline());
+                }
+            };
+            connectivityManager.registerNetworkCallback(request, networkCallback);
+        } catch (Throwable ignored) {
+            // Ignore restricted environments
+        }
+    }
+
     @Override
     protected void onDestroy() {
+        if (connectivityManager != null && networkCallback != null) {
+            try {
+                connectivityManager.unregisterNetworkCallback(networkCallback);
+            } catch (Throwable ignored) {
+                // Already unregistered
+            }
+            networkCallback = null;
+        }
         restoreFocusDndIfNeeded();
         TimerForegroundService.clearActionListener(this);
         if (timerActive && isNotificationPermissionGranted()) {

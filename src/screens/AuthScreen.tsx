@@ -1,5 +1,7 @@
 import { useState } from '@lynx-js/react';
 
+import githubIcon from '../assets/icons/github.png';
+import googleIcon from '../assets/icons/google.png';
 import { Icon } from '../components/Icon';
 import {
   cloudAuthSignIn,
@@ -85,12 +87,14 @@ export function AuthScreen({
   };
 
   return (
-    <view className="AuthScreen" data-testid="auth-screen">
+    <view className="SubScreen AuthScreen" data-testid="auth-screen">
       {canGoBack && onBack && (
-        <view className="AuthScreen__topBar">
+        <view className="SubHeader">
           <view className="IconButton" data-testid="auth-back-btn" bindtap={onBack}>
             <Icon name="back" size={22} color={backIconColor} />
           </view>
+          <text className="SubHeader__title">Masuk / Daftar Akun</text>
+          <view className="SubHeader__spacer" />
         </view>
       )}
 
@@ -211,14 +215,25 @@ export function AuthScreen({
                 className="SecondaryButton AuthProviderBtn"
                 bindtap={() => handleOAuth('google')}
               >
-                <text className="SecondaryButton__text">Google (Gmail)</text>
+                <view className="AuthProviderBtn__inner">
+                  <image src={googleIcon} mode="aspectFit" className="AuthProviderIcon" />
+                  <text className="SecondaryButton__text">Google</text>
+                </view>
               </view>
               <view
                 data-testid="auth-github-btn"
                 className="SecondaryButton AuthProviderBtn"
                 bindtap={() => handleOAuth('github')}
               >
-                <text className="SecondaryButton__text">GitHub</text>
+                <view className="AuthProviderBtn__inner">
+                  <image
+                    src={githubIcon}
+                    mode="aspectFit"
+                    tint-color={isLight ? '#0f172a' : '#f8fafc'}
+                    className="AuthProviderIcon"
+                  />
+                  <text className="SecondaryButton__text">GitHub</text>
+                </view>
               </view>
             </view>
           </view>

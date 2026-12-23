@@ -1110,6 +1110,43 @@ export function useCloudSyncListeners(handlers: {
   }, []);
 }
 
+export function getInitialNetworkOnline(): boolean {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      const flag = (lynx.__globalProps as Record<string, unknown>).isNetworkOnline;
+      if (typeof flag === 'boolean') return flag;
+    }
+  } catch {
+    // Ignore outside Lynx native runtime
+  }
+  if (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean') {
+    return navigator.onLine;
+  }
+  return true;
+}
+
+export function useNetworkStatusListener(onChange: (online: boolean) => void): void {
+  const ref = useRef(onChange);
+  ref.current = onChange;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      ref.current(args[0] === true);
+    };
+    emitter.addListener('onNetworkStatusChanged', listener);
+    return () => {
+      emitter.removeListener('onNetworkStatusChanged', listener);
+    };
+  }, []);
+}
+
 /**
  * Dismisses the Android soft keyboard and clears focus from active inputs.
  */
