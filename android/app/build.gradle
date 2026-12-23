@@ -43,6 +43,7 @@ android {
     productFlavors {
         dev {
             dimension "environment"
+            applicationIdSuffix ".dev"
             versionNameSuffix "-dev"
             resValue "string", "app_name", "KotoLog Dev"
             buildConfigField "String", "APP_ENV", '"development"'
@@ -124,13 +125,19 @@ dependencies {
     implementation 'com.facebook.fresco:animated-base:2.3.0'
 }
 
-// Apply Google Services plugin automatically when google-services.json is placed for dev or prod
-def hasGoogleServicesJson =
-    file('src/dev/google-services.json').exists() ||
-    file('src/prod/google-services.json').exists()
+// Apply Google Services plugin automatically when google-services.json matches each flavor's applicationId
+def devGoogleServicesFile = file('src/dev/google-services.json')
+def devHasMatchingPackage =
+    devGoogleServicesFile.exists() && devGoogleServicesFile.text.contains('"com.sedate.kotolog.dev"')
+def prodGoogleServicesFile = file('src/prod/google-services.json')
 
-if (hasGoogleServicesJson) {
+if (devHasMatchingPackage || prodGoogleServicesFile.exists()) {
     apply plugin: 'com.google.gms.google-services'
+    tasks.configureEach { task ->
+        if (!devHasMatchingPackage && task.name.startsWith('processDev') && task.name.endsWith('GoogleServices')) {
+            task.enabled = false
+        }
+    }
 } else {
     logger.lifecycle('KotoLog Firebase: google-services.json belum ditemukan di android/app/src/{dev,prod}/. Plugin Google Services dilewati sementara.')
 }

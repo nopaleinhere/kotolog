@@ -516,10 +516,10 @@ public class MainActivity extends AppCompatActivity
     }
 
     private String getAliasClassForIcon(String iconKey) {
-        if ("light".equals(iconKey)) return getPackageName() + ".MainActivityLight";
-        if ("midnight".equals(iconKey)) return getPackageName() + ".MainActivityMidnight";
-        if ("sakura".equals(iconKey)) return getPackageName() + ".MainActivitySakura";
-        return getPackageName() + ".MainActivityDefault";
+        if ("light".equals(iconKey)) return "com.sedate.kotolog.MainActivityLight";
+        if ("midnight".equals(iconKey)) return "com.sedate.kotolog.MainActivityMidnight";
+        if ("sakura".equals(iconKey)) return "com.sedate.kotolog.MainActivitySakura";
+        return "com.sedate.kotolog.MainActivityDefault";
     }
 
     private String getActiveAppIconKey() {
