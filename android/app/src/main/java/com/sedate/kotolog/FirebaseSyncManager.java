@@ -38,6 +38,38 @@ public final class FirebaseSyncManager {
         return "Layanan Cloud Sync belum aktif pada build ini.";
     }
 
+    private static String friendlyAuthError(Exception ex, String fallback) {
+        String raw = ex != null && ex.getMessage() != null ? ex.getMessage().trim() : "";
+        String upper = raw.toUpperCase(Locale.US);
+        String lower = raw.toLowerCase(Locale.US);
+
+        if (upper.contains("CONFIGURATION_NOT_FOUND") || upper.contains("OPERATION_NOT_ALLOWED")) {
+            return "Metode login ini belum diaktifkan di server. Aktifkan Sign-in Provider terlebih dahulu.";
+        }
+        if (upper.contains("INVALID_LOGIN_CREDENTIALS")
+            || upper.contains("WRONG_PASSWORD")
+            || upper.contains("INVALID_CREDENTIAL")
+            || upper.contains("USER_NOT_FOUND")) {
+            return "Email atau kata sandi tidak cocok.";
+        }
+        if (upper.contains("EMAIL_ALREADY_IN_USE")) {
+            return "Email sudah terdaftar. Silakan masuk dengan akun tersebut.";
+        }
+        if (upper.contains("TOO_MANY_REQUESTS")) {
+            return "Terlalu banyak percobaan. Coba lagi beberapa saat lagi.";
+        }
+        if (upper.contains("NETWORK_ERROR") || lower.contains("network error")) {
+            return "Koneksi internet bermasalah. Periksa jaringan lalu coba lagi.";
+        }
+        if (upper.contains("WEB_CONTEXT_CANCELED") || lower.contains("canceled")) {
+            return "Proses login dibatalkan.";
+        }
+        if (raw.isEmpty() || lower.contains("firebase")) {
+            return fallback;
+        }
+        return raw;
+    }
+
     private static String formatIsoUtcNow() {
         SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
         fmt.setTimeZone(TimeZone.getTimeZone("UTC"));
@@ -78,9 +110,10 @@ public final class FirebaseSyncManager {
                             "Berhasil masuk ke Cloud Sync."
                         );
                     } else {
-                        String msg = task.getException() != null && task.getException().getMessage() != null
-                            ? task.getException().getMessage()
-                            : "Gagal masuk. Periksa email dan kata sandi.";
+                        String msg = friendlyAuthError(
+                            task.getException(),
+                            "Gagal masuk. Periksa email dan kata sandi."
+                        );
                         callback.onResult(false, "", msg);
                     }
                 });
@@ -110,9 +143,10 @@ public final class FirebaseSyncManager {
                             "Berhasil masuk dengan " + providerLabel + "."
                         );
                     } else {
-                        String msg = task.getException() != null && task.getException().getMessage() != null
-                            ? task.getException().getMessage()
-                            : "Gagal masuk dengan " + providerLabel + ".";
+                        String msg = friendlyAuthError(
+                            task.getException(),
+                            "Gagal masuk dengan " + providerLabel + "."
+                        );
                         callback.onResult(false, "", msg);
                     }
                 };
@@ -148,9 +182,10 @@ public final class FirebaseSyncManager {
                             "Akun Cloud Sync berhasil dibuat."
                         );
                     } else {
-                        String msg = task.getException() != null && task.getException().getMessage() != null
-                            ? task.getException().getMessage()
-                            : "Gagal membuat akun.";
+                        String msg = friendlyAuthError(
+                            task.getException(),
+                            "Gagal membuat akun."
+                        );
                         callback.onResult(false, "", msg);
                     }
                 });

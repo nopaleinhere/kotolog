@@ -6,6 +6,8 @@ export interface CloudAuthValidationResult {
   email: string;
   password: string;
   error?: string;
+  emailError?: string;
+  passwordError?: string;
 }
 
 export function validateCloudAuthInput(
@@ -16,28 +18,26 @@ export function validateCloudAuthInput(
   const email = emailRaw.trim();
   const password = passwordRaw;
 
+  let emailError: string | undefined;
+  let passwordError: string | undefined;
+
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return {
-      ok: false,
-      email,
-      password,
-      error: 'Masukkan alamat email yang valid.',
-    };
-  }
-  if (mode === 'signup' && password.length < 6) {
-    return {
-      ok: false,
-      email,
-      password,
-      error: 'Kata sandi minimal 6 karakter.',
-    };
+    emailError = 'Masukkan alamat email yang valid.';
   }
   if (password.length === 0) {
+    passwordError = 'Kata sandi wajib diisi.';
+  } else if (mode === 'signup' && password.length < 6) {
+    passwordError = 'Kata sandi minimal 6 karakter.';
+  }
+
+  if (emailError || passwordError) {
     return {
       ok: false,
       email,
       password,
-      error: 'Masukkan kata sandi terlebih dahulu.',
+      error: emailError || passwordError,
+      ...(emailError ? { emailError } : {}),
+      ...(passwordError ? { passwordError } : {}),
     };
   }
   return { ok: true, email, password };

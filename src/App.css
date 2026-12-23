@@ -7875,3 +7875,30 @@ text {
   width: 18px;
   height: 18px;
 }
+
+.AuthFieldItem {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 4px;
+}
+
+.TextInput--error {
+  border-color: #f87171;
+}
+
+.AppShell--light .TextInput--error {
+  border-color: #dc2626;
+}
+
+.FieldErrorText {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 15px;
+  color: #f87171;
+  padding-left: 2px;
+}
+
+.AppShell--light .FieldErrorText {
+  color: #dc2626;
+}

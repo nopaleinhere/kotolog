@@ -33,9 +33,26 @@ function makeState(overrides: Partial<PersistedState> = {}): PersistedState {
 
 describe('Cloud Sync service (KTL-019)', () => {
   test('validates email and password for sign-in and sign-up', () => {
-    expect(validateCloudAuthInput('bad-email', 'secret123', 'signin').ok).toBe(false);
-    expect(validateCloudAuthInput('user@example.com', '123', 'signup').ok).toBe(false);
-    expect(validateCloudAuthInput('user@example.com', '', 'signin').ok).toBe(false);
+    const badEmail = validateCloudAuthInput('bad-email', 'secret123', 'signin');
+    expect(badEmail.ok).toBe(false);
+    expect(badEmail.emailError).toBe('Masukkan alamat email yang valid.');
+    expect(badEmail.passwordError).toBeUndefined();
+
+    const shortPass = validateCloudAuthInput('user@example.com', '123', 'signup');
+    expect(shortPass.ok).toBe(false);
+    expect(shortPass.emailError).toBeUndefined();
+    expect(shortPass.passwordError).toBe('Kata sandi minimal 6 karakter.');
+
+    const emptyPass = validateCloudAuthInput('user@example.com', '', 'signin');
+    expect(emptyPass.ok).toBe(false);
+    expect(emptyPass.emailError).toBeUndefined();
+    expect(emptyPass.passwordError).toBe('Kata sandi wajib diisi.');
+
+    const bothBad = validateCloudAuthInput('bad-email', '12', 'signup');
+    expect(bothBad.ok).toBe(false);
+    expect(bothBad.emailError).toBe('Masukkan alamat email yang valid.');
+    expect(bothBad.passwordError).toBe('Kata sandi minimal 6 karakter.');
+
     expect(validateCloudAuthInput(' user@example.com ', 'secret123', 'signup')).toEqual({
       ok: true,
       email: 'user@example.com',

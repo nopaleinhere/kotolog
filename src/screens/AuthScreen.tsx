@@ -30,6 +30,8 @@ export function AuthScreen({
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
 
@@ -54,9 +56,13 @@ export function AuthScreen({
     if (busy) return;
     const valid = validateCloudAuthInput(email, password, mode);
     if (!valid.ok) {
-      setNotice({ text: valid.error || 'Input tidak valid.', tone: 'error' });
+      setEmailError(valid.emailError ?? null);
+      setPasswordError(valid.passwordError ?? null);
+      setNotice(null);
       return;
     }
+    setEmailError(null);
+    setPasswordError(null);
     setBusy(true);
     setNotice(null);
     const launched =
@@ -107,7 +113,7 @@ export function AuthScreen({
             </view>
             <text className="AuthHero__title">KotoLog</text>
             <text className="AuthHero__subtitle">
-              Masuk untuk mencadangkan dan menyinkronkan progres imersi kamu antar perangkat.
+              Simpan progres imersimu di cloud biar aman anti hilang, bisa lanjut ngegas dari device mana aja.
             </text>
           </view>
 
@@ -123,6 +129,8 @@ export function AuthScreen({
                 }
                 bindtap={() => {
                   setMode('signin');
+                  setEmailError(null);
+                  setPasswordError(null);
                   setNotice(null);
                 }}
               >
@@ -145,6 +153,8 @@ export function AuthScreen({
                 }
                 bindtap={() => {
                   setMode('signup');
+                  setEmailError(null);
+                  setPasswordError(null);
                   setNotice(null);
                 }}
               >
@@ -161,23 +171,43 @@ export function AuthScreen({
             </view>
 
             <view className="AuthFieldGroup">
-              <input
-                data-testid="auth-email-input"
-                className="TextInput"
-                default-value={email}
-                placeholder="Email"
-                maxlength={80}
-                bindinput={(e) => setEmail(e.detail.value)}
-              />
-              <input
-                data-testid="auth-password-input"
-                className="TextInput"
-                type="password"
-                default-value={password}
-                placeholder="Kata sandi (min. 6 karakter)"
-                maxlength={64}
-                bindinput={(e) => setPassword(e.detail.value)}
-              />
+              <view className="AuthFieldItem">
+                <input
+                  data-testid="auth-email-input"
+                  className={emailError ? 'TextInput TextInput--error' : 'TextInput'}
+                  default-value={email}
+                  placeholder="Email"
+                  maxlength={80}
+                  bindinput={(e) => {
+                    setEmail(e.detail.value);
+                    if (emailError) setEmailError(null);
+                  }}
+                />
+                {emailError && (
+                  <text data-testid="auth-email-error" className="FieldErrorText">
+                    {emailError}
+                  </text>
+                )}
+              </view>
+              <view className="AuthFieldItem">
+                <input
+                  data-testid="auth-password-input"
+                  className={passwordError ? 'TextInput TextInput--error' : 'TextInput'}
+                  type="password"
+                  default-value={password}
+                  placeholder="Kata sandi"
+                  maxlength={64}
+                  bindinput={(e) => {
+                    setPassword(e.detail.value);
+                    if (passwordError) setPasswordError(null);
+                  }}
+                />
+                {passwordError && (
+                  <text data-testid="auth-password-error" className="FieldErrorText">
+                    {passwordError}
+                  </text>
+                )}
+              </view>
             </view>
 
             {notice && (
