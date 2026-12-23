@@ -29,7 +29,7 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity-alias
-            android:name=".MainActivityDefault"
+            android:name=".AppDefault"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
@@ -46,7 +46,7 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".MainActivityLight"
+            android:name=".AppLight"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_light"
@@ -63,7 +63,7 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".MainActivityMidnight"
+            android:name=".AppMidnight"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_midnight"
@@ -80,7 +80,7 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".MainActivitySakura"
+            android:name=".AppSakura"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_sakura"
