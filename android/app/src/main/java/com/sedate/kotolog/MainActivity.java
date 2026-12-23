@@ -1187,6 +1187,45 @@ public class MainActivity extends AppCompatActivity
         FirebaseSyncManager.pushState(stateJson, logCount, schemaVersion, this::sendCloudPushEvent);
     }
 
+    private void sendMediaDetectPermissionEvent(boolean granted) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(granted);
+                lynxView.sendGlobalEvent("onMediaDetectPermission", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCheckMediaDetectPermission() {
+        sendMediaDetectPermissionEvent(KotoLogMediaListenerService.isEnabled(this));
+    }
+
+    @Override
+    public void onOpenMediaDetectSettings() {
+        runOnUiThread(() -> KotoLogMediaListenerService.openSettings(this));
+    }
+
+    @Override
+    public void onScanActiveMedia() {
+        KotoLogMediaListenerService.DetectedSession session =
+            KotoLogMediaListenerService.queryActiveSession(this);
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(session.active);
+                args.pushString(session.title);
+                args.pushString(session.artist);
+                args.pushString(session.packageName);
+                args.pushBoolean(session.isPlaying);
+                args.pushInt(session.durationSeconds);
+                args.pushInt(session.positionSeconds);
+                lynxView.sendGlobalEvent("onMediaDetected", args);
+            }
+        });
+    }
+
     public void onOpenOemBackgroundSettings(boolean appDetailsOnly) {
         runOnUiThread(() -> {
             if (!appDetailsOnly && tryLaunchOemAutoStartSettings()) {

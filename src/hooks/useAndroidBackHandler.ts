@@ -88,6 +88,9 @@ interface KotoLogNavigationNativeModule {
   cloudAuthSignOut?: () => void;
   cloudSyncPull?: () => void;
   cloudSyncPush?: (stateJson: string, logCount: number, schemaVersion: number) => void;
+  checkMediaDetectPermission?: () => void;
+  openMediaDetectSettings?: () => void;
+  scanActiveMedia?: () => void;
   openExternalUrl?: (url: string) => void;
   openOemBackgroundSettings?: (appDetailsOnly: boolean) => void;
   updateTimerNotification?: (
@@ -1161,4 +1164,89 @@ export function hideSystemKeyboard(): boolean {
     // No-op when running without native host module
   }
   return false;
+}
+
+export function checkMediaDetectPermission(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.checkMediaDetectPermission === 'function') {
+      mod.checkMediaDetectPermission();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function openMediaDetectSettings(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.openMediaDetectSettings === 'function') {
+      mod.openMediaDetectSettings();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function scanActiveMedia(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.scanActiveMedia === 'function') {
+      mod.scanActiveMedia();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function useMediaDetectListener(handlers: {
+  onPermission: (granted: boolean) => void;
+  onDetected: (session: {
+    active: boolean;
+    title: string;
+    artist: string;
+    packageName: string;
+    isPlaying: boolean;
+    durationSeconds: number;
+    positionSeconds: number;
+  }) => void;
+}): void {
+  const ref = useRef(handlers);
+  ref.current = handlers;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const permListener = (...args: unknown[]) => {
+      ref.current.onPermission(args[0] === true);
+    };
+    const mediaListener = (...args: unknown[]) => {
+      ref.current.onDetected({
+        active: args[0] === true,
+        title: typeof args[1] === 'string' ? args[1] : '',
+        artist: typeof args[2] === 'string' ? args[2] : '',
+        packageName: typeof args[3] === 'string' ? args[3] : '',
+        isPlaying: args[4] === true,
+        durationSeconds: typeof args[5] === 'number' ? args[5] : 0,
+        positionSeconds: typeof args[6] === 'number' ? args[6] : 0,
+      });
+    };
+    emitter.addListener('onMediaDetectPermission', permListener);
+    emitter.addListener('onMediaDetected', mediaListener);
+    return () => {
+      emitter.removeListener('onMediaDetectPermission', permListener);
+      emitter.removeListener('onMediaDetected', mediaListener);
+    };
+  }, []);
 }

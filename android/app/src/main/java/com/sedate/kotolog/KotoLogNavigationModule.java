@@ -35,6 +35,9 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCloudAuthSignOut();
         void onCloudSyncPull();
         void onCloudSyncPush(String stateJson, int logCount, int schemaVersion);
+        void onCheckMediaDetectPermission();
+        void onOpenMediaDetectSettings();
+        void onScanActiveMedia();
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -300,6 +303,30 @@ public class KotoLogNavigationModule extends LynxModule {
                 Math.max(0, logCount),
                 Math.max(1, schemaVersion)
             );
+        }
+    }
+
+    @LynxMethod
+    public void checkMediaDetectPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCheckMediaDetectPermission();
+        }
+    }
+
+    @LynxMethod
+    public void openMediaDetectSettings() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onOpenMediaDetectSettings();
+        }
+    }
+
+    @LynxMethod
+    public void scanActiveMedia() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onScanActiveMedia();
         }
     }
 
