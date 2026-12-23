@@ -57,6 +57,8 @@ export interface KotoLogStore {
   resetTimer: () => void;
   saveTimerSession: (overrideSeconds?: number) => boolean;
   syncTimerFromNotification: (running: boolean, elapsedSeconds: number) => void;
+  startCountdownFromWidget: (targetSeconds: number) => void;
+  startStopwatchFromWidget: () => void;
   addLog: (
     category: ImmersionCategory,
     media: MediaType,
@@ -102,6 +104,7 @@ export function useKotoLogStore(): KotoLogStore {
 
   const timer = useTimerSlice({
     liveSnapshot,
+    timerSoundEnabled: settings.timerSoundEnabled,
     onCommitSessionRef,
   });
 
@@ -128,7 +131,14 @@ export function useKotoLogStore(): KotoLogStore {
     },
     [addLog],
   );
-  onCommitSessionRef.current = addLogWithTelemetry;
+  const commitLiveTimerSession = useCallback(
+    (category: ImmersionCategory, media: MediaType, durationMinutes: number) => {
+      'background only';
+      addLogWithTelemetry(category, media, durationMinutes, { source: 'live_timer' });
+    },
+    [addLogWithTelemetry],
+  );
+  onCommitSessionRef.current = commitLiveTimerSession;
 
   useEffect(() => {
     savePersistedState({
@@ -242,6 +252,8 @@ export function useKotoLogStore(): KotoLogStore {
     resetTimer: timer.resetTimer,
     saveTimerSession: timer.saveTimerSession,
     syncTimerFromNotification: timer.syncTimerFromNotification,
+    startCountdownFromWidget: timer.startCountdownFromWidget,
+    startStopwatchFromWidget: timer.startStopwatchFromWidget,
     addLog: addLogWithTelemetry,
     updateLog,
     deleteLog,

@@ -5,7 +5,10 @@ import {
   DEFAULT_COUNTDOWN_MINUTES,
   MEDIA_MAP,
 } from '../constants/immersion';
-import type { ActiveLiveTimerSnapshot } from '../hooks/useAndroidBackHandler';
+import {
+  type ActiveLiveTimerSnapshot,
+  playSystemTimerSound,
+} from '../hooks/useAndroidBackHandler';
 import { trackDatadogAction } from '../services/datadogRum';
 import type { ImmersionCategory, MediaType, TimerMode } from '../types/immersion';
 
@@ -32,12 +35,17 @@ export function computeCountdownRemainingSeconds(targetSec: number, elapsedSec: 
 
 interface UseTimerSliceOptions {
   liveSnapshot: ActiveLiveTimerSnapshot | null;
+  timerSoundEnabled: boolean;
   onCommitSessionRef: {
     current: (category: ImmersionCategory, media: MediaType, durationMinutes: number) => void;
   };
 }
 
-export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSliceOptions) {
+export function useTimerSlice({
+  liveSnapshot,
+  timerSoundEnabled,
+  onCommitSessionRef,
+}: UseTimerSliceOptions) {
   const initialCat: ImmersionCategory =
     liveSnapshot?.category && Object.prototype.hasOwnProperty.call(CATEGORY_MAP, liveSnapshot.category)
       ? liveSnapshot.category
@@ -73,8 +81,10 @@ export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSlic
   );
   const timerModeRef = useRef<TimerMode>(timerMode);
   const countdownTargetRef = useRef<number>(countdownTargetSeconds);
+  const timerSoundEnabledRef = useRef<boolean>(timerSoundEnabled);
   timerModeRef.current = timerMode;
   countdownTargetRef.current = countdownTargetSeconds;
+  timerSoundEnabledRef.current = timerSoundEnabled;
 
   useEffect(() => {
     if (!isTimerRunning) {
@@ -92,6 +102,9 @@ export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSlic
         timerStartMsRef.current = null;
         setIsTimerRunning(false);
         setCountdownCompleted(true);
+        if (timerSoundEnabledRef.current) {
+          playSystemTimerSound('complete');
+        }
         return;
       }
       setTimerSeconds(elapsed);
@@ -174,6 +187,9 @@ export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSlic
       if (effectiveSeconds <= 0) return false;
       const minutes = Math.max(1, Math.round(effectiveSeconds / 60));
       onCommitSessionRef.current(selectedCategory, selectedMedia, minutes);
+      if (timerSoundEnabledRef.current) {
+        playSystemTimerSound('save');
+      }
       timerStartMsRef.current = null;
       setIsTimerRunning(false);
       setTimerSeconds(0);
@@ -191,6 +207,9 @@ export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSlic
       setTimerSeconds(countdownTargetRef.current);
       setIsTimerRunning(false);
       setCountdownCompleted(true);
+      if (timerSoundEnabledRef.current) {
+        playSystemTimerSound('complete');
+      }
       return;
     }
     if (running && !isTimerRunning) {
@@ -201,6 +220,31 @@ export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSlic
     setCountdownCompleted(false);
     setIsTimerRunning(running);
   }, [isTimerRunning]);
+
+  const startCountdownFromWidget = useCallback((targetSeconds: number) => {
+    'background only';
+    const safeTarget = clampCountdownMinutes(Math.round(targetSeconds / 60)) * 60;
+    trackDatadogAction('immersion_start');
+    timerModeRef.current = 'countdown';
+    countdownTargetRef.current = safeTarget;
+    timerStartMsRef.current = Date.now();
+    setTimerModeState('countdown');
+    setCountdownTargetSeconds(safeTarget);
+    setTimerSeconds(0);
+    setCountdownCompleted(false);
+    setIsTimerRunning(true);
+  }, []);
+
+  const startStopwatchFromWidget = useCallback(() => {
+    'background only';
+    trackDatadogAction('immersion_start');
+    timerModeRef.current = 'stopwatch';
+    timerStartMsRef.current = Date.now();
+    setTimerModeState('stopwatch');
+    setTimerSeconds(0);
+    setCountdownCompleted(false);
+    setIsTimerRunning(true);
+  }, []);
 
   const countdownRemainingSeconds = computeCountdownRemainingSeconds(
     countdownTargetSeconds,
@@ -232,5 +276,7 @@ export function useTimerSlice({ liveSnapshot, onCommitSessionRef }: UseTimerSlic
     resetTimer,
     saveTimerSession,
     syncTimerFromNotification,
+    startCountdownFromWidget,
+    startStopwatchFromWidget,
   };
 }

@@ -3,16 +3,27 @@ import { useState } from '@lynx-js/react';
 import avatarDefault from '../assets/avatar-default.png';
 import { Icon } from '../components/Icon';
 import { OemGuideSheet } from '../components/OemGuideSheet';
-import { DAILY_GOAL_OPTIONS, LANGUAGES, LANGUAGE_MAP } from '../constants/immersion';
+import { ProgressBar } from '../components/ProgressBar';
+import { DAILY_GOAL_OPTIONS, LANGUAGES } from '../constants/immersion';
 import { getAppEnvironment } from '../config/firebase';
 import {
+  type ApkDownloadProgress,
+  type AppIconKey,
+  downloadAndInstallSystemApk,
+  getInitialAppIcon,
   getInitialBatteryOptimizationIgnored,
+  getInitialDndPermission,
   getInitialOverlayPermission,
   openExternalUrl,
   requestSystemBatteryOptimizationExemption,
+  requestSystemDndPermission,
   requestSystemNotificationPermission,
   requestSystemOverlayPermission,
+  sendTestDailyReminder,
+  setSystemAppIcon,
+  useApkDownloadProgressListener,
   useBatteryOptimizationListener,
+  useDndPermissionListener,
   useNotificationPermissionListener,
   useOverlayPermissionListener,
 } from '../hooks/useAndroidBackHandler';
@@ -46,6 +57,19 @@ const THEME_OPTIONS: readonly { id: AppTheme; label: string }[] = [
   { id: 'light', label: 'Light' },
 ] as const;
 
+const APP_ICON_OPTIONS: readonly {
+  id: AppIconKey;
+  label: string;
+  bg: string;
+  kColor: string;
+  border: string;
+}[] = [
+  { id: 'default', label: 'Default', bg: '#0E1525', kColor: '#38BDF8', border: '#38BDF8' },
+  { id: 'light', label: 'Light', bg: '#F8FAFC', kColor: '#0284C7', border: '#94A3B8' },
+  { id: 'midnight', label: 'Midnight', bg: '#03060D', kColor: '#60A5FA', border: '#3B82F6' },
+  { id: 'sakura', label: 'Sakura', bg: '#23132E', kColor: '#F472B6', border: '#EC4899' },
+] as const;
+
 const END_OF_DAY_OPTIONS = [
   { hour: 0, label: '00:00' },
   { hour: 2, label: '02:00' },
@@ -70,14 +94,18 @@ export function ProfileScreen({
     getInitialBatteryOptimizationIgnored(),
   );
   const [batteryNotice, setBatteryNotice] = useState<string | null>(null);
+  const [dndGranted, setDndGranted] = useState<boolean>(() => getInitialDndPermission());
+  const [dndNotice, setDndNotice] = useState<string | null>(null);
+  const [activeAppIcon, setActiveAppIcon] = useState<AppIconKey>(() => getInitialAppIcon());
+  const [appIconNotice, setAppIconNotice] = useState<string | null>(null);
   const [updateStatus, setUpdateStatus] = useState<UpdateCheckStatus>('idle');
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [apkDownload, setApkDownload] = useState<ApkDownloadProgress | null>(null);
   const [showOemGuide, setShowOemGuide] = useState(false);
   const [goalLanguage, setGoalLanguage] = useState<LanguageCode>(store.selectedLanguage);
   const installedAppVersion = getInstalledAppVersion();
   const appEnv = getAppEnvironment();
   const activeGoalMinutes = store.getDailyGoalForLanguage(goalLanguage);
-  const goalLangMeta = LANGUAGE_MAP[goalLanguage];
 
   const rarityMeta = RARITY_META[activeTitle.rarity];
   const { settings, updateSettings } = store;
@@ -93,8 +121,28 @@ export function ProfileScreen({
     setUpdateStatus(result.status);
   };
 
+  useApkDownloadProgressListener((evt) => {
+    setApkDownload(evt);
+  });
+
   const handleOpenDownload = () => {
     const targetUrl = updateResult?.downloadUrl || updateResult?.releaseUrl || GITHUB_RELEASES_PAGE;
+    if (
+      updateResult?.status === 'update_available' &&
+      targetUrl.toLowerCase().endsWith('.apk')
+    ) {
+      if (apkDownload?.status === 'downloading') return;
+      const versionLabel = updateResult.latestVersion ?? 'latest';
+      const started = downloadAndInstallSystemApk(targetUrl, `kotolog-v${versionLabel}.apk`);
+      if (started) {
+        setApkDownload({
+          status: 'downloading',
+          progress: 0,
+          message: 'Menyiapkan unduhan pembaruan...',
+        });
+        return;
+      }
+    }
     openExternalUrl(targetUrl);
   };
 
@@ -135,6 +183,39 @@ export function ProfileScreen({
         : 'Aktifkan izin latar belakang di pengaturan sistem agar notifikasi timer tidak terhenti.',
     );
   });
+
+  useDndPermissionListener((granted) => {
+    setDndGranted(granted);
+    setDndNotice(
+      granted ? null : 'Izin Jangan Ganggu (DND) belum diberikan di pengaturan sistem.',
+    );
+  });
+
+  const handleFocusDndSwitchTap = () => {
+    const next = !settings.focusDndEnabled;
+    updateSettings({ focusDndEnabled: next });
+    if (next && !dndGranted) {
+      if (requestSystemDndPermission()) {
+        setDndNotice('Berikan izin Jangan Ganggu agar Mode Fokus dapat menyenyapkan notifikasi.');
+      } else {
+        setDndNotice('Fitur DND otomatis hanya aktif di perangkat Android.');
+      }
+    } else {
+      setDndNotice(null);
+    }
+  };
+
+  const handleSelectAppIcon = (iconKey: AppIconKey) => {
+    setActiveAppIcon(iconKey);
+    const label = APP_ICON_OPTIONS.find((item) => item.id === iconKey)?.label ?? 'Default';
+    if (setSystemAppIcon(iconKey)) {
+      setAppIconNotice(
+        `Ikon diubah ke ${label}. Launcher Android akan memperbarui ikon dalam beberapa detik.`,
+      );
+    } else {
+      setAppIconNotice('Penggantian ikon launcher hanya tersedia di aplikasi Android.');
+    }
+  };
 
   const handleOverlaySwitchTap = () => {
     if (!overlayGranted) {
@@ -228,12 +309,7 @@ export function ProfileScreen({
 
           {/* Card Target Harian per Bahasa */}
           <view className="Card">
-            <view className="RowBetween">
-              <text className="SectionTitle">Target Harian per Bahasa</text>
-              <text className="AccentText" data-testid="profile-goal-value">
-                {`${goalLangMeta.label} • ${formatDuration(activeGoalMinutes)}`}
-              </text>
-            </view>
+            <text className="SectionTitle">Target Harian per Bahasa</text>
             <text className="MutedText">
               Atur target durasi imersi harian khusus untuk setiap bahasa
             </text>
@@ -361,30 +437,48 @@ export function ProfileScreen({
                   </view>
 
                   {settings.dailyReminderEnabled && (
-                    <view className="SoftSegment">
-                      {NOTIFICATION_TIMES.map((time) => {
-                        const selected = settings.notificationTime === time;
-                        return (
-                          <view
-                            key={time}
-                            className={
-                              selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
-                            }
-                            bindtap={() => updateSettings({ notificationTime: time })}
-                          >
-                            <text
+                    <>
+                      <view className="SoftSegment">
+                        {NOTIFICATION_TIMES.map((time) => {
+                          const selected = settings.notificationTime === time;
+                          return (
+                            <view
+                              key={time}
                               className={
-                                selected
-                                  ? 'SoftSegment__text SoftSegment__text--active'
-                                  : 'SoftSegment__text'
+                                selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
                               }
+                              bindtap={() => updateSettings({ notificationTime: time })}
                             >
-                              {time}
-                            </text>
-                          </view>
-                        );
-                      })}
-                    </view>
+                              <text
+                                className={
+                                  selected
+                                    ? 'SoftSegment__text SoftSegment__text--active'
+                                    : 'SoftSegment__text'
+                                }
+                              >
+                                {time}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
+                      <view className="SpacerSm" />
+                      <view
+                        data-testid="test-daily-reminder-btn"
+                        className="SecondaryButton"
+                        bindtap={() => {
+                          if (sendTestDailyReminder()) {
+                            setPermissionNotice('Notifikasi tes pengingat dikirim!');
+                          } else {
+                            setPermissionNotice(
+                              'Tes notifikasi pengingat hanya tersedia di perangkat Android.',
+                            );
+                          }
+                        }}
+                      >
+                        <text className="SecondaryButton__text">Kirim Tes Pengingat</text>
+                      </view>
+                    </>
                   )}
                 </>
               )}
@@ -456,6 +550,62 @@ export function ProfileScreen({
               </view>
             </view>
 
+            {/* Mode Fokus: Jangan Ganggu (DND) */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">Senyapkan saat Mode Fokus (DND)</text>
+                  <text className="MutedText">
+                    {settings.focusDndEnabled
+                      ? dndGranted
+                        ? 'Aktif • Notifikasi disenyapkan selama Mode Fokus'
+                        : 'Aktif • Memerlukan izin Jangan Ganggu Android'
+                      : 'Nonaktif • Notifikasi tetap berbunyi saat Mode Fokus'}
+                  </text>
+                </view>
+                <view
+                  data-testid="focus-dnd-switch"
+                  className={settings.focusDndEnabled ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}
+                  bindtap={handleFocusDndSwitchTap}
+                >
+                  <view
+                    className={
+                      settings.focusDndEnabled ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'
+                    }
+                  />
+                </view>
+              </view>
+
+              {dndNotice && <text className="PermissionNotice">{dndNotice}</text>}
+            </view>
+
+            {/* Bunyi Timer */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">Bunyi Timer</text>
+                  <text className="MutedText">
+                    Bunyi singkat saat hitung mundur selesai atau sesi Live Timer disimpan
+                  </text>
+                </view>
+                <view
+                  data-testid="timer-sound-switch"
+                  className={
+                    settings.timerSoundEnabled ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'
+                  }
+                  bindtap={() =>
+                    updateSettings({ timerSoundEnabled: !settings.timerSoundEnabled })
+                  }
+                >
+                  <view
+                    className={
+                      settings.timerSoundEnabled ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'
+                    }
+                  />
+                </view>
+              </view>
+            </view>
+
             {/* Tema */}
             <view className="SettingBlock">
               <view className="SettingBlock__info">
@@ -486,6 +636,48 @@ export function ProfileScreen({
                   );
                 })}
               </view>
+            </view>
+
+            {/* Ikon Aplikasi (Alternative & Themed) */}
+            <view className="SettingBlock">
+              <view className="SettingBlock__info">
+                <text className="SettingBlock__label">Ikon Aplikasi</text>
+                <text className="MutedText">
+                  Pilih ikon launcher alternatif • Mendukung Themed Icon Android 13+
+                </text>
+              </view>
+              <view className="AppIconGrid">
+                {APP_ICON_OPTIONS.map((opt) => {
+                  const selected = activeAppIcon === opt.id;
+                  return (
+                    <view
+                      key={opt.id}
+                      data-testid={`app-icon-${opt.id}`}
+                      className={selected ? 'AppIconTile AppIconTile--active' : 'AppIconTile'}
+                      bindtap={() => handleSelectAppIcon(opt.id)}
+                    >
+                      <view
+                        className="AppIconSwatch"
+                        style={{ backgroundColor: opt.bg, borderColor: opt.border }}
+                      >
+                        <text className="AppIconSwatch__k" style={{ color: opt.kColor }}>
+                          K
+                        </text>
+                      </view>
+                      <text
+                        className={
+                          selected
+                            ? 'AppIconTile__label AppIconTile__label--active'
+                            : 'AppIconTile__label'
+                        }
+                      >
+                        {opt.label}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+              {appIconNotice && <text className="PermissionNotice">{appIconNotice}</text>}
             </view>
 
             {/* End of Day */}
@@ -549,7 +741,14 @@ export function ProfileScreen({
                         : 'UpdateBanner'
                   }
                 >
-                  <text className="UpdateBanner__text">{updateResult.message}</text>
+                  <text className="UpdateBanner__text">
+                    {apkDownload?.status === 'downloading'
+                      ? 'Mengunduh pembaruan...'
+                      : apkDownload?.message || updateResult.message}
+                  </text>
+                  {apkDownload?.status === 'downloading' && (
+                    <ProgressBar percentage={apkDownload.progress} color="#38BDF8" />
+                  )}
                   {updateResult.status === 'update_available' && (
                     <view
                       data-testid="download-update-btn"
@@ -557,8 +756,19 @@ export function ProfileScreen({
                       bindtap={handleOpenDownload}
                     >
                       <text className="PrimaryButton__text">
-                        {`Unduh APK v${updateResult.latestVersion}`}
+                        {apkDownload?.status === 'downloading'
+                          ? `Mengunduh... ${apkDownload.progress}%`
+                          : 'Unduh & Pasang'}
                       </text>
+                    </view>
+                  )}
+                  {updateResult.status === 'error' && (
+                    <view
+                      data-testid="open-releases-fallback-btn"
+                      className="SecondaryButton UpdateDownloadBtn"
+                      bindtap={handleOpenDownload}
+                    >
+                      <text className="SecondaryButton__text">Buka Halaman Rilis</text>
                     </view>
                   )}
                 </view>

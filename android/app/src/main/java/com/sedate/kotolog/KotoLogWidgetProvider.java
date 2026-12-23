@@ -65,6 +65,14 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
         WidgetSummary summary = loadSummary(context);
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_kotolog);
+        views.setTextViewText(
+            R.id.widget_lang_badge,
+            KotoLogTimerWidgetProvider.getLanguageLabel(summary.selectedLanguage)
+        );
+        views.setTextColor(
+            R.id.widget_lang_badge,
+            KotoLogTimerWidgetProvider.getLanguageAccentColor(summary.selectedLanguage)
+        );
         views.setTextViewText(R.id.widget_today_value, formatDuration(summary.todayMinutes));
         views.setTextViewText(R.id.widget_goal_text, "/ " + formatDuration(summary.dailyGoalMinutes));
         views.setTextViewText(R.id.widget_percent_text, summary.dailyPercent + "%");
@@ -128,7 +136,9 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
     private static WidgetSummary loadSummary(Context context) {
         int dailyGoalMinutes = DEFAULT_DAILY_GOAL_MINUTES;
         int endOfDayHour = DEFAULT_END_OF_DAY_HOUR;
-        Map<String, Integer> dailyTotals = new HashMap<>();
+        String selectedLanguage = "ja";
+        Map<String, Integer> dailyTotalsForLang = new HashMap<>();
+        Map<String, Integer> dailyTotalsGlobalStreak = new HashMap<>();
         int totalMinutes = 0;
 
         try {
@@ -139,9 +149,20 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
             String raw = prefs.getString(KotoLogNavigationModule.STATE_KEY, "");
             if (raw != null && !raw.isEmpty()) {
                 JSONObject state = new JSONObject(raw);
+                String parsedLang = state.optString("selectedLanguage", "ja");
+                if (parsedLang != null && !parsedLang.isEmpty()) {
+                    selectedLanguage = parsedLang;
+                }
                 int parsedGoal = state.optInt("dailyGoalMinutes", DEFAULT_DAILY_GOAL_MINUTES);
                 if (parsedGoal > 0) {
                     dailyGoalMinutes = parsedGoal;
+                }
+                JSONObject goalsByLang = state.optJSONObject("dailyGoalsByLanguage");
+                if (goalsByLang != null) {
+                    int langGoal = goalsByLang.optInt(selectedLanguage, 0);
+                    if (langGoal > 0) {
+                        dailyGoalMinutes = langGoal;
+                    }
                 }
                 JSONObject settings = state.optJSONObject("settings");
                 if (settings != null) {
@@ -159,10 +180,21 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
                         }
                         int duration = Math.max(0, log.optInt("durationMinutes", 0));
                         String dateKey = log.optString("dateKey", "");
-                        totalMinutes += duration;
-                        if (duration > 0 && !dateKey.isEmpty()) {
-                            Integer prev = dailyTotals.get(dateKey);
-                            dailyTotals.put(dateKey, (prev != null ? prev : 0) + duration);
+                        String logLang = log.optString("language", "");
+                        if (logLang == null || logLang.isEmpty()) {
+                            logLang = "ja";
+                        }
+                        String source = log.optString("source", "");
+                        if (duration > 0 && !dateKey.isEmpty() && !"quick_log".equals(source)) {
+                            Integer prevStreak = dailyTotalsGlobalStreak.get(dateKey);
+                            dailyTotalsGlobalStreak.put(dateKey, (prevStreak != null ? prevStreak : 0) + duration);
+                        }
+                        if (selectedLanguage.equals(logLang)) {
+                            totalMinutes += duration;
+                            if (duration > 0 && !dateKey.isEmpty()) {
+                                Integer prev = dailyTotalsForLang.get(dateKey);
+                                dailyTotalsForLang.put(dateKey, (prev != null ? prev : 0) + duration);
+                            }
                         }
                     }
                 }
@@ -178,7 +210,7 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
         }
         String todayKey = fmt.format(effectiveToday.getTime());
 
-        Integer todayBoxed = dailyTotals.get(todayKey);
+        Integer todayBoxed = dailyTotalsForLang.get(todayKey);
         int todayMinutes = todayBoxed != null ? todayBoxed : 0;
         int dailyPercent = Math.min(
             100,
@@ -190,18 +222,20 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
             Calendar dayCal = (Calendar) effectiveToday.clone();
             dayCal.add(Calendar.DAY_OF_MONTH, i - 6);
             String key = fmt.format(dayCal.getTime());
-            Integer mins = dailyTotals.get(key);
+            Integer mins = dailyTotalsForLang.get(key);
             last7DaysMinutes[i] = mins != null ? mins : 0;
         }
 
+        Integer todayStreakBoxed = dailyTotalsGlobalStreak.get(todayKey);
+        int todayStreakMinutes = todayStreakBoxed != null ? todayStreakBoxed : 0;
         Calendar streakCursor = (Calendar) effectiveToday.clone();
-        if (todayMinutes <= 0) {
+        if (todayStreakMinutes <= 0) {
             streakCursor.add(Calendar.DAY_OF_MONTH, -1);
         }
         int streak = 0;
         while (true) {
             String key = fmt.format(streakCursor.getTime());
-            Integer mins = dailyTotals.get(key);
+            Integer mins = dailyTotalsGlobalStreak.get(key);
             if (mins == null || mins <= 0) {
                 break;
             }
@@ -210,6 +244,7 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
         }
 
         return new WidgetSummary(
+            selectedLanguage,
             todayMinutes,
             dailyGoalMinutes,
             totalMinutes,
@@ -233,6 +268,7 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
     }
 
     private static final class WidgetSummary {
+        final String selectedLanguage;
         final int todayMinutes;
         final int dailyGoalMinutes;
         final int totalMinutes;
@@ -241,6 +277,7 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
         final int[] last7DaysMinutes;
 
         WidgetSummary(
+            String selectedLanguage,
             int todayMinutes,
             int dailyGoalMinutes,
             int totalMinutes,
@@ -248,6 +285,7 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
             int streak,
             int[] last7DaysMinutes
         ) {
+            this.selectedLanguage = selectedLanguage;
             this.todayMinutes = todayMinutes;
             this.dailyGoalMinutes = dailyGoalMinutes;
             this.totalMinutes = totalMinutes;

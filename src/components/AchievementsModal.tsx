@@ -4,6 +4,7 @@ import { RARITY_META } from '../services/achievements';
 import type { AchievementProgress, AppTheme } from '../types/immersion';
 import { Icon } from './Icon';
 import { ProgressBar } from './ProgressBar';
+import { RuleInfoButton, RuleInfoDialog } from './RuleInfoDialog';
 
 const EXIT_ANIMATION_MS = 220;
 
@@ -28,6 +29,7 @@ export function AchievementsModal({
 }: AchievementsModalProps) {
   const [mounted, setMounted] = useState(visible);
   const [closing, setClosing] = useState(false);
+  const [showRuleInfo, setShowRuleInfo] = useState(false);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -81,7 +83,13 @@ export function AchievementsModal({
       >
         <view className="ModalHeader">
           <view className="ModalHeader__titleWrap">
-            <text className="SectionTitle">Gelar & Achievement</text>
+            <view className="RuleLabelRow">
+              <text className="SectionTitle">Gelar & Achievement</text>
+              <RuleInfoButton
+                testId="achievements-rule-info-btn"
+                onPress={() => setShowRuleInfo(true)}
+              />
+            </view>
             <text className="MutedText">{`${userName} • ${unlockedCount}/${achievements.length} terbuka`}</text>
           </view>
           <view className="ModalCloseBtn" bindtap={handleClose}>
@@ -213,6 +221,7 @@ export function AchievementsModal({
           </view>
         </scroll-view>
       </view>
+      <RuleInfoDialog visible={showRuleInfo} onClose={() => setShowRuleInfo(false)} />
     </view>
   );
 }
