@@ -47,6 +47,22 @@
             android:textColor="#94A3B8"
             android:textSize="12sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_timer_lang_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_widget_lang_badge"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:singleLine="true"
+            android:text="@string/lang_ja"
+            android:textColor="#38BDF8"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <!-- Zone 2: Hero Timer Digits + -5m/+5m Step Pills + Primary Circular Actions -->

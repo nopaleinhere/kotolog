@@ -60,6 +60,48 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
         getPrefs(context).edit().putInt(KEY_PRESET_MINUTES, clamped).apply();
     }
 
+    private static String getSelectedLanguageCode(Context context) {
+        try {
+            SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(
+                KotoLogNavigationModule.PREFS_NAME,
+                Context.MODE_PRIVATE
+            );
+            String raw = prefs.getString(KotoLogNavigationModule.STATE_KEY, "");
+            if (raw != null && !raw.isEmpty()) {
+                JSONObject json = new JSONObject(raw);
+                String code = json.optString("selectedLanguage", "ja");
+                if (code != null && !code.isEmpty()) {
+                    return code;
+                }
+            }
+        } catch (Exception ignored) {
+            // Fallback to default language code
+        }
+        return "ja";
+    }
+
+    private static String getLanguageLabel(String code) {
+        if ("en".equals(code)) return "Inggris";
+        if ("ko".equals(code)) return "Korea";
+        if ("zh".equals(code)) return "Mandarin";
+        if ("es".equals(code)) return "Spanyol";
+        if ("de".equals(code)) return "Jerman";
+        if ("fr".equals(code)) return "Prancis";
+        if ("ar".equals(code)) return "Arab";
+        return "Jepang";
+    }
+
+    private static int getLanguageAccentColor(String code) {
+        if ("en".equals(code)) return Color.parseColor("#60A5FA");
+        if ("ko".equals(code)) return Color.parseColor("#A78BFA");
+        if ("zh".equals(code)) return Color.parseColor("#F87171");
+        if ("es".equals(code)) return Color.parseColor("#FBBF24");
+        if ("de".equals(code)) return Color.parseColor("#34D399");
+        if ("fr".equals(code)) return Color.parseColor("#F472B6");
+        if ("ar".equals(code)) return Color.parseColor("#2DD4BF");
+        return Color.parseColor("#38BDF8");
+    }
+
     public static void requestUpdate(Context context) {
         if (context == null) {
             return;
@@ -217,6 +259,10 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
         int presetMinutes = getPresetMinutes(context);
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_kotolog_timer);
+
+        String langCode = getSelectedLanguageCode(context);
+        views.setTextViewText(R.id.widget_timer_lang_badge, getLanguageLabel(langCode));
+        views.setTextColor(R.id.widget_timer_lang_badge, getLanguageAccentColor(langCode));
 
         if (!active) {
             views.setInt(

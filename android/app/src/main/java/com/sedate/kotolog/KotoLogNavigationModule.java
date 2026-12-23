@@ -60,6 +60,7 @@ public class KotoLogNavigationModule extends LynxModule {
             .apply();
         if (STATE_KEY.equals(key)) {
             KotoLogWidgetProvider.requestUpdate(appContext);
+            KotoLogTimerWidgetProvider.requestUpdate(appContext);
             DailyReminderReceiver.scheduleFromState(appContext);
         }
     }
