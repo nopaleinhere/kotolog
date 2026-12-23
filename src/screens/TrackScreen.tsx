@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
+import { CategoryBadge } from '../components/CategoryBadge';
 import { ProgressBar } from '../components/ProgressBar';
 import {
   ACTIVITY_PRESETS,
   CATEGORIES,
-  CATEGORY_MAP,
   COMPREHENSION_LEVELS,
   COUNTDOWN_INCREMENT_OPTIONS,
   COUNTDOWN_PRESETS,
@@ -595,126 +595,117 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
             </view>
           )}
 
-          {/* Klasifikasi Sesi (Bottom-Sheet Picker skalabel untuk banyak kategori & media) */}
-          <view className="Card TrackPickerCard">
-            <text className="CardLabel TrackPickerCard__title">Klasifikasi Sesi</text>
+          {/* Klasifikasi Sesi (Sama seperti Edit Sesi: Accordion Picker Rapih) */}
+          <view className="Card EditLogPickerCard">
+            {/* Picker 1: Kategori Refold */}
             <view
               data-testid="track-picker-category"
-              className="TrackPickerRow"
-              bindtap={() => setMetaPickerOpen('category')}
+              className="EditLogPickerRow"
+              bindtap={() =>
+                setMetaPickerOpen(metaPickerOpen === 'category' ? null : 'category')
+              }
             >
-              <text className="TrackPickerRow__label">Kategori Refold</text>
-              <view className="TrackPickerRow__right">
-                <view
-                  className="Badge__dot"
-                  style={{ backgroundColor: CATEGORY_MAP[store.selectedCategory]?.color ?? '#38BDF8' }}
-                />
-                <text className="TrackPickerRow__value">
-                  {CATEGORY_MAP[store.selectedCategory]?.label ?? store.selectedCategory}
+              <text className="EditLogPickerRow__label">Kategori Refold</text>
+              <view className="EditLogPickerRow__right">
+                <CategoryBadge category={store.selectedCategory} compact />
+                <text className="EditLogPickerRow__chevron">
+                  {metaPickerOpen === 'category' ? '▴' : '▾'}
                 </text>
-                <text className="TrackPickerRow__chevron">▾</text>
               </view>
             </view>
 
-            <view className="TrackPickerDivider" />
+            {metaPickerOpen === 'category' && (
+              <view className="EditLogPickerGrid">
+                {CATEGORIES.map((cat) => {
+                  const active = store.selectedCategory === cat.id;
+                  return (
+                    <view
+                      key={cat.id}
+                      data-testid={`track-cat-${cat.id}`}
+                      className={
+                        active
+                          ? 'EditLogPickerOption EditLogPickerOption--active'
+                          : 'EditLogPickerOption'
+                      }
+                      style={
+                        active
+                          ? { backgroundColor: cat.softBg, borderColor: cat.color }
+                          : undefined
+                      }
+                      bindtap={() => {
+                        store.setSelectedCategory(cat.id);
+                        setMetaPickerOpen(null);
+                      }}
+                    >
+                      <view className="EditCatDot" style={{ backgroundColor: cat.color }} />
+                      <text
+                        className="EditLogPickerOption__text"
+                        style={active ? { color: cat.color } : undefined}
+                      >
+                        {cat.shortLabel}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            )}
 
+            <view className="EditLogDivider" />
+
+            {/* Picker 2: Jenis Media */}
             <view
               data-testid="track-picker-media"
-              className="TrackPickerRow"
-              bindtap={() => setMetaPickerOpen('media')}
+              className="EditLogPickerRow"
+              bindtap={() =>
+                setMetaPickerOpen(metaPickerOpen === 'media' ? null : 'media')
+              }
             >
-              <text className="TrackPickerRow__label">Jenis Media</text>
-              <view className="TrackPickerRow__right">
-                <text className="TrackPickerRow__value">
+              <text className="EditLogPickerRow__label">Jenis Media</text>
+              <view className="EditLogPickerRow__right">
+                <text className="EditLogPickerRow__value">
                   {MEDIA_MAP[store.selectedMedia]?.label ?? store.selectedMedia}
                 </text>
-                <text className="TrackPickerRow__chevron">▾</text>
+                <text className="EditLogPickerRow__chevron">
+                  {metaPickerOpen === 'media' ? '▴' : '▾'}
+                </text>
               </view>
             </view>
+
+            {metaPickerOpen === 'media' && (
+              <view className="EditLogPickerGrid">
+                {MEDIA_TYPES.map((media) => {
+                  const active = store.selectedMedia === media.id;
+                  return (
+                    <view
+                      key={media.id}
+                      data-testid={`track-media-${media.id}`}
+                      className={
+                        active
+                          ? 'EditLogPickerOption EditLogPickerOption--active'
+                          : 'EditLogPickerOption'
+                      }
+                      bindtap={() => {
+                        store.setSelectedMedia(media.id);
+                        setMetaPickerOpen(null);
+                      }}
+                    >
+                      <text
+                        className={
+                          active
+                            ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
+                            : 'EditLogPickerOption__text'
+                        }
+                      >
+                        {media.label}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            )}
           </view>
         </view>
       </scroll-view>
-
-      {metaPickerOpen && (
-        <view
-          className="ModalBackdrop ModalBackdrop--sheet"
-          bindtap={() => setMetaPickerOpen(null)}
-        >
-          <view className="TrackPickerSheet ModalSheet--enter" catchtap={() => {}}>
-            <view className="BottomSheetHandle" />
-            <view className="RowBetween TrackPickerSheet__header">
-              <text className="SectionTitle">
-                {metaPickerOpen === 'category' ? 'Pilih Kategori Refold' : 'Pilih Jenis Media'}
-              </text>
-              <view className="FilterCloseIconBtn" bindtap={() => setMetaPickerOpen(null)}>
-                <text className="FilterCloseIconBtn__text">✕</text>
-              </view>
-            </view>
-            <scroll-view scroll-orientation="vertical" className="TrackPickerSheet__scroll">
-              <view className="PickerDialog__list">
-                {metaPickerOpen === 'category'
-                  ? CATEGORIES.map((cat) => {
-                      const selected = store.selectedCategory === cat.id;
-                      return (
-                        <view
-                          key={cat.id}
-                          className={selected ? 'PickerOption PickerOption--active' : 'PickerOption'}
-                          style={
-                            selected
-                              ? { borderColor: cat.color, backgroundColor: cat.softBg }
-                              : undefined
-                          }
-                          bindtap={() => {
-                            store.setSelectedCategory(cat.id);
-                            setMetaPickerOpen(null);
-                          }}
-                        >
-                          <view className="TrackPickerOptionLeft">
-                            <view className="Badge__dot" style={{ backgroundColor: cat.color }} />
-                            <text
-                              className={
-                                selected ? 'PickerOption__text PickerOption__text--active' : 'PickerOption__text'
-                              }
-                              style={selected ? { color: cat.color } : undefined}
-                            >
-                              {cat.label}
-                            </text>
-                          </view>
-                          {selected && (
-                            <text className="PickerOption__check" style={{ color: cat.color }}>
-                              ✓
-                            </text>
-                          )}
-                        </view>
-                      );
-                    })
-                  : MEDIA_TYPES.map((media) => {
-                      const selected = store.selectedMedia === media.id;
-                      return (
-                        <view
-                          key={media.id}
-                          className={selected ? 'PickerOption PickerOption--active' : 'PickerOption'}
-                          bindtap={() => {
-                            store.setSelectedMedia(media.id);
-                            setMetaPickerOpen(null);
-                          }}
-                        >
-                          <text
-                            className={
-                              selected ? 'PickerOption__text PickerOption__text--active' : 'PickerOption__text'
-                            }
-                          >
-                            {media.label}
-                          </text>
-                          {selected && <text className="PickerOption__check">✓</text>}
-                        </view>
-                      );
-                    })}
-              </view>
-            </scroll-view>
-          </view>
-        </view>
-      )}
 
       {activityDropdownOpen && (
         <view
