@@ -206,11 +206,16 @@ public final class AnkiDroidBridge {
                         String ankiMediaName = uploadMediaToAnki(appContext, resolver, tempAudio);
                         if (ankiMediaName != null && !ankiMediaName.isEmpty()) {
                             audioSlotHtml =
-                                "<div style=\"margin:6px 0 4px 0;\">"
-                                + "<span style=\"display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;"
-                                + "background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);font-size:11px;font-weight:700;color:#0284c7;\">"
-                                + "[sound:" + ankiMediaName + "]<span>Pengucapan</span>"
-                                + "</span></div>";
+                                "<style>"
+                                + ".ktl-audio{margin:8px 0 4px 0;display:flex;justify-content:center;}"
+                                + ".ktl-audio .replay-button{display:inline-flex!important;align-items:center;justify-content:center;"
+                                + "width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#0284c7);"
+                                + "box-shadow:0 4px 14px rgba(2,132,199,0.32);text-decoration:none;}"
+                                + ".ktl-audio .replay-button svg{display:none!important;}"
+                                + ".ktl-audio .replay-button::after{content:\"\";display:block;width:20px;height:20px;"
+                                + "background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5' fill='%23ffffff'/%3E%3Cpath d='M15.54 8.46a5 5 0 0 1 0 7.07'/%3E%3Cpath d='M19.07 4.93a10 10 0 0 1 0 14.14'/%3E%3C/svg%3E\") no-repeat center/20px 20px;}"
+                                + "</style>"
+                                + "<div class=\"ktl-audio\">[sound:" + ankiMediaName + "]</div>";
                             audioAttached = true;
                         }
                     }

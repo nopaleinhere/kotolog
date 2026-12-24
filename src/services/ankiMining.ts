@@ -165,15 +165,18 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
 
   const safeFront = escapeHtml(front).replace(/\r?\n/g, '<br>');
   const safeLangUpper = escapeHtml(langLabel.toUpperCase());
-  const safeContext = escapeHtml(contextLabel);
+  const safeMediaUpper = escapeHtml(mediaLabel.toUpperCase());
+  const sourceFooterText = sourceTitle
+    ? `Sumber: ${sourceTitle} • ${mediaLabel}`
+    : `Sumber: ${mediaLabel} • ${langLabel}`;
+  const safeSourceFooter = escapeHtml(sourceFooterText);
 
   const frontHtml = [
-    `<div style="font-family:sans-serif;text-align:center;padding:16px 16px 14px 16px;border-radius:18px;background:${accentMeta.softBg};border:1px solid ${accentMeta.border};">`,
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">',
-    `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:${accentMeta.softBg};border:1px solid ${accentMeta.border};color:${accentMeta.color};font-size:10px;font-weight:800;letter-spacing:1px;">${safeLangUpper}</span>`,
-    `<span style="font-size:11px;opacity:0.65;text-align:right;">${safeContext}</span>`,
+    `<div style="font-family:sans-serif;text-align:center;padding:18px 16px 14px 16px;border-radius:18px;background:${accentMeta.softBg};border:1px solid ${accentMeta.border};">`,
+    '<div style="margin-bottom:12px;">',
+    `<span style="display:inline-block;padding:4px 12px;border-radius:999px;background:${accentMeta.softBg};border:1px solid ${accentMeta.border};color:${accentMeta.color};font-size:10px;font-weight:800;letter-spacing:0.9px;">${safeLangUpper} • ${safeMediaUpper}</span>`,
     '</div>',
-    `<div style="font-size:28px;font-weight:800;line-height:1.45;margin:12px 0 12px 0;">${safeFront}</div>`,
+    `<div style="font-size:28px;font-weight:800;line-height:1.45;margin:8px 0 12px 0;">${safeFront}</div>`,
     '<!--AUDIO_SLOT-->',
     SEDATE_WATERMARK_HTML,
     '</div>',
@@ -182,15 +185,11 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
   let backHtml: string;
   if (backBody) {
     const safeBack = escapeHtml(backBody).replace(/\r?\n/g, '<br>');
-    const contextFooter = sourceTitle
-      ? `<div style="font-size:11px;opacity:0.68;padding-top:10px;margin-top:12px;border-top:1px solid rgba(148,163,184,0.28);">Konteks: ${escapeHtml(sourceTitle)}</div>`
-      : '';
     backHtml = [
       '<div style="font-family:sans-serif;text-align:left;padding:16px;border-radius:18px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.28);">',
       '<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#16a34a;margin-bottom:8px;">ARTI &amp; CATATAN</div>',
       `<div style="font-size:18px;font-weight:700;line-height:1.5;">${safeBack}</div>`,
-      contextFooter,
-      SEDATE_WATERMARK_HTML,
+      `<div style="font-size:11px;opacity:0.65;padding-top:10px;margin-top:14px;border-top:1px solid rgba(148,163,184,0.28);text-align:left;">${safeSourceFooter}</div>`,
       '</div>',
     ].join('');
   } else {
@@ -201,7 +200,7 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
       '<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#d97706;margin-bottom:8px;">BELUM ADA ARTI</div>',
       '<div style="font-size:14px;line-height:1.5;opacity:0.88;margin-bottom:14px;">Ingat maknanya dari konteks aslinya atau ketuk <b>Edit</b> di AnkiDroid untuk menambahkan arti.</div>',
       `<a href="${lookupUrl}" style="display:inline-block;padding:8px 16px;border-radius:999px;background:${accentMeta.color};color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;">${lookupLabel}</a>`,
-      SEDATE_WATERMARK_HTML,
+      `<div style="font-size:11px;opacity:0.65;padding-top:10px;margin-top:14px;border-top:1px solid rgba(148,163,184,0.28);text-align:center;">${safeSourceFooter}</div>`,
       '</div>',
     ].join('');
   }
