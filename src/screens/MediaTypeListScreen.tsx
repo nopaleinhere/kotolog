@@ -46,10 +46,10 @@ const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
 
 const SWIPE_OPEN_X = -92;
 const SWIPE_THRESHOLD_X = -42;
-const DRAG_SWAP_STEP_Y = 54;
-const AUTO_SCROLL_TOP_Y = 230;
-const AUTO_SCROLL_BOTTOM_Y = 610;
-const AUTO_SCROLL_STEP_PX = 68;
+const DRAG_SWAP_STEP_Y = 64;
+const AUTO_SCROLL_EDGE_PX = 56;
+const AUTO_SCROLL_STEP_PX = 76;
+const DRAG_OFFSET_CLAMP_PX = 85;
 
 function getTouchCoords(e: unknown): { x: number; y: number } | null {
   if (!e || typeof e !== 'object') return null;
@@ -106,6 +106,7 @@ export function MediaTypeListScreen({
   const swapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoScrollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const scrollTopRef = useRef(0);
+  const listRectRef = useRef<{ top: number; bottom: number } | null>(null);
   const lastTouchYRef = useRef(0);
   const draggingIndexRef = useRef(-1);
   const filteredLenRef = useRef(0);
@@ -125,6 +126,36 @@ export function MediaTypeListScreen({
     if (autoScrollTimerRef.current !== null) {
       clearInterval(autoScrollTimerRef.current);
       autoScrollTimerRef.current = null;
+    }
+  };
+
+  const measureListRect = () => {
+    try {
+      if (typeof lynx !== 'undefined' && typeof lynx.createSelectorQuery === 'function') {
+        lynx
+          .createSelectorQuery()
+          .select('#media-list-scroll')
+          .invoke({
+            method: 'boundingClientRect',
+            success: (res: unknown) => {
+              const r = res as { top?: number; bottom?: number; height?: number } | null;
+              if (r && typeof r.top === 'number') {
+                const bottom =
+                  typeof r.bottom === 'number'
+                    ? r.bottom
+                    : typeof r.height === 'number'
+                      ? r.top + r.height
+                      : 0;
+                if (bottom > r.top) {
+                  listRectRef.current = { top: r.top, bottom };
+                }
+              }
+            },
+          })
+          .exec();
+      }
+    } catch {
+      // Safe no-op outside Lynx runtime
     }
   };
 
@@ -225,27 +256,33 @@ export function MediaTypeListScreen({
     setDraggingId(id);
     setDragOffsetY(0);
     draggingIndexRef.current = idx;
+    listRectRef.current = null;
+    measureListRect();
     if (gestureRef.current && gestureRef.current.id === id) {
       gestureRef.current.didDrag = true;
       gestureRef.current.anchorInitialized = false;
     }
     stopAutoScroll();
     autoScrollTimerRef.current = setInterval(() => {
+      const rect = listRectRef.current;
+      if (!rect) return;
       const y = lastTouchYRef.current;
       const curIdx = draggingIndexRef.current;
       const len = filteredLenRef.current;
-      if (y < AUTO_SCROLL_TOP_Y && curIdx > 0) {
+      if (y < rect.top + AUTO_SCROLL_EDGE_PX && curIdx > 0) {
         onMoveUp(id);
         draggingIndexRef.current = curIdx - 1;
+        setDragOffsetY(0);
         scrollListTo(scrollTopRef.current - AUTO_SCROLL_STEP_PX);
         triggerSwapAnim(id);
-      } else if (y > AUTO_SCROLL_BOTTOM_Y && curIdx >= 0 && curIdx < len - 1) {
+      } else if (y > rect.bottom - AUTO_SCROLL_EDGE_PX && curIdx >= 0 && curIdx < len - 1) {
         onMoveDown(id);
         draggingIndexRef.current = curIdx + 1;
+        setDragOffsetY(0);
         scrollListTo(scrollTopRef.current + AUTO_SCROLL_STEP_PX);
         triggerSwapAnim(id);
       }
-    }, 180);
+    }, 220);
   };
 
   const handleTouchMove = (id: string, idx: number, e: unknown) => {
@@ -263,14 +300,16 @@ export function MediaTypeListScreen({
         return;
       }
       const dy = pt.y - g.dragAnchorY;
-      setDragOffsetY(dy);
+      const clampedDy = Math.max(-DRAG_OFFSET_CLAMP_PX, Math.min(DRAG_OFFSET_CLAMP_PX, dy));
+      setDragOffsetY(clampedDy);
+      const rect = listRectRef.current;
       if (dy <= -DRAG_SWAP_STEP_Y && idx > 0) {
         onMoveUp(id);
         draggingIndexRef.current = idx - 1;
         g.dragAnchorY = pt.y;
         setDragOffsetY(0);
         triggerSwapAnim(id);
-        if (pt.y < AUTO_SCROLL_TOP_Y + 40) {
+        if (rect && pt.y < rect.top + AUTO_SCROLL_EDGE_PX) {
           scrollListTo(scrollTopRef.current - AUTO_SCROLL_STEP_PX);
         }
       } else if (dy >= DRAG_SWAP_STEP_Y && idx < filtered.length - 1) {
@@ -279,7 +318,7 @@ export function MediaTypeListScreen({
         g.dragAnchorY = pt.y;
         setDragOffsetY(0);
         triggerSwapAnim(id);
-        if (pt.y > AUTO_SCROLL_BOTTOM_Y - 40) {
+        if (rect && pt.y > rect.bottom - AUTO_SCROLL_EDGE_PX) {
           scrollListTo(scrollTopRef.current + AUTO_SCROLL_STEP_PX);
         }
       }
@@ -585,7 +624,7 @@ export function MediaTypeListScreen({
                       isSelected ? 'CatalogCard--selected' : '',
                       isMaintenance ? 'CatalogCard--maintenance' : '',
                       isDragging ? 'CatalogCard--dragging' : '',
-                      isSwapped ? 'CatalogCard--swapped' : '',
+                      !isDragging && isSwapped ? 'CatalogCard--swapped' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
