@@ -9333,19 +9333,28 @@ text {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: flex-start;
+  gap: 5px;
 }
 
 .EditSelectorRow__label {
-  font-size: 13.5px;
+  font-size: 11.5px;
   font-weight: 700;
-  color: var(--text-primary);
+  letter-spacing: 0.2px;
+  color: var(--text-secondary);
+}
+
+.EditSelectorRow__selected {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
 }
 
 .EditSelectorRow__desc {
   font-size: 11.5px;
-  line-height: 15px;
+  line-height: 16px;
   color: var(--text-secondary);
+  opacity: 0.85;
 }
 
 .EditSelectorRow__right {
@@ -9357,6 +9366,7 @@ text {
 }
 
 .EditMediaPill {
+  align-self: flex-start;
   padding: 4px 10px;
   border-radius: 999px;
   background-color: rgba(148, 163, 184, 0.14);

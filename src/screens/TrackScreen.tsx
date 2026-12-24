@@ -741,16 +741,18 @@ export function TrackScreen({
                   >
                     <view className="EditSelectorRow__left">
                       <text className="EditSelectorRow__label">Kategori Refold</text>
+                      <view className="EditSelectorRow__selected">
+                        <CategoryBadge
+                          category={store.selectedCategory}
+                          categories={store.refoldCategories}
+                          compact
+                        />
+                      </view>
                       {selectedCat.description ? (
                         <text className="EditSelectorRow__desc">{selectedCat.description}</text>
                       ) : null}
                     </view>
                     <view className="EditSelectorRow__right">
-                      <CategoryBadge
-                        category={store.selectedCategory}
-                        categories={store.refoldCategories}
-                        compact
-                      />
                       <text className="EditSelectorRow__chevron">›</text>
                     </view>
                   </view>
@@ -768,14 +770,16 @@ export function TrackScreen({
                   >
                     <view className="EditSelectorRow__left">
                       <text className="EditSelectorRow__label">Jenis Media</text>
+                      <view className="EditSelectorRow__selected">
+                        <view className="EditMediaPill">
+                          <text className="EditMediaPill__text">{selectedMedia.label}</text>
+                        </view>
+                      </view>
                       {selectedMedia.description ? (
                         <text className="EditSelectorRow__desc">{selectedMedia.description}</text>
                       ) : null}
                     </view>
                     <view className="EditSelectorRow__right">
-                      <view className="EditMediaPill">
-                        <text className="EditMediaPill__text">{selectedMedia.label}</text>
-                      </view>
                       <text className="EditSelectorRow__chevron">›</text>
                     </view>
                   </view>

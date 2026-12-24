@@ -27,6 +27,7 @@ import type { ImmersionCategory, ImmersionLog, MediaType, TabId } from '../types
 interface HistoryScreenProps {
   store: KotoLogStore;
   onNavigate?: (tab: TabId, trackMode?: 'timer' | 'quick') => void;
+  catalogPickerOpen?: boolean;
   onOpenCategoryPicker?: (selectedId: string, onSelect: (id: string) => void) => void;
   onOpenMediaPicker?: (selectedId: string, onSelect: (id: string) => void) => void;
 }
@@ -37,6 +38,7 @@ type ActivityFilterValue = 'all' | '__none__' | string;
 export function HistoryScreen({
   store,
   onNavigate,
+  catalogPickerOpen = false,
   onOpenCategoryPicker,
   onOpenMediaPicker,
 }: HistoryScreenProps) {
@@ -705,7 +707,7 @@ export function HistoryScreen({
         </view>
       )}
 
-      {editingLog && (() => {
+      {editingLog && !catalogPickerOpen && (() => {
         const parsedPreview = Number.parseInt(editDurationText.trim(), 10);
         const previewMinutes =
           Number.isFinite(parsedPreview) && parsedPreview > 0
@@ -926,16 +928,18 @@ export function HistoryScreen({
                     >
                       <view className="EditSelectorRow__left">
                         <text className="EditSelectorRow__label">Kategori Refold</text>
+                        <view className="EditSelectorRow__selected">
+                          <CategoryBadge
+                            category={editCategory}
+                            categories={store.refoldCategories}
+                            compact
+                          />
+                        </view>
                         {editCatMeta.description ? (
                           <text className="EditSelectorRow__desc">{editCatMeta.description}</text>
                         ) : null}
                       </view>
                       <view className="EditSelectorRow__right">
-                        <CategoryBadge
-                          category={editCategory}
-                          categories={store.refoldCategories}
-                          compact
-                        />
                         <text className="EditSelectorRow__chevron">›</text>
                       </view>
                     </view>
@@ -952,14 +956,16 @@ export function HistoryScreen({
                     >
                       <view className="EditSelectorRow__left">
                         <text className="EditSelectorRow__label">Jenis Media</text>
+                        <view className="EditSelectorRow__selected">
+                          <view className="EditMediaPill">
+                            <text className="EditMediaPill__text">{editMediaLabel}</text>
+                          </view>
+                        </view>
                         {editMediaMeta.description ? (
                           <text className="EditSelectorRow__desc">{editMediaMeta.description}</text>
                         ) : null}
                       </view>
                       <view className="EditSelectorRow__right">
-                        <view className="EditMediaPill">
-                          <text className="EditMediaPill__text">{editMediaLabel}</text>
-                        </view>
                         <text className="EditSelectorRow__chevron">›</text>
                       </view>
                     </view>

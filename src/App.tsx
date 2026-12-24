@@ -401,6 +401,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
               <HistoryScreen
                 store={store}
                 onNavigate={handleSelectTab}
+                catalogPickerOpen={catalogPicker !== null}
                 onOpenCategoryPicker={(selectedId, onSelect) =>
                   setCatalogPicker({ screen: 'refold-categories', selectedId, onSelect })
                 }
@@ -514,7 +515,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         />
       </PageTransitionLayer>
 
-      <PageTransitionLayer visible={catalogPicker?.screen === 'refold-categories'} zIndex={38}>
+      <PageTransitionLayer visible={catalogPicker?.screen === 'refold-categories'} zIndex={60}>
         <RefoldCategoryListScreen
           items={store.refoldCategories}
           selectedId={catalogPicker?.selectedId ?? store.selectedCategory}
@@ -532,7 +533,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         />
       </PageTransitionLayer>
 
-      <PageTransitionLayer visible={catalogPicker?.screen === 'media-types'} zIndex={38}>
+      <PageTransitionLayer visible={catalogPicker?.screen === 'media-types'} zIndex={60}>
         <MediaTypeListScreen
           items={store.mediaTypes}
           selectedId={catalogPicker?.selectedId ?? store.selectedMedia}
