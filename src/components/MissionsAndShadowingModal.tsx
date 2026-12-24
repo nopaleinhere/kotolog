@@ -42,6 +42,10 @@ export function MissionsAndShadowingModal({
   const [audioMsg, setAudioMsg] = useState('');
   const [recordedSeconds, setRecordedSeconds] = useState(0);
   const [displaySeconds, setDisplaySeconds] = useState(0);
+  const [transcript, setTranscript] = useState('');
+  const [transcriptKey, setTranscriptKey] = useState(0);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [showTranscript, setShowTranscript] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordedRef = useRef(0);
   recordedRef.current = recordedSeconds;
@@ -90,16 +94,23 @@ export function MissionsAndShadowingModal({
     setHasRecording(status.hasRecording);
     setIsRecording(status.isRecording);
     setIsPlaying(status.isPlaying);
+    setIsTranscribing(status.isTranscribing);
     if (!status.hasRecording && !status.isRecording) {
       setRecordedSeconds(0);
       setDisplaySeconds(0);
+      setTranscript('');
+      setTranscriptKey((k) => k + 1);
+      setShowTranscript(false);
     } else if (!status.isRecording && status.durationSeconds > 0) {
       setRecordedSeconds(status.durationSeconds);
-      if (!status.isPlaying) {
-        setDisplaySeconds(status.durationSeconds);
-      } else {
-        setDisplaySeconds(status.durationSeconds);
-      }
+      setDisplaySeconds(status.durationSeconds);
+    }
+    if (status.isRecording) {
+      setShowTranscript(false);
+    }
+    if (status.transcript && status.transcript.trim().length > 0) {
+      setTranscript(status.transcript);
+      setTranscriptKey((k) => k + 1);
     }
     if (status.message) {
       setAudioMsg(status.message);
@@ -135,7 +146,7 @@ export function MissionsAndShadowingModal({
       }
       return;
     }
-    const ok = startShadowingRecord();
+    const ok = startShadowingRecord(store.selectedLanguage);
     if (!ok) {
       setAudioMsg('Perekam shadowing hanya tersedia di aplikasi Android.');
     }
@@ -340,24 +351,60 @@ export function MissionsAndShadowingModal({
                   </view>
 
                   {hasRecording && !isRecording && (
-                    <view className="ButtonRow">
+                    <>
+                      <view className="ButtonRow">
+                        <view
+                          data-testid="shadowing-play-btn"
+                          className="SecondaryButton ButtonFlex ShadowingBtn"
+                          bindtap={() => (isPlaying ? stopShadowingPlay() : playShadowingTake())}
+                        >
+                          <text className="SecondaryButton__text">
+                            {isPlaying ? 'Hentikan' : 'Putar Ulang'}
+                          </text>
+                        </view>
+                        <view
+                          data-testid="shadowing-delete-btn"
+                          className="DangerButton ShadowingDeleteBtn"
+                          bindtap={deleteShadowingTake}
+                        >
+                          <text className="DangerButton__text">Hapus</text>
+                        </view>
+                      </view>
+
                       <view
-                        data-testid="shadowing-play-btn"
-                        className="SecondaryButton ButtonFlex ShadowingBtn"
-                        bindtap={() => (isPlaying ? stopShadowingPlay() : playShadowingTake())}
+                        data-testid="shadowing-transcript-toggle"
+                        className="ShadowingTranscriptToggle"
+                        bindtap={() => setShowTranscript((v) => !v)}
                       >
-                        <text className="SecondaryButton__text">
-                          {isPlaying ? 'Hentikan' : 'Putar Ulang'}
+                        <text className="ShadowingTranscriptToggle__text">
+                          {isTranscribing
+                            ? 'Mentranskrip suara...'
+                            : showTranscript
+                              ? 'Sembunyikan Transkrip ▴'
+                              : 'Lihat Transkrip Suara ▾'}
                         </text>
                       </view>
-                      <view
-                        data-testid="shadowing-delete-btn"
-                        className="DangerButton ShadowingDeleteBtn"
-                        bindtap={deleteShadowingTake}
-                      >
-                        <text className="DangerButton__text">Hapus</text>
-                      </view>
-                    </view>
+
+                      {showTranscript && (
+                        <view className="ShadowingTranscriptBox">
+                          <text className="CardLabel">Hasil Transkrip</text>
+                          <textarea
+                            key={`shadowing-tr-${transcriptKey}`}
+                            data-testid="shadowing-transcript-input"
+                            className="InlineNoteArea ShadowingTranscriptArea"
+                            default-value={transcript}
+                            placeholder={
+                              isTranscribing
+                                ? 'Sedang memproses transkrip suara...'
+                                : 'Belum ada teks terdeteksi. Coba rekam dengan suara lebih jelas atau ketik catatanmu di sini...'
+                            }
+                            maxlength={600}
+                            maxlines={4}
+                            bindinput={(e) => setTranscript(e.detail.value)}
+                          />
+                        </view>
+                      )}
+                    </>
                   )}
                 </view>
               </view>

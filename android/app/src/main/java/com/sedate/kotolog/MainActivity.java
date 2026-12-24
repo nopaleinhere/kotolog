@@ -133,6 +133,9 @@ public class MainActivity extends AppCompatActivity
                 Boolean.TRUE.equals(isGranted)
                     ? "Izin mikrofon aktif. Siap merekam shadowing!"
                     : "Izin mikrofon belum diberikan."
+            ,
+                "",
+                false
             )
         );
 
@@ -1345,7 +1348,9 @@ public class MainActivity extends AppCompatActivity
         boolean isRecording,
         boolean isPlaying,
         int durationSeconds,
-        String message
+        String message,
+        String transcript,
+        boolean isTranscribing
     ) {
         runOnUiThread(() -> {
             if (lynxView != null) {
@@ -1356,6 +1361,8 @@ public class MainActivity extends AppCompatActivity
                 args.pushBoolean(isPlaying);
                 args.pushInt(Math.max(0, durationSeconds));
                 args.pushString(message != null ? message : "");
+                args.pushString(transcript != null ? transcript : "");
+                args.pushBoolean(isTranscribing);
                 lynxView.sendGlobalEvent("onShadowingAudioStatus", args);
             }
         });
@@ -1376,14 +1383,14 @@ public class MainActivity extends AppCompatActivity
             try {
                 micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
             } catch (Throwable t) {
-                sendShadowingStatus(false, false, false, false, 0, "Gagal meminta izin mikrofon.");
+                sendShadowingStatus(false, false, false, false, 0, "Gagal meminta izin mikrofon.", "", false);
             }
         });
     }
 
     @Override
-    public void onStartShadowingRecord() {
-        runOnUiThread(() -> ShadowingAudioManager.startRecording(this, this::sendShadowingStatus));
+    public void onStartShadowingRecord(String languageCode) {
+        runOnUiThread(() -> ShadowingAudioManager.startRecording(this, languageCode, this::sendShadowingStatus));
     }
 
     @Override

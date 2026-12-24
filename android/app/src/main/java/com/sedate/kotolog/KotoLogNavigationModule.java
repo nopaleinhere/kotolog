@@ -53,7 +53,7 @@ public class KotoLogNavigationModule extends LynxModule {
         void onScanActiveMedia();
         void onCheckShadowingStatus();
         void onRequestShadowingMicPermission();
-        void onStartShadowingRecord();
+        void onStartShadowingRecord(String languageCode);
         void onStopShadowingRecord();
         void onPlayShadowingTake();
         void onStopShadowingPlay();
@@ -422,9 +422,14 @@ public class KotoLogNavigationModule extends LynxModule {
     }
 
     @LynxMethod
-    public void startShadowingRecord() {
+    public void startShadowingRecord(String languageCode) {
         Listener listener = listenerRef.get();
-        if (listener != null) listener.onStartShadowingRecord();
+        if (listener != null) {
+            String lang = (languageCode != null && !languageCode.trim().isEmpty())
+                ? languageCode.trim()
+                : "ja";
+            listener.onStartShadowingRecord(lang);
+        }
     }
 
     @LynxMethod

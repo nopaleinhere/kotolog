@@ -106,7 +106,7 @@ interface KotoLogNavigationNativeModule {
   scanActiveMedia?: () => void;
   checkShadowingStatus?: () => void;
   requestShadowingMicPermission?: () => void;
-  startShadowingRecord?: () => void;
+  startShadowingRecord?: (languageCode: string) => void;
   stopShadowingRecord?: () => void;
   playShadowingTake?: () => void;
   stopShadowingPlay?: () => void;
@@ -1412,11 +1412,11 @@ export function requestShadowingMicPermission(): boolean {
   return false;
 }
 
-export function startShadowingRecord(): boolean {
+export function startShadowingRecord(languageCode = 'ja'): boolean {
   try {
     const mod = getNavigationModule();
     if (mod && typeof mod.startShadowingRecord === 'function') {
-      mod.startShadowingRecord();
+      mod.startShadowingRecord(languageCode);
       return true;
     }
   } catch {
@@ -1485,6 +1485,8 @@ export function useShadowingAudioListener(
     isPlaying: boolean;
     durationSeconds: number;
     message: string;
+    transcript: string;
+    isTranscribing: boolean;
   }) => void,
 ): void {
   const ref = useRef(onStatus);
@@ -1506,6 +1508,8 @@ export function useShadowingAudioListener(
         isPlaying: args[3] === true,
         durationSeconds: typeof args[4] === 'number' ? args[4] : 0,
         message: typeof args[5] === 'string' ? args[5] : '',
+        transcript: typeof args[6] === 'string' ? args[6] : '',
+        isTranscribing: args[7] === true,
       });
     };
     emitter.addListener('onShadowingAudioStatus', listener);
