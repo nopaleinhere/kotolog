@@ -78,6 +78,7 @@ public class MainActivity extends AppCompatActivity
     private boolean awaitingOverlaySettings = false;
     private boolean awaitingBatterySettings = false;
     private boolean awaitingDndSettings = false;
+    private boolean awaitingMediaDetectSettings = false;
     private boolean awaitingInstallPermission = false;
     private File pendingInstallApk = null;
     private boolean focusDndApplied = false;
@@ -128,6 +129,7 @@ public class MainActivity extends AppCompatActivity
                 ShadowingAudioManager.hasRecording(this),
                 false,
                 false,
+                ShadowingAudioManager.getRecordingDurationSeconds(this),
                 Boolean.TRUE.equals(isGranted)
                     ? "Izin mikrofon aktif. Siap merekam shadowing!"
                     : "Izin mikrofon belum diberikan."
@@ -1283,6 +1285,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onOpenMediaDetectSettings() {
+        awaitingMediaDetectSettings = true;
         runOnUiThread(() -> KotoLogMediaListenerService.openSettings(this));
     }
 
@@ -1311,6 +1314,7 @@ public class MainActivity extends AppCompatActivity
         boolean hasRecording,
         boolean isRecording,
         boolean isPlaying,
+        int durationSeconds,
         String message
     ) {
         runOnUiThread(() -> {
@@ -1320,6 +1324,7 @@ public class MainActivity extends AppCompatActivity
                 args.pushBoolean(hasRecording);
                 args.pushBoolean(isRecording);
                 args.pushBoolean(isPlaying);
+                args.pushInt(Math.max(0, durationSeconds));
                 args.pushString(message != null ? message : "");
                 lynxView.sendGlobalEvent("onShadowingAudioStatus", args);
             }
@@ -1341,7 +1346,7 @@ public class MainActivity extends AppCompatActivity
             try {
                 micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
             } catch (Throwable t) {
-                sendShadowingStatus(false, false, false, false, "Gagal meminta izin mikrofon.");
+                sendShadowingStatus(false, false, false, false, 0, "Gagal meminta izin mikrofon.");
             }
         });
     }
@@ -1507,6 +1512,10 @@ public class MainActivity extends AppCompatActivity
         if (awaitingDndSettings) {
             awaitingDndSettings = false;
             sendDndPermissionEvent(isDndPermissionGranted());
+        }
+        if (awaitingMediaDetectSettings) {
+            awaitingMediaDetectSettings = false;
+            sendMediaDetectPermissionEvent(KotoLogMediaListenerService.isEnabled(this));
         }
         if (awaitingInstallPermission && pendingInstallApk != null) {
             awaitingInstallPermission = false;

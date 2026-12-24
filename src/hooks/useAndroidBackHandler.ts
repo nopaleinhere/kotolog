@@ -1436,6 +1436,7 @@ export function useShadowingAudioListener(
     hasRecording: boolean;
     isRecording: boolean;
     isPlaying: boolean;
+    durationSeconds: number;
     message: string;
   }) => void,
 ): void {
@@ -1456,7 +1457,8 @@ export function useShadowingAudioListener(
         hasRecording: args[1] === true,
         isRecording: args[2] === true,
         isPlaying: args[3] === true,
-        message: typeof args[4] === 'string' ? args[4] : '',
+        durationSeconds: typeof args[4] === 'number' ? args[4] : 0,
+        message: typeof args[5] === 'string' ? args[5] : '',
       });
     };
     emitter.addListener('onShadowingAudioStatus', listener);

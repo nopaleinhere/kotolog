@@ -65,6 +65,7 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
   if (!log) return null;
 
   const needsPermission = ankiInstalled === true && !ankiPermitted;
+  const statusReady = ankiInstalled === true && ankiPermitted;
 
   const handleSubmit = () => {
     if (busy) return;
@@ -112,7 +113,10 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
         <view className="BottomSheetHandle" />
 
         <view className="RowBetween AnkiSheet__header">
-          <text className="SectionTitle">Kirim ke AnkiDroid</text>
+          <view className="AnkiSheet__titleWrap">
+            <text className="SectionTitle">Kirim ke AnkiDroid</text>
+            <text className="MutedText">Simpan kalimat atau kosakata dari sesi ini</text>
+          </view>
           <view className="FilterCloseIconBtn" data-testid="anki-sheet-close-btn" bindtap={onClose}>
             <text className="FilterCloseIconBtn__text">✕</text>
           </view>
@@ -121,17 +125,22 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
         {ankiInstalled !== null && (
           <view
             className={
-              ankiInstalled && ankiPermitted
+              statusReady
                 ? 'AnkiStatusPill AnkiStatusPill--ok'
                 : 'AnkiStatusPill AnkiStatusPill--warn'
             }
           >
+            <view
+              className={
+                statusReady ? 'AnkiStatusDot AnkiStatusDot--ok' : 'AnkiStatusDot AnkiStatusDot--warn'
+              }
+            />
             <text className="AnkiStatusPill__text">
-              {ankiInstalled && ankiPermitted
-                ? 'AnkiDroid siap • Langsung masuk ke deck'
+              {statusReady
+                ? 'AnkiDroid terhubung • Langsung masuk ke deck'
                 : ankiInstalled
                   ? 'Izin database AnkiDroid diperlukan'
-                  : 'AnkiDroid tidak terpasang • Mode Bagikan'}
+                  : 'AnkiDroid belum terpasang • Mode Bagikan'}
             </text>
           </view>
         )}
@@ -139,7 +148,7 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
         <scroll-view scroll-orientation="vertical" className="AnkiSheet__scroll">
           <view className="AnkiSheet__content">
             {candidates.length > 0 && (
-              <view className="AnkiField">
+              <view className="AnkiCardSection">
                 <text className="CardLabel">Pilih Cepat dari Sesi</text>
                 <view className="ChipGrid">
                   {candidates.map((cand) => {
@@ -164,44 +173,46 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
               </view>
             )}
 
-            <view className="AnkiField">
-              <text className="CardLabel">Depan (Kalimat / Kosakata)</text>
-              <input
-                key={`anki-front-${log.id}-${frontKey}`}
-                data-testid="anki-front-input"
-                className="TextInput"
-                default-value={front}
-                placeholder="Contoh: 諦めないで"
-                maxlength={240}
-                bindinput={(e) => setFront(e.detail.value)}
-              />
-            </view>
+            <view className="AnkiCardSection">
+              <view className="AnkiField">
+                <text className="CardLabel">Depan (Kalimat / Kosakata)</text>
+                <input
+                  key={`anki-front-${log.id}-${frontKey}`}
+                  data-testid="anki-front-input"
+                  className="TextInput"
+                  default-value={front}
+                  placeholder="Contoh: 諦めないで"
+                  maxlength={240}
+                  bindinput={(e) => setFront(e.detail.value)}
+                />
+              </view>
 
-            <view className="AnkiField">
-              <text className="CardLabel">Belakang (Arti / Catatan)</text>
-              <textarea
-                key={`anki-back-${log.id}`}
-                data-testid="anki-back-input"
-                className="InlineNoteArea AnkiBackArea"
-                default-value={back}
-                placeholder="Tulis arti, cara baca, atau konteks kalimat..."
-                maxlength={400}
-                maxlines={4}
-                bindinput={(e) => setBack(e.detail.value)}
-              />
-            </view>
+              <view className="AnkiField">
+                <text className="CardLabel">Belakang (Arti / Catatan)</text>
+                <textarea
+                  key={`anki-back-${log.id}`}
+                  data-testid="anki-back-input"
+                  className="InlineNoteArea AnkiBackArea"
+                  default-value={back}
+                  placeholder="Tulis arti, cara baca, atau konteks kalimat..."
+                  maxlength={400}
+                  maxlines={4}
+                  bindinput={(e) => setBack(e.detail.value)}
+                />
+              </view>
 
-            <view className="AnkiField">
-              <text className="CardLabel">Deck AnkiDroid</text>
-              <input
-                key={`anki-deck-${log.id}`}
-                data-testid="anki-deck-input"
-                className="TextInput"
-                default-value={deckName}
-                placeholder="KotoLog::Jepang"
-                maxlength={80}
-                bindinput={(e) => setDeckName(e.detail.value)}
-              />
+              <view className="AnkiField">
+                <text className="CardLabel">Deck AnkiDroid</text>
+                <input
+                  key={`anki-deck-${log.id}`}
+                  data-testid="anki-deck-input"
+                  className="TextInput"
+                  default-value={deckName}
+                  placeholder="KotoLog::Jepang"
+                  maxlength={80}
+                  bindinput={(e) => setDeckName(e.detail.value)}
+                />
+              </view>
             </view>
 
             {notice && (

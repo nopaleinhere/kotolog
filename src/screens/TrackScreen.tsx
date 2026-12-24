@@ -47,8 +47,10 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
   const [metaPickerOpen, setMetaPickerOpen] = useState<'category' | 'media' | null>(null);
   const [mediaPermGranted, setMediaPermGranted] = useState<boolean | null>(null);
   const [detectedMedia, setDetectedMedia] = useState<DetectedMediaSession | null>(null);
+  const manualScanRef = useRef(false);
 
   useEffect(() => {
+    manualScanRef.current = false;
     checkMediaDetectPermission();
   }, []);
 
@@ -56,14 +58,16 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
     onPermission: (granted) => {
       setMediaPermGranted(granted);
       if (granted) {
+        manualScanRef.current = false;
         scanActiveMedia();
       }
     },
     onDetected: (session) => {
       setDetectedMedia(session.active ? session : null);
-      if (!session.active) {
+      if (!session.active && manualScanRef.current) {
         showToast('Tidak ada media aktif yang terdeteksi.', 'error');
       }
+      manualScanRef.current = false;
     },
   });
 
@@ -242,9 +246,16 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
               const mapped = mapDetectedMediaToImmersion(detectedMedia);
               return (
                 <>
+                  <view
+                    className={
+                      detectedMedia.isPlaying
+                        ? 'MediaDetectBar__dot MediaDetectBar__dot--playing'
+                        : 'MediaDetectBar__dot MediaDetectBar__dot--ready'
+                    }
+                  />
                   <view className="MediaDetectBar__info">
                     <text className="MediaDetectBar__label">
-                      {`${mapped.appLabel}${detectedMedia.isPlaying ? ' • Sedang Diputar' : ' • Dijeda'}`}
+                      {`${mapped.appLabel.toUpperCase()} • ${detectedMedia.isPlaying ? 'DIPUTAR' : 'DIJEDA'}`}
                     </text>
                     <text className="MediaDetectBar__title">
                       {mapped.displayTitle || 'Media terdeteksi'}
@@ -263,12 +274,19 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
               );
             })() : (
               <>
+                <view
+                  className={
+                    mediaPermGranted === false
+                      ? 'MediaDetectBar__dot MediaDetectBar__dot--warn'
+                      : 'MediaDetectBar__dot MediaDetectBar__dot--ready'
+                  }
+                />
                 <view className="MediaDetectBar__info">
-                  <text className="MediaDetectBar__label">Auto-Detect Media</text>
+                  <text className="MediaDetectBar__label">AUTO-DETECT MEDIA</text>
                   <text className="MediaDetectBar__hint">
                     {mediaPermGranted === false
-                      ? 'Aktifkan akses notifikasi untuk deteksi YouTube / Spotify / Player.'
-                      : 'Deteksi judul & durasi media yang sedang diputar.'}
+                      ? 'Aktifkan izin notifikasi untuk deteksi YouTube / Spotify.'
+                      : 'Siap mendeteksi media yang sedang diputar.'}
                   </text>
                 </view>
                 <view
@@ -278,8 +296,10 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
                     if (mediaPermGranted === false) {
                       openMediaDetectSettings();
                     } else {
+                      manualScanRef.current = true;
                       const ok = scanActiveMedia();
                       if (!ok) {
+                        manualScanRef.current = false;
                         showToast('Auto-Detect Media hanya tersedia di Android.', 'error');
                       }
                     }

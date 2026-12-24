@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
+import { CATEGORY_MAP } from '../constants/immersion';
 import {
   checkShadowingStatus,
   deleteShadowingTake,
@@ -10,12 +11,12 @@ import {
   stopShadowingRecord,
   useShadowingAudioListener,
 } from '../hooks/useAndroidBackHandler';
+import { formatDuration } from '../services/analytics';
 import {
   formatAudioSeconds,
   getDailyMissionProgress,
   type ImmersionMission,
 } from '../services/missionsAndShadowing';
-import { formatDuration } from '../services/analytics';
 import type { KotoLogStore } from '../state/useKotoLogStore';
 import { ProgressBar } from './ProgressBar';
 
@@ -33,49 +34,73 @@ export function MissionsAndShadowingModal({
   onClose,
 }: MissionsAndShadowingModalProps) {
   const [tab, setTab] = useState<'missions' | 'shadowing'>('missions');
+  const [rerollSeed, setRerollSeed] = useState(0);
   const [hasMicPerm, setHasMicPerm] = useState(false);
   const [hasRecording, setHasRecording] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioMsg, setAudioMsg] = useState('');
-  const [recordSeconds, setRecordSeconds] = useState(0);
+  const [recordedSeconds, setRecordedSeconds] = useState(0);
+  const [displaySeconds, setDisplaySeconds] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const recordedRef = useRef(0);
+  recordedRef.current = recordedSeconds;
+
+  const clearAudioTimer = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  };
 
   useEffect(() => {
     if (visible) {
       checkShadowingStatus();
     } else {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-      setRecordSeconds(0);
+      clearAudioTimer();
+      setDisplaySeconds(recordedRef.current);
     }
   }, [visible]);
 
   useEffect(() => {
+    clearAudioTimer();
     if (isRecording) {
-      setRecordSeconds(0);
+      setRecordedSeconds(0);
+      setDisplaySeconds(0);
       timerRef.current = setInterval(() => {
-        setRecordSeconds((s) => s + 1);
+        setRecordedSeconds((prev) => prev + 1);
+        setDisplaySeconds((prev) => prev + 1);
       }, 1000);
-    } else if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
+    } else if (isPlaying) {
+      const startSec = recordedRef.current > 0 ? recordedRef.current : 0;
+      setDisplaySeconds(startSec);
+      timerRef.current = setInterval(() => {
+        setDisplaySeconds((prev) => (prev > 0 ? prev - 1 : 0));
+      }, 1000);
+    } else {
+      setDisplaySeconds(hasRecording ? recordedRef.current : 0);
     }
     return () => {
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
+      clearAudioTimer();
     };
-  }, [isRecording]);
+  }, [isRecording, isPlaying, hasRecording]);
 
   useShadowingAudioListener((status) => {
     setHasMicPerm(status.hasMicPermission);
     setHasRecording(status.hasRecording);
     setIsRecording(status.isRecording);
     setIsPlaying(status.isPlaying);
+    if (!status.hasRecording && !status.isRecording) {
+      setRecordedSeconds(0);
+      setDisplaySeconds(0);
+    } else if (!status.isRecording && status.durationSeconds > 0) {
+      setRecordedSeconds(status.durationSeconds);
+      if (!status.isPlaying) {
+        setDisplaySeconds(status.durationSeconds);
+      } else {
+        setDisplaySeconds(status.durationSeconds);
+      }
+    }
     if (status.message) {
       setAudioMsg(status.message);
     }
@@ -87,6 +112,7 @@ export function MissionsAndShadowingModal({
     dateKey,
     store.selectedLanguage,
     store.completedMissionsByDate,
+    rerollSeed,
   );
 
   const handleToggleMission = (mission: ImmersionMission, completed: boolean) => {
@@ -115,6 +141,22 @@ export function MissionsAndShadowingModal({
     }
   };
 
+  const studioStatusLabel = isRecording
+    ? 'SEDANG MEREKAM'
+    : isPlaying
+      ? 'SISA PUTAR ULANG'
+      : hasRecording
+        ? 'DURASI REKAMAN'
+        : 'SIAP MEREKAM';
+
+  const studioStatusClass = isRecording
+    ? 'ShadowingStatusDot ShadowingStatusDot--rec'
+    : isPlaying
+      ? 'ShadowingStatusDot ShadowingStatusDot--play'
+      : hasRecording
+        ? 'ShadowingStatusDot ShadowingStatusDot--ready'
+        : 'ShadowingStatusDot';
+
   return (
     <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
       <view className="BottomSheetDismissArea" bindtap={onClose} />
@@ -126,7 +168,10 @@ export function MissionsAndShadowingModal({
         <view className="BottomSheetHandle" />
 
         <view className="RowBetween MissionsSheet__header">
-          <text className="SectionTitle">Misi Dunia Nyata & Voice Lab</text>
+          <view className="MissionsSheet__titleWrap">
+            <text className="SectionTitle">Misi Dunia Nyata & Voice Lab</text>
+            <text className="MutedText">Latih imersi nyata & rekam pelafalanmu</text>
+          </view>
           <view className="FilterCloseIconBtn" bindtap={onClose}>
             <text className="FilterCloseIconBtn__text">✕</text>
           </view>
@@ -178,8 +223,19 @@ export function MissionsAndShadowingModal({
             <view className="MissionsSheet__content">
               <view className="MissionProgressBox">
                 <view className="RowBetween">
-                  <text className="CardLabel">Progres Hari Ini</text>
-                  <text className="AccentText">{`${progress.completedCount}/${progress.totalCount} Selesai`}</text>
+                  <view className="MissionProgressBox__left">
+                    <text className="CardLabel">Progres Hari Ini</text>
+                    <text className="MissionProgressBox__sub">
+                      {`${progress.completedCount} dari ${progress.totalCount} misi selesai`}
+                    </text>
+                  </view>
+                  <view
+                    data-testid="missions-reroll-btn"
+                    className="MissionRerollBtn"
+                    bindtap={() => setRerollSeed((s) => s + 1)}
+                  >
+                    <text className="MissionRerollBtn__text">↻ Acak Misi</text>
+                  </view>
                 </view>
                 <ProgressBar
                   percentage={progress.percent}
@@ -189,18 +245,47 @@ export function MissionsAndShadowingModal({
 
               {progress.missions.map((mission) => {
                 const done = progress.completedIds.includes(mission.id);
+                const catMeta = CATEGORY_MAP[mission.category];
                 return (
                   <view
                     key={mission.id}
                     className={done ? 'MissionCard MissionCard--done' : 'MissionCard'}
                   >
+                    <view className="RowBetween MissionCard__top">
+                      <view className="MissionTagRow">
+                        <view
+                          className="MissionCategoryPill"
+                          style={
+                            catMeta
+                              ? { backgroundColor: catMeta.softBg, borderColor: `${catMeta.color}55` }
+                              : undefined
+                          }
+                        >
+                          <text
+                            className="MissionCategoryPill__text"
+                            style={catMeta ? { color: catMeta.color } : undefined}
+                          >
+                            {catMeta?.shortLabel ?? mission.category}
+                          </text>
+                        </view>
+                        <view className="MissionDurationPill">
+                          <text className="MissionDurationPill__text">
+                            {formatDuration(mission.durationMinutes)}
+                          </text>
+                        </view>
+                      </view>
+                      {done && (
+                        <view className="MissionDoneBadge">
+                          <text className="MissionDoneBadge__text">✓ Selesai</text>
+                        </view>
+                      )}
+                    </view>
+
                     <view className="MissionCard__info">
                       <text className="MissionCard__title">{mission.title}</text>
                       <text className="MutedText">{mission.description}</text>
-                      <text className="MissionCard__meta">
-                        {`Estimasi: ${formatDuration(mission.durationMinutes)}`}
-                      </text>
                     </view>
+
                     <view
                       data-testid={`mission-toggle-${mission.id}`}
                       className={
@@ -209,7 +294,7 @@ export function MissionsAndShadowingModal({
                       bindtap={() => handleToggleMission(mission, done)}
                     >
                       <text className={done ? 'SecondaryButton__text' : 'PrimaryButton__text'}>
-                        {done ? 'Batal' : 'Selesai & Catat'}
+                        {done ? 'Batalkan' : 'Selesai & Catat'}
                       </text>
                     </view>
                   </view>
@@ -219,15 +304,22 @@ export function MissionsAndShadowingModal({
           ) : (
             <view className="MissionsSheet__content">
               <view className="ShadowingLabCard">
-                <text className="CardLabel">Rekaman Lokal Shadowing</text>
-                <text className="ShadowingTimer">{formatAudioSeconds(recordSeconds)}</text>
-                <text className="MutedText">
+                <view className="ShadowingStatusRow">
+                  <view className={studioStatusClass} />
+                  <text className="ShadowingStatusText">{studioStatusLabel}</text>
+                </view>
+
+                <text className="ShadowingTimer">{formatAudioSeconds(displaySeconds)}</text>
+
+                <text className="ShadowingHint">
                   {audioMsg ||
                     (isRecording
-                      ? 'Sedang merekam suara kamu...'
-                      : hasRecording
-                        ? 'Rekaman siap diputar untuk dibandingkan dengan audio native.'
-                        : 'Tekan Rekam Suara lalu tirukan dialog native yang sedang kamu pelajari.')}
+                      ? 'Ucapkan kalimat native dengan jelas...'
+                      : isPlaying
+                        ? 'Sedang memutar ulang rekaman kamu...'
+                        : hasRecording
+                          ? 'Tekan Putar Ulang untuk mendengar & mengevaluasi pelafalanmu.'
+                          : 'Tekan Rekam Suara lalu tirukan dialog native yang sedang dipelajari.')}
                 </text>
 
                 <view className="ShadowingBtnStack">
@@ -241,7 +333,9 @@ export function MissionsAndShadowingModal({
                         ? 'Berhenti Rekam'
                         : !hasMicPerm
                           ? 'Izinkan Mikrofon'
-                          : 'Rekam Suara'}
+                          : hasRecording
+                            ? 'Rekam Ulang'
+                            : 'Rekam Suara'}
                     </text>
                   </view>
 
@@ -249,7 +343,7 @@ export function MissionsAndShadowingModal({
                     <view className="ButtonRow">
                       <view
                         data-testid="shadowing-play-btn"
-                        className="SecondaryButton ButtonFlex"
+                        className="SecondaryButton ButtonFlex ShadowingBtn"
                         bindtap={() => (isPlaying ? stopShadowingPlay() : playShadowingTake())}
                       >
                         <text className="SecondaryButton__text">
@@ -269,10 +363,31 @@ export function MissionsAndShadowingModal({
               </view>
 
               <view className="ShadowingGuideBox">
-                <text className="CardLabel">Langkah Shadowing Cepat</text>
-                <text className="MutedText">1. Dengar 1 kalimat pendek dari audio native.</text>
-                <text className="MutedText">2. Rekam ulang intonasi & ritme kamu di sini.</text>
-                <text className="MutedText">3. Putar ulang dan bandingkan pelafalannya.</text>
+                <text className="CardLabel">Panduan Shadowing 3 Langkah</text>
+                <view className="ShadowingStepRow">
+                  <view className="ShadowingStepNum">
+                    <text className="ShadowingStepNum__text">1</text>
+                  </view>
+                  <text className="ShadowingStepText">
+                    Dengar 1 kalimat pendek dari audio native.
+                  </text>
+                </view>
+                <view className="ShadowingStepRow">
+                  <view className="ShadowingStepNum">
+                    <text className="ShadowingStepNum__text">2</text>
+                  </view>
+                  <text className="ShadowingStepText">
+                    Rekam ulang intonasi, jeda, dan tempo kamu di sini.
+                  </text>
+                </view>
+                <view className="ShadowingStepRow">
+                  <view className="ShadowingStepNum">
+                    <text className="ShadowingStepNum__text">3</text>
+                  </view>
+                  <text className="ShadowingStepText">
+                    Putar ulang dan bandingkan langsung dengan audio asli.
+                  </text>
+                </view>
               </view>
             </view>
           )}

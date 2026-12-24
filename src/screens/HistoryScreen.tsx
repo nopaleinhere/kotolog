@@ -461,7 +461,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                                       className="AnkiMineBtn"
                                       bindtap={() => setAnkiLog(log)}
                                     >
-                                      <text className="AnkiMineBtn__text">Anki</text>
+                                      <text className="AnkiMineBtn__text">Kirim ke Anki</text>
                                     </view>
                                     <view
                                       data-testid="history-edit-btn"

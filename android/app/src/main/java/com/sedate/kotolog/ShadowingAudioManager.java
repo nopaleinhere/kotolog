@@ -3,6 +3,7 @@ package com.sedate.kotolog;
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.media.MediaMetadataRetriever;
 import android.media.MediaPlayer;
 import android.media.MediaRecorder;
 import android.os.Build;
@@ -16,6 +17,7 @@ public final class ShadowingAudioManager {
             boolean hasRecording,
             boolean isRecording,
             boolean isPlaying,
+            int durationSeconds,
             String message
         );
     }
@@ -46,13 +48,55 @@ public final class ShadowingAudioManager {
         return f.exists() && f.length() > 0;
     }
 
+    public static int getRecordingDurationSeconds(Context context) {
+        File f = getTakeFile(context);
+        if (!f.exists() || f.length() == 0) {
+            return 0;
+        }
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        try {
+            retriever.setDataSource(f.getAbsolutePath());
+            String raw = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            if (raw != null) {
+                long ms = Long.parseLong(raw);
+                if (ms > 0L) {
+                    return Math.max(1, (int) Math.round(ms / 1000.0));
+                }
+            }
+            return 1;
+        } catch (Throwable t) {
+            return 1;
+        } finally {
+            try {
+                retriever.release();
+            } catch (Throwable ignored) {
+                // Safe release
+            }
+        }
+    }
+
     public static void emitStatus(Context context, StatusListener listener, String message) {
         if (listener == null) return;
+        int durationSec = 0;
+        if (playing && player != null) {
+            try {
+                int ms = player.getDuration();
+                if (ms > 0) {
+                    durationSec = Math.max(1, (int) Math.round(ms / 1000.0));
+                }
+            } catch (Throwable ignored) {
+                durationSec = 0;
+            }
+        }
+        if (durationSec <= 0 && !recording) {
+            durationSec = getRecordingDurationSeconds(context);
+        }
         listener.onStatus(
             hasPermission(context),
             hasRecording(context),
             recording,
             playing,
+            durationSec,
             message != null ? message : ""
         );
     }
