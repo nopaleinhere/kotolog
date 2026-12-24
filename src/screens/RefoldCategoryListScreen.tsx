@@ -1,4 +1,4 @@
-import { useMemo, useState } from '@lynx-js/react';
+import { useMemo, useRef, useState } from '@lynx-js/react';
 
 import {
   CATEGORY_COLOR_PALETTE,
@@ -34,6 +34,7 @@ interface RefoldCategoryListScreenProps {
   onDelete: (id: string) => { ok: boolean; error?: string };
   onToggleStar: (id: string) => void;
   onMoveUp: (id: string) => void;
+  onMoveDown: (id: string) => void;
 }
 
 const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
@@ -42,6 +43,24 @@ const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
   { id: 'active', label: 'Aktif' },
   { id: 'maintenance', label: 'Maintenance' },
 ];
+
+const SWIPE_OPEN_X = -84;
+const SWIPE_THRESHOLD_X = -40;
+const DRAG_SWAP_STEP_Y = 54;
+
+function getTouchCoords(e: unknown): { x: number; y: number } | null {
+  if (!e || typeof e !== 'object') return null;
+  const ev = e as {
+    touches?: Array<{ clientX?: number; clientY?: number; pageX?: number; pageY?: number }>;
+    changedTouches?: Array<{ clientX?: number; clientY?: number; pageX?: number; pageY?: number }>;
+  };
+  const pt = ev.touches?.[0] ?? ev.changedTouches?.[0];
+  if (!pt) return null;
+  const x = typeof pt.clientX === 'number' ? pt.clientX : pt.pageX;
+  const y = typeof pt.clientY === 'number' ? pt.clientY : pt.pageY;
+  if (typeof x !== 'number' || typeof y !== 'number') return null;
+  return { x, y };
+}
 
 export function RefoldCategoryListScreen({
   items,
@@ -53,11 +72,31 @@ export function RefoldCategoryListScreen({
   onDelete,
   onToggleStar,
   onMoveUp,
+  onMoveDown,
 }: RefoldCategoryListScreenProps) {
   const [filter, setFilter] = useState<CatalogFilter>('all');
   const [query, setQuery] = useState('');
   const [searchKey, setSearchKey] = useState(0);
   const [notice, setNotice] = useState<{ text: string; tone: 'error' | 'info' } | null>(null);
+
+  const [swipedId, setSwipedId] = useState<string | null>(null);
+  const [liveSwipeId, setLiveSwipeId] = useState<string | null>(null);
+  const [liveSwipeX, setLiveSwipeX] = useState(0);
+
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOffsetY, setDragOffsetY] = useState(0);
+  const [swappedId, setSwappedId] = useState<string | null>(null);
+  const swapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const gestureRef = useRef<{
+    id: string;
+    startX: number;
+    startY: number;
+    dragAnchorY: number;
+    baseSwipeX: number;
+    didDrag: boolean;
+    didSwipe: boolean;
+  } | null>(null);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<RefoldCategoryItem | null>(null);
@@ -70,6 +109,8 @@ export function RefoldCategoryListScreen({
 
   const [pendingDelete, setPendingDelete] = useState<RefoldCategoryItem | null>(null);
 
+  const canReorder = filter === 'all' && query.trim().length === 0;
+
   const filtered = useMemo(
     () => filterCatalogItems(items, filter, query),
     [items, filter, query],
@@ -80,7 +121,113 @@ export function RefoldCategoryListScreen({
     [items],
   );
 
+  const triggerSwapAnim = (id: string) => {
+    if (swapTimerRef.current !== null) {
+      clearTimeout(swapTimerRef.current);
+    }
+    setSwappedId(id);
+    swapTimerRef.current = setTimeout(() => {
+      setSwappedId(null);
+      swapTimerRef.current = null;
+    }, 260);
+  };
+
+  const handleTouchStart = (id: string, e: unknown) => {
+    const pt = getTouchCoords(e);
+    if (!pt) return;
+    const baseSwipeX = swipedId === id ? SWIPE_OPEN_X : 0;
+    if (swipedId && swipedId !== id) {
+      setSwipedId(null);
+    }
+    gestureRef.current = {
+      id,
+      startX: pt.x,
+      startY: pt.y,
+      dragAnchorY: pt.y,
+      baseSwipeX,
+      didDrag: false,
+      didSwipe: false,
+    };
+  };
+
+  const handleLongPress = (id: string) => {
+    if (!canReorder) {
+      setNotice({
+        text: 'Reset filter & pencarian untuk menggeser urutan item.',
+        tone: 'info',
+      });
+      return;
+    }
+    setSwipedId(null);
+    setLiveSwipeId(null);
+    setLiveSwipeX(0);
+    setDraggingId(id);
+    setDragOffsetY(0);
+    if (gestureRef.current && gestureRef.current.id === id) {
+      gestureRef.current.didDrag = true;
+      gestureRef.current.dragAnchorY = gestureRef.current.startY;
+    }
+  };
+
+  const handleTouchMove = (id: string, idx: number, e: unknown) => {
+    const g = gestureRef.current;
+    if (!g || g.id !== id) return;
+    const pt = getTouchCoords(e);
+    if (!pt) return;
+
+    if (draggingId === id) {
+      const dy = pt.y - g.dragAnchorY;
+      setDragOffsetY(dy);
+      if (dy <= -DRAG_SWAP_STEP_Y && idx > 0) {
+        onMoveUp(id);
+        g.dragAnchorY = pt.y;
+        setDragOffsetY(0);
+        triggerSwapAnim(id);
+      } else if (dy >= DRAG_SWAP_STEP_Y && idx < filtered.length - 1) {
+        onMoveDown(id);
+        g.dragAnchorY = pt.y;
+        setDragOffsetY(0);
+        triggerSwapAnim(id);
+      }
+      return;
+    }
+
+    const dx = pt.x - g.startX;
+    const dy = pt.y - g.startY;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      g.didSwipe = true;
+      const nextX = Math.max(SWIPE_OPEN_X - 6, Math.min(0, g.baseSwipeX + dx));
+      setLiveSwipeId(id);
+      setLiveSwipeX(nextX);
+    }
+  };
+
+  const handleTouchEnd = (id: string) => {
+    const g = gestureRef.current;
+    if (draggingId === id) {
+      setDraggingId(null);
+      setDragOffsetY(0);
+    }
+    if (g && g.id === id && g.didSwipe) {
+      if (liveSwipeId === id && liveSwipeX <= SWIPE_THRESHOLD_X) {
+        setSwipedId(id);
+      } else {
+        setSwipedId(null);
+      }
+      setLiveSwipeId(null);
+      setLiveSwipeX(0);
+    }
+    if (g && !g.didDrag && !g.didSwipe) {
+      gestureRef.current = null;
+    } else {
+      setTimeout(() => {
+        gestureRef.current = null;
+      }, 60);
+    }
+  };
+
   const openAddForm = () => {
+    setSwipedId(null);
     setEditingItem(null);
     setTitle('');
     setDescription('');
@@ -92,6 +239,7 @@ export function RefoldCategoryListScreen({
   };
 
   const openEditForm = (item: RefoldCategoryItem) => {
+    setSwipedId(null);
     setEditingItem(item);
     setTitle(item.title);
     setDescription(item.description);
@@ -140,6 +288,7 @@ export function RefoldCategoryListScreen({
     if (!pendingDelete) return;
     const res = onDelete(pendingDelete.id);
     setPendingDelete(null);
+    setSwipedId(null);
     if (!res.ok) {
       setNotice({ text: res.error ?? 'Tidak dapat menghapus kategori.', tone: 'error' });
     } else {
@@ -148,8 +297,8 @@ export function RefoldCategoryListScreen({
   };
 
   return (
-    <view className="CatalogScreen" data-testid="refold-category-screen">
-      <view className="SubPageHeader">
+    <view className="SubScreen CatalogScreen" data-testid="refold-category-screen">
+      <view className="SubHeader CatalogHeader">
         <view className="BackButton" data-testid="refold-back-btn" bindtap={onBack}>
           <text className="BackButton__text">‹ Kembali</text>
         </view>
@@ -175,7 +324,10 @@ export function RefoldCategoryListScreen({
             default-value={query}
             placeholder="Cari kategori Refold..."
             maxlength={60}
-            bindinput={(e) => setQuery(e.detail.value)}
+            bindinput={(e) => {
+              setQuery(e.detail.value);
+              setSwipedId(null);
+            }}
           />
           {query.length > 0 && (
             <view
@@ -200,7 +352,10 @@ export function RefoldCategoryListScreen({
                 className={
                   active ? 'CatalogFilterChip CatalogFilterChip--active' : 'CatalogFilterChip'
                 }
-                bindtap={() => setFilter(opt.id)}
+                bindtap={() => {
+                  setFilter(opt.id);
+                  setSwipedId(null);
+                }}
               >
                 <text
                   className={
@@ -216,6 +371,10 @@ export function RefoldCategoryListScreen({
           })}
         </view>
 
+        <text className="CatalogGestureHint">
+          Tahan &amp; geser ↑↓ untuk urutkan • Geser kiri untuk hapus
+        </text>
+
         {notice && (
           <view className="CatalogNotice" data-testid="refold-notice">
             <text className="CatalogNotice__text">{notice.text}</text>
@@ -223,7 +382,11 @@ export function RefoldCategoryListScreen({
         )}
       </view>
 
-      <scroll-view scroll-orientation="vertical" className="CatalogListScroll">
+      <scroll-view
+        scroll-orientation="vertical"
+        scroll-y={draggingId === null}
+        className="CatalogListScroll"
+      >
         <view className="CatalogList">
           {filtered.length === 0 ? (
             <view className="CatalogEmptyCard">
@@ -236,135 +399,151 @@ export function RefoldCategoryListScreen({
             filtered.map((item, idx) => {
               const isSelected = selectedId === item.id;
               const isMaintenance = item.status === 'maintenance';
-              const canMoveUp = filter === 'all' && query.trim().length === 0 && idx > 0;
+              const isDragging = draggingId === item.id;
+              const isSwapped = swappedId === item.id;
+              const offsetX =
+                liveSwipeId === item.id
+                  ? liveSwipeX
+                  : swipedId === item.id
+                    ? SWIPE_OPEN_X
+                    : 0;
+              const cardTransform = isDragging
+                ? `translateY(${dragOffsetY}px) scale(1.02)`
+                : offsetX !== 0
+                  ? `translateX(${offsetX}px)`
+                  : 'translateX(0px)';
+
               return (
-                <view
-                  key={item.id}
-                  data-testid={`refold-item-${item.id}`}
-                  className={[
-                    'CatalogCard',
-                    isSelected ? 'CatalogCard--selected' : '',
-                    isMaintenance ? 'CatalogCard--maintenance' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  style={
-                    isSelected && !isMaintenance
-                      ? { borderColor: item.color, backgroundColor: item.softBg }
-                      : undefined
-                  }
-                  bindtap={() => {
-                    if (isMaintenance) {
-                      setNotice({
-                        text: `"${item.title}" sedang maintenance dan tidak bisa dipilih.`,
-                        tone: 'error',
-                      });
-                      return;
-                    }
-                    setNotice(null);
-                    onSelect(item.id);
-                    onBack();
-                  }}
-                >
-                  <view className="CatalogCard__top">
-                    <view className="CatalogCard__titleRow">
+                <view key={item.id} className="CatalogSwipeWrap">
+                  <view
+                    data-testid={`refold-delete-${item.id}`}
+                    className="CatalogSwipeDeleteAction"
+                    catchtap={() => setPendingDelete(item)}
+                  >
+                    <text className="CatalogSwipeDeleteAction__icon">✕</text>
+                    <text className="CatalogSwipeDeleteAction__text">Hapus</text>
+                  </view>
+
+                  <view
+                    data-testid={`refold-item-${item.id}`}
+                    className={[
+                      'CatalogCard',
+                      isSelected ? 'CatalogCard--selected' : '',
+                      isMaintenance ? 'CatalogCard--maintenance' : '',
+                      isDragging ? 'CatalogCard--dragging' : '',
+                      isSwapped ? 'CatalogCard--swapped' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    style={{
+                      transform: cardTransform,
+                      ...(isSelected && !isMaintenance
+                        ? { borderColor: item.color }
+                        : {}),
+                    }}
+                    bindtouchstart={(e) => handleTouchStart(item.id, e)}
+                    bindtouchmove={(e) => handleTouchMove(item.id, idx, e)}
+                    bindtouchend={() => handleTouchEnd(item.id)}
+                    bindtouchcancel={() => handleTouchEnd(item.id)}
+                    bindlongpress={() => handleLongPress(item.id)}
+                    bindtap={() => {
+                      if (gestureRef.current?.didDrag || gestureRef.current?.didSwipe) {
+                        return;
+                      }
+                      if (swipedId === item.id) {
+                        setSwipedId(null);
+                        return;
+                      }
+                      if (isMaintenance) {
+                        setNotice({
+                          text: `"${item.title}" sedang maintenance dan tidak bisa dipilih.`,
+                          tone: 'error',
+                        });
+                        return;
+                      }
+                      setNotice(null);
+                      onSelect(item.id);
+                      onBack();
+                    }}
+                  >
+                    <view className="CatalogCard__mainRow">
                       <view
                         className="CatalogColorBar"
                         style={{ backgroundColor: item.color }}
                       />
+
                       <view className="CatalogCard__texts">
                         <view className="CatalogCard__nameLine">
                           <text className="CatalogCard__title">{item.title}</text>
-                          {item.starred && <text className="CatalogStarBadge">★</text>}
+                          <view
+                            className={
+                              isMaintenance
+                                ? 'CatalogStatusPill CatalogStatusPill--maint'
+                                : 'CatalogStatusPill CatalogStatusPill--active'
+                            }
+                          >
+                            <text
+                              className={
+                                isMaintenance
+                                  ? 'CatalogStatusPill__text CatalogStatusPill__text--maint'
+                                  : 'CatalogStatusPill__text CatalogStatusPill__text--active'
+                              }
+                            >
+                              {isMaintenance ? 'Maint.' : 'Aktif'}
+                            </text>
+                          </view>
+                          {isSelected && (
+                            <view
+                              className="CatalogSelectedPill"
+                              style={{ backgroundColor: item.softBg, borderColor: item.color }}
+                            >
+                              <text
+                                className="CatalogSelectedPill__text"
+                                style={{ color: item.color }}
+                              >
+                                ✓
+                              </text>
+                            </view>
+                          )}
                         </view>
+
                         {item.description.length > 0 && (
                           <text className="CatalogCard__desc">{item.description}</text>
                         )}
-                      </view>
-                    </view>
 
-                    <view className="CatalogCard__badges">
-                      <view
-                        className={
-                          isMaintenance
-                            ? 'CatalogStatusPill CatalogStatusPill--maint'
-                            : 'CatalogStatusPill CatalogStatusPill--active'
-                        }
-                      >
-                        <text
-                          className={
-                            isMaintenance
-                              ? 'CatalogStatusPill__text CatalogStatusPill__text--maint'
-                              : 'CatalogStatusPill__text CatalogStatusPill__text--active'
-                          }
-                        >
-                          {isMaintenance ? 'Maintenance' : 'Aktif'}
-                        </text>
+                        {isDragging && (
+                          <text className="CatalogDragIndicator">☰ Geser ↑↓ untuk memindah posisi</text>
+                        )}
                       </view>
-                      {isSelected && (
+
+                      <view className="CatalogCardTrailing" catchtap={() => {}}>
                         <view
-                          className="CatalogSelectedPill"
-                          style={{ backgroundColor: item.softBg, borderColor: item.color }}
+                          data-testid={`refold-star-${item.id}`}
+                          className={
+                            item.starred
+                              ? 'CatalogIconBtn CatalogIconBtn--starred'
+                              : 'CatalogIconBtn'
+                          }
+                          bindtap={() => onToggleStar(item.id)}
                         >
-                          <text className="CatalogSelectedPill__text" style={{ color: item.color }}>
-                            ✓ Dipilih
+                          <text
+                            className={
+                              item.starred
+                                ? 'CatalogIconBtn__text CatalogIconBtn__text--starred'
+                                : 'CatalogIconBtn__text'
+                            }
+                          >
+                            {item.starred ? '★' : '☆'}
                           </text>
                         </view>
-                      )}
-                    </view>
-                  </view>
-
-                  <view className="CatalogCardActions" catchtap={() => {}}>
-                    <view
-                      data-testid={`refold-star-${item.id}`}
-                      className={
-                        item.starred
-                          ? 'CatalogActionChip CatalogActionChip--starred'
-                          : 'CatalogActionChip'
-                      }
-                      bindtap={() => onToggleStar(item.id)}
-                    >
-                      <text
-                        className={
-                          item.starred
-                            ? 'CatalogActionChip__text CatalogActionChip__text--starred'
-                            : 'CatalogActionChip__text'
-                        }
-                      >
-                        {item.starred ? '★ Favorit' : '☆ Star'}
-                      </text>
-                    </view>
-
-                    <view
-                      data-testid={`refold-up-${item.id}`}
-                      className={
-                        canMoveUp
-                          ? 'CatalogActionChip'
-                          : 'CatalogActionChip CatalogActionChip--disabled'
-                      }
-                      bindtap={() => {
-                        if (canMoveUp) onMoveUp(item.id);
-                      }}
-                    >
-                      <text className="CatalogActionChip__text">↑ Atas</text>
-                    </view>
-
-                    <view
-                      data-testid={`refold-edit-${item.id}`}
-                      className="CatalogActionChip"
-                      bindtap={() => openEditForm(item)}
-                    >
-                      <text className="CatalogActionChip__text">Ubah</text>
-                    </view>
-
-                    <view
-                      data-testid={`refold-delete-${item.id}`}
-                      className="CatalogActionChip CatalogActionChip--danger"
-                      bindtap={() => setPendingDelete(item)}
-                    >
-                      <text className="CatalogActionChip__text CatalogActionChip__text--danger">
-                        Hapus
-                      </text>
+                        <view
+                          data-testid={`refold-edit-${item.id}`}
+                          className="CatalogIconBtn"
+                          bindtap={() => openEditForm(item)}
+                        >
+                          <text className="CatalogIconBtn__text">✎</text>
+                        </view>
+                      </view>
                     </view>
                   </view>
                 </view>

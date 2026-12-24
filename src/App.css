@@ -9218,93 +9218,185 @@ text {
 }
 
 /* ===== KTL-026: Refold Category & Media Type Dedicated List Screens ===== */
-.SelectorCardGroup {
-  gap: 0px;
-  padding: 6px 14px;
+/* Distinct Selector UI — Catat (2-column tiles) */
+.TrackClassGrid {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 10px;
 }
 
-.SelectorCardRow {
+.TrackClassTile {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 13px;
+  border-radius: 16px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .TrackClassTile--media {
+  background-color: #0c1222;
+}
+
+.AppShell--light .TrackClassTile--media {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.TrackClassTile__head {
   display: flex;
   flex-direction: row;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.TrackClassTile__kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: var(--text-secondary);
+}
+
+.TrackClassTile__chevron {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.TrackClassTile__valRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+
+.TrackClassTile__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.TrackClassTile__value {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.TrackClassTile__hint {
+  font-size: 11px;
+  color: var(--text-secondary);
+  opacity: 0.85;
+}
+
+/* Distinct Selector UI — Edit Sesi (settings-list rows) */
+.EditSelectorRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
   gap: 12px;
   padding: 12px 0;
   box-sizing: border-box;
 }
 
-.SelectorCardRow__accent {
-  width: 4px;
-  height: 40px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-.SelectorCardRow__body {
+.EditSelectorRow__left {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
-.SelectorCardRow__label {
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  color: var(--text-secondary);
-}
-
-.SelectorCardRow__valueRow {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.SelectorCardRow__value {
-  font-size: 14.5px;
+.EditSelectorRow__label {
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--text-primary);
 }
 
-.SelectorCardRow__desc {
-  font-size: 12px;
-  line-height: 16px;
+.EditSelectorRow__desc {
+  font-size: 11.5px;
+  line-height: 15px;
   color: var(--text-secondary);
 }
 
-.SelectorCardRow__cta {
-  padding: 6px 10px;
-  border-radius: 999px;
-  background-color: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+.EditSelectorRow__right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
 }
 
-.AppShell--light .SelectorCardRow__cta {
-  background-color: rgba(2, 132, 199, 0.1);
-  border-color: rgba(2, 132, 199, 0.24);
+.EditMediaPill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.24);
 }
 
-.SelectorCardRow__ctaText {
-  font-size: 11.5px;
+.AppShell--light .EditMediaPill {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.EditMediaPill__text {
+  font-size: 12px;
   font-weight: 700;
-  color: #38bdf8;
+  color: var(--text-primary);
 }
 
-.AppShell--light .SelectorCardRow__ctaText {
-  color: #0284c7;
+.EditSelectorRow__chevron {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 
+/* Solid Opaque Dedicated List Screens */
 .CatalogScreen {
+  background-color: #0b0f17;
+}
+
+.AppShell--midnight .CatalogScreen {
+  background-color: #050811;
+}
+
+.AppShell--light .CatalogScreen {
+  background-color: #f1f5f9;
+}
+
+.CatalogHeader {
+  gap: 10px;
+  background-color: #0b0f17;
+}
+
+.AppShell--midnight .CatalogHeader {
+  background-color: #050811;
+}
+
+.AppShell--light .CatalogHeader {
+  background-color: #ffffff;
+}
+
+.SubPageHeader__titleWrap {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  height: 100%;
-  background-color: var(--bg-canvas);
-  box-sizing: border-box;
+  gap: 1px;
+}
+
+.SubPageHeader__title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
 }
 
 .CatalogAddBtn {
@@ -9329,9 +9421,19 @@ text {
   flex-direction: column;
   width: 100%;
   gap: 10px;
-  padding: 10px 16px 12px 16px;
+  padding: 12px 16px 10px 16px;
+  background-color: #0b0f17;
   border-bottom: 1px solid var(--border-subtle);
   box-sizing: border-box;
+}
+
+.AppShell--midnight .CatalogControls {
+  background-color: #050811;
+}
+
+.AppShell--light .CatalogControls {
+  background-color: #ffffff;
+  border-bottom-color: rgba(15, 23, 42, 0.08);
 }
 
 .CatalogSearchWrap {
@@ -9404,6 +9506,13 @@ text {
   color: #0284c7;
 }
 
+.CatalogGestureHint {
+  font-size: 11px;
+  color: var(--text-secondary);
+  opacity: 0.78;
+  padding-left: 2px;
+}
+
 .CatalogNotice {
   width: 100%;
   padding: 9px 12px;
@@ -9431,14 +9540,23 @@ text {
 .CatalogListScroll {
   flex: 1;
   width: 100%;
+  background-color: #0b0f17;
+}
+
+.AppShell--midnight .CatalogListScroll {
+  background-color: #050811;
+}
+
+.AppShell--light .CatalogListScroll {
+  background-color: #f1f5f9;
 }
 
 .CatalogList {
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 12px;
-  padding: 14px 16px 28px 16px;
+  gap: 10px;
+  padding: 14px 16px 32px 16px;
   box-sizing: border-box;
 }
 
@@ -9460,36 +9578,84 @@ text {
   color: var(--text-primary);
 }
 
-.CatalogCard {
+/* Swipe-Left Delete Wrapper */
+.CatalogSwipeWrap {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #dc2626;
+}
+
+.CatalogSwipeDeleteAction {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 84px;
+  background-color: #dc2626;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.CatalogSwipeDeleteAction__icon {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.CatalogSwipeDeleteAction__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* Modern Opaque Card */
+@keyframes catalogSwapPop {
+  0% {
+    transform: scale(0.97);
+    opacity: 0.85;
+  }
+  60% {
+    transform: scale(1.015);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.CatalogCard {
+  position: relative;
   width: 100%;
-  gap: 10px;
-  padding: 14px;
+  padding: 13px 14px;
   border-radius: 16px;
-  background-color: var(--bg-card);
+  background-color: #131a26;
   border: 1px solid var(--border-subtle);
   box-sizing: border-box;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .AppShell--midnight .CatalogCard {
-  background-color: #0f172a;
+  background-color: #0c1222;
 }
 
 .AppShell--light .CatalogCard {
   background-color: #ffffff;
-  border-color: rgba(15, 23, 42, 0.12);
+  border-color: rgba(15, 23, 42, 0.1);
 }
 
 .CatalogCard--selected {
   border-width: 1.5px;
   border-color: #38bdf8;
-  background-color: rgba(56, 189, 248, 0.08);
 }
 
 .AppShell--light .CatalogCard--selected {
   border-color: #0284c7;
-  background-color: rgba(2, 132, 199, 0.06);
 }
 
 .CatalogCard--maintenance {
@@ -9498,30 +9664,31 @@ text {
   border-color: rgba(245, 158, 11, 0.48);
 }
 
-.CatalogCard__top {
+.CatalogCard--dragging {
+  border-color: #38bdf8;
+  border-width: 1.5px;
+  z-index: 5;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  transition: none;
+}
+
+.CatalogCard--swapped {
+  animation: catalogSwapPop 0.26s ease;
+}
+
+.CatalogCard__mainRow {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
+  align-items: center;
+  gap: 11px;
   width: 100%;
 }
 
-.CatalogCard__titleRow {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 10px;
-}
-
 .CatalogColorBar {
-  width: 5px;
-  height: 36px;
+  width: 4px;
+  height: 38px;
   border-radius: 999px;
   flex-shrink: 0;
-  margin-top: 2px;
 }
 
 .CatalogCard__texts {
@@ -9536,6 +9703,7 @@ text {
   display: flex;
   flex-direction: row;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -9545,27 +9713,21 @@ text {
   color: var(--text-primary);
 }
 
-.CatalogStarBadge {
-  font-size: 13px;
-  color: #fbbf24;
-}
-
 .CatalogCard__desc {
   font-size: 12px;
-  line-height: 17px;
+  line-height: 16px;
   color: var(--text-secondary);
 }
 
-.CatalogCard__badges {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 5px;
-  flex-shrink: 0;
+.CatalogDragIndicator {
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+  margin-top: 2px;
 }
 
 .CatalogStatusPill {
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
   border: 1px solid transparent;
 }
@@ -9581,7 +9743,7 @@ text {
 }
 
 .CatalogStatusPill__text {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -9602,19 +9764,23 @@ text {
 }
 
 .CatalogSelectedPill {
-  padding: 2px 8px;
+  width: 18px;
+  height: 18px;
   border-radius: 999px;
   border: 1px solid #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .CatalogSelectedPill--media {
-  background-color: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.42);
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.48);
 }
 
 .CatalogSelectedPill__text {
-  font-size: 10.5px;
-  font-weight: 700;
+  font-size: 10px;
+  font-weight: 800;
 }
 
 .CatalogSelectedPill__text--media {
@@ -9625,68 +9791,50 @@ text {
   color: #0284c7;
 }
 
-.CatalogCardActions {
+.CatalogCardTrailing {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding-top: 8px;
-  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  gap: 6px;
+  flex-shrink: 0;
 }
 
-.CatalogActionChip {
-  flex: 1;
+.CatalogIconBtn {
+  width: 32px;
   height: 32px;
-  border-radius: 9px;
-  background-color: rgba(148, 163, 184, 0.1);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.AppShell--light .CatalogActionChip {
-  background-color: #f8fafc;
+.AppShell--light .CatalogIconBtn {
+  background-color: #f1f5f9;
   border-color: rgba(15, 23, 42, 0.12);
 }
 
-.CatalogActionChip--starred {
-  background-color: rgba(251, 191, 36, 0.14);
-  border-color: rgba(251, 191, 36, 0.42);
+.CatalogIconBtn--starred {
+  background-color: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.48);
 }
 
-.CatalogActionChip--danger {
-  background-color: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.28);
-}
-
-.CatalogActionChip--disabled {
-  opacity: 0.4;
-}
-
-.CatalogActionChip__text {
-  font-size: 11.5px;
+.CatalogIconBtn__text {
+  font-size: 14px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 
-.CatalogActionChip__text--starred {
+.CatalogIconBtn__text--starred {
   color: #fbbf24;
 }
 
-.AppShell--light .CatalogActionChip__text--starred {
-  color: #b45309;
+.AppShell--light .CatalogIconBtn__text--starred {
+  color: #d97706;
 }
 
-.CatalogActionChip__text--danger {
-  color: #f87171;
-}
-
-.AppShell--light .CatalogActionChip__text--danger {
-  color: #dc2626;
-}
-
+/* Add / Edit Bottom Sheet */
 .CatalogFormSheet {
   display: flex;
   flex-direction: column;

@@ -527,6 +527,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           onDelete={store.deleteCategoryItem}
           onToggleStar={store.toggleCategoryStar}
           onMoveUp={store.moveCategoryUp}
+          onMoveDown={store.moveCategoryDown}
         />
       </PageTransitionLayer>
 
@@ -543,6 +544,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           onDelete={store.deleteMediaItem}
           onToggleStar={store.toggleMediaStar}
           onMoveUp={store.moveMediaUp}
+          onMoveDown={store.moveMediaDown}
         />
       </PageTransitionLayer>
 

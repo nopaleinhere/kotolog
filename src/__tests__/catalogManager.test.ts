@@ -8,6 +8,7 @@ import {
   deleteMediaType,
   deleteRefoldCategory,
   filterCatalogItems,
+  moveCatalogItemDown,
   moveCatalogItemUp,
   resolveCategoryMeta,
   resolveMediaMeta,
@@ -48,6 +49,9 @@ describe('Catalog Manager service (KTL-026)', () => {
 
     cats = moveCatalogItemUp(cats, added.id);
     expect(cats[8].id).toBe(added.id);
+
+    cats = moveCatalogItemDown(cats, added.id);
+    expect(cats[9].id).toBe(added.id);
 
     const search = filterCatalogItems(cats, 'all', 'intonasi');
     expect(search.some((c) => c.id === added.id)).toBe(true);

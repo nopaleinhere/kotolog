@@ -723,8 +723,8 @@ export function TrackScreen({
             </view>
           )}
 
-          {/* Klasifikasi Sesi: Enhanced Selector Cards menuju screen list terpisah */}
-          <view className="Card SelectorCardGroup">
+          {/* Klasifikasi Sesi: 2-Column Side-by-Side Tile Grid khusus halaman Catat */}
+          <view className="TrackClassGrid">
             {(() => {
               const selectedCat = resolveCategoryMeta(store.selectedCategory, store.refoldCategories);
               const selectedMedia = resolveMediaMeta(store.selectedMedia, store.mediaTypes);
@@ -732,56 +732,51 @@ export function TrackScreen({
                 <>
                   <view
                     data-testid="track-picker-category"
-                    className="SelectorCardRow"
+                    className="TrackClassTile TrackClassTile--cat"
+                    style={{
+                      borderColor: `${selectedCat.color}66`,
+                      backgroundColor: selectedCat.softBg,
+                    }}
                     bindtap={() =>
                       onOpenCategoryPicker?.(store.selectedCategory, (id) =>
                         store.setSelectedCategory(id),
                       )
                     }
                   >
-                    <view
-                      className="SelectorCardRow__accent"
-                      style={{ backgroundColor: selectedCat.color }}
-                    />
-                    <view className="SelectorCardRow__body">
-                      <text className="SelectorCardRow__label">Kategori Refold</text>
-                      <view className="SelectorCardRow__valueRow">
-                        <CategoryBadge
-                          category={store.selectedCategory}
-                          categories={store.refoldCategories}
-                          compact
-                        />
-                        {selectedCat.description ? (
-                          <text className="SelectorCardRow__desc">{selectedCat.description}</text>
-                        ) : null}
-                      </view>
+                    <view className="TrackClassTile__head">
+                      <text className="TrackClassTile__kicker">KATEGORI REFOLD</text>
+                      <text
+                        className="TrackClassTile__chevron"
+                        style={{ color: selectedCat.color }}
+                      >
+                        ›
+                      </text>
                     </view>
-                    <view className="SelectorCardRow__cta">
-                      <text className="SelectorCardRow__ctaText">Pilih ›</text>
+                    <view className="TrackClassTile__valRow">
+                      <view
+                        className="TrackClassTile__dot"
+                        style={{ backgroundColor: selectedCat.color }}
+                      />
+                      <text className="TrackClassTile__value">{selectedCat.shortLabel}</text>
                     </view>
+                    <text className="TrackClassTile__hint">Ketuk untuk ubah</text>
                   </view>
-
-                  <view className="EditLogDivider" />
 
                   <view
                     data-testid="track-picker-media"
-                    className="SelectorCardRow"
+                    className="TrackClassTile TrackClassTile--media"
                     bindtap={() =>
                       onOpenMediaPicker?.(store.selectedMedia, (id) =>
                         store.setSelectedMedia(id),
                       )
                     }
                   >
-                    <view className="SelectorCardRow__body">
-                      <text className="SelectorCardRow__label">Jenis Media</text>
-                      <text className="SelectorCardRow__value">{selectedMedia.label}</text>
-                      {selectedMedia.description ? (
-                        <text className="SelectorCardRow__desc">{selectedMedia.description}</text>
-                      ) : null}
+                    <view className="TrackClassTile__head">
+                      <text className="TrackClassTile__kicker">JENIS MEDIA</text>
+                      <text className="TrackClassTile__chevron">›</text>
                     </view>
-                    <view className="SelectorCardRow__cta">
-                      <text className="SelectorCardRow__ctaText">Pilih ›</text>
-                    </view>
+                    <text className="TrackClassTile__value">{selectedMedia.label}</text>
+                    <text className="TrackClassTile__hint">Ketuk untuk ubah</text>
                   </view>
                 </>
               );

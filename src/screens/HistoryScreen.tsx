@@ -916,55 +916,51 @@ export function HistoryScreen({
 
                   {/* Klasifikasi Sesi (Dropdown Picker Rapih) */}
                   <view className="EditLogCard EditLogPickerCard">
-                    {/* Picker 1: Kategori Refold */}
+                    {/* Picker 1: Kategori Refold (Settings-List Row khusus Edit Sesi) */}
                     <view
                       data-testid="edit-picker-category"
-                      className="SelectorCardRow"
+                      className="EditSelectorRow"
                       bindtap={() =>
                         onOpenCategoryPicker?.(editCategory, (id) => setEditCategory(id))
                       }
                     >
-                      <view
-                        className="SelectorCardRow__accent"
-                        style={{ backgroundColor: editCatMeta.color }}
-                      />
-                      <view className="SelectorCardRow__body">
-                        <text className="SelectorCardRow__label">Kategori Refold</text>
-                        <view className="SelectorCardRow__valueRow">
-                          <CategoryBadge
-                            category={editCategory}
-                            categories={store.refoldCategories}
-                            compact
-                          />
-                          {editCatMeta.description ? (
-                            <text className="SelectorCardRow__desc">{editCatMeta.description}</text>
-                          ) : null}
-                        </view>
+                      <view className="EditSelectorRow__left">
+                        <text className="EditSelectorRow__label">Kategori Refold</text>
+                        {editCatMeta.description ? (
+                          <text className="EditSelectorRow__desc">{editCatMeta.description}</text>
+                        ) : null}
                       </view>
-                      <view className="SelectorCardRow__cta">
-                        <text className="SelectorCardRow__ctaText">Pilih ›</text>
+                      <view className="EditSelectorRow__right">
+                        <CategoryBadge
+                          category={editCategory}
+                          categories={store.refoldCategories}
+                          compact
+                        />
+                        <text className="EditSelectorRow__chevron">›</text>
                       </view>
                     </view>
 
                     <view className="EditLogDivider" />
 
-                    {/* Picker 2: Jenis Media */}
+                    {/* Picker 2: Jenis Media (Settings-List Row khusus Edit Sesi) */}
                     <view
                       data-testid="edit-picker-media"
-                      className="SelectorCardRow"
+                      className="EditSelectorRow"
                       bindtap={() =>
                         onOpenMediaPicker?.(editMedia, (id) => setEditMedia(id))
                       }
                     >
-                      <view className="SelectorCardRow__body">
-                        <text className="SelectorCardRow__label">Jenis Media</text>
-                        <text className="SelectorCardRow__value">{editMediaLabel}</text>
+                      <view className="EditSelectorRow__left">
+                        <text className="EditSelectorRow__label">Jenis Media</text>
                         {editMediaMeta.description ? (
-                          <text className="SelectorCardRow__desc">{editMediaMeta.description}</text>
+                          <text className="EditSelectorRow__desc">{editMediaMeta.description}</text>
                         ) : null}
                       </view>
-                      <view className="SelectorCardRow__cta">
-                        <text className="SelectorCardRow__ctaText">Pilih ›</text>
+                      <view className="EditSelectorRow__right">
+                        <view className="EditMediaPill">
+                          <text className="EditMediaPill__text">{editMediaLabel}</text>
+                        </view>
+                        <text className="EditSelectorRow__chevron">›</text>
                       </view>
                     </view>
 

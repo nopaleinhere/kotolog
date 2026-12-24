@@ -15,6 +15,7 @@ import {
   addRefoldCategory,
   deleteMediaType,
   deleteRefoldCategory,
+  moveCatalogItemDown,
   moveCatalogItemUp,
   sanitizeMediaTypes,
   sanitizeRefoldCategories,
@@ -121,6 +122,7 @@ export interface KotoLogStore {
   deleteCategoryItem: (id: string) => { ok: boolean; error?: string };
   toggleCategoryStar: (id: string) => void;
   moveCategoryUp: (id: string) => void;
+  moveCategoryDown: (id: string) => void;
   addMediaItem: (input: {
     title: string;
     description: string;
@@ -137,6 +139,7 @@ export interface KotoLogStore {
   deleteMediaItem: (id: string) => { ok: boolean; error?: string };
   toggleMediaStar: (id: string) => void;
   moveMediaUp: (id: string) => void;
+  moveMediaDown: (id: string) => void;
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -491,6 +494,9 @@ export function useKotoLogStore(): KotoLogStore {
     moveCategoryUp: (id) => {
       setRefoldCategories((prev) => moveCatalogItemUp(prev, id));
     },
+    moveCategoryDown: (id) => {
+      setRefoldCategories((prev) => moveCatalogItemDown(prev, id));
+    },
     addMediaItem: (input) => {
       setMediaTypes((prev) => addMediaType(prev, input));
     },
@@ -513,6 +519,9 @@ export function useKotoLogStore(): KotoLogStore {
     },
     moveMediaUp: (id) => {
       setMediaTypes((prev) => moveCatalogItemUp(prev, id));
+    },
+    moveMediaDown: (id) => {
+      setMediaTypes((prev) => moveCatalogItemDown(prev, id));
     },
     getPersistedStateSnapshot,
     importBackupState,

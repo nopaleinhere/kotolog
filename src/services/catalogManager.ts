@@ -386,6 +386,20 @@ export function moveCatalogItemUp<T extends { id: string; order: number }>(
   return normalizeOrders(swapped);
 }
 
+export function moveCatalogItemDown<T extends { id: string; order: number }>(
+  items: readonly T[],
+  id: string,
+): T[] {
+  const sorted = sortCatalogItems(items);
+  const index = sorted.findIndex((item) => item.id === id);
+  if (index < 0 || index >= sorted.length - 1) return sorted;
+  const swapped = [...sorted];
+  const next = swapped[index + 1];
+  swapped[index + 1] = swapped[index];
+  swapped[index] = next;
+  return normalizeOrders(swapped);
+}
+
 export function resolveCategoryMeta(
   id: ImmersionCategory,
   categories?: readonly RefoldCategoryItem[],
