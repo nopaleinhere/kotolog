@@ -12,6 +12,7 @@ export interface CreatePhraseEntryInput {
   media: MediaType;
   sourceTitle?: string;
   status?: PhraseMasteryStatus;
+  autoAudio?: boolean;
   exportedToAnki?: boolean;
 }
 
@@ -48,6 +49,7 @@ export function createPhraseEntry(
     media: input.media,
     ...(input.sourceTitle?.trim() ? { sourceTitle: input.sourceTitle.trim() } : {}),
     status: input.status ?? 'new',
+    autoAudio: input.autoAudio ?? true,
     exportedToAnki: input.exportedToAnki ?? false,
     createdAt: now,
     updatedAt: now,
@@ -207,6 +209,7 @@ export function sanitizePhrasebook(raw: unknown): PhrasebookEntry[] {
         ? { sourceTitle: item.sourceTitle.trim() }
         : {}),
       status,
+      autoAudio: typeof item.autoAudio === 'boolean' ? item.autoAudio : true,
       exportedToAnki: Boolean(item.exportedToAnki),
       createdAt:
         typeof item.createdAt === 'string' && item.createdAt.trim().length > 0

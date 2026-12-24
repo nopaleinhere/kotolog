@@ -11022,3 +11022,48 @@ text {
 .AppShell--light .FormStatusPill--slate .FormStatusPill__text {
   color: #0f172a;
 }
+
+/* =====================================================================
+ * TTS Play Icon Polish, Playing Indicator & Phrase Card Badge Row
+ * ===================================================================== */
+
+.PhraseCard__badges {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.PhraseTtsBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  flex-shrink: 0;
+}
+
+.AppShell--light .PhraseTtsBtn {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+.InputSuffixIconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.TtsPlayBtn--playing {
+  background-color: rgba(52, 211, 153, 0.18);
+  border-color: #34d399;
+}
+
+.AppShell--light .TtsPlayBtn--playing {
+  background-color: rgba(5, 150, 105, 0.14);
+  border-color: #059669;
+}

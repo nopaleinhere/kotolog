@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from '@lynx-js/react';
+import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
 import { BottomSheet } from '../components/BottomSheet';
 import { Icon } from '../components/Icon';
@@ -55,11 +55,56 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
   const [sourceTitle, setSourceTitle] = useState('');
   const [media, setMedia] = useState<MediaType>('anime');
   const [status, setStatus] = useState<PhraseMasteryStatus>('new');
+  const [autoAudio, setAutoAudio] = useState(true);
   const [formError, setFormError] = useState('');
+
+  const [playingTtsKey, setPlayingTtsKey] = useState<string | null>(null);
+  const ttsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [pendingDelete, setPendingDelete] = useState<PhrasebookEntry | null>(null);
 
   const backIconColor = store.settings.theme === 'light' ? '#0f172a' : '#f8fafc';
+  const ttsIdleColor = store.settings.theme === 'light' ? '#0284c7' : '#38bdf8';
+  const ttsPlayingColor = store.settings.theme === 'light' ? '#059669' : '#34d399';
+
+  useEffect(() => {
+    return () => {
+      if (ttsTimerRef.current !== null) {
+        clearTimeout(ttsTimerRef.current);
+        ttsTimerRef.current = null;
+      }
+      if (noticeTimerRef.current !== null) {
+        clearTimeout(noticeTimerRef.current);
+        noticeTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const triggerTtsPreview = (
+    key: string,
+    text: string,
+    language: PhrasebookEntry['language'],
+  ) => {
+    const clean = text.trim();
+    if (!clean) {
+      showNotice('Isi kalimat terlebih dahulu untuk mendengar suara.', 'error');
+      return;
+    }
+    const launched = previewAnkiPronunciation(clean, language);
+    if (launched) {
+      if (ttsTimerRef.current !== null) {
+        clearTimeout(ttsTimerRef.current);
+      }
+      setPlayingTtsKey(key);
+      const durationMs = Math.max(1400, Math.min(4500, clean.length * 140));
+      ttsTimerRef.current = setTimeout(() => {
+        setPlayingTtsKey(null);
+        ttsTimerRef.current = null;
+      }, durationMs);
+    } else {
+      showNotice('Preview suara pengucapan hanya tersedia di aplikasi Android.', 'error');
+    }
+  };
   const activeMediaOptions = useMemo(
     () => store.mediaTypes.filter((m) => m.status === 'active').slice(0, 8),
     [store.mediaTypes],
@@ -114,6 +159,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
     setSourceTitle('');
     setMedia(store.selectedMedia);
     setStatus('new');
+    setAutoAudio(true);
     setFormError('');
     setFormKey((k) => k + 1);
     setFormOpen(true);
@@ -126,6 +172,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
     setSourceTitle(entry.sourceTitle ?? '');
     setMedia(entry.media);
     setStatus(entry.status);
+    setAutoAudio(entry.autoAudio !== false);
     setFormError('');
     setFormKey((k) => k + 1);
     setFormOpen(true);
@@ -144,6 +191,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         sourceTitle,
         media,
         status,
+        autoAudio,
       });
     } else {
       store.addPhraseEntry({
@@ -153,6 +201,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         media,
         sourceTitle,
         status,
+        autoAudio,
       });
     }
     setFormOpen(false);
@@ -203,7 +252,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         payload.deckName,
         payload.tagsCsv,
         entry.language,
-        true,
+        entry.autoAudio !== false,
         payload.front,
       );
       if (ok) {
@@ -346,10 +395,18 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                       <text className="PhraseCard__sentence">{entry.sentence}</text>
                       <view
                         data-testid={`phrase-tts-${entry.id}`}
-                        className="CatalogIconBtn PhraseTtsBtn"
-                        bindtap={() => previewAnkiPronunciation(entry.sentence, entry.language)}
+                        className={
+                          playingTtsKey === entry.id
+                            ? 'CatalogIconBtn PhraseTtsBtn TtsPlayBtn--playing'
+                            : 'CatalogIconBtn PhraseTtsBtn'
+                        }
+                        bindtap={() => triggerTtsPreview(entry.id, entry.sentence, entry.language)}
                       >
-                        <text className="PhraseTtsBtn__text">▶</text>
+                        <Icon
+                          name={playingTtsKey === entry.id ? 'pause' : 'play'}
+                          size={14}
+                          color={playingTtsKey === entry.id ? ttsPlayingColor : ttsIdleColor}
+                        />
                       </view>
                     </view>
 
@@ -361,22 +418,24 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                       <text className="MutedText">
                         {`${LANGUAGE_MAP[entry.language].label} • ${mediaMeta.label}${entry.sourceTitle ? ` • ${entry.sourceTitle}` : ''}`}
                       </text>
-                      {entry.exportedToAnki && (
-                        <view className="PhraseAnkiBadge">
-                          <text className="PhraseAnkiBadge__text">Anki ✓</text>
-                        </view>
-                      )}
                     </view>
 
                     <view className="PhraseCard__footer">
-                      <view
-                        data-testid={`phrase-status-${entry.id}`}
-                        className={statusClass}
-                        bindtap={() => store.cyclePhraseEntryStatus(entry.id)}
-                      >
-                        <text className="PhraseStatusPill__text">
-                          {PHRASE_STATUS_LABELS[entry.status]}
-                        </text>
+                      <view className="PhraseCard__badges">
+                        <view
+                          data-testid={`phrase-status-${entry.id}`}
+                          className={statusClass}
+                          bindtap={() => store.cyclePhraseEntryStatus(entry.id)}
+                        >
+                          <text className="PhraseStatusPill__text">
+                            {PHRASE_STATUS_LABELS[entry.status]}
+                          </text>
+                        </view>
+                        {entry.exportedToAnki && (
+                          <view className="PhraseAnkiBadge">
+                            <text className="PhraseAnkiBadge__text">Anki ✓</text>
+                          </view>
+                        )}
                       </view>
                       <view className="CatalogCardTrailing">
                         <view
@@ -563,15 +622,25 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                   }}
                 />
                 <view
-                  className="InputSuffixIconBtn"
+                  data-testid="phrasebook-form-tts-btn"
+                  className={
+                    playingTtsKey === '__form__'
+                      ? 'InputSuffixIconBtn TtsPlayBtn--playing'
+                      : 'InputSuffixIconBtn'
+                  }
                   bindtap={() =>
-                    previewAnkiPronunciation(
+                    triggerTtsPreview(
+                      '__form__',
                       sentence,
                       editingEntry?.language ?? store.selectedLanguage,
                     )
                   }
                 >
-                  <text className="PhraseTtsBtn__text">▶</text>
+                  <Icon
+                    name={playingTtsKey === '__form__' ? 'pause' : 'play'}
+                    size={14}
+                    color={playingTtsKey === '__form__' ? ttsPlayingColor : ttsIdleColor}
+                  />
                 </view>
               </view>
             </view>
@@ -593,7 +662,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             </view>
           </view>
 
-          {/* Card 2: Status Hafalan */}
+          {/* Card 2: Status Hafalan & Auto Audio */}
           <view className="EditLogCard">
             <view className="EditLogField">
               <text className="CardLabel">Status Hafalan</text>
@@ -617,6 +686,24 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                     </text>
                   </view>
                 ))}
+              </view>
+            </view>
+
+            <view className="EditLogDivider" />
+
+            <view
+              data-testid="phrasebook-auto-audio-toggle"
+              className="AnkiAudioRow"
+              bindtap={() => setAutoAudio((v) => !v)}
+            >
+              <view className="AnkiAudioRow__info">
+                <text className="AnkiAudioRow__title">Auto-Generate Suara Pengucapan</text>
+                <text className="MutedText">
+                  Otomatis sertakan audio TTS saat kirim ke AnkiDroid
+                </text>
+              </view>
+              <view className={autoAudio ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}>
+                <view className={autoAudio ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
               </view>
             </view>
           </view>

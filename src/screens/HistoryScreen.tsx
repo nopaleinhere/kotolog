@@ -1045,6 +1045,7 @@ export function HistoryScreen({
 
       <AnkiMiningSheet
         log={ankiLog}
+        theme={store.settings.theme}
         onClose={() => setAnkiLog(null)}
         onSaveToPhrasebook={(entry) => store.addPhraseEntry(entry)}
       />

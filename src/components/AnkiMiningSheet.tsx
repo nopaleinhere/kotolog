@@ -1,6 +1,7 @@
-import { useEffect, useState } from '@lynx-js/react';
+import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import { BottomSheet } from './BottomSheet';
+import { Icon } from './Icon';
 import {
   checkAnkiDroidStatus,
   openAnkiDroidApp,
@@ -16,10 +17,11 @@ import {
   buildDefaultAnkiDeckName,
   extractMiningCandidates,
 } from '../services/ankiMining';
-import type { ImmersionLog } from '../types/immersion';
+import type { AppTheme, ImmersionLog } from '../types/immersion';
 
 interface AnkiMiningSheetProps {
   log: ImmersionLog | null;
+  theme?: AppTheme;
   onClose: () => void;
   onSaveToPhrasebook?: (entry: {
     sentence: string;
@@ -27,6 +29,7 @@ interface AnkiMiningSheetProps {
     language: NonNullable<ImmersionLog['language']>;
     media: ImmersionLog['media'];
     sourceTitle?: string;
+    autoAudio?: boolean;
     exportedToAnki?: boolean;
   }) => void;
 }
@@ -38,7 +41,12 @@ interface SentSummary {
   message: string;
 }
 
-export function AnkiMiningSheet({ log, onClose, onSaveToPhrasebook }: AnkiMiningSheetProps) {
+export function AnkiMiningSheet({
+  log,
+  theme = 'dark',
+  onClose,
+  onSaveToPhrasebook,
+}: AnkiMiningSheetProps) {
   const candidates = log ? extractMiningCandidates(log.notes, log.title) : [];
   const defaultFront = candidates[0] ?? '';
   const logLang = log?.language ?? 'ja';
@@ -58,11 +66,27 @@ export function AnkiMiningSheet({ log, onClose, onSaveToPhrasebook }: AnkiMining
   const [ankiInstalled, setAnkiInstalled] = useState<boolean | null>(null);
   const [ankiPermitted, setAnkiPermitted] = useState<boolean>(false);
   const [busy, setBusy] = useState(false);
+  const [isPlayingTts, setIsPlayingTts] = useState(false);
+  const ttsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sentResult, setSentResult] = useState<SentSummary | null>(null);
   const [notice, setNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
 
   useEffect(() => {
+    return () => {
+      if (ttsTimerRef.current !== null) {
+        clearTimeout(ttsTimerRef.current);
+        ttsTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     if (!log) return;
+    if (ttsTimerRef.current !== null) {
+      clearTimeout(ttsTimerRef.current);
+      ttsTimerRef.current = null;
+    }
+    setIsPlayingTts(false);
     const nextCandidates = extractMiningCandidates(log.notes, log.title);
     setFront(nextCandidates[0] ?? '');
     setBack('');
@@ -153,6 +177,7 @@ export function AnkiMiningSheet({ log, onClose, onSaveToPhrasebook }: AnkiMining
         language: log.language ?? 'ja',
         media: log.media,
         sourceTitle: log.title,
+        autoAudio: includeAudio,
         exportedToAnki: true,
       });
     }
@@ -175,7 +200,17 @@ export function AnkiMiningSheet({ log, onClose, onSaveToPhrasebook }: AnkiMining
       return;
     }
     const launched = previewAnkiPronunciation(text, log.language ?? 'ja');
-    if (!launched) {
+    if (launched) {
+      if (ttsTimerRef.current !== null) {
+        clearTimeout(ttsTimerRef.current);
+      }
+      setIsPlayingTts(true);
+      const durationMs = Math.max(1400, Math.min(4500, text.length * 140));
+      ttsTimerRef.current = setTimeout(() => {
+        setIsPlayingTts(false);
+        ttsTimerRef.current = null;
+      }, durationMs);
+    } else {
       setNotice({
         text: 'Preview suara pengucapan hanya tersedia di aplikasi Android.',
         tone: 'error',
@@ -342,10 +377,26 @@ export function AnkiMiningSheet({ log, onClose, onSaveToPhrasebook }: AnkiMining
                       />
                       <view
                         data-testid="anki-preview-audio-btn"
-                        className="InputSuffixIconBtn"
+                        className={
+                          isPlayingTts
+                            ? 'InputSuffixIconBtn TtsPlayBtn--playing'
+                            : 'InputSuffixIconBtn'
+                        }
                         bindtap={handlePreviewAudio}
                       >
-                        <text className="InputSuffixIconBtn__icon">▶</text>
+                        <Icon
+                          name={isPlayingTts ? 'pause' : 'play'}
+                          size={14}
+                          color={
+                            isPlayingTts
+                              ? theme === 'light'
+                                ? '#059669'
+                                : '#34d399'
+                              : theme === 'light'
+                                ? '#0284c7'
+                                : '#38bdf8'
+                          }
+                        />
                       </view>
                     </view>
                   </view>

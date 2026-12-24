@@ -217,6 +217,7 @@ export interface PhrasebookEntry {
   media: MediaType;
   sourceTitle?: string;
   status: PhraseMasteryStatus;
+  autoAudio?: boolean;
   exportedToAnki?: boolean;
   createdAt: string;
   updatedAt: string;
