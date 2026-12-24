@@ -1071,7 +1071,11 @@ export function HistoryScreen({
         );
       })()}
 
-      <AnkiMiningSheet log={ankiLog} onClose={() => setAnkiLog(null)} />
+      <AnkiMiningSheet
+        log={ankiLog}
+        onClose={() => setAnkiLog(null)}
+        onSaveToPhrasebook={(entry) => store.addPhraseEntry(entry)}
+      />
 
       {pendingDelete && (
         <view

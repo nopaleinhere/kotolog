@@ -175,6 +175,53 @@ export type DailyGoalByLanguage = Partial<Record<LanguageCode, number>>;
 
 export type AuthMode = 'unselected' | 'cloud' | 'offline';
 
+export interface CustomGoalItem {
+  id: string;
+  title: string;
+  targetMinutes: number;
+  language: LanguageCode | 'all';
+  deadlineDateKey?: string;
+  createdAt: string;
+}
+
+export interface PaceGoalsConfig {
+  weeklyTargetMinutes: number;
+  monthlyTargetMinutes: number;
+  customGoals: CustomGoalItem[];
+}
+
+export type LibraryItemStatus = 'ongoing' | 'completed' | 'paused';
+
+export interface MediaLibraryItem {
+  id: string;
+  title: string;
+  language: LanguageCode;
+  media: MediaType;
+  category: ImmersionCategory;
+  status: LibraryItemStatus;
+  totalUnits?: number;
+  completedUnits?: number;
+  unitLabel?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PhraseMasteryStatus = 'new' | 'review' | 'mastered';
+
+export interface PhrasebookEntry {
+  id: string;
+  sentence: string;
+  meaning: string;
+  language: LanguageCode;
+  media: MediaType;
+  sourceTitle?: string;
+  status: PhraseMasteryStatus;
+  exportedToAnki?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PersistedState {
   schemaVersion: number;
   logs: ImmersionLog[];
@@ -190,4 +237,7 @@ export interface PersistedState {
   completedMissionsByDate?: Record<string, string[]>;
   refoldCategories?: RefoldCategoryItem[];
   mediaTypes?: MediaTypeItem[];
+  paceGoals?: PaceGoalsConfig;
+  mediaLibrary?: MediaLibraryItem[];
+  phrasebook?: PhrasebookEntry[];
 }

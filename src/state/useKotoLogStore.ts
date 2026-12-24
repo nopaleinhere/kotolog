@@ -23,17 +23,44 @@ import {
   updateMediaType,
   updateRefoldCategory,
 } from '../services/catalogManager';
+import {
+  createLibraryItem,
+  type CreateLibraryItemInput,
+  deleteLibraryItemInList,
+  incrementLibraryItemUnit,
+  type LibraryItemPatch,
+  sanitizeMediaLibrary,
+  updateLibraryItemInList,
+} from '../services/mediaLibrary';
+import {
+  DEFAULT_PACE_GOALS,
+  sanitizePaceGoals,
+} from '../services/pacePredictor';
+import {
+  createPhraseEntry,
+  type CreatePhraseEntryInput,
+  cyclePhraseStatusInList,
+  deletePhraseEntryInList,
+  markPhrasesExportedInList,
+  type PhraseEntryPatch,
+  sanitizePhrasebook,
+  updatePhraseEntryInList,
+} from '../services/phrasebook';
 import type {
   AppSettings,
   AuthMode,
   CatalogItemStatus,
+  CustomGoalItem,
   DailyGoalByLanguage,
   ImmersionCategory,
   ImmersionLog,
   LanguageCode,
+  MediaLibraryItem,
   MediaType,
   MediaTypeItem,
+  PaceGoalsConfig,
   PersistedState,
+  PhrasebookEntry,
   RefoldCategoryItem,
   SessionMetaInput,
   TimerMode,
@@ -57,6 +84,9 @@ export interface KotoLogStore {
   completedMissionsByDate: Record<string, string[]>;
   refoldCategories: RefoldCategoryItem[];
   mediaTypes: MediaTypeItem[];
+  paceGoals: PaceGoalsConfig;
+  mediaLibrary: MediaLibraryItem[];
+  phrasebook: PhrasebookEntry[];
   selectedCategory: ImmersionCategory;
   selectedMedia: MediaType;
   sessionTitle: string;
@@ -140,6 +170,19 @@ export interface KotoLogStore {
   toggleMediaStar: (id: string) => void;
   moveMediaUp: (id: string) => void;
   moveMediaDown: (id: string) => void;
+  updateWeeklyMonthlyGoals: (weeklyMinutes: number, monthlyMinutes: number) => void;
+  addCustomGoal: (input: Omit<CustomGoalItem, 'id' | 'createdAt'>) => void;
+  deleteCustomGoal: (id: string) => void;
+  addLibraryItem: (input: CreateLibraryItemInput) => void;
+  updateLibraryItem: (id: string, patch: LibraryItemPatch) => void;
+  deleteLibraryItem: (id: string) => void;
+  incrementLibraryUnit: (id: string) => void;
+  startTimerFromLibraryItem: (item: MediaLibraryItem) => void;
+  addPhraseEntry: (input: CreatePhraseEntryInput) => void;
+  updatePhraseEntry: (id: string, patch: PhraseEntryPatch) => void;
+  deletePhraseEntry: (id: string) => void;
+  cyclePhraseEntryStatus: (id: string) => void;
+  markPhraseEntriesExported: (ids: string[]) => void;
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -181,6 +224,15 @@ export function useKotoLogStore(): KotoLogStore {
   );
   const [mediaTypes, setMediaTypes] = useState<MediaTypeItem[]>(() =>
     sanitizeMediaTypes(initial.mediaTypes),
+  );
+  const [paceGoals, setPaceGoals] = useState<PaceGoalsConfig>(() =>
+    sanitizePaceGoals(initial.paceGoals ?? DEFAULT_PACE_GOALS),
+  );
+  const [mediaLibrary, setMediaLibrary] = useState<MediaLibraryItem[]>(() =>
+    sanitizeMediaLibrary(initial.mediaLibrary),
+  );
+  const [phrasebook, setPhrasebook] = useState<PhrasebookEntry[]>(() =>
+    sanitizePhrasebook(initial.phrasebook),
   );
 
   const onCommitSessionRef = useRef<
@@ -242,6 +294,9 @@ export function useKotoLogStore(): KotoLogStore {
       completedMissionsByDate,
       refoldCategories,
       mediaTypes,
+      paceGoals,
+      mediaLibrary,
+      phrasebook,
     });
   }, [
     logs,
@@ -257,6 +312,9 @@ export function useKotoLogStore(): KotoLogStore {
     completedMissionsByDate,
     refoldCategories,
     mediaTypes,
+    paceGoals,
+    mediaLibrary,
+    phrasebook,
   ]);
 
   const setSelectedLanguage = useCallback((language: LanguageCode) => {
@@ -342,6 +400,9 @@ export function useKotoLogStore(): KotoLogStore {
       completedMissionsByDate,
       refoldCategories,
       mediaTypes,
+      paceGoals,
+      mediaLibrary,
+      phrasebook,
     };
   }, [
     logs,
@@ -357,6 +418,9 @@ export function useKotoLogStore(): KotoLogStore {
     completedMissionsByDate,
     refoldCategories,
     mediaTypes,
+    paceGoals,
+    mediaLibrary,
+    phrasebook,
   ]);
 
   const importBackupState = useCallback(
@@ -386,6 +450,9 @@ export function useKotoLogStore(): KotoLogStore {
       setSettingsState(replaced.settings);
       setRefoldCategories(sanitizeRefoldCategories(replaced.refoldCategories));
       setMediaTypes(sanitizeMediaTypes(replaced.mediaTypes));
+      setPaceGoals(sanitizePaceGoals(replaced.paceGoals));
+      setMediaLibrary(sanitizeMediaLibrary(replaced.mediaLibrary));
+      setPhrasebook(sanitizePhrasebook(replaced.phrasebook));
       setOnboardingCompleted(true);
       savePersistedState(replaced);
       return {
@@ -411,6 +478,9 @@ export function useKotoLogStore(): KotoLogStore {
     completedMissionsByDate,
     refoldCategories,
     mediaTypes,
+    paceGoals,
+    mediaLibrary,
+    phrasebook,
     selectedCategory: timer.selectedCategory,
     selectedMedia: timer.selectedMedia,
     sessionTitle: timer.sessionTitle,
@@ -522,6 +592,73 @@ export function useKotoLogStore(): KotoLogStore {
     },
     moveMediaDown: (id) => {
       setMediaTypes((prev) => moveCatalogItemDown(prev, id));
+    },
+    updateWeeklyMonthlyGoals: (weeklyMinutes, monthlyMinutes) => {
+      const safeWeekly = Math.max(30, Math.round(weeklyMinutes));
+      const safeMonthly = Math.max(60, Math.round(monthlyMinutes));
+      setPaceGoals((prev) => ({
+        ...prev,
+        weeklyTargetMinutes: safeWeekly,
+        monthlyTargetMinutes: safeMonthly,
+      }));
+    },
+    addCustomGoal: (input) => {
+      const cleanTitle = input.title.trim();
+      if (!cleanTitle || input.targetMinutes <= 0) return;
+      const newGoal: CustomGoalItem = {
+        id: `goal_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        title: cleanTitle,
+        targetMinutes: Math.max(1, Math.round(input.targetMinutes)),
+        language: input.language,
+        ...(input.deadlineDateKey ? { deadlineDateKey: input.deadlineDateKey } : {}),
+        createdAt: new Date().toISOString(),
+      };
+      setPaceGoals((prev) => ({
+        ...prev,
+        customGoals: [newGoal, ...prev.customGoals],
+      }));
+    },
+    deleteCustomGoal: (id) => {
+      setPaceGoals((prev) => ({
+        ...prev,
+        customGoals: prev.customGoals.filter((g) => g.id !== id),
+      }));
+    },
+    addLibraryItem: (input) => {
+      setMediaLibrary((prev) => createLibraryItem(prev, input));
+    },
+    updateLibraryItem: (id, patch) => {
+      setMediaLibrary((prev) => updateLibraryItemInList(prev, id, patch));
+    },
+    deleteLibraryItem: (id) => {
+      setMediaLibrary((prev) => deleteLibraryItemInList(prev, id));
+    },
+    incrementLibraryUnit: (id) => {
+      setMediaLibrary((prev) => incrementLibraryItemUnit(prev, id));
+    },
+    startTimerFromLibraryItem: (item) => {
+      setSelectedLanguageState(item.language);
+      timer.setSelectedCategory(item.category);
+      timer.setSelectedMedia(item.media);
+      timer.setSessionTitle(item.title);
+      if (!timer.isTimerRunning) {
+        timer.toggleTimer();
+      }
+    },
+    addPhraseEntry: (input) => {
+      setPhrasebook((prev) => createPhraseEntry(prev, input));
+    },
+    updatePhraseEntry: (id, patch) => {
+      setPhrasebook((prev) => updatePhraseEntryInList(prev, id, patch));
+    },
+    deletePhraseEntry: (id) => {
+      setPhrasebook((prev) => deletePhraseEntryInList(prev, id));
+    },
+    cyclePhraseEntryStatus: (id) => {
+      setPhrasebook((prev) => cyclePhraseStatusInList(prev, id));
+    },
+    markPhraseEntriesExported: (ids) => {
+      setPhrasebook((prev) => markPhrasesExportedInList(prev, ids));
     },
     getPersistedStateSnapshot,
     importBackupState,

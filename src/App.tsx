@@ -29,7 +29,9 @@ import { DashboardScreen } from './screens/DashboardScreen';
 import { AuthScreen } from './screens/AuthScreen';
 import { EditProfileScreen } from './screens/EditProfileScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { MediaLibraryScreen } from './screens/MediaLibraryScreen';
 import { MediaTypeListScreen } from './screens/MediaTypeListScreen';
+import { PhrasebookScreen } from './screens/PhrasebookScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { RefoldCategoryListScreen } from './screens/RefoldCategoryListScreen';
 import { StatsScreen } from './screens/StatsScreen';
@@ -74,6 +76,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     selectedId: string;
     onSelect: (id: string) => void;
   } | null>(null);
+  const [subScreen, setSubScreen] = useState<'none' | 'media-library' | 'phrasebook'>('none');
 
   useNetworkStatusListener((online) => {
     setIsNetworkOnline(online);
@@ -139,7 +142,8 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     unlockQueue.length > 0 ||
     focusMode ||
     languageModalOpen ||
-    catalogPicker !== null;
+    catalogPicker !== null ||
+    subScreen !== 'none';
 
   useSystemBars(store.settings.theme);
 
@@ -244,6 +248,10 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     }
     if (catalogPicker) {
       setCatalogPicker(null);
+      return true;
+    }
+    if (subScreen !== 'none') {
+      setSubScreen('none');
       return true;
     }
     if (unlockQueue.length > 0) {
@@ -382,7 +390,12 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
             className={tabDirection === 'none' ? 'TabScene' : `TabScene TabScene--${tabDirection}`}
           >
             {activeTab === 'dashboard' && (
-              <DashboardScreen store={store} onNavigate={handleSelectTab} />
+              <DashboardScreen
+                store={store}
+                onNavigate={handleSelectTab}
+                onOpenMediaLibrary={() => setSubScreen('media-library')}
+                onOpenPhrasebook={() => setSubScreen('phrasebook')}
+              />
             )}
             {activeTab === 'track' && (
               <TrackScreen
@@ -549,6 +562,22 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           onMoveUp={store.moveMediaUp}
           onMoveDown={store.moveMediaDown}
         />
+      </PageTransitionLayer>
+
+      <PageTransitionLayer visible={subScreen === 'media-library'} zIndex={60}>
+        <MediaLibraryScreen
+          store={store}
+          onBack={() => setSubScreen('none')}
+          onStartTimerForItem={(item) => {
+            store.startTimerFromLibraryItem(item);
+            setSubScreen('none');
+            handleSelectTab('track', 'timer');
+          }}
+        />
+      </PageTransitionLayer>
+
+      <PageTransitionLayer visible={subScreen === 'phrasebook'} zIndex={60}>
+        <PhrasebookScreen store={store} onBack={() => setSubScreen('none')} />
       </PageTransitionLayer>
 
       <FocusModeOverlay visible={focusMode} store={store} onExit={() => setFocusMode(false)} />

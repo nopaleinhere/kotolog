@@ -10299,3 +10299,380 @@ text {
   width: 100%;
   margin-top: 8px;
 }
+
+/* =====================================================================
+ * v2.4.0 — KTL-027 (Media Library), KTL-028 (Pace Goals), KTL-029 (Phrasebook)
+ * ===================================================================== */
+
+.HubGrid {
+  gap: 10px;
+}
+
+.HubCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+}
+
+.HubCard__arrow {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.HubCard__value {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* KTL-028 Pace Goals Card */
+.PaceGoalsCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.PaceGoalsCard__headerText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.PacePeriodList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.PacePeriodBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--light .PacePeriodBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.PacePeriodBox__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PaceCustomSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.PaceCustomList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.PaceCustomItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--light .PaceCustomItem {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.PaceCustomItem__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.PaceCustomItem__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PaceStatusPill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+
+.PaceStatusPill--done {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.PaceStatusPill--track {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.PaceStatusPill--warn {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.PaceStatusPill__text {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PaceDeleteLink {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f87171;
+}
+
+.AppShell--light .PaceDeleteLink {
+  color: #dc2626;
+}
+
+.PaceSheetScroll {
+  max-height: 420px;
+  width: 100%;
+}
+
+.PaceSheetDivider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--border-subtle);
+}
+
+/* KTL-027 Media Library & KTL-029 Phrasebook Shared Wrapper */
+.LibraryCardWrap {
+  width: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.LibraryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.LibraryCard__head {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.LibraryStatusPill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+
+.LibraryStatusPill--ongoing {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.LibraryStatusPill--done {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.LibraryStatusPill--paused {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.LibraryStatusPill__text {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.LibraryMetaRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.LibraryDurationText {
+  font-size: 13px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .LibraryDurationText {
+  color: #0284c7;
+}
+
+.LibraryProgressWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.LibraryIncBtn {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.LibraryIncBtn__text {
+  font-size: 11px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .LibraryIncBtn__text {
+  color: #0284c7;
+}
+
+.LibraryActionsRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.LibraryStartBtn {
+  flex: 1;
+  height: 36px;
+}
+
+.LibraryDeleteIcon {
+  color: #f87171;
+}
+
+.AppShell--light .LibraryDeleteIcon {
+  color: #dc2626;
+}
+
+/* KTL-029 Phrasebook */
+.PhraseBatchBar {
+  width: 100%;
+  gap: 8px;
+}
+
+.PhraseBatchBtn {
+  height: 34px;
+}
+
+.PhraseCard {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.PhraseCard__sentence {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 22px;
+}
+
+.PhraseCard__meaning {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 18px;
+}
+
+.PhraseCard__meta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.PhraseCard__footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.PhraseTtsBtn {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.36);
+}
+
+.PhraseTtsBtn__text {
+  font-size: 12px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .PhraseTtsBtn__text {
+  color: #0284c7;
+}
+
+.PhraseStatusPill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.PhraseStatusPill--new {
+  background-color: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.36);
+}
+
+.PhraseStatusPill--review {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.PhraseStatusPill--mastered {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.PhraseStatusPill__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PhraseAnkiBadge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+}
+
+.PhraseAnkiBadge__text {
+  font-size: 10px;
+  font-weight: 700;
+  color: #34d399;
+}
+
+.AppShell--light .PhraseAnkiBadge__text {
+  color: #059669;
+}

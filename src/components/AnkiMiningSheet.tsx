@@ -20,6 +20,14 @@ import type { ImmersionLog } from '../types/immersion';
 interface AnkiMiningSheetProps {
   log: ImmersionLog | null;
   onClose: () => void;
+  onSaveToPhrasebook?: (entry: {
+    sentence: string;
+    meaning: string;
+    language: NonNullable<ImmersionLog['language']>;
+    media: ImmersionLog['media'];
+    sourceTitle?: string;
+    exportedToAnki?: boolean;
+  }) => void;
 }
 
 interface SentSummary {
@@ -29,7 +37,7 @@ interface SentSummary {
   message: string;
 }
 
-export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
+export function AnkiMiningSheet({ log, onClose, onSaveToPhrasebook }: AnkiMiningSheetProps) {
   const candidates = log ? extractMiningCandidates(log.notes, log.title) : [];
   const defaultFront = candidates[0] ?? '';
   const logLang = log?.language ?? 'ja';
@@ -137,6 +145,16 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
       includeAudio,
       payload.front,
     );
+    if (onSaveToPhrasebook && launched) {
+      onSaveToPhrasebook({
+        sentence: payload.front,
+        meaning: back.trim(),
+        language: log.language ?? 'ja',
+        media: log.media,
+        sourceTitle: log.title,
+        exportedToAnki: true,
+      });
+    }
     if (!launched) {
       setBusy(false);
       setNotice({

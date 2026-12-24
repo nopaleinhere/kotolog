@@ -1,6 +1,7 @@
 import { useState } from '@lynx-js/react';
 
 import { Icon } from '../components/Icon';
+import { PaceGoalsCard } from '../components/PaceGoalsCard';
 import { ProgressBar } from '../components/ProgressBar';
 import { RuleInfoButton, RuleInfoDialog } from '../components/RuleInfoDialog';
 import { WrappedModal } from '../components/WrappedModal';
@@ -199,6 +200,9 @@ export function StatsScreen({ store }: StatsScreenProps) {
             <text className="MutedText">Dalam 7 hari terakhir</text>
           </view>
         </view>
+
+        {/* Target Mingguan, Bulanan & Pace Predictor (KTL-028) */}
+        <PaceGoalsCard store={store} todayKey={todayKey} />
 
         {/* Distribusi Bahasa (Global dengan Bendera) */}
         <view className="Card">

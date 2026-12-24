@@ -1,0 +1,592 @@
+import { useMemo, useState } from '@lynx-js/react';
+
+import { Icon } from '../components/Icon';
+import { ProgressBar } from '../components/ProgressBar';
+import { LANGUAGE_MAP } from '../constants/immersion';
+import { formatDuration } from '../services/analytics';
+import { resolveCategoryMeta, resolveMediaMeta } from '../services/catalogManager';
+import {
+  computeLibraryItemStats,
+  filterLibraryItems,
+  LIBRARY_STATUS_LABELS,
+} from '../services/mediaLibrary';
+import type { KotoLogStore } from '../state/useKotoLogStore';
+import type {
+  ImmersionCategory,
+  LibraryItemStatus,
+  MediaLibraryItem,
+  MediaType,
+} from '../types/immersion';
+
+interface MediaLibraryScreenProps {
+  store: KotoLogStore;
+  onBack: () => void;
+  onStartTimerForItem: (item: MediaLibraryItem) => void;
+}
+
+const STATUS_FILTERS: readonly { id: 'all' | LibraryItemStatus; label: string }[] = [
+  { id: 'all', label: 'Semua' },
+  { id: 'ongoing', label: 'Berjalan' },
+  { id: 'completed', label: 'Selesai' },
+  { id: 'paused', label: 'Ditunda' },
+];
+
+export function MediaLibraryScreen({
+  store,
+  onBack,
+  onStartTimerForItem,
+}: MediaLibraryScreenProps) {
+  const [statusFilter, setStatusFilter] = useState<'all' | LibraryItemStatus>('all');
+  const [scope, setScope] = useState<'active' | 'all'>('active');
+  const [query, setQuery] = useState('');
+  const [searchKey, setSearchKey] = useState(0);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<MediaLibraryItem | null>(null);
+  const [formKey, setFormKey] = useState(0);
+  const [title, setTitle] = useState('');
+  const [media, setMedia] = useState<MediaType>('anime');
+  const [category, setCategory] = useState<ImmersionCategory>('listening_active');
+  const [status, setStatus] = useState<LibraryItemStatus>('ongoing');
+  const [unitLabel, setUnitLabel] = useState('Ep');
+  const [totalUnits, setTotalUnits] = useState('');
+  const [completedUnits, setCompletedUnits] = useState('');
+  const [notes, setNotes] = useState('');
+  const [formError, setFormError] = useState('');
+
+  const [pendingDelete, setPendingDelete] = useState<MediaLibraryItem | null>(null);
+
+  const backIconColor = store.settings.theme === 'light' ? '#0f172a' : '#f8fafc';
+  const activeMediaOptions = useMemo(
+    () => store.mediaTypes.filter((m) => m.status === 'active').slice(0, 8),
+    [store.mediaTypes],
+  );
+  const activeCategoryOptions = useMemo(
+    () => store.refoldCategories.filter((c) => c.status === 'active').slice(0, 6),
+    [store.refoldCategories],
+  );
+
+  const filtered = useMemo(
+    () =>
+      filterLibraryItems(
+        store.mediaLibrary,
+        statusFilter,
+        query,
+        scope === 'active' ? store.selectedLanguage : 'all',
+      ),
+    [store.mediaLibrary, statusFilter, query, scope, store.selectedLanguage],
+  );
+
+  const ongoingCount = useMemo(
+    () => store.mediaLibrary.filter((it) => it.status === 'ongoing').length,
+    [store.mediaLibrary],
+  );
+
+  const openAddForm = () => {
+    setEditingItem(null);
+    setTitle('');
+    setMedia(store.selectedMedia);
+    setCategory(store.selectedCategory);
+    setStatus('ongoing');
+    setUnitLabel('Ep');
+    setTotalUnits('');
+    setCompletedUnits('');
+    setNotes('');
+    setFormError('');
+    setFormKey((k) => k + 1);
+    setFormOpen(true);
+  };
+
+  const openEditForm = (item: MediaLibraryItem) => {
+    setEditingItem(item);
+    setTitle(item.title);
+    setMedia(item.media);
+    setCategory(item.category);
+    setStatus(item.status);
+    setUnitLabel(item.unitLabel ?? 'Ep');
+    setTotalUnits(item.totalUnits !== undefined ? String(item.totalUnits) : '');
+    setCompletedUnits(item.completedUnits !== undefined ? String(item.completedUnits) : '');
+    setNotes(item.notes ?? '');
+    setFormError('');
+    setFormKey((k) => k + 1);
+    setFormOpen(true);
+  };
+
+  const handleSave = () => {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) {
+      setFormError('Judul seri/konten wajib diisi.');
+      return;
+    }
+    const parsedTotal = totalUnits.trim().length > 0 ? Number(totalUnits) : undefined;
+    const parsedDone = completedUnits.trim().length > 0 ? Number(completedUnits) : undefined;
+    if (parsedTotal !== undefined && (!Number.isFinite(parsedTotal) || parsedTotal <= 0)) {
+      setFormError('Total episode/bab harus berupa angka positif.');
+      return;
+    }
+
+    if (editingItem) {
+      store.updateLibraryItem(editingItem.id, {
+        title: cleanTitle,
+        media,
+        category,
+        status,
+        unitLabel: unitLabel.trim() || undefined,
+        totalUnits: parsedTotal,
+        completedUnits: parsedDone ?? (parsedTotal !== undefined ? 0 : undefined),
+        notes,
+      });
+    } else {
+      store.addLibraryItem({
+        title: cleanTitle,
+        language: store.selectedLanguage,
+        media,
+        category,
+        status,
+        unitLabel: unitLabel.trim() || undefined,
+        totalUnits: parsedTotal,
+        completedUnits: parsedDone ?? (parsedTotal !== undefined ? 0 : undefined),
+        notes,
+      });
+    }
+    setFormOpen(false);
+    setEditingItem(null);
+  };
+
+  return (
+    <view className="SubScreen CatalogScreen" data-testid="media-library-screen">
+      <view className="SubHeader CatalogHeader">
+        <view className="IconButton" data-testid="library-back-btn" bindtap={onBack}>
+          <Icon name="back" size={22} color={backIconColor} />
+        </view>
+        <view className="SubPageHeader__titleWrap">
+          <text className="SubPageHeader__title">Pustaka Konten</text>
+          <text className="MutedText">{`${store.mediaLibrary.length} seri • ${ongoingCount} berjalan`}</text>
+        </view>
+        <view data-testid="library-add-btn" className="CatalogAddBtn" bindtap={openAddForm}>
+          <text className="CatalogAddBtn__plus">+</text>
+          <text className="CatalogAddBtn__text">Tambah</text>
+        </view>
+      </view>
+
+      <view className="CatalogControls">
+        <view className="InputWithSuffix CatalogSearchWrap">
+          <input
+            key={`lib-search-${searchKey}`}
+            data-testid="library-search-input"
+            className="InputWithSuffix__input"
+            default-value={query}
+            placeholder="Cari judul anime, buku, podcast..."
+            maxlength={60}
+            bindinput={(e) => setQuery(e.detail.value)}
+          />
+          {query.length > 0 && (
+            <view
+              className="CatalogSearchClearBtn"
+              bindtap={() => {
+                setQuery('');
+                setSearchKey((k) => k + 1);
+              }}
+            >
+              <text className="CatalogSearchClearBtn__text">✕</text>
+            </view>
+          )}
+        </view>
+
+        <view className="CatalogFilterBar">
+          {STATUS_FILTERS.map((opt) => (
+            <view
+              key={opt.id}
+              data-testid={`library-filter-${opt.id}`}
+              className={
+                statusFilter === opt.id
+                  ? 'CatalogFilterChip CatalogFilterChip--active'
+                  : 'CatalogFilterChip'
+              }
+              bindtap={() => setStatusFilter(opt.id)}
+            >
+              <text
+                className={
+                  statusFilter === opt.id
+                    ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
+                    : 'CatalogFilterChip__text'
+                }
+              >
+                {opt.label}
+              </text>
+            </view>
+          ))}
+          <view
+            className={
+              scope === 'all'
+                ? 'CatalogFilterChip CatalogFilterChip--active'
+                : 'CatalogFilterChip'
+            }
+            bindtap={() => setScope((prev) => (prev === 'active' ? 'all' : 'active'))}
+          >
+            <text
+              className={
+                scope === 'all'
+                  ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
+                  : 'CatalogFilterChip__text'
+              }
+            >
+              {scope === 'all' ? 'Semua Bahasa' : LANGUAGE_MAP[store.selectedLanguage].label}
+            </text>
+          </view>
+        </view>
+      </view>
+
+      <scroll-view scroll-orientation="vertical" className="CatalogListScroll">
+        <view className="CatalogList">
+          {filtered.length === 0 ? (
+            <view className="CatalogEmptyCard">
+              <view className="CatalogEmptyIcon">
+                <text className="CatalogEmptyIcon__text">▤</text>
+              </view>
+              <text className="CatalogEmptyTitle">Pustaka masih kosong</text>
+              <text className="CatalogEmptyDesc">
+                Simpan seri anime, podcast, drama, atau buku yang sedang kamu ikuti agar durasi sesi terakumulasi otomatis dan bisa mulai timer dengan 1 tap.
+              </text>
+              <view className="CatalogEmptyBtn" bindtap={openAddForm}>
+                <text className="CatalogEmptyBtn__text">+ Tambah Seri</text>
+              </view>
+            </view>
+          ) : (
+            filtered.map((item) => {
+              const stats = computeLibraryItemStats(item, store.logs);
+              const mediaMeta = resolveMediaMeta(item.media, store.mediaTypes);
+              const catMeta = resolveCategoryMeta(item.category, store.refoldCategories);
+              const hasUnits = typeof item.totalUnits === 'number' && item.totalUnits > 0;
+              const unitPct = hasUnits
+                ? Math.min(100, Math.round(((item.completedUnits ?? 0) / (item.totalUnits ?? 1)) * 100))
+                : 0;
+              const statusClass =
+                item.status === 'completed'
+                  ? 'LibraryStatusPill LibraryStatusPill--done'
+                  : item.status === 'paused'
+                    ? 'LibraryStatusPill LibraryStatusPill--paused'
+                    : 'LibraryStatusPill LibraryStatusPill--ongoing';
+
+              return (
+                <view key={item.id} className="LibraryCardWrap">
+                  <view className="CatalogCard LibraryCard">
+                    <view className="RowBetween">
+                      <view className="LibraryCard__head">
+                        <view
+                          className="CatalogColorBar"
+                          style={{ backgroundColor: catMeta.color }}
+                        />
+                        <view className="CatalogCard__texts">
+                          <text className="CatalogCard__title">{item.title}</text>
+                          <text className="MutedText">
+                            {`${LANGUAGE_MAP[item.language].label} • ${mediaMeta.label}`}
+                          </text>
+                        </view>
+                      </view>
+                      <view className={statusClass}>
+                        <text className="LibraryStatusPill__text">
+                          {LIBRARY_STATUS_LABELS[item.status]}
+                        </text>
+                      </view>
+                    </view>
+
+                    <view className="LibraryMetaRow">
+                      <text className="LibraryDurationText">
+                        {`${formatDuration(stats.totalMinutes)} terkumpul`}
+                      </text>
+                      <text className="MutedText">
+                        {`${stats.sessionCount} sesi`}
+                      </text>
+                    </view>
+
+                    {hasUnits && (
+                      <view className="LibraryProgressWrap">
+                        <view className="RowBetween">
+                          <text className="MutedText">
+                            {`${item.unitLabel ?? 'Ep'} ${item.completedUnits ?? 0} / ${item.totalUnits} (${unitPct}%)`}
+                          </text>
+                          {(item.completedUnits ?? 0) < (item.totalUnits ?? 0) && (
+                            <view
+                              data-testid={`library-inc-${item.id}`}
+                              className="LibraryIncBtn"
+                              bindtap={() => store.incrementLibraryUnit(item.id)}
+                            >
+                              <text className="LibraryIncBtn__text">+1</text>
+                            </view>
+                          )}
+                        </view>
+                        <ProgressBar
+                          percentage={unitPct}
+                          color={unitPct >= 100 ? '#34D399' : '#38BDF8'}
+                        />
+                      </view>
+                    )}
+
+                    {item.notes && item.notes.length > 0 && (
+                      <text className="CatalogCard__desc">{item.notes}</text>
+                    )}
+
+                    <view className="LibraryActionsRow">
+                      <view
+                        data-testid={`library-start-${item.id}`}
+                        className="PrimaryButton LibraryStartBtn"
+                        bindtap={() => onStartTimerForItem(item)}
+                      >
+                        <text className="PrimaryButton__text">▶ Mulai Timer</text>
+                      </view>
+                      <view
+                        data-testid={`library-edit-${item.id}`}
+                        className="CatalogIconBtn"
+                        bindtap={() => openEditForm(item)}
+                      >
+                        <text className="CatalogIconBtn__text">✎</text>
+                      </view>
+                      <view
+                        data-testid={`library-delete-${item.id}`}
+                        className="CatalogIconBtn"
+                        bindtap={() => setPendingDelete(item)}
+                      >
+                        <text className="CatalogIconBtn__text LibraryDeleteIcon">✕</text>
+                      </view>
+                    </view>
+                  </view>
+                </view>
+              );
+            })
+          )}
+        </view>
+      </scroll-view>
+
+      {formOpen && (
+        <view
+          className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--catalog ModalBackdrop--enter"
+          bindtap={() => setFormOpen(false)}
+        >
+          <view
+            className="CatalogFormSheet ModalSheet--enter"
+            data-testid="library-form-sheet"
+            catchtap={() => {}}
+          >
+            <view className="BottomSheetHandle" />
+            <view className="RowBetween">
+              <view className="CatalogFormSheet__headerText">
+                <text className="SectionTitle">
+                  {editingItem ? 'Ubah Seri Konten' : 'Tambah Seri Konten'}
+                </text>
+                <text className="MutedText">Judul dicocokkan otomatis dengan riwayat sesi</text>
+              </view>
+              <view className="FilterCloseIconBtn" bindtap={() => setFormOpen(false)}>
+                <text className="FilterCloseIconBtn__text">✕</text>
+              </view>
+            </view>
+
+            <scroll-view scroll-orientation="vertical" className="PaceSheetScroll">
+              <view className="CatalogFormFields">
+                <view className="EditLogField">
+                  <text className="CardLabel">Judul Seri / Konten</text>
+                  <input
+                    key={`lib-title-${formKey}`}
+                    data-testid="library-form-title"
+                    className="TextInput"
+                    default-value={title}
+                    placeholder="Contoh: Frieren, Yotsuba, Podcast NHK"
+                    maxlength={60}
+                    bindinput={(e) => {
+                      setTitle(e.detail.value);
+                      if (formError) setFormError('');
+                    }}
+                  />
+                </view>
+
+                <view className="EditLogField">
+                  <text className="CardLabel">Status</text>
+                  <view className="CatalogStatusToggle">
+                    {(['ongoing', 'completed', 'paused'] as const).map((st) => (
+                      <view
+                        key={st}
+                        className={
+                          status === st
+                            ? 'CatalogStatusOption CatalogStatusOption--active'
+                            : 'CatalogStatusOption'
+                        }
+                        bindtap={() => setStatus(st)}
+                      >
+                        <text
+                          className={
+                            status === st
+                              ? 'CatalogStatusOption__text CatalogStatusOption__text--active'
+                              : 'CatalogStatusOption__text'
+                          }
+                        >
+                          {LIBRARY_STATUS_LABELS[st]}
+                        </text>
+                      </view>
+                    ))}
+                  </view>
+                </view>
+
+                <view className="EditLogField">
+                  <text className="CardLabel">Jenis Media</text>
+                  <view className="CatalogFilterBar">
+                    {activeMediaOptions.map((m) => (
+                      <view
+                        key={m.id}
+                        className={
+                          media === m.id
+                            ? 'CatalogFilterChip CatalogFilterChip--active'
+                            : 'CatalogFilterChip'
+                        }
+                        bindtap={() => setMedia(m.id)}
+                      >
+                        <text
+                          className={
+                            media === m.id
+                              ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
+                              : 'CatalogFilterChip__text'
+                          }
+                        >
+                          {m.title}
+                        </text>
+                      </view>
+                    ))}
+                  </view>
+                </view>
+
+                <view className="EditLogField">
+                  <text className="CardLabel">Kategori Refold</text>
+                  <view className="CatalogFilterBar">
+                    {activeCategoryOptions.map((c) => (
+                      <view
+                        key={c.id}
+                        className={
+                          category === c.id
+                            ? 'CatalogFilterChip CatalogFilterChip--active'
+                            : 'CatalogFilterChip'
+                        }
+                        bindtap={() => setCategory(c.id)}
+                      >
+                        <text
+                          className={
+                            category === c.id
+                              ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
+                              : 'CatalogFilterChip__text'
+                          }
+                        >
+                          {c.shortLabel}
+                        </text>
+                      </view>
+                    ))}
+                  </view>
+                </view>
+
+                <view className="ButtonRow">
+                  <view className="EditLogField ButtonFlex">
+                    <text className="CardLabel">Label (Ep/Bab)</text>
+                    <input
+                      key={`lib-unitlabel-${formKey}`}
+                      className="TextInput"
+                      default-value={unitLabel}
+                      placeholder="Ep"
+                      maxlength={12}
+                      bindinput={(e) => setUnitLabel(e.detail.value)}
+                    />
+                  </view>
+                  <view className="EditLogField ButtonFlex">
+                    <text className="CardLabel">Selesai</text>
+                    <input
+                      key={`lib-done-${formKey}`}
+                      className="TextInput"
+                      type="digit"
+                      default-value={completedUnits}
+                      placeholder="0"
+                      bindinput={(e) => setCompletedUnits(e.detail.value)}
+                    />
+                  </view>
+                  <view className="EditLogField ButtonFlex">
+                    <text className="CardLabel">Total</text>
+                    <input
+                      key={`lib-total-${formKey}`}
+                      className="TextInput"
+                      type="digit"
+                      default-value={totalUnits}
+                      placeholder="12"
+                      bindinput={(e) => setTotalUnits(e.detail.value)}
+                    />
+                  </view>
+                </view>
+
+                <view className="EditLogField">
+                  <text className="CardLabel">Catatan (Opsional)</text>
+                  <textarea
+                    key={`lib-notes-${formKey}`}
+                    className="InlineNoteArea CatalogFormDescArea"
+                    default-value={notes}
+                    placeholder="Kesan singkat, link, atau catatan episode..."
+                    maxlength={160}
+                    maxlines={2}
+                    bindinput={(e) => setNotes(e.detail.value)}
+                  />
+                </view>
+
+                {formError.length > 0 && (
+                  <text className="AuthFieldError">{formError}</text>
+                )}
+              </view>
+            </scroll-view>
+
+            <view className="ButtonRow CatalogFormActions">
+              <view className="SecondaryButton ButtonFlex" bindtap={() => setFormOpen(false)}>
+                <text className="SecondaryButton__text">Batal</text>
+              </view>
+              <view
+                data-testid="library-form-save"
+                className="PrimaryButton ButtonFlex"
+                bindtap={handleSave}
+              >
+                <text className="PrimaryButton__text">
+                  {editingItem ? 'Simpan' : 'Tambahkan'}
+                </text>
+              </view>
+            </view>
+          </view>
+        </view>
+      )}
+
+      {pendingDelete && (
+        <view
+          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--catalog ModalBackdrop--enter"
+          bindtap={() => setPendingDelete(null)}
+        >
+          <view className="CatalogDeleteDialog ConfirmDialog--enter" catchtap={() => {}}>
+            <view className="CatalogDeleteDialog__iconWrap">
+              <text className="CatalogDeleteDialog__icon">!</text>
+            </view>
+            <text className="CatalogDeleteDialog__title">Hapus Seri?</text>
+            <text className="CatalogDeleteDialog__desc">
+              {`"${pendingDelete.title}" akan dihapus dari pustaka. Riwayat sesi lama tetap tersimpan aman.`}
+            </text>
+            <view className="ButtonRow CatalogDeleteDialog__actions">
+              <view
+                className="SecondaryButton ButtonFlex"
+                bindtap={() => setPendingDelete(null)}
+              >
+                <text className="SecondaryButton__text">Batal</text>
+              </view>
+              <view
+                data-testid="library-confirm-delete"
+                className="DangerButton ButtonFlex"
+                bindtap={() => {
+                  store.deleteLibraryItem(pendingDelete.id);
+                  setPendingDelete(null);
+                }}
+              >
+                <text className="DangerButton__text">Hapus</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      )}
+    </view>
+  );
+}
