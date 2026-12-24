@@ -116,12 +116,13 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
     setBusy(true);
     setNotice(null);
     const launched = sendToAnkiDroid(
-      payload.front,
-      payload.back,
+      payload.frontHtml,
+      payload.backHtml,
       payload.deckName,
       payload.tagsCsv,
       log.language ?? 'ja',
       includeAudio,
+      payload.front,
     );
     if (!launched) {
       setBusy(false);
@@ -337,8 +338,8 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
                         Otomatis sertakan audio TTS lokal ke dalam kartu Anki
                       </text>
                     </view>
-                    <view className={includeAudio ? 'Switch Switch--on' : 'Switch'}>
-                      <view className={includeAudio ? 'Switch__thumb Switch__thumb--on' : 'Switch__thumb'} />
+                    <view className={includeAudio ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}>
+                      <view className={includeAudio ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
                     </view>
                   </view>
                 </view>

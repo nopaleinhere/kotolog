@@ -194,6 +194,7 @@ public class MainActivity extends AppCompatActivity
             Insets insets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
             );
+            Insets imeInsets = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
             v.setPadding(insets.left, 0, insets.right, 0);
 
             ViewGroup.LayoutParams topLp = statusBarSpacer.getLayoutParams();
@@ -202,9 +203,10 @@ public class MainActivity extends AppCompatActivity
                 statusBarSpacer.setLayoutParams(topLp);
             }
 
+            int bottomInset = Math.max(insets.bottom, imeInsets.bottom);
             ViewGroup.LayoutParams botLp = navBarSpacer.getLayoutParams();
-            if (botLp.height != insets.bottom) {
-                botLp.height = insets.bottom;
+            if (botLp.height != bottomInset) {
+                botLp.height = bottomInset;
                 navBarSpacer.setLayoutParams(botLp);
             }
 
@@ -1269,7 +1271,8 @@ public class MainActivity extends AppCompatActivity
         String deckName,
         String tagsCsv,
         String languageCode,
-        boolean includeAudio
+        boolean includeAudio,
+        String speechText
     ) {
         AnkiDroidBridge.addNote(
             this,
@@ -1279,6 +1282,7 @@ public class MainActivity extends AppCompatActivity
             tagsCsv,
             languageCode,
             includeAudio,
+            speechText,
             this::sendAnkiResultEvent
         );
     }

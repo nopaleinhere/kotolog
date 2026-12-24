@@ -148,16 +148,20 @@ public final class AnkiDroidBridge {
         String tagsCsv,
         String languageCode,
         boolean includeAudio,
+        String speechText,
         ResultCallback callback
     ) {
         String safeFront = front != null ? front.trim() : "";
         String safeBack = back != null ? back.trim() : "";
+        String plainSpeech = speechText != null && !speechText.trim().isEmpty()
+            ? speechText.trim()
+            : safeFront.replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").trim();
         String safeDeck = deckName != null && !deckName.trim().isEmpty()
             ? deckName.trim()
             : "KotoLog";
         String safeTags = tagsCsv != null ? tagsCsv.replace(",", " ").trim() : "kotolog";
 
-        if (safeFront.isEmpty()) {
+        if (plainSpeech.isEmpty() || safeFront.isEmpty()) {
             MAIN_HANDLER.post(() -> callback.onResult(
                 false,
                 "invalid",
@@ -168,7 +172,7 @@ public final class AnkiDroidBridge {
 
         if (!isInstalled(activity)) {
             MAIN_HANDLER.post(() -> {
-                launchShareFallback(activity, safeFront, safeBack, safeDeck);
+                launchShareFallback(activity, plainSpeech, safeBack.replaceAll("<[^>]*>", " ").trim(), safeDeck);
                 callback.onResult(
                     true,
                     "shared_fallback",
@@ -196,11 +200,11 @@ public final class AnkiDroidBridge {
                 ContentResolver resolver = appContext.getContentResolver();
 
                 if (includeAudio) {
-                    tempAudio = synthesizeAudioFile(appContext, safeFront, languageCode);
+                    tempAudio = synthesizeAudioFile(appContext, plainSpeech, languageCode);
                     if (tempAudio != null && tempAudio.exists() && tempAudio.length() > 0) {
                         String ankiMediaName = uploadMediaToAnki(appContext, resolver, tempAudio);
                         if (ankiMediaName != null && !ankiMediaName.isEmpty()) {
-                            frontField = safeFront + "<br>[sound:" + ankiMediaName + "]";
+                            frontField = safeFront + "<div style=\"text-align:center;margin-top:12px;\">[sound:" + ankiMediaName + "]</div>";
                             audioAttached = true;
                         }
                     }

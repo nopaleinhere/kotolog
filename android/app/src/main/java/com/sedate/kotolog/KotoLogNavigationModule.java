@@ -43,7 +43,8 @@ public class KotoLogNavigationModule extends LynxModule {
             String deckName,
             String tagsCsv,
             String languageCode,
-            boolean includeAudio
+            boolean includeAudio,
+            String speechText
         );
         void onOpenAnkiDroidApp();
         void onPreviewAnkiPronunciation(String text, String languageCode);
@@ -364,7 +365,8 @@ public class KotoLogNavigationModule extends LynxModule {
         String deckName,
         String tagsCsv,
         String languageCode,
-        boolean includeAudio
+        boolean includeAudio,
+        String speechText
     ) {
         Listener listener = listenerRef.get();
         if (listener != null) {
@@ -374,7 +376,8 @@ public class KotoLogNavigationModule extends LynxModule {
                 deckName != null ? deckName : "",
                 tagsCsv != null ? tagsCsv : "",
                 languageCode != null ? languageCode : "ja",
-                includeAudio
+                includeAudio,
+                speechText != null ? speechText : ""
             );
         }
     }

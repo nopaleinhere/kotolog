@@ -97,6 +97,7 @@ interface KotoLogNavigationNativeModule {
     tagsCsv: string,
     languageCode: string,
     includeAudio: boolean,
+    speechText: string,
   ) => void;
   openAnkiDroidApp?: () => void;
   previewAnkiPronunciation?: (text: string, languageCode: string) => void;
@@ -1218,11 +1219,20 @@ export function sendToAnkiDroid(
   tagsCsv: string,
   languageCode = 'ja',
   includeAudio = true,
+  speechText = '',
 ): boolean {
   try {
     const mod = getNavigationModule();
     if (mod && typeof mod.sendToAnkiDroid === 'function') {
-      mod.sendToAnkiDroid(front, back, deckName, tagsCsv, languageCode, includeAudio);
+      mod.sendToAnkiDroid(
+        front,
+        back,
+        deckName,
+        tagsCsv,
+        languageCode,
+        includeAudio,
+        speechText,
+      );
       return true;
     }
   } catch {
