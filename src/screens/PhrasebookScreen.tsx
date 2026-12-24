@@ -393,7 +393,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
               return (
                 <view key={entry.id} className="LibraryCardWrap">
                   <view className="CatalogCard PhraseCard">
-                    <view className="RowBetween">
+                    <view className="PhraseCard__hero">
                       <text className="PhraseCard__sentence">{entry.sentence}</text>
                       <view
                         data-testid={`phrase-tts-${entry.id}`}
