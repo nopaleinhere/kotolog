@@ -46,7 +46,7 @@ const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
 
 const SWIPE_OPEN_X = -92;
 const SWIPE_THRESHOLD_X = -42;
-const DEFAULT_CARD_SLOT_HEIGHT = 96;
+const DEFAULT_CARD_SLOT_HEIGHT = 104;
 const AUTO_SCROLL_EDGE_PX = 60;
 const AUTO_SCROLL_STEP_PX = 28;
 
@@ -136,6 +136,8 @@ export function MediaTypeListScreen({
 
   const measureDragBounds = (idx: number) => {
     try {
+      const pixelRatio =
+        (globalThis as { SystemInfo?: { pixelRatio?: number } }).SystemInfo?.pixelRatio ?? 1;
       if (typeof lynx !== 'undefined' && typeof lynx.createSelectorQuery === 'function') {
         lynx
           .createSelectorQuery()
@@ -145,14 +147,18 @@ export function MediaTypeListScreen({
             success: (res: unknown) => {
               const r = res as { top?: number; bottom?: number; height?: number } | null;
               if (r && typeof r.top === 'number') {
-                const bottom =
+                const rawBottom =
                   typeof r.bottom === 'number'
                     ? r.bottom
                     : typeof r.height === 'number'
                       ? r.top + r.height
                       : 0;
-                if (bottom > r.top) {
-                  listRectRef.current = { top: r.top, bottom };
+                if (rawBottom > r.top) {
+                  const scale = rawBottom > 1200 && pixelRatio > 1 ? pixelRatio : 1;
+                  listRectRef.current = {
+                    top: r.top / scale,
+                    bottom: rawBottom / scale,
+                  };
                 }
               }
             },
@@ -163,7 +169,8 @@ export function MediaTypeListScreen({
             success: (res: unknown) => {
               const r = res as { height?: number } | null;
               if (r && typeof r.height === 'number' && Number.isFinite(r.height)) {
-                const nextSlot = Math.max(68, Math.min(136, Math.round(r.height + 10)));
+                const dpH = r.height > 180 && pixelRatio > 1 ? r.height / pixelRatio : r.height;
+                const nextSlot = Math.max(76, Math.min(132, Math.round(dpH + 10)));
                 slotHeightRef.current = nextSlot;
                 setSlotHeight(nextSlot);
               }
@@ -627,12 +634,10 @@ export function MediaTypeListScreen({
                       : 0
                   : 0;
               const cardTransform = isDragging
-                ? `translateY(${dragOffsetY}px) scale(1.02)`
-                : shiftY !== 0
-                  ? `translateY(${shiftY}px)`
-                  : offsetX !== 0
-                    ? `translateX(${offsetX}px)`
-                    : 'translateX(0px)';
+                ? `translateY(${dragOffsetY}px)`
+                : offsetX !== 0
+                  ? `translateX(${offsetX}px)`
+                  : 'translateY(0px)';
 
               return (
                 <view
@@ -640,6 +645,11 @@ export function MediaTypeListScreen({
                   id={`media-wrap-${idx}`}
                   className={
                     isDragging ? 'CatalogSwipeWrap CatalogSwipeWrap--dragging' : 'CatalogSwipeWrap'
+                  }
+                  style={
+                    !isDragging
+                      ? { transform: `translateY(${shiftY}px)` }
+                      : undefined
                   }
                 >
                   {isDragging && (
