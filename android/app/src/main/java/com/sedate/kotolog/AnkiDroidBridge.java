@@ -13,10 +13,12 @@ import android.os.Handler;
 import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import java.io.File;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -95,11 +97,152 @@ public final class AnkiDroidBridge {
         }
     }
 
+    private static String resolveEffectiveLanguageCode(String languageCode, String text) {
+        String normalized = languageCode != null ? languageCode.trim().toLowerCase(Locale.US) : "ja";
+        if (normalized.isEmpty()) normalized = "ja";
+        if (text != null) {
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if ((c >= '\u3040' && c <= '\u30FF')) {
+                    return "ja";
+                }
+                if ((c >= '\uAC00' && c <= '\uD7AF') || (c >= '\u1100' && c <= '\u11FF')) {
+                    return "ko";
+                }
+                if (c >= '\u0600' && c <= '\u06FF') {
+                    return "ar";
+                }
+            }
+        }
+        return normalized;
+    }
+
+    private static void applyVoiceProfile(TextToSpeech tts, String effectiveLang) {
+        float rate;
+        float pitch;
+        switch (effectiveLang) {
+            case "en":
+                rate = 0.98f;
+                pitch = 0.98f;
+                break;
+            case "ko":
+                rate = 0.95f;
+                pitch = 1.02f;
+                break;
+            case "zh":
+                rate = 0.93f;
+                pitch = 1.06f;
+                break;
+            case "es":
+                rate = 0.97f;
+                pitch = 1.00f;
+                break;
+            case "de":
+                rate = 0.94f;
+                pitch = 0.94f;
+                break;
+            case "fr":
+                rate = 0.96f;
+                pitch = 1.03f;
+                break;
+            case "ar":
+                rate = 0.92f;
+                pitch = 0.93f;
+                break;
+            case "ja":
+            default:
+                rate = 0.95f;
+                pitch = 1.04f;
+                break;
+        }
+        try {
+            tts.setSpeechRate(rate);
+            tts.setPitch(pitch);
+        } catch (Throwable ignored) {
+            // Keep default rate/pitch if engine rejects custom values
+        }
+    }
+
+    private static boolean configureTtsForLanguage(
+        TextToSpeech tts,
+        String languageCode,
+        String text
+    ) {
+        String effectiveLang = resolveEffectiveLanguageCode(languageCode, text);
+        Locale targetLocale = mapLocale(effectiveLang);
+        String targetLang = targetLocale.getLanguage();
+        String targetCountry = targetLocale.getCountry();
+
+        boolean voiceApplied = false;
+        try {
+            Set<Voice> voices = tts.getVoices();
+            if (voices != null && !voices.isEmpty()) {
+                Voice bestVoice = null;
+                int bestScore = Integer.MIN_VALUE;
+                for (Voice v : voices) {
+                    if (v == null || v.getLocale() == null) continue;
+                    String vLang = v.getLocale().getLanguage();
+                    if (vLang == null || !vLang.equalsIgnoreCase(targetLang)) continue;
+                    Set<String> features = v.getFeatures();
+                    if (features != null && features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) {
+                        continue;
+                    }
+                    int score = 0;
+                    String vCountry = v.getLocale().getCountry();
+                    if (targetCountry != null && !targetCountry.isEmpty()
+                        && vCountry != null && vCountry.equalsIgnoreCase(targetCountry)) {
+                        score += 100;
+                    }
+                    if (!v.isNetworkConnectionRequired()) {
+                        score += 30;
+                    }
+                    int quality = v.getQuality();
+                    if (quality >= Voice.QUALITY_HIGH) {
+                        score += 20;
+                    } else if (quality >= Voice.QUALITY_NORMAL) {
+                        score += 10;
+                    }
+                    String name = v.getName();
+                    if (name != null && name.toLowerCase(Locale.US).contains(targetLang.toLowerCase(Locale.US))) {
+                        score += 5;
+                    }
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestVoice = v;
+                    }
+                }
+                if (bestVoice != null) {
+                    int setRes = tts.setVoice(bestVoice);
+                    if (setRes == TextToSpeech.SUCCESS) {
+                        voiceApplied = true;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // Fall back to setLanguage below
+        }
+
+        if (!voiceApplied) {
+            int langRes = tts.setLanguage(targetLocale);
+            if (langRes == TextToSpeech.LANG_MISSING_DATA
+                || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {
+                Locale langOnly = new Locale(targetLang);
+                int fallbackRes = tts.setLanguage(langOnly);
+                if (fallbackRes == TextToSpeech.LANG_MISSING_DATA
+                    || fallbackRes == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    return false;
+                }
+            }
+        }
+
+        applyVoiceProfile(tts, effectiveLang);
+        return true;
+    }
+
     public static void previewPronunciation(Context context, String text, String languageCode) {
         String safeText = text != null ? text.trim() : "";
         if (safeText.isEmpty()) return;
         Context appContext = context.getApplicationContext();
-        Locale targetLocale = mapLocale(languageCode);
 
         MAIN_HANDLER.post(() -> {
             AtomicReference<TextToSpeech> ttsRef = new AtomicReference<>(null);
@@ -111,9 +254,7 @@ public final class AnkiDroidBridge {
                     return;
                 }
                 try {
-                    int langRes = instance.setLanguage(targetLocale);
-                    if (langRes == TextToSpeech.LANG_MISSING_DATA
-                        || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    if (!configureTtsForLanguage(instance, languageCode, safeText)) {
                         safeShutdown(instance);
                         return;
                     }
@@ -307,7 +448,6 @@ public final class AnkiDroidBridge {
             }
             String baseName = "kotolog_" + System.currentTimeMillis() + ".wav";
             File output = new File(dir, baseName);
-            Locale targetLocale = mapLocale(languageCode);
 
             CountDownLatch latch = new CountDownLatch(1);
             AtomicBoolean success = new AtomicBoolean(false);
@@ -322,9 +462,7 @@ public final class AnkiDroidBridge {
                         return;
                     }
                     try {
-                        int langRes = instance.setLanguage(targetLocale);
-                        if (langRes == TextToSpeech.LANG_MISSING_DATA
-                            || langRes == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        if (!configureTtsForLanguage(instance, languageCode, text)) {
                             safeShutdown(instance);
                             latch.countDown();
                             return;
