@@ -2,6 +2,7 @@ import { describe, expect, test } from '@rstest/core';
 
 import {
   buildAnkiCardPayload,
+  buildAnkiDeckPresets,
   buildDefaultAnkiDeckName,
   buildDictionaryLookupUrl,
   escapeHtml,
@@ -9,9 +10,15 @@ import {
 } from '../services/ankiMining';
 
 describe('AnkiDroid sentence mining service (KTL-024)', () => {
-  test('builds default deck name from active language', () => {
+  test('builds default deck name and smart hierarchical sub-deck presets', () => {
     expect(buildDefaultAnkiDeckName('ja')).toBe('KotoLog::Jepang');
     expect(buildDefaultAnkiDeckName('en')).toBe('KotoLog::Inggris');
+    expect(buildAnkiDeckPresets('ja', 'anime')).toEqual([
+      { label: 'Utama', deckName: 'KotoLog::Jepang' },
+      { label: 'Anime', deckName: 'KotoLog::Jepang::Anime' },
+      { label: 'Ekspresi', deckName: 'KotoLog::Jepang::Ekspresi' },
+      { label: 'Favorit', deckName: 'KotoLog::Jepang::Favorit' },
+    ]);
   });
 
   test('extracts deduplicated bullet lines from notes and falls back to title', () => {

@@ -12,6 +12,7 @@ import {
   ANKI_CARD_ACCENTS,
   type AnkiCardAccent,
   buildAnkiCardPayload,
+  buildAnkiDeckPresets,
   buildDefaultAnkiDeckName,
   extractMiningCandidates,
 } from '../services/ankiMining';
@@ -357,19 +358,19 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
                           bindinput={(e) => setDeckName(e.detail.value)}
                         />
                         <view className="ChipGrid">
-                          {[defaultDeck, 'KotoLog::Mining', 'KotoLog::Kalimat'].map((preset) => {
-                            const active = deckName.trim() === preset;
+                          {buildAnkiDeckPresets(logLang, log.media).map((preset) => {
+                            const active = deckName.trim() === preset.deckName;
                             return (
                               <view
-                                key={preset}
+                                key={preset.deckName}
                                 className={active ? 'Chip Chip--active' : 'Chip'}
                                 bindtap={() => {
-                                  setDeckName(preset);
+                                  setDeckName(preset.deckName);
                                   setDeckKey((k) => k + 1);
                                 }}
                               >
                                 <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                                  {preset.replace('KotoLog::', '')}
+                                  {preset.label}
                                 </text>
                               </view>
                             );

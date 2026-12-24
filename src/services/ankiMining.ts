@@ -60,9 +60,28 @@ export interface AnkiCardPayloadResult {
 const SEDATE_WATERMARK_HTML =
   '<div style="margin-top:14px;text-align:right;font-size:10px;opacity:0.5;letter-spacing:0.4px;">It&#39;s <b>Sedate</b> Time</div>';
 
+export interface AnkiDeckPreset {
+  label: string;
+  deckName: string;
+}
+
 export function buildDefaultAnkiDeckName(language: LanguageCode): string {
   const label = LANGUAGE_MAP[language]?.label ?? language.toUpperCase();
   return `KotoLog::${label}`;
+}
+
+export function buildAnkiDeckPresets(
+  language: LanguageCode,
+  media: MediaType,
+): AnkiDeckPreset[] {
+  const base = buildDefaultAnkiDeckName(language);
+  const mediaLabel = MEDIA_MAP[media]?.label ?? media;
+  return [
+    { label: 'Utama', deckName: base },
+    { label: mediaLabel, deckName: `${base}::${mediaLabel}` },
+    { label: 'Ekspresi', deckName: `${base}::Ekspresi` },
+    { label: 'Favorit', deckName: `${base}::Favorit` },
+  ];
 }
 
 export function escapeHtml(text: string): string {
