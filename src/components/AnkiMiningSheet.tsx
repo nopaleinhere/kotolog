@@ -9,6 +9,8 @@ import {
   useAnkiMiningListener,
 } from '../hooks/useAndroidBackHandler';
 import {
+  ANKI_CARD_ACCENTS,
+  type AnkiCardAccent,
   buildAnkiCardPayload,
   buildDefaultAnkiDeckName,
   extractMiningCandidates,
@@ -36,6 +38,10 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
   const [front, setFront] = useState(defaultFront);
   const [back, setBack] = useState('');
   const [deckName, setDeckName] = useState(defaultDeck);
+  const [deckKey, setDeckKey] = useState(0);
+  const [customTags, setCustomTags] = useState('');
+  const [tagsKey, setTagsKey] = useState(0);
+  const [cardAccent, setCardAccent] = useState<AnkiCardAccent>('ocean');
   const [frontKey, setFrontKey] = useState(0);
   const [backKey, setBackKey] = useState(0);
   const [includeAudio, setIncludeAudio] = useState(true);
@@ -52,6 +58,9 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
     setFront(nextCandidates[0] ?? '');
     setBack('');
     setDeckName(buildDefaultAnkiDeckName(log.language ?? 'ja'));
+    setDeckKey((k) => k + 1);
+    setCustomTags('');
+    setTagsKey((k) => k + 1);
     setFrontKey((k) => k + 1);
     setBackKey((k) => k + 1);
     setShowAdvanced(false);
@@ -108,6 +117,8 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
       language: log.language ?? 'ja',
       media: log.media,
       sourceTitle: log.title,
+      customTags,
+      accent: cardAccent,
     });
 
     if (!payload.ok) {
@@ -184,7 +195,9 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
               <text className="AnkiSuccessIcon__text">✓</text>
             </view>
             <text className="AnkiSuccessTitle">Berhasil Dikirim ke Anki!</text>
-            <text className="AnkiSuccessWord">{sentResult.front}</text>
+            <view className="AnkiSuccessWordBox">
+              <text className="AnkiSuccessWord">{sentResult.front}</text>
+            </view>
             <view className="AnkiSuccessMetaRow">
               <view className="AnkiSuccessBadge">
                 <text className="AnkiSuccessBadge__text">{`Deck: ${sentResult.deckName}`}</text>
@@ -197,7 +210,11 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
                 </view>
               )}
             </view>
-            <text className="MutedText AnkiSuccessDesc">{sentResult.message}</text>
+            <text className="MutedText AnkiSuccessDesc">
+              {sentResult.withAudio
+                ? 'Kartumu sudah masuk ke deck beserta audio pengucapannya. Siap langsung direview kapan aja di AnkiDroid!'
+                : 'Kartumu sudah tersimpan rapi di deck AnkiDroid. Buka Anki sekarang atau lanjut kirim kosakata lain.'}
+            </text>
 
             <view className="AnkiSuccessActions">
               <view
@@ -331,7 +348,7 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
                       <view className="AnkiField">
                         <text className="CardLabel">Deck AnkiDroid</text>
                         <input
-                          key={`anki-deck-${log.id}`}
+                          key={`anki-deck-${log.id}-${deckKey}`}
                           data-testid="anki-deck-input"
                           className="TextInput"
                           default-value={deckName}
@@ -339,6 +356,68 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
                           maxlength={80}
                           bindinput={(e) => setDeckName(e.detail.value)}
                         />
+                        <view className="ChipGrid">
+                          {[defaultDeck, 'KotoLog::Mining', 'KotoLog::Kalimat'].map((preset) => {
+                            const active = deckName.trim() === preset;
+                            return (
+                              <view
+                                key={preset}
+                                className={active ? 'Chip Chip--active' : 'Chip'}
+                                bindtap={() => {
+                                  setDeckName(preset);
+                                  setDeckKey((k) => k + 1);
+                                }}
+                              >
+                                <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                                  {preset.replace('KotoLog::', '')}
+                                </text>
+                              </view>
+                            );
+                          })}
+                        </view>
+                      </view>
+
+                      <view className="AnkiField">
+                        <text className="CardLabel">Tag Tambahan (Opsional)</text>
+                        <input
+                          key={`anki-tags-${log.id}-${tagsKey}`}
+                          data-testid="anki-tags-input"
+                          className="TextInput"
+                          default-value={customTags}
+                          placeholder="Contoh: favorit, dialog, n3"
+                          maxlength={80}
+                          bindinput={(e) => setCustomTags(e.detail.value)}
+                        />
+                      </view>
+
+                      <view className="AnkiField">
+                        <text className="CardLabel">Warna Kartu di Anki</text>
+                        <view className="AnkiAccentRow">
+                          {ANKI_CARD_ACCENTS.map((item) => {
+                            const active = cardAccent === item.id;
+                            return (
+                              <view
+                                key={item.id}
+                                data-testid={`anki-accent-${item.id}`}
+                                className={active ? 'AnkiAccentPill AnkiAccentPill--active' : 'AnkiAccentPill'}
+                                style={
+                                  active
+                                    ? { borderColor: item.color, backgroundColor: item.softBg }
+                                    : undefined
+                                }
+                                bindtap={() => setCardAccent(item.id)}
+                              >
+                                <view className="AnkiAccentDot" style={{ backgroundColor: item.color }} />
+                                <text
+                                  className="AnkiAccentPill__text"
+                                  style={active ? { color: item.color } : undefined}
+                                >
+                                  {item.label}
+                                </text>
+                              </view>
+                            );
+                          })}
+                        </view>
                       </view>
 
                       <view

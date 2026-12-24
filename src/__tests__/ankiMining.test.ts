@@ -27,7 +27,7 @@ describe('AnkiDroid sentence mining service (KTL-024)', () => {
     expect(extractMiningCandidates('   ', '')).toEqual([]);
   });
 
-  test('builds styled HTML card with language-only badge, audio slot, watermark, and no redundant back source', () => {
+  test('builds styled HTML card with language-only badge, audio slot, watermark, custom tags, and accent', () => {
     const invalid = buildAnkiCardPayload({
       front: '   ',
       back: 'arti',
@@ -45,19 +45,22 @@ describe('AnkiDroid sentence mining service (KTL-024)', () => {
       language: 'ja',
       media: 'anime',
       sourceTitle: 'Vinland Saga Ep 12',
+      customTags: 'Favorit, N3 anime',
+      accent: 'sakura',
     });
     expect(valid.ok).toBe(true);
     expect(valid.deckName).toBe('KotoLog::Jepang');
     expect(valid.frontHtml).toContain('>JEPANG<');
     expect(valid.frontHtml).not.toContain('KOTOLOG •');
     expect(valid.frontHtml).toContain('<!--AUDIO_SLOT-->');
+    expect(valid.frontHtml).toContain('#db2777');
     expect(valid.frontHtml).toContain('<b>Sedate</b>');
     expect(valid.frontHtml).toContain('諦めないで');
     expect(valid.backHtml).toContain('ARTI &amp; CATATAN');
     expect(valid.backHtml).toContain('Jangan menyerah');
     expect(valid.backHtml).not.toContain('Sumber:');
     expect(valid.backHtml).toContain('<b>Sedate</b>');
-    expect(valid.tagsCsv).toBe('kotolog,ja,anime');
+    expect(valid.tagsCsv).toBe('kotolog,ja,anime,favorit,n3');
   });
 
   test('generates smart fallback card with dictionary lookup when meaning is empty', () => {

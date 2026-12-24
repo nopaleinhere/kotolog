@@ -1,6 +1,40 @@
 import { LANGUAGE_MAP, MEDIA_MAP } from '../constants/immersion';
 import type { LanguageCode, MediaType } from '../types/immersion';
 
+export type AnkiCardAccent = 'ocean' | 'emerald' | 'sakura';
+
+export interface AnkiAccentMeta {
+  id: AnkiCardAccent;
+  label: string;
+  color: string;
+  softBg: string;
+  border: string;
+}
+
+export const ANKI_CARD_ACCENTS: readonly AnkiAccentMeta[] = [
+  {
+    id: 'ocean',
+    label: 'Ocean',
+    color: '#0284c7',
+    softBg: 'rgba(56,189,248,0.12)',
+    border: 'rgba(56,189,248,0.34)',
+  },
+  {
+    id: 'emerald',
+    label: 'Emerald',
+    color: '#059669',
+    softBg: 'rgba(16,185,129,0.12)',
+    border: 'rgba(16,185,129,0.34)',
+  },
+  {
+    id: 'sakura',
+    label: 'Sakura',
+    color: '#db2777',
+    softBg: 'rgba(236,72,153,0.12)',
+    border: 'rgba(236,72,153,0.34)',
+  },
+] as const;
+
 export interface AnkiCardPayloadInput {
   front: string;
   back: string;
@@ -8,6 +42,8 @@ export interface AnkiCardPayloadInput {
   language: LanguageCode;
   media: MediaType;
   sourceTitle?: string;
+  customTags?: string;
+  accent?: AnkiCardAccent;
 }
 
 export interface AnkiCardPayloadResult {
@@ -98,6 +134,8 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
     };
   }
 
+  const accentMeta =
+    ANKI_CARD_ACCENTS.find((a) => a.id === input.accent) ?? ANKI_CARD_ACCENTS[0];
   const langLabel = LANGUAGE_MAP[input.language]?.label ?? input.language.toUpperCase();
   const mediaLabel = MEDIA_MAP[input.media]?.label ?? input.media;
   const sourceTitle = input.sourceTitle?.trim();
@@ -111,9 +149,9 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
   const safeContext = escapeHtml(contextLabel);
 
   const frontHtml = [
-    '<div style="font-family:sans-serif;text-align:center;padding:16px 16px 14px 16px;border-radius:18px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);">',
+    `<div style="font-family:sans-serif;text-align:center;padding:16px 16px 14px 16px;border-radius:18px;background:${accentMeta.softBg};border:1px solid ${accentMeta.border};">`,
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">',
-    `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.16);color:#0284c7;font-size:10px;font-weight:800;letter-spacing:1px;">${safeLangUpper}</span>`,
+    `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:${accentMeta.softBg};border:1px solid ${accentMeta.border};color:${accentMeta.color};font-size:10px;font-weight:800;letter-spacing:1px;">${safeLangUpper}</span>`,
     `<span style="font-size:11px;opacity:0.65;text-align:right;">${safeContext}</span>`,
     '</div>',
     `<div style="font-size:28px;font-weight:800;line-height:1.45;margin:12px 0 12px 0;">${safeFront}</div>`,
@@ -143,13 +181,17 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
       '<div style="font-family:sans-serif;text-align:center;padding:18px 16px 14px 16px;border-radius:18px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);">',
       '<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#d97706;margin-bottom:8px;">BELUM ADA ARTI</div>',
       '<div style="font-size:14px;line-height:1.5;opacity:0.88;margin-bottom:14px;">Ingat maknanya dari konteks aslinya atau ketuk <b>Edit</b> di AnkiDroid untuk menambahkan arti.</div>',
-      `<a href="${lookupUrl}" style="display:inline-block;padding:8px 16px;border-radius:999px;background:#0284c7;color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;">${lookupLabel}</a>`,
+      `<a href="${lookupUrl}" style="display:inline-block;padding:8px 16px;border-radius:999px;background:${accentMeta.color};color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;">${lookupLabel}</a>`,
       SEDATE_WATERMARK_HTML,
       '</div>',
     ].join('');
   }
 
-  const rawTags = ['kotolog', input.language.toLowerCase(), input.media.toLowerCase()];
+  const extraTags = (input.customTags ?? '')
+    .split(/[\s,]+/)
+    .map((t) => t.trim().toLowerCase())
+    .filter((t) => t.length > 0);
+  const rawTags = ['kotolog', input.language.toLowerCase(), input.media.toLowerCase(), ...extraTags];
   const tags = Array.from(new Set(rawTags.filter((t) => t.length > 0)));
 
   return {
