@@ -1,3 +1,4 @@
+import { BottomSheet } from './BottomSheet';
 import { useState } from '@lynx-js/react';
 
 import {
@@ -38,30 +39,33 @@ export function OemGuideSheet({
   const coreReadyCount = (notificationGranted ? 1 : 0) + (batteryExempt ? 1 : 0);
 
   return (
-    <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
-      <view className="BottomSheetDismissArea" bindtap={onClose} />
-      <view className="EditLogSheet ModalSheet--enter" catchtap={() => {}}>
-        <view className="BottomSheetHandle" />
-
-        <view className="EditLogHeader">
-          <view className="EditLogHeader__left">
-            <view
-              className="EditLogHeader__dot"
-              style={{ backgroundColor: coreReadyCount === 2 ? '#34d399' : '#f59e0b' }}
-            />
-            <view className="EditLogHeader__titles">
-              <text className="SectionTitle">Diagnostik & Whitelist ROM</text>
-              <text className="MutedText">
-                {`${deviceLabel} • ${OEM_ROM_GUIDE_MAP[detectedFamily].shortLabel}`}
-              </text>
-            </view>
+    <BottomSheet
+      visible
+      onClose={onClose}
+      title="Diagnostik & Whitelist ROM"
+      subtitle={`${deviceLabel} • ${OEM_ROM_GUIDE_MAP[detectedFamily].shortLabel}`}
+      headerAccentColor={coreReadyCount === 2 ? '#34d399' : '#f59e0b'}
+      closeTestId="oem-guide-close-btn"
+      scrollable
+      footer={
+        <>
+          <view
+            data-testid="oem-open-app-details-btn"
+            className="SecondaryButton"
+            bindtap={() => openSystemOemBackgroundSettings(true)}
+          >
+            <text className="SecondaryButton__text">Info Aplikasi</text>
           </view>
-          <view data-testid="oem-guide-close-btn" className="ModalCloseBtn" bindtap={onClose}>
-            <text className="ModalCloseBtn__text">Tutup</text>
+          <view
+            data-testid="oem-open-autostart-btn"
+            className="PrimaryButton"
+            bindtap={() => openSystemOemBackgroundSettings(false)}
+          >
+            <text className="PrimaryButton__text">Pengaturan ROM</text>
           </view>
-        </view>
-
-        <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
+        </>
+      }
+    >
           <view className="EditLogSheet__content">
             {/* Card 1: Status Diagnostik Izin Sistem */}
             <view className="EditLogCard OemDiagCard">
@@ -219,27 +223,6 @@ export function OemGuideSheet({
               </view>
             </view>
           </view>
-        </scroll-view>
-
-        <view className="EditLogFooter">
-          <view className="OemFooterRow">
-            <view
-              data-testid="oem-open-app-details-btn"
-              className="SecondaryButton OemFooterBtn"
-              bindtap={() => openSystemOemBackgroundSettings(true)}
-            >
-              <text className="SecondaryButton__text OemFooterBtn__text">Info Aplikasi</text>
-            </view>
-            <view
-              data-testid="oem-open-autostart-btn"
-              className="PrimaryButton OemFooterBtn"
-              bindtap={() => openSystemOemBackgroundSettings(false)}
-            >
-              <text className="PrimaryButton__text OemFooterBtn__text">Pengaturan ROM</text>
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
+    </BottomSheet>
   );
 }

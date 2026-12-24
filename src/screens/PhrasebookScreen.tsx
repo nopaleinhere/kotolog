@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from '@lynx-js/react';
 
+import { BottomSheet } from '../components/BottomSheet';
 import { Icon } from '../components/Icon';
 import { LANGUAGE_MAP } from '../constants/immersion';
 import {
@@ -390,31 +391,32 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         </view>
       </scroll-view>
 
-      {formOpen && (
-        <view
-          className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--catalog ModalBackdrop--enter"
-          bindtap={() => setFormOpen(false)}
-        >
-          <view
-            className="CatalogFormSheet ModalSheet--enter"
-            data-testid="phrasebook-form-sheet"
-            catchtap={() => {}}
-          >
-            <view className="BottomSheetHandle" />
-            <view className="RowBetween">
-              <view className="CatalogFormSheet__headerText">
-                <text className="SectionTitle">
-                  {editingEntry ? 'Ubah Kalimat' : 'Tambah Kalimat'}
-                </text>
-                <text className="MutedText">Simpan frasa & putar pelafalan audio TTS</text>
-              </view>
-              <view className="FilterCloseIconBtn" bindtap={() => setFormOpen(false)}>
-                <text className="FilterCloseIconBtn__text">✕</text>
-              </view>
+      <BottomSheet
+        visible={formOpen}
+        onClose={() => setFormOpen(false)}
+        title={editingEntry ? 'Ubah Kalimat' : 'Tambah Kalimat'}
+        subtitle="Simpan frasa & putar pelafalan audio TTS"
+        testId="phrasebook-form-sheet"
+        elevated
+        scrollable
+        footer={
+          <>
+            <view className="SecondaryButton" bindtap={() => setFormOpen(false)}>
+              <text className="SecondaryButton__text">Batal</text>
             </view>
-
-            <scroll-view scroll-orientation="vertical" className="PaceSheetScroll">
-              <view className="CatalogFormFields">
+            <view
+              data-testid="phrasebook-form-save"
+              className="PrimaryButton"
+              bindtap={handleSave}
+            >
+              <text className="PrimaryButton__text">
+                {editingEntry ? 'Simpan' : 'Tambahkan'}
+              </text>
+            </view>
+          </>
+        }
+      >
+        <view className="CatalogFormFields">
                 <view className="EditLogField">
                   <text className="CardLabel">Kalimat / Kosakata</text>
                   <view className="InputWithSuffix">
@@ -525,25 +527,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                   <text className="AuthFieldError">{formError}</text>
                 )}
               </view>
-            </scroll-view>
-
-            <view className="ButtonRow CatalogFormActions">
-              <view className="SecondaryButton ButtonFlex" bindtap={() => setFormOpen(false)}>
-                <text className="SecondaryButton__text">Batal</text>
-              </view>
-              <view
-                data-testid="phrasebook-form-save"
-                className="PrimaryButton ButtonFlex"
-                bindtap={handleSave}
-              >
-                <text className="PrimaryButton__text">
-                  {editingEntry ? 'Simpan' : 'Tambahkan'}
-                </text>
-              </view>
-            </view>
-          </view>
-        </view>
-      )}
+      </BottomSheet>
 
       {pendingDelete && (
         <view

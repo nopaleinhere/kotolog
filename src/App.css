@@ -10781,3 +10781,110 @@ text {
 .AppShell--light .PhraseAnkiBadge__text {
   color: #059669;
 }
+
+/* =====================================================================
+ * Global Standardized BottomSheet Component
+ * ===================================================================== */
+
+.AppBottomSheet {
+  width: 100%;
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom)) 18px;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  background-color: #111827;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .AppBottomSheet {
+  background-color: #0b1120;
+}
+
+.AppShell--light .AppBottomSheet {
+  background-color: #ffffff;
+  border-top-color: rgba(15, 23, 42, 0.1);
+}
+
+.AppBottomSheet__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding-bottom: 12px;
+}
+
+.AppBottomSheet__headerLeft {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.AppBottomSheet__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.AppBottomSheet__titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.AppBottomSheet__scroll {
+  max-height: 460px;
+  width: 100%;
+}
+
+.AppBottomSheet__body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 14px;
+  padding: 2px 0 4px 0;
+  box-sizing: border-box;
+}
+
+.AppBottomSheet__footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.AppShell--light .AppBottomSheet__footer {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.AppBottomSheet__footer .ButtonRow {
+  width: 100%;
+  gap: 10px;
+}
+
+.AppBottomSheet__footer .PrimaryButton,
+.AppBottomSheet__footer .SecondaryButton,
+.AppBottomSheet__footer .DangerButton {
+  flex: 1;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  margin: 0;
+  box-sizing: border-box;
+}

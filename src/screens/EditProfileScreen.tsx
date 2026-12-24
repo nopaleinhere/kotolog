@@ -1,6 +1,7 @@
 import { useState } from '@lynx-js/react';
 
 import avatarDefault from '../assets/avatar-default.png';
+import { BottomSheet } from '../components/BottomSheet';
 import { Icon } from '../components/Icon';
 import { RARITY_META } from '../services/achievements';
 import {
@@ -206,20 +207,11 @@ export function EditProfileScreen({
         </view>
       </view>
 
-      {avatarSheetOpen && (
-        <view
-          className="ModalBackdrop ModalBackdrop--sheet"
-          bindtap={() => setAvatarSheetOpen(false)}
-        >
-          <view className="AvatarSheet ModalSheet--enter" catchtap={() => {}}>
-            <view className="BottomSheetHandle" />
-            <view className="RowBetween AvatarSheet__header">
-              <text className="SectionTitle">Ganti Foto Profil</text>
-              <view className="FilterCloseIconBtn" bindtap={() => setAvatarSheetOpen(false)}>
-                <text className="FilterCloseIconBtn__text">✕</text>
-              </view>
-            </view>
-
+      <BottomSheet
+        visible={avatarSheetOpen}
+        onClose={() => setAvatarSheetOpen(false)}
+        title="Ganti Foto Profil"
+      >
             <view className="AvatarSheet__list">
               <view
                 data-testid="avatar-gallery-btn"
@@ -263,9 +255,7 @@ export function EditProfileScreen({
                 </view>
               )}
             </view>
-          </view>
-        </view>
-      )}
+      </BottomSheet>
     </view>
   );
 }

@@ -1,0 +1,93 @@
+import type { ReactNode } from '@lynx-js/react';
+
+export interface BottomSheetProps {
+  visible: boolean;
+  onClose: () => void;
+  title?: string;
+  subtitle?: string;
+  headerAccentColor?: string;
+  headerRight?: ReactNode;
+  testId?: string;
+  closeTestId?: string;
+  elevated?: boolean;
+  hidden?: boolean;
+  scrollable?: boolean;
+  footer?: ReactNode;
+  children: ReactNode;
+}
+
+export function BottomSheet({
+  visible,
+  onClose,
+  title,
+  subtitle,
+  headerAccentColor,
+  headerRight,
+  testId,
+  closeTestId,
+  elevated = false,
+  hidden = false,
+  scrollable = false,
+  footer,
+  children,
+}: BottomSheetProps) {
+  if (!visible) return null;
+
+  const backdropClasses = [
+    'ModalBackdrop',
+    'ModalBackdrop--sheet',
+    elevated ? 'ModalBackdrop--catalog' : '',
+    hidden ? 'ModalBackdrop--hidden' : 'ModalBackdrop--enter',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <view className={backdropClasses}>
+      <view className="BottomSheetDismissArea" bindtap={onClose} />
+      <view
+        className="AppBottomSheet ModalSheet--enter"
+        data-testid={testId}
+        catchtap={() => {}}
+      >
+        <view className="BottomSheetHandle" />
+
+        {(title || headerRight) && (
+          <view className="AppBottomSheet__header">
+            <view className="AppBottomSheet__headerLeft">
+              {headerAccentColor && (
+                <view
+                  className="AppBottomSheet__dot"
+                  style={{ backgroundColor: headerAccentColor }}
+                />
+              )}
+              <view className="AppBottomSheet__titles">
+                {title && <text className="SectionTitle">{title}</text>}
+                {subtitle && <text className="MutedText">{subtitle}</text>}
+              </view>
+            </view>
+            {headerRight ?? (
+              <view
+                className="FilterCloseIconBtn"
+                data-testid={closeTestId}
+                bindtap={onClose}
+              >
+                <text className="FilterCloseIconBtn__text">✕</text>
+              </view>
+            )}
+          </view>
+        )}
+
+        {scrollable ? (
+          <scroll-view scroll-orientation="vertical" className="AppBottomSheet__scroll">
+            <view className="AppBottomSheet__body">{children}</view>
+          </scroll-view>
+        ) : (
+          <view className="AppBottomSheet__body">{children}</view>
+        )}
+
+        {footer && <view className="AppBottomSheet__footer">{footer}</view>}
+      </view>
+    </view>
+  );
+}

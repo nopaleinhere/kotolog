@@ -11,6 +11,7 @@ import {
 } from '../services/pacePredictor';
 import type { KotoLogStore } from '../state/useKotoLogStore';
 import type { LanguageCode } from '../types/immersion';
+import { BottomSheet } from './BottomSheet';
 import { ProgressBar } from './ProgressBar';
 
 interface PaceGoalsCardProps {
@@ -287,29 +288,30 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
         )}
       </view>
 
-      {sheetOpen && (
-        <view
-          className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--catalog ModalBackdrop--enter"
-          bindtap={() => setSheetOpen(false)}
-        >
-          <view
-            className="CatalogFormSheet ModalSheet--enter"
-            data-testid="pace-goals-sheet"
-            catchtap={() => {}}
-          >
-            <view className="BottomSheetHandle" />
-            <view className="RowBetween">
-              <view className="CatalogFormSheet__headerText">
-                <text className="SectionTitle">Atur Target & Prediksi</text>
-                <text className="MutedText">Sesuaikan target mingguan, bulanan, atau kustom</text>
-              </view>
-              <view className="FilterCloseIconBtn" bindtap={() => setSheetOpen(false)}>
-                <text className="FilterCloseIconBtn__text">✕</text>
-              </view>
+      <BottomSheet
+        visible={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        title="Atur Target & Prediksi"
+        subtitle="Sesuaikan target mingguan, bulanan, atau kustom"
+        testId="pace-goals-sheet"
+        elevated
+        scrollable
+        footer={
+          <>
+            <view className="SecondaryButton" bindtap={() => setSheetOpen(false)}>
+              <text className="SecondaryButton__text">Batal</text>
             </view>
-
-            <scroll-view scroll-orientation="vertical" className="PaceSheetScroll">
-              <view className="CatalogFormFields">
+            <view
+              data-testid="pace-goals-save-btn"
+              className="PrimaryButton"
+              bindtap={handleSaveTargets}
+            >
+              <text className="PrimaryButton__text">Simpan</text>
+            </view>
+          </>
+        }
+      >
+        <view className="CatalogFormFields">
                 <view className="EditLogField">
                   <text className="CardLabel">Target Mingguan (Jam)</text>
                   <view className="CatalogFilterBar">
@@ -481,23 +483,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                   <text className="AuthFieldError">{formError}</text>
                 )}
               </view>
-            </scroll-view>
-
-            <view className="ButtonRow CatalogFormActions">
-              <view className="SecondaryButton ButtonFlex" bindtap={() => setSheetOpen(false)}>
-                <text className="SecondaryButton__text">Batal</text>
-              </view>
-              <view
-                data-testid="pace-goals-save-btn"
-                className="PrimaryButton ButtonFlex"
-                bindtap={handleSaveTargets}
-              >
-                <text className="PrimaryButton__text">Simpan</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      )}
+      </BottomSheet>
     </view>
   );
 }

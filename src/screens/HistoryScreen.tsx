@@ -2,6 +2,7 @@ import { useEffect, useState } from '@lynx-js/react';
 
 import emptyHistoryImg from '../assets/empty-history.png';
 import { AnkiMiningSheet } from '../components/AnkiMiningSheet';
+import { BottomSheet } from '../components/BottomSheet';
 import { CategoryBadge } from '../components/CategoryBadge';
 import { Icon } from '../components/Icon';
 import {
@@ -497,30 +498,35 @@ export function HistoryScreen({
       </scroll-view>
 
       {/* Bottom Sheet Semua Filter (Tanggal, Kategori, Jenis Media, Aktivitas) */}
-      {filterSheetOpen && (
-        <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
-          <view
-            className="BottomSheetDismissArea"
-            bindtap={() => setFilterSheetOpen(false)}
-          />
-          <view className="FilterBottomSheet ModalSheet--enter">
-            <view className="BottomSheetHandle" />
-
-            <view className="RowBetween FilterSheetHeader">
-              <text className="SectionTitle">Filter Riwayat</text>
-              <view className="FilterBottomSheet__headerRight">
-                {hasActiveFilter && (
-                  <view className="FilterResetPill" bindtap={resetAllFilters}>
-                    <text className="FilterResetPill__text">Reset</text>
-                  </view>
-                )}
-                <view className="FilterCloseIconBtn" bindtap={() => setFilterSheetOpen(false)}>
-                  <text className="FilterCloseIconBtn__text">✕</text>
-                </view>
+      <BottomSheet
+        visible={filterSheetOpen}
+        onClose={() => setFilterSheetOpen(false)}
+        title="Filter Riwayat"
+        scrollable
+        headerRight={
+          <view className="FilterBottomSheet__headerRight">
+            {hasActiveFilter && (
+              <view className="FilterResetPill" bindtap={resetAllFilters}>
+                <text className="FilterResetPill__text">Reset</text>
               </view>
+            )}
+            <view className="FilterCloseIconBtn" bindtap={() => setFilterSheetOpen(false)}>
+              <text className="FilterCloseIconBtn__text">✕</text>
             </view>
-
-            <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
+          </view>
+        }
+        footer={
+          <view
+            data-testid="filter-sheet-apply-btn"
+            className="PrimaryButton"
+            bindtap={() => setFilterSheetOpen(false)}
+          >
+            <text className="PrimaryButton__text">
+              {`Terapkan (${filteredLogs.length} Sesi)`}
+            </text>
+          </view>
+        }
+      >
               <view className="FilterBottomSheet__content">
                 {/* 1. Tanggal */}
                 <view className="FilterSection FilterGroupCard">
@@ -692,20 +698,7 @@ export function HistoryScreen({
                   </view>
                 </view>
               </view>
-            </scroll-view>
-
-            <view
-              data-testid="filter-sheet-apply-btn"
-              className="PrimaryButton"
-              bindtap={() => setFilterSheetOpen(false)}
-            >
-              <text className="PrimaryButton__text">
-                {`Terapkan (${filteredLogs.length} Sesi)`}
-              </text>
-            </view>
-          </view>
-        </view>
-      )}
+      </BottomSheet>
 
       {editingLog && (() => {
         const parsedPreview = Number.parseInt(editDurationText.trim(), 10);
@@ -724,33 +717,32 @@ export function HistoryScreen({
         };
 
         return (
-          <view
-            className={
-              catalogPickerOpen
-                ? 'ModalBackdrop ModalBackdrop--sheet ModalBackdrop--hidden'
-                : 'ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter'
+          <BottomSheet
+            visible
+            hidden={catalogPickerOpen}
+            onClose={() => setEditingLog(null)}
+            title="Edit Sesi Imersi"
+            subtitle={`${formatReadableDate(editingLog.dateKey, todayKey)} • ${formatLogClockTime(editingLog.createdAt)}`}
+            headerAccentColor={editCatMeta.color}
+            scrollable
+            footer={
+              <>
+                <view
+                  className="SecondaryButton"
+                  bindtap={() => setEditingLog(null)}
+                >
+                  <text className="SecondaryButton__text">Batal</text>
+                </view>
+                <view
+                  data-testid="edit-log-save-btn"
+                  className="PrimaryButton"
+                  bindtap={handleSaveEdit}
+                >
+                  <text className="PrimaryButton__text">Simpan Perubahan</text>
+                </view>
+              </>
             }
           >
-            <view className="BottomSheetDismissArea" bindtap={() => setEditingLog(null)} />
-            <view className="EditLogSheet ModalSheet--enter" catchtap={() => {}}>
-              <view className="BottomSheetHandle" />
-
-              <view className="EditLogHeader">
-                <view className="EditLogHeader__left">
-                  <view
-                    className="EditLogHeader__dot"
-                    style={{ backgroundColor: editCatMeta.color }}
-                  />
-                  <view className="EditLogHeader__titles">
-                    <text className="SectionTitle">Edit Sesi Imersi</text>
-                    <text className="MutedText">
-                      {`${formatReadableDate(editingLog.dateKey, todayKey)} • ${formatLogClockTime(editingLog.createdAt)}`}
-                    </text>
-                  </view>
-                </view>
-              </view>
-
-              <scroll-view scroll-orientation="vertical" className="FilterBottomSheet__scroll">
                 <view className="EditLogSheet__content">
                   {/* Hero Durasi */}
                   <view className="EditLogCard EditLogDurationCard">
@@ -1047,27 +1039,7 @@ export function HistoryScreen({
                     )}
                   </view>
                 </view>
-              </scroll-view>
-
-              <view className="EditLogFooter">
-                <view className="ButtonRow">
-                  <view
-                    className="SecondaryButton ButtonFlex"
-                    bindtap={() => setEditingLog(null)}
-                  >
-                    <text className="SecondaryButton__text">Batal</text>
-                  </view>
-                  <view
-                    data-testid="edit-log-save-btn"
-                    className="PrimaryButton ButtonFlex"
-                    bindtap={handleSaveEdit}
-                  >
-                    <text className="PrimaryButton__text">Simpan Perubahan</text>
-                  </view>
-                </view>
-              </view>
-            </view>
-          </view>
+          </BottomSheet>
         );
       })()}
 

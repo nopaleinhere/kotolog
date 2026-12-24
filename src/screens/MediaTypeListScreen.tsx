@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
+import { BottomSheet } from '../components/BottomSheet';
 import { Icon } from '../components/Icon';
 import {
   type CatalogFilter,
@@ -819,30 +820,32 @@ export function MediaTypeListScreen({
         </view>
       )}
 
-      {formOpen && (
-        <view
-          className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--catalog ModalBackdrop--enter"
-          bindtap={() => setFormOpen(false)}
-        >
-          <view
-            className="CatalogFormSheet ModalSheet--enter"
-            data-testid="media-form-sheet"
-            catchtap={() => {}}
-          >
-            <view className="BottomSheetHandle" />
-            <view className="RowBetween">
-              <view className="CatalogFormSheet__headerText">
-                <text className="SectionTitle">
-                  {editingItem ? 'Ubah Jenis Media' : 'Tambah Jenis Media'}
-                </text>
-                <text className="MutedText">Atur judul, deskripsi, dan status media</text>
-              </view>
-              <view className="FilterCloseIconBtn" bindtap={() => setFormOpen(false)}>
-                <text className="FilterCloseIconBtn__text">✕</text>
-              </view>
+      <BottomSheet
+        visible={formOpen}
+        onClose={() => setFormOpen(false)}
+        title={editingItem ? 'Ubah Jenis Media' : 'Tambah Jenis Media'}
+        subtitle="Atur judul, deskripsi, dan status media"
+        testId="media-form-sheet"
+        elevated
+        scrollable
+        footer={
+          <>
+            <view className="SecondaryButton" bindtap={() => setFormOpen(false)}>
+              <text className="SecondaryButton__text">Batal</text>
             </view>
-
-            <view className="CatalogFormFields">
+            <view
+              data-testid="media-form-save"
+              className="PrimaryButton"
+              bindtap={handleSaveForm}
+            >
+              <text className="PrimaryButton__text">
+                {editingItem ? 'Simpan Perubahan' : 'Tambahkan'}
+              </text>
+            </view>
+          </>
+        }
+      >
+        <view className="CatalogFormFields">
               <view className="EditLogField">
                 <text className="CardLabel">Title</text>
                 <input
@@ -923,27 +926,7 @@ export function MediaTypeListScreen({
                 </text>
               )}
             </view>
-
-            <view className="ButtonRow CatalogFormActions">
-              <view
-                className="SecondaryButton ButtonFlex"
-                bindtap={() => setFormOpen(false)}
-              >
-                <text className="SecondaryButton__text">Batal</text>
-              </view>
-              <view
-                data-testid="media-form-save"
-                className="PrimaryButton ButtonFlex"
-                bindtap={handleSaveForm}
-              >
-                <text className="PrimaryButton__text">
-                  {editingItem ? 'Simpan Perubahan' : 'Tambahkan'}
-                </text>
-              </view>
-            </view>
-          </view>
-        </view>
-      )}
+      </BottomSheet>
 
       {pendingDelete && (
         <view
