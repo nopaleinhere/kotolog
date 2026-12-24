@@ -2,6 +2,8 @@ import { useEffect, useState } from '@lynx-js/react';
 
 import {
   checkAnkiDroidStatus,
+  openAnkiDroidApp,
+  previewAnkiPronunciation,
   requestAnkiDroidPermission,
   sendToAnkiDroid,
   useAnkiMiningListener,
@@ -18,6 +20,13 @@ interface AnkiMiningSheetProps {
   onClose: () => void;
 }
 
+interface SentSummary {
+  front: string;
+  deckName: string;
+  withAudio: boolean;
+  message: string;
+}
+
 export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
   const candidates = log ? extractMiningCandidates(log.notes, log.title) : [];
   const defaultFront = candidates[0] ?? '';
@@ -28,9 +37,12 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
   const [back, setBack] = useState('');
   const [deckName, setDeckName] = useState(defaultDeck);
   const [frontKey, setFrontKey] = useState(0);
+  const [backKey, setBackKey] = useState(0);
+  const [includeAudio, setIncludeAudio] = useState(true);
   const [ankiInstalled, setAnkiInstalled] = useState<boolean | null>(null);
   const [ankiPermitted, setAnkiPermitted] = useState<boolean>(false);
   const [busy, setBusy] = useState(false);
+  const [sentResult, setSentResult] = useState<SentSummary | null>(null);
   const [notice, setNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
 
   useEffect(() => {
@@ -40,6 +52,8 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
     setBack('');
     setDeckName(buildDefaultAnkiDeckName(log.language ?? 'ja'));
     setFrontKey((k) => k + 1);
+    setBackKey((k) => k + 1);
+    setSentResult(null);
     setNotice(null);
     setBusy(false);
     checkAnkiDroidStatus();
@@ -54,6 +68,16 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
       setBusy(false);
       if (status === 'permission_required') {
         setAnkiPermitted(false);
+      }
+      if (ok && (status === 'added' || status === 'added_with_audio')) {
+        setSentResult({
+          front: front.trim(),
+          deckName: deckName.trim() || defaultDeck,
+          withAudio: status === 'added_with_audio',
+          message: message || 'Kartu berhasil ditambahkan ke AnkiDroid!',
+        });
+        setNotice(null);
+        return;
       }
       setNotice({
         text: message || (ok ? 'Kartu berhasil dikirim.' : 'Gagal mengirim kartu.'),
@@ -96,6 +120,8 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
       payload.back,
       payload.deckName,
       payload.tagsCsv,
+      log.language ?? 'ja',
+      includeAudio,
     );
     if (!launched) {
       setBusy(false);
@@ -104,6 +130,33 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
         tone: 'error',
       });
     }
+  };
+
+  const handlePreviewAudio = () => {
+    const text = front.trim();
+    if (!text) {
+      setNotice({
+        text: 'Isi kalimat atau kosakata terlebih dahulu untuk mendengar preview.',
+        tone: 'error',
+      });
+      return;
+    }
+    const launched = previewAnkiPronunciation(text, log.language ?? 'ja');
+    if (!launched) {
+      setNotice({
+        text: 'Preview suara pengucapan hanya tersedia di aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleResetForAnother = () => {
+    setSentResult(null);
+    setFront('');
+    setBack('');
+    setFrontKey((k) => k + 1);
+    setBackKey((k) => k + 1);
+    setNotice(null);
   };
 
   return (
@@ -122,127 +175,206 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
           </view>
         </view>
 
-        {ankiInstalled !== null && (
-          <view
-            className={
-              statusReady
-                ? 'AnkiStatusPill AnkiStatusPill--ok'
-                : 'AnkiStatusPill AnkiStatusPill--warn'
-            }
-          >
-            <view
-              className={
-                statusReady ? 'AnkiStatusDot AnkiStatusDot--ok' : 'AnkiStatusDot AnkiStatusDot--warn'
-              }
-            />
-            <text className="AnkiStatusPill__text">
-              {statusReady
-                ? 'AnkiDroid terhubung • Langsung masuk ke deck'
-                : ankiInstalled
-                  ? 'Izin database AnkiDroid diperlukan'
-                  : 'AnkiDroid belum terpasang • Mode Bagikan'}
-            </text>
-          </view>
-        )}
-
-        <scroll-view scroll-orientation="vertical" className="AnkiSheet__scroll">
-          <view className="AnkiSheet__content">
-            {candidates.length > 0 && (
-              <view className="AnkiCardSection">
-                <text className="CardLabel">Pilih Cepat dari Sesi</text>
-                <view className="ChipGrid">
-                  {candidates.map((cand) => {
-                    const active = front.trim() === cand;
-                    return (
-                      <view
-                        key={cand}
-                        className={active ? 'Chip Chip--active' : 'Chip'}
-                        bindtap={() => {
-                          setFront(cand);
-                          setFrontKey((k) => k + 1);
-                          setNotice(null);
-                        }}
-                      >
-                        <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                          {cand.length > 34 ? `${cand.slice(0, 34)}…` : cand}
-                        </text>
-                      </view>
-                    );
-                  })}
+        {sentResult ? (
+          <view className="AnkiSuccessCard" data-testid="anki-success-card">
+            <view className="AnkiSuccessIcon">
+              <text className="AnkiSuccessIcon__text">✓</text>
+            </view>
+            <text className="AnkiSuccessTitle">Berhasil Dikirim ke Anki!</text>
+            <text className="AnkiSuccessWord">{sentResult.front}</text>
+            <view className="AnkiSuccessMetaRow">
+              <view className="AnkiSuccessBadge">
+                <text className="AnkiSuccessBadge__text">{`Deck: ${sentResult.deckName}`}</text>
+              </view>
+              {sentResult.withAudio && (
+                <view className="AnkiSuccessBadge AnkiSuccessBadge--audio">
+                  <text className="AnkiSuccessBadge__text AnkiSuccessBadge__text--audio">
+                    Audio TTS Aktif
+                  </text>
                 </view>
-              </view>
-            )}
+              )}
+            </view>
+            <text className="MutedText AnkiSuccessDesc">{sentResult.message}</text>
 
-            <view className="AnkiCardSection">
-              <view className="AnkiField">
-                <text className="CardLabel">Depan (Kalimat / Kosakata)</text>
-                <input
-                  key={`anki-front-${log.id}-${frontKey}`}
-                  data-testid="anki-front-input"
-                  className="TextInput"
-                  default-value={front}
-                  placeholder="Contoh: 諦めないで"
-                  maxlength={240}
-                  bindinput={(e) => setFront(e.detail.value)}
-                />
+            <view className="AnkiSuccessActions">
+              <view
+                data-testid="anki-open-app-btn"
+                className="PrimaryButton AnkiSuccessBtn"
+                bindtap={() => {
+                  const ok = openAnkiDroidApp();
+                  if (!ok) {
+                    setNotice({
+                      text: 'Tidak dapat membuka aplikasi AnkiDroid.',
+                      tone: 'error',
+                    });
+                  }
+                }}
+              >
+                <text className="PrimaryButton__text">Buka AnkiDroid</text>
               </view>
-
-              <view className="AnkiField">
-                <text className="CardLabel">Belakang (Arti / Catatan)</text>
-                <textarea
-                  key={`anki-back-${log.id}`}
-                  data-testid="anki-back-input"
-                  className="InlineNoteArea AnkiBackArea"
-                  default-value={back}
-                  placeholder="Tulis arti, cara baca, atau konteks kalimat..."
-                  maxlength={400}
-                  maxlines={4}
-                  bindinput={(e) => setBack(e.detail.value)}
-                />
-              </view>
-
-              <view className="AnkiField">
-                <text className="CardLabel">Deck AnkiDroid</text>
-                <input
-                  key={`anki-deck-${log.id}`}
-                  data-testid="anki-deck-input"
-                  className="TextInput"
-                  default-value={deckName}
-                  placeholder="KotoLog::Jepang"
-                  maxlength={80}
-                  bindinput={(e) => setDeckName(e.detail.value)}
-                />
+              <view
+                data-testid="anki-send-another-btn"
+                className="SecondaryButton AnkiSuccessBtn"
+                bindtap={handleResetForAnother}
+              >
+                <text className="SecondaryButton__text">Kirim Kartu Lain</text>
               </view>
             </view>
-
-            {notice && (
-              <text
-                data-testid="anki-notice"
+          </view>
+        ) : (
+          <>
+            {ankiInstalled !== null && (
+              <view
                 className={
-                  notice.tone === 'error'
-                    ? 'BackupNotice BackupNotice--error'
-                    : 'BackupNotice BackupNotice--success'
+                  statusReady
+                    ? 'AnkiStatusPill AnkiStatusPill--ok'
+                    : 'AnkiStatusPill AnkiStatusPill--warn'
                 }
               >
-                {notice.text}
-              </text>
+                <view
+                  className={
+                    statusReady
+                      ? 'AnkiStatusDot AnkiStatusDot--ok'
+                      : 'AnkiStatusDot AnkiStatusDot--warn'
+                  }
+                />
+                <text className="AnkiStatusPill__text">
+                  {statusReady
+                    ? 'AnkiDroid terhubung • Langsung masuk ke deck'
+                    : ankiInstalled
+                      ? 'Izin database AnkiDroid diperlukan'
+                      : 'AnkiDroid belum terpasang • Mode Bagikan'}
+                </text>
+              </view>
             )}
-          </view>
-        </scroll-view>
 
-        <view
-          data-testid="anki-submit-btn"
-          className="PrimaryButton AnkiSubmitBtn"
-          bindtap={handleSubmit}
-        >
-          <text className="PrimaryButton__text">
-            {busy
-              ? 'Mengirim...'
-              : needsPermission
-                ? 'Izinkan AnkiDroid'
-                : 'Kirim ke AnkiDroid'}
-          </text>
-        </view>
+            <scroll-view scroll-orientation="vertical" className="AnkiSheet__scroll">
+              <view className="AnkiSheet__content">
+                {candidates.length > 0 && (
+                  <view className="AnkiCardSection">
+                    <text className="CardLabel">Pilih Cepat dari Sesi</text>
+                    <view className="ChipGrid">
+                      {candidates.map((cand) => {
+                        const active = front.trim() === cand;
+                        return (
+                          <view
+                            key={cand}
+                            className={active ? 'Chip Chip--active' : 'Chip'}
+                            bindtap={() => {
+                              setFront(cand);
+                              setFrontKey((k) => k + 1);
+                              setNotice(null);
+                            }}
+                          >
+                            <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                              {cand.length > 34 ? `${cand.slice(0, 34)}…` : cand}
+                            </text>
+                          </view>
+                        );
+                      })}
+                    </view>
+                  </view>
+                )}
+
+                <view className="AnkiCardSection">
+                  <view className="AnkiField">
+                    <view className="RowBetween">
+                      <text className="CardLabel">Depan (Kalimat / Kosakata)</text>
+                      <view
+                        data-testid="anki-preview-audio-btn"
+                        className="AnkiPreviewBtn"
+                        bindtap={handlePreviewAudio}
+                      >
+                        <text className="AnkiPreviewBtn__text">▶ Dengar</text>
+                      </view>
+                    </view>
+                    <input
+                      key={`anki-front-${log.id}-${frontKey}`}
+                      data-testid="anki-front-input"
+                      className="TextInput"
+                      default-value={front}
+                      placeholder="Contoh: 諦めないで"
+                      maxlength={240}
+                      bindinput={(e) => setFront(e.detail.value)}
+                    />
+                  </view>
+
+                  <view className="AnkiField">
+                    <text className="CardLabel">Belakang (Arti / Catatan)</text>
+                    <textarea
+                      key={`anki-back-${log.id}-${backKey}`}
+                      data-testid="anki-back-input"
+                      className="InlineNoteArea AnkiBackArea"
+                      default-value={back}
+                      placeholder="Tulis arti, cara baca, atau konteks kalimat..."
+                      maxlength={400}
+                      maxlines={4}
+                      bindinput={(e) => setBack(e.detail.value)}
+                    />
+                  </view>
+
+                  <view className="AnkiField">
+                    <text className="CardLabel">Deck AnkiDroid</text>
+                    <input
+                      key={`anki-deck-${log.id}`}
+                      data-testid="anki-deck-input"
+                      className="TextInput"
+                      default-value={deckName}
+                      placeholder="KotoLog::Jepang"
+                      maxlength={80}
+                      bindinput={(e) => setDeckName(e.detail.value)}
+                    />
+                  </view>
+
+                  <view
+                    data-testid="anki-audio-toggle"
+                    className="AnkiAudioRow"
+                    bindtap={() => setIncludeAudio((v) => !v)}
+                  >
+                    <view className="AnkiAudioRow__info">
+                      <text className="AnkiAudioRow__title">Auto-Generate Suara Pengucapan</text>
+                      <text className="MutedText">
+                        Otomatis sertakan audio TTS lokal ke dalam kartu Anki
+                      </text>
+                    </view>
+                    <view className={includeAudio ? 'Switch Switch--on' : 'Switch'}>
+                      <view className={includeAudio ? 'Switch__thumb Switch__thumb--on' : 'Switch__thumb'} />
+                    </view>
+                  </view>
+                </view>
+
+                {notice && (
+                  <text
+                    data-testid="anki-notice"
+                    className={
+                      notice.tone === 'error'
+                        ? 'BackupNotice BackupNotice--error'
+                        : 'BackupNotice BackupNotice--success'
+                    }
+                  >
+                    {notice.text}
+                  </text>
+                )}
+              </view>
+            </scroll-view>
+
+            <view
+              data-testid="anki-submit-btn"
+              className="PrimaryButton AnkiSubmitBtn"
+              bindtap={handleSubmit}
+            >
+              <text className="PrimaryButton__text">
+                {busy
+                  ? includeAudio
+                    ? 'Membuat audio & mengirim...'
+                    : 'Mengirim...'
+                  : needsPermission
+                    ? 'Izinkan AnkiDroid'
+                    : 'Kirim ke AnkiDroid'}
+              </text>
+            </view>
+          </>
+        )}
       </view>
     </view>
   );

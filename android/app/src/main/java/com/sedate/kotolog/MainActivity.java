@@ -1263,8 +1263,34 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
-    public void onSendToAnkiDroid(String front, String back, String deckName, String tagsCsv) {
-        AnkiDroidBridge.addNote(this, front, back, deckName, tagsCsv, this::sendAnkiResultEvent);
+    public void onSendToAnkiDroid(
+        String front,
+        String back,
+        String deckName,
+        String tagsCsv,
+        String languageCode,
+        boolean includeAudio
+    ) {
+        AnkiDroidBridge.addNote(
+            this,
+            front,
+            back,
+            deckName,
+            tagsCsv,
+            languageCode,
+            includeAudio,
+            this::sendAnkiResultEvent
+        );
+    }
+
+    @Override
+    public void onOpenAnkiDroidApp() {
+        runOnUiThread(() -> AnkiDroidBridge.openAnkiDroid(this));
+    }
+
+    @Override
+    public void onPreviewAnkiPronunciation(String text, String languageCode) {
+        AnkiDroidBridge.previewPronunciation(this, text, languageCode);
     }
 
 

@@ -90,7 +90,16 @@ interface KotoLogNavigationNativeModule {
   cloudSyncPush?: (stateJson: string, logCount: number, schemaVersion: number) => void;
   checkAnkiDroidStatus?: () => void;
   requestAnkiDroidPermission?: () => void;
-  sendToAnkiDroid?: (front: string, back: string, deckName: string, tagsCsv: string) => void;
+  sendToAnkiDroid?: (
+    front: string,
+    back: string,
+    deckName: string,
+    tagsCsv: string,
+    languageCode: string,
+    includeAudio: boolean,
+  ) => void;
+  openAnkiDroidApp?: () => void;
+  previewAnkiPronunciation?: (text: string, languageCode: string) => void;
   checkMediaDetectPermission?: () => void;
   openMediaDetectSettings?: () => void;
   scanActiveMedia?: () => void;
@@ -1207,11 +1216,39 @@ export function sendToAnkiDroid(
   back: string,
   deckName: string,
   tagsCsv: string,
+  languageCode = 'ja',
+  includeAudio = true,
 ): boolean {
   try {
     const mod = getNavigationModule();
     if (mod && typeof mod.sendToAnkiDroid === 'function') {
-      mod.sendToAnkiDroid(front, back, deckName, tagsCsv);
+      mod.sendToAnkiDroid(front, back, deckName, tagsCsv, languageCode, includeAudio);
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function openAnkiDroidApp(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.openAnkiDroidApp === 'function') {
+      mod.openAnkiDroidApp();
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function previewAnkiPronunciation(text: string, languageCode = 'ja'): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.previewAnkiPronunciation === 'function') {
+      mod.previewAnkiPronunciation(text, languageCode);
       return true;
     }
   } catch {

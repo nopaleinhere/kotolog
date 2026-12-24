@@ -8701,3 +8701,156 @@ text {
 .AppShell--light .ShadowingStepText {
   color: #334155;
 }
+
+/* ===== AnkiDroid TTS Audio & Rich Success View ===== */
+.AnkiPreviewBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+}
+
+.AnkiPreviewBtn__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .AnkiPreviewBtn__text {
+  color: #0284c7;
+}
+
+.AnkiAudioRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.AnkiAudioRow__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.AnkiAudioRow__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.AppShell--light .AnkiAudioRow__title {
+  color: #0f172a;
+}
+
+.AnkiSuccessCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 14px 10px 14px;
+  border-radius: 16px;
+  background-color: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  text-align: center;
+}
+
+.AnkiSuccessIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background-color: #22c55e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AnkiSuccessIcon__text {
+  font-size: 26px;
+  font-weight: 800;
+  color: #052e16;
+}
+
+.AnkiSuccessTitle {
+  font-size: 17px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.AppShell--light .AnkiSuccessTitle {
+  color: #0f172a;
+}
+
+.AnkiSuccessWord {
+  font-size: 16px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .AnkiSuccessWord {
+  color: #0284c7;
+}
+
+.AnkiSuccessMetaRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.AnkiSuccessBadge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.AnkiSuccessBadge--audio {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.AnkiSuccessBadge__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.AppShell--light .AnkiSuccessBadge__text {
+  color: #0f172a;
+}
+
+.AnkiSuccessBadge__text--audio {
+  color: #38bdf8;
+}
+
+.AppShell--light .AnkiSuccessBadge__text--audio {
+  color: #0284c7;
+}
+
+.AnkiSuccessDesc {
+  text-align: center;
+}
+
+.AnkiSuccessActions {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.AnkiSuccessBtn {
+  width: 100%;
+  height: 40px;
+}

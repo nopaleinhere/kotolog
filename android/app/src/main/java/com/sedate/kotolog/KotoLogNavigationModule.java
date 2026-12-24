@@ -37,7 +37,16 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCloudSyncPush(String stateJson, int logCount, int schemaVersion);
         void onCheckAnkiDroidStatus();
         void onRequestAnkiDroidPermission();
-        void onSendToAnkiDroid(String front, String back, String deckName, String tagsCsv);
+        void onSendToAnkiDroid(
+            String front,
+            String back,
+            String deckName,
+            String tagsCsv,
+            String languageCode,
+            boolean includeAudio
+        );
+        void onOpenAnkiDroidApp();
+        void onPreviewAnkiPronunciation(String text, String languageCode);
         void onCheckMediaDetectPermission();
         void onOpenMediaDetectSettings();
         void onScanActiveMedia();
@@ -349,14 +358,42 @@ public class KotoLogNavigationModule extends LynxModule {
     }
 
     @LynxMethod
-    public void sendToAnkiDroid(String front, String back, String deckName, String tagsCsv) {
+    public void sendToAnkiDroid(
+        String front,
+        String back,
+        String deckName,
+        String tagsCsv,
+        String languageCode,
+        boolean includeAudio
+    ) {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onSendToAnkiDroid(
                 front != null ? front : "",
                 back != null ? back : "",
                 deckName != null ? deckName : "",
-                tagsCsv != null ? tagsCsv : ""
+                tagsCsv != null ? tagsCsv : "",
+                languageCode != null ? languageCode : "ja",
+                includeAudio
+            );
+        }
+    }
+
+    @LynxMethod
+    public void openAnkiDroidApp() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onOpenAnkiDroidApp();
+        }
+    }
+
+    @LynxMethod
+    public void previewAnkiPronunciation(String text, String languageCode) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onPreviewAnkiPronunciation(
+                text != null ? text : "",
+                languageCode != null ? languageCode : "ja"
             );
         }
     }
