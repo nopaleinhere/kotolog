@@ -9870,6 +9870,17 @@ text {
   flex-direction: column;
   width: 100%;
   gap: 16px;
+  padding-bottom: 8px;
+}
+
+.CatalogFormActions {
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.AppShell--light .CatalogFormActions {
+  border-top-color: rgba(15, 23, 42, 0.08);
 }
 
 .CatalogFormDescArea {
@@ -9882,13 +9893,13 @@ text {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
 }
 
 .CatalogColorSwatch {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 999px;
   display: flex;
   align-items: center;

@@ -38,7 +38,7 @@ const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
   { id: 'all', label: 'Semua' },
   { id: 'starred', label: '★ Favorit' },
   { id: 'active', label: 'Aktif' },
-  { id: 'maintenance', label: 'Maintenance' },
+  { id: 'maintenance', label: 'Inaktif' },
 ];
 
 const SWIPE_OPEN_X = -84;
@@ -443,7 +443,7 @@ export function MediaTypeListScreen({
                       }
                       if (isMaintenance) {
                         setNotice({
-                          text: `"${item.title}" sedang maintenance dan tidak bisa dipilih.`,
+                          text: `"${item.title}" sedang inaktif dan tidak bisa dipilih.`,
                           tone: 'error',
                         });
                         return;
@@ -471,7 +471,7 @@ export function MediaTypeListScreen({
                                   : 'CatalogStatusPill__text CatalogStatusPill__text--active'
                               }
                             >
-                              {isMaintenance ? 'Maint.' : 'Aktif'}
+                              {isMaintenance ? 'Inaktif' : 'Aktif'}
                             </text>
                           </view>
                           {isSelected && (
@@ -602,7 +602,7 @@ export function MediaTypeListScreen({
                           : 'CatalogStatusOption__text'
                       }
                     >
-                      Aktif (Bisa Dipilih)
+                      Aktif
                     </text>
                   </view>
                   <view
@@ -621,7 +621,7 @@ export function MediaTypeListScreen({
                           : 'CatalogStatusOption__text'
                       }
                     >
-                      Maintenance
+                      Inaktif
                     </text>
                   </view>
                 </view>
@@ -634,7 +634,7 @@ export function MediaTypeListScreen({
               )}
             </view>
 
-            <view className="ButtonRow">
+            <view className="ButtonRow CatalogFormActions">
               <view
                 className="SecondaryButton ButtonFlex"
                 bindtap={() => setFormOpen(false)}

@@ -13,15 +13,23 @@ export type CatalogFilter = 'all' | 'starred' | 'active' | 'maintenance';
 
 export const CATEGORY_COLOR_PALETTE: readonly string[] = [
   '#38BDF8',
+  '#60A5FA',
   '#818CF8',
-  '#34D399',
-  '#10B981',
+  '#A78BFA',
+  '#C084FC',
+  '#E879F9',
+  '#F472B6',
+  '#FB7185',
+  '#F87171',
   '#FB923C',
   '#FBBF24',
-  '#A78BFA',
-  '#FB7185',
-  '#F472B6',
+  '#FACC15',
+  '#A3E635',
+  '#34D399',
+  '#10B981',
   '#2DD4BF',
+  '#22D3EE',
+  '#94A3B8',
 ] as const;
 
 const DEFAULT_CATEGORY_DESCRIPTIONS: Record<string, string> = {
