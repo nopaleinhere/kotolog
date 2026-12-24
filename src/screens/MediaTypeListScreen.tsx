@@ -46,7 +46,7 @@ const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
 
 const SWIPE_OPEN_X = -92;
 const SWIPE_THRESHOLD_X = -42;
-const DEFAULT_CARD_SLOT_HEIGHT = 104;
+const DEFAULT_CARD_SLOT_HEIGHT = 95;
 const AUTO_SCROLL_EDGE_PX = 60;
 const AUTO_SCROLL_STEP_PX = 28;
 
@@ -104,8 +104,6 @@ export function MediaTypeListScreen({
   const [dragFromIdx, setDragFromIdx] = useState(-1);
   const [dragTargetIdx, setDragTargetIdx] = useState(-1);
   const [slotHeight, setSlotHeight] = useState(DEFAULT_CARD_SLOT_HEIGHT);
-  const [swappedId, setSwappedId] = useState<string | null>(null);
-  const swapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoScrollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const scrollTopRef = useRef(0);
   const listRectRef = useRef<{ top: number; bottom: number } | null>(null);
@@ -223,9 +221,6 @@ export function MediaTypeListScreen({
   useEffect(() => {
     return () => {
       stopAutoScroll();
-      if (swapTimerRef.current !== null) {
-        clearTimeout(swapTimerRef.current);
-      }
       if (noticeTimerRef.current !== null) {
         clearTimeout(noticeTimerRef.current);
       }
@@ -255,17 +250,6 @@ export function MediaTypeListScreen({
     () => items.filter((item) => item.status === 'active').length,
     [items],
   );
-
-  const triggerSwapAnim = (id: string) => {
-    if (swapTimerRef.current !== null) {
-      clearTimeout(swapTimerRef.current);
-    }
-    setSwappedId(id);
-    swapTimerRef.current = setTimeout(() => {
-      setSwappedId(null);
-      swapTimerRef.current = null;
-    }, 260);
-  };
 
   const handleTouchStart = (id: string, e: unknown) => {
     const pt = getTouchCoords(e);
@@ -307,8 +291,9 @@ export function MediaTypeListScreen({
     listRectRef.current = null;
     if (gestureRef.current && gestureRef.current.id === id) {
       gestureRef.current.didDrag = true;
-      gestureRef.current.anchorInitialized = false;
+      gestureRef.current.dragAnchorY = lastTouchYRef.current;
       gestureRef.current.dragStartScrollTop = scrollTopRef.current;
+      gestureRef.current.anchorInitialized = true;
     }
     measureDragBounds(idx);
     stopAutoScroll();
@@ -337,13 +322,6 @@ export function MediaTypeListScreen({
     lastTouchYRef.current = pt.y;
 
     if (draggingId === id) {
-      if (!g.anchorInitialized) {
-        g.anchorInitialized = true;
-        g.dragAnchorY = pt.y;
-        g.dragStartScrollTop = scrollTopRef.current;
-        setDragOffsetY(0);
-        return;
-      }
       updateDragPosition(pt.y);
       return;
     }
@@ -380,7 +358,6 @@ export function MediaTypeListScreen({
             onMoveDown(id);
           }
         }
-        triggerSwapAnim(id);
       }
     }
     if (g && g.id === id && g.didSwipe) {
@@ -615,7 +592,6 @@ export function MediaTypeListScreen({
               const isSelected = selectedId === item.id;
               const isMaintenance = item.status === 'maintenance';
               const isDragging = draggingId === item.id;
-              const isSwapped = swappedId === item.id;
               const isSwipeVisible =
                 !isDragging &&
                 ((liveSwipeId === item.id && liveSwipeX < -4) || swipedId === item.id);
@@ -641,7 +617,7 @@ export function MediaTypeListScreen({
 
               return (
                 <view
-                  key={item.id}
+                  key={idx}
                   id={`media-wrap-${idx}`}
                   className={
                     isDragging ? 'CatalogSwipeWrap CatalogSwipeWrap--dragging' : 'CatalogSwipeWrap'
@@ -683,7 +659,6 @@ export function MediaTypeListScreen({
                       isSelected ? 'CatalogCard--selected' : '',
                       isMaintenance ? 'CatalogCard--maintenance' : '',
                       isDragging ? 'CatalogCard--dragging' : '',
-                      !isDragging && isSwapped ? 'CatalogCard--swapped' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -743,10 +718,6 @@ export function MediaTypeListScreen({
 
                         {item.description.length > 0 && (
                           <text className="CatalogCard__desc">{item.description}</text>
-                        )}
-
-                        {isDragging && (
-                          <text className="CatalogDragIndicator">☰ Geser ↑↓ untuk memindah posisi</text>
                         )}
                       </view>
 
