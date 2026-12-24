@@ -116,7 +116,7 @@ Makin rajin ngumpulin jam belajar, makin banyak **11 gelar keren** (lengkap sama
 
 ## Cara Pasang
 
-1. Download [**kotolog-v2.0.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v2.0.0) untuk versi 2.0.0.
+1. Download [**kotolog-v2.2.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v2.2.0) untuk versi 2.2.0.
 2. Buka file APK-nya di HP Android lo, terus izinkan instalasi kalau diminta.
 3. Buka **KotoLog**, isi nama panggilan sama target harianmu, pilih bahasanya, dan langsung gas sesi pertama!
 
