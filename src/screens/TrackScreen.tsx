@@ -723,7 +723,7 @@ export function TrackScreen({
             </view>
           )}
 
-          {/* Klasifikasi Sesi: 2-Column Side-by-Side Tile Grid khusus halaman Catat */}
+          {/* Klasifikasi Sesi: Symmetrical Elevated 2-Column Tiles */}
           <view className="TrackClassGrid">
             {(() => {
               const selectedCat = resolveCategoryMeta(store.selectedCategory, store.refoldCategories);
@@ -733,33 +733,37 @@ export function TrackScreen({
                   <view
                     data-testid="track-picker-category"
                     className="TrackClassTile TrackClassTile--cat"
-                    style={{
-                      borderColor: `${selectedCat.color}66`,
-                      backgroundColor: selectedCat.softBg,
-                    }}
                     bindtap={() =>
                       onOpenCategoryPicker?.(store.selectedCategory, (id) =>
                         store.setSelectedCategory(id),
                       )
                     }
                   >
-                    <view className="TrackClassTile__head">
-                      <text className="TrackClassTile__kicker">KATEGORI REFOLD</text>
-                      <text
-                        className="TrackClassTile__chevron"
-                        style={{ color: selectedCat.color }}
-                      >
-                        ›
-                      </text>
+                    <view
+                      className="TrackClassTile__topBar"
+                      style={{ backgroundColor: selectedCat.color }}
+                    />
+                    <view className="TrackClassTile__inner">
+                      <view className="TrackClassTile__head">
+                        <text className="TrackClassTile__kicker">KATEGORI REFOLD</text>
+                        <text
+                          className="TrackClassTile__chevron"
+                          style={{ color: selectedCat.color }}
+                        >
+                          ›
+                        </text>
+                      </view>
+                      <view className="TrackClassTile__valRow">
+                        <view
+                          className="TrackClassTile__dot"
+                          style={{ backgroundColor: selectedCat.color }}
+                        />
+                        <text className="TrackClassTile__value">{selectedCat.label}</text>
+                      </view>
+                      {selectedCat.description ? (
+                        <text className="TrackClassTile__desc">{selectedCat.description}</text>
+                      ) : null}
                     </view>
-                    <view className="TrackClassTile__valRow">
-                      <view
-                        className="TrackClassTile__dot"
-                        style={{ backgroundColor: selectedCat.color }}
-                      />
-                      <text className="TrackClassTile__value">{selectedCat.shortLabel}</text>
-                    </view>
-                    <text className="TrackClassTile__hint">Ketuk untuk ubah</text>
                   </view>
 
                   <view
@@ -771,12 +775,17 @@ export function TrackScreen({
                       )
                     }
                   >
-                    <view className="TrackClassTile__head">
-                      <text className="TrackClassTile__kicker">JENIS MEDIA</text>
-                      <text className="TrackClassTile__chevron">›</text>
+                    <view className="TrackClassTile__topBar TrackClassTile__topBar--media" />
+                    <view className="TrackClassTile__inner">
+                      <view className="TrackClassTile__head">
+                        <text className="TrackClassTile__kicker">JENIS MEDIA</text>
+                        <text className="TrackClassTile__chevron">›</text>
+                      </view>
+                      <text className="TrackClassTile__value">{selectedMedia.label}</text>
+                      {selectedMedia.description ? (
+                        <text className="TrackClassTile__desc">{selectedMedia.description}</text>
+                      ) : null}
                     </view>
-                    <text className="TrackClassTile__value">{selectedMedia.label}</text>
-                    <text className="TrackClassTile__hint">Ketuk untuk ubah</text>
                   </view>
                 </>
               );

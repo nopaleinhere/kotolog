@@ -518,6 +518,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         <RefoldCategoryListScreen
           items={store.refoldCategories}
           selectedId={catalogPicker?.selectedId ?? store.selectedCategory}
+          theme={store.settings.theme}
           onSelect={(id) => {
             catalogPicker?.onSelect(id);
           }}
@@ -535,6 +536,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         <MediaTypeListScreen
           items={store.mediaTypes}
           selectedId={catalogPicker?.selectedId ?? store.selectedMedia}
+          theme={store.settings.theme}
           onSelect={(id) => {
             catalogPicker?.onSelect(id);
           }}

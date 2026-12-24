@@ -1,11 +1,13 @@
 import { useMemo, useRef, useState } from '@lynx-js/react';
 
+import { Icon } from '../components/Icon';
 import {
   CATEGORY_COLOR_PALETTE,
   type CatalogFilter,
   filterCatalogItems,
 } from '../services/catalogManager';
 import type {
+  AppTheme,
   CatalogItemStatus,
   ImmersionCategory,
   RefoldCategoryItem,
@@ -14,6 +16,7 @@ import type {
 interface RefoldCategoryListScreenProps {
   items: RefoldCategoryItem[];
   selectedId: ImmersionCategory;
+  theme?: AppTheme;
   onSelect: (id: ImmersionCategory) => void;
   onBack: () => void;
   onAdd: (input: {
@@ -65,6 +68,7 @@ function getTouchCoords(e: unknown): { x: number; y: number } | null {
 export function RefoldCategoryListScreen({
   items,
   selectedId,
+  theme = 'dark',
   onSelect,
   onBack,
   onAdd,
@@ -110,6 +114,7 @@ export function RefoldCategoryListScreen({
   const [pendingDelete, setPendingDelete] = useState<RefoldCategoryItem | null>(null);
 
   const canReorder = filter === 'all' && query.trim().length === 0;
+  const backIconColor = theme === 'light' ? '#0f172a' : '#f8fafc';
 
   const filtered = useMemo(
     () => filterCatalogItems(items, filter, query),
@@ -299,8 +304,8 @@ export function RefoldCategoryListScreen({
   return (
     <view className="SubScreen CatalogScreen" data-testid="refold-category-screen">
       <view className="SubHeader CatalogHeader">
-        <view className="BackButton" data-testid="refold-back-btn" bindtap={onBack}>
-          <text className="BackButton__text">‹ Kembali</text>
+        <view className="IconButton" data-testid="refold-back-btn" bindtap={onBack}>
+          <Icon name="back" size={22} color={backIconColor} />
         </view>
         <view className="SubPageHeader__titleWrap">
           <text className="SubPageHeader__title">Kategori Refold</text>
@@ -311,7 +316,8 @@ export function RefoldCategoryListScreen({
           className="CatalogAddBtn"
           bindtap={openAddForm}
         >
-          <text className="CatalogAddBtn__text">+ Tambah</text>
+          <text className="CatalogAddBtn__plus">+</text>
+          <text className="CatalogAddBtn__text">Tambah</text>
         </view>
       </view>
 
@@ -371,9 +377,11 @@ export function RefoldCategoryListScreen({
           })}
         </view>
 
-        <text className="CatalogGestureHint">
-          Tahan &amp; geser ↑↓ untuk urutkan • Geser kiri untuk hapus
-        </text>
+        <view className="CatalogTipStrip">
+          <text className="CatalogTipStrip__item">☰ Tahan &amp; geser untuk urutkan</text>
+          <text className="CatalogTipStrip__sep">•</text>
+          <text className="CatalogTipStrip__item">← Geser kiri untuk hapus</text>
+        </view>
 
         {notice && (
           <view className="CatalogNotice" data-testid="refold-notice">
@@ -401,6 +409,9 @@ export function RefoldCategoryListScreen({
               const isMaintenance = item.status === 'maintenance';
               const isDragging = draggingId === item.id;
               const isSwapped = swappedId === item.id;
+              const isSwipeVisible =
+                !isDragging &&
+                ((liveSwipeId === item.id && liveSwipeX < -4) || swipedId === item.id);
               const offsetX =
                 liveSwipeId === item.id
                   ? liveSwipeX
@@ -414,15 +425,30 @@ export function RefoldCategoryListScreen({
                   : 'translateX(0px)';
 
               return (
-                <view key={item.id} className="CatalogSwipeWrap">
-                  <view
-                    data-testid={`refold-delete-${item.id}`}
-                    className="CatalogSwipeDeleteAction"
-                    catchtap={() => setPendingDelete(item)}
-                  >
-                    <text className="CatalogSwipeDeleteAction__icon">✕</text>
-                    <text className="CatalogSwipeDeleteAction__text">Hapus</text>
-                  </view>
+                <view
+                  key={item.id}
+                  className={
+                    isDragging ? 'CatalogSwipeWrap CatalogSwipeWrap--dragging' : 'CatalogSwipeWrap'
+                  }
+                >
+                  {isDragging && (
+                    <view className="CatalogDropPlaceholder">
+                      <text className="CatalogDropPlaceholder__text">
+                        Posisi baru — lepas di sini
+                      </text>
+                    </view>
+                  )}
+
+                  {isSwipeVisible && (
+                    <view
+                      data-testid={`refold-delete-${item.id}`}
+                      className="CatalogSwipeDeleteAction"
+                      catchtap={() => setPendingDelete(item)}
+                    >
+                      <text className="CatalogSwipeDeleteAction__icon">✕</text>
+                      <text className="CatalogSwipeDeleteAction__text">Hapus</text>
+                    </view>
+                  )}
 
                   <view
                     data-testid={`refold-item-${item.id}`}
@@ -492,19 +518,6 @@ export function RefoldCategoryListScreen({
                               {isMaintenance ? 'Inaktif' : 'Aktif'}
                             </text>
                           </view>
-                          {isSelected && (
-                            <view
-                              className="CatalogSelectedPill"
-                              style={{ backgroundColor: item.softBg, borderColor: item.color }}
-                            >
-                              <text
-                                className="CatalogSelectedPill__text"
-                                style={{ color: item.color }}
-                              >
-                                ✓
-                              </text>
-                            </view>
-                          )}
                         </view>
 
                         {item.description.length > 0 && (

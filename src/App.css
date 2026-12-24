@@ -9231,21 +9231,41 @@ text {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 13px;
   border-radius: 16px;
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
+  overflow: hidden;
   box-sizing: border-box;
 }
 
-.AppShell--midnight .TrackClassTile--media {
+.AppShell--midnight .TrackClassTile {
   background-color: #0c1222;
 }
 
-.AppShell--light .TrackClassTile--media {
+.AppShell--light .TrackClassTile {
   background-color: #ffffff;
   border-color: rgba(15, 23, 42, 0.12);
+}
+
+.TrackClassTile__topBar {
+  width: 100%;
+  height: 3px;
+  flex-shrink: 0;
+}
+
+.TrackClassTile__topBar--media {
+  background-color: #38bdf8;
+}
+
+.AppShell--light .TrackClassTile__topBar--media {
+  background-color: #0284c7;
+}
+
+.TrackClassTile__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 12px 12px 12px;
 }
 
 .TrackClassTile__head {
@@ -9284,15 +9304,16 @@ text {
 }
 
 .TrackClassTile__value {
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--text-primary);
 }
 
-.TrackClassTile__hint {
+.TrackClassTile__desc {
   font-size: 11px;
+  line-height: 15px;
   color: var(--text-secondary);
-  opacity: 0.85;
+  opacity: 0.88;
 }
 
 /* Distinct Selector UI — Edit Sesi (settings-list rows) */
@@ -9400,20 +9421,43 @@ text {
 }
 
 .CatalogAddBtn {
-  height: 36px;
+  height: 34px;
   padding: 0 12px;
-  border-radius: 10px;
-  background-color: #0284c7;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.42);
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   flex-shrink: 0;
 }
 
+.AppShell--light .CatalogAddBtn {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.34);
+}
+
+.CatalogAddBtn__plus {
+  font-size: 15px;
+  font-weight: 800;
+  color: #38bdf8;
+  line-height: 16px;
+}
+
+.AppShell--light .CatalogAddBtn__plus {
+  color: #0284c7;
+}
+
 .CatalogAddBtn__text {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
-  color: #ffffff;
+  color: #38bdf8;
+}
+
+.AppShell--light .CatalogAddBtn__text {
+  color: #0284c7;
 }
 
 .CatalogControls {
@@ -9506,11 +9550,36 @@ text {
   color: #0284c7;
 }
 
-.CatalogGestureHint {
+.CatalogTipStrip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-sizing: border-box;
+}
+
+.AppShell--light .CatalogTipStrip {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.CatalogTipStrip__item {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.CatalogTipStrip__sep {
   font-size: 11px;
   color: var(--text-secondary);
-  opacity: 0.78;
-  padding-left: 2px;
+  opacity: 0.5;
 }
 
 .CatalogNotice {
@@ -9584,7 +9653,42 @@ text {
   width: 100%;
   border-radius: 16px;
   overflow: hidden;
-  background-color: #dc2626;
+  background-color: transparent;
+}
+
+.CatalogSwipeWrap--dragging {
+  overflow: visible;
+  z-index: 20;
+}
+
+.CatalogDropPlaceholder {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(56, 189, 248, 0.65);
+  background-color: rgba(56, 189, 248, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.AppShell--light .CatalogDropPlaceholder {
+  border-color: rgba(2, 132, 199, 0.55);
+  background-color: rgba(2, 132, 199, 0.06);
+}
+
+.CatalogDropPlaceholder__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .CatalogDropPlaceholder__text {
+  color: #0284c7;
 }
 
 .CatalogSwipeDeleteAction {
@@ -9659,9 +9763,12 @@ text {
 }
 
 .CatalogCard--maintenance {
-  opacity: 0.72;
   border-style: dashed;
-  border-color: rgba(245, 158, 11, 0.48);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.CatalogCard--maintenance .CatalogCard__texts {
+  opacity: 0.6;
 }
 
 .CatalogCard--dragging {
