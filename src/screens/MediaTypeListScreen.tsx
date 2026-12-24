@@ -44,8 +44,8 @@ const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
   { id: 'maintenance', label: 'Inaktif' },
 ];
 
-const SWIPE_OPEN_X = -84;
-const SWIPE_THRESHOLD_X = -40;
+const SWIPE_OPEN_X = -92;
+const SWIPE_THRESHOLD_X = -42;
 const DRAG_SWAP_STEP_Y = 54;
 
 function getTouchCoords(e: unknown): { x: number; y: number } | null {
@@ -79,6 +79,19 @@ export function MediaTypeListScreen({
   const [query, setQuery] = useState('');
   const [searchKey, setSearchKey] = useState(0);
   const [notice, setNotice] = useState<{ text: string; tone: 'error' | 'info' } | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showNotice = (text: string, tone: 'error' | 'info' = 'error') => {
+    if (noticeTimerRef.current !== null) {
+      clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = null;
+    }
+    setNotice({ text, tone });
+    noticeTimerRef.current = setTimeout(() => {
+      setNotice(null);
+      noticeTimerRef.current = null;
+    }, 2600);
+  };
 
   const [swipedId, setSwipedId] = useState<string | null>(null);
   const [liveSwipeId, setLiveSwipeId] = useState<string | null>(null);
@@ -153,10 +166,7 @@ export function MediaTypeListScreen({
 
   const handleLongPress = (id: string) => {
     if (!canReorder) {
-      setNotice({
-        text: 'Reset filter & pencarian untuk menggeser urutan item.',
-        tone: 'info',
-      });
+      showNotice('Reset filter & pencarian untuk menggeser urutan item.', 'info');
       return;
     }
     setSwipedId(null);
@@ -287,7 +297,7 @@ export function MediaTypeListScreen({
     setPendingDelete(null);
     setSwipedId(null);
     if (!res.ok) {
-      setNotice({ text: res.error ?? 'Tidak dapat menghapus jenis media.', tone: 'error' });
+      showNotice(res.error ?? 'Tidak dapat menghapus jenis media.', 'error');
     } else {
       setNotice(null);
     }
@@ -374,12 +384,6 @@ export function MediaTypeListScreen({
           <text className="CatalogTipStrip__sep">•</text>
           <text className="CatalogTipStrip__item">← Geser kiri untuk hapus</text>
         </view>
-
-        {notice && (
-          <view className="CatalogNotice" data-testid="media-notice">
-            <text className="CatalogNotice__text">{notice.text}</text>
-          </view>
-        )}
       </view>
 
       <scroll-view
@@ -468,10 +472,7 @@ export function MediaTypeListScreen({
                         return;
                       }
                       if (isMaintenance) {
-                        setNotice({
-                          text: `"${item.title}" sedang inaktif dan tidak bisa dipilih.`,
-                          tone: 'error',
-                        });
+                        showNotice(`"${item.title}" sedang inaktif dan tidak bisa dipilih.`, 'error');
                         return;
                       }
                       setNotice(null);
@@ -700,6 +701,16 @@ export function MediaTypeListScreen({
               </view>
             </view>
           </view>
+        </view>
+      )}
+      {notice && (
+        <view
+          data-testid="media-notice"
+          className={
+            notice.tone === 'error' ? 'AppToast AppToast--danger' : 'AppToast AppToast--success'
+          }
+        >
+          <text className="AppToast__text">{notice.text}</text>
         </view>
       )}
     </view>
