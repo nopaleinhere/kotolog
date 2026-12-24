@@ -386,18 +386,54 @@ export function MediaTypeListScreen({
         </view>
       </view>
 
-      <scroll-view
-        scroll-orientation="vertical"
-        scroll-y={draggingId === null}
-        className="CatalogListScroll"
-      >
+      <scroll-view scroll-orientation="vertical" className="CatalogListScroll">
         <view className="CatalogList">
           {filtered.length === 0 ? (
             <view className="CatalogEmptyCard">
-              <text className="CatalogEmptyTitle">Tidak ada jenis media yang cocok</text>
-              <text className="MutedText">
-                Ubah filter/pencarian atau tambahkan jenis media baru.
+              <view className="CatalogEmptyIcon">
+                <text className="CatalogEmptyIcon__text">
+                  {filter === 'starred' ? '☆' : filter === 'maintenance' ? '○' : '⌕'}
+                </text>
+              </view>
+              <text className="CatalogEmptyTitle">
+                {query.trim().length > 0
+                  ? 'Jenis media tidak ditemukan'
+                  : filter === 'starred'
+                    ? 'Belum ada media favorit'
+                    : filter === 'maintenance'
+                      ? 'Tidak ada media inaktif'
+                      : 'Daftar media kosong'}
               </text>
+              <text className="CatalogEmptyDesc">
+                {query.trim().length > 0
+                  ? `Tidak ada hasil untuk "${query.trim()}". Coba kata kunci lain.`
+                  : filter === 'starred'
+                    ? 'Ketuk ikon bintang (☆) pada kartu untuk menyimpannya di daftar favorit.'
+                    : filter === 'maintenance'
+                      ? 'Semua jenis media kamu saat ini berstatus aktif dan siap digunakan.'
+                      : 'Tambahkan jenis media pertamamu agar pencatatan sesi makin rapi.'}
+              </text>
+              <view
+                className="CatalogEmptyBtn"
+                bindtap={() => {
+                  if (query.trim().length > 0) {
+                    setQuery('');
+                    setSearchKey((k) => k + 1);
+                  } else if (filter !== 'all') {
+                    setFilter('all');
+                  } else {
+                    openAddForm();
+                  }
+                }}
+              >
+                <text className="CatalogEmptyBtn__text">
+                  {query.trim().length > 0
+                    ? 'Reset Pencarian'
+                    : filter !== 'all'
+                      ? 'Tampilkan Semua'
+                      : '+ Tambah Media'}
+                </text>
+              </view>
             </view>
           ) : (
             filtered.map((item, idx) => {
@@ -459,7 +495,12 @@ export function MediaTypeListScreen({
                       .join(' ')}
                     style={{ transform: cardTransform }}
                     bindtouchstart={(e) => handleTouchStart(item.id, e)}
-                    bindtouchmove={(e) => handleTouchMove(item.id, idx, e)}
+                    bindtouchmove={
+                      !isDragging ? (e) => handleTouchMove(item.id, idx, e) : undefined
+                    }
+                    catchtouchmove={
+                      isDragging ? (e) => handleTouchMove(item.id, idx, e) : undefined
+                    }
                     bindtouchend={() => handleTouchEnd(item.id)}
                     bindtouchcancel={() => handleTouchEnd(item.id)}
                     bindlongpress={() => handleLongPress(item.id)}
@@ -472,7 +513,10 @@ export function MediaTypeListScreen({
                         return;
                       }
                       if (isMaintenance) {
-                        showNotice(`"${item.title}" sedang inaktif dan tidak bisa dipilih.`, 'error');
+                        showNotice(
+                          `Media "${item.title}" sedang nonaktif. Ubah statusnya ke Aktif terlebih dahulu agar bisa dipilih.`,
+                          'error',
+                        );
                         return;
                       }
                       setNotice(null);
@@ -680,12 +724,15 @@ export function MediaTypeListScreen({
           className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
           bindtap={() => setPendingDelete(null)}
         >
-          <view className="ConfirmDialog ConfirmDialog--enter" catchtap={() => {}}>
-            <text className="SectionTitle">Hapus Jenis Media?</text>
-            <text className="MutedText">
+          <view className="CatalogDeleteDialog ConfirmDialog--enter" catchtap={() => {}}>
+            <view className="CatalogDeleteDialog__iconWrap">
+              <text className="CatalogDeleteDialog__icon">!</text>
+            </view>
+            <text className="CatalogDeleteDialog__title">Hapus Jenis Media?</text>
+            <text className="CatalogDeleteDialog__desc">
               {`Media "${pendingDelete.title}" akan dihapus dari daftar. Riwayat sesi lama tetap tersimpan aman.`}
             </text>
-            <view className="ButtonRow">
+            <view className="ButtonRow CatalogDeleteDialog__actions">
               <view
                 className="SecondaryButton ButtonFlex"
                 bindtap={() => setPendingDelete(null)}

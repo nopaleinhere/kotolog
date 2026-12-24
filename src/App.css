@@ -10103,3 +10103,147 @@ text {
 .AppShell--light .CatalogStatusOption__text--maint {
   color: #b45309;
 }
+
+/* Polished Empty State */
+.CatalogEmptyCard {
+  gap: 10px;
+  padding: 32px 22px;
+  border-radius: 18px;
+  background-color: #131a26;
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+}
+
+.AppShell--midnight .CatalogEmptyCard {
+  background-color: #0c1222;
+}
+
+.AppShell--light .CatalogEmptyCard {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+.CatalogEmptyIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--light .CatalogEmptyIcon {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.24);
+}
+
+.CatalogEmptyIcon__text {
+  font-size: 22px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .CatalogEmptyIcon__text {
+  color: #0284c7;
+}
+
+.CatalogEmptyDesc {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.CatalogEmptyBtn {
+  margin-top: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--light .CatalogEmptyBtn {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+.CatalogEmptyBtn__text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .CatalogEmptyBtn__text {
+  color: #0284c7;
+}
+
+/* Solid Opaque Delete Confirmation Dialog */
+.CatalogDeleteDialog {
+  width: 100%;
+  max-width: 340px;
+  padding: 22px 20px 18px 20px;
+  border-radius: 22px;
+  background-color: #111827;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .CatalogDeleteDialog {
+  background-color: #0b1120;
+}
+
+.AppShell--light .CatalogDeleteDialog {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.CatalogDeleteDialog__iconWrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background-color: rgba(239, 68, 68, 0.16);
+  border: 1.5px solid rgba(239, 68, 68, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.CatalogDeleteDialog__icon {
+  font-size: 22px;
+  font-weight: 800;
+  color: #f87171;
+}
+
+.AppShell--light .CatalogDeleteDialog__icon {
+  color: #dc2626;
+}
+
+.CatalogDeleteDialog__title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.CatalogDeleteDialog__desc {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.CatalogDeleteDialog__actions {
+  width: 100%;
+  margin-top: 8px;
+}

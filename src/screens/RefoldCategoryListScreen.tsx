@@ -394,18 +394,54 @@ export function RefoldCategoryListScreen({
         </view>
       </view>
 
-      <scroll-view
-        scroll-orientation="vertical"
-        scroll-y={draggingId === null}
-        className="CatalogListScroll"
-      >
+      <scroll-view scroll-orientation="vertical" className="CatalogListScroll">
         <view className="CatalogList">
           {filtered.length === 0 ? (
             <view className="CatalogEmptyCard">
-              <text className="CatalogEmptyTitle">Tidak ada kategori yang cocok</text>
-              <text className="MutedText">
-                Ubah filter/pencarian atau tambahkan kategori Refold baru.
+              <view className="CatalogEmptyIcon">
+                <text className="CatalogEmptyIcon__text">
+                  {filter === 'starred' ? '☆' : filter === 'maintenance' ? '○' : '⌕'}
+                </text>
+              </view>
+              <text className="CatalogEmptyTitle">
+                {query.trim().length > 0
+                  ? 'Kategori tidak ditemukan'
+                  : filter === 'starred'
+                    ? 'Belum ada kategori favorit'
+                    : filter === 'maintenance'
+                      ? 'Tidak ada kategori inaktif'
+                      : 'Daftar kategori kosong'}
               </text>
+              <text className="CatalogEmptyDesc">
+                {query.trim().length > 0
+                  ? `Tidak ada hasil untuk "${query.trim()}". Coba kata kunci lain.`
+                  : filter === 'starred'
+                    ? 'Ketuk ikon bintang (☆) pada kartu untuk menyimpannya di daftar favorit.'
+                    : filter === 'maintenance'
+                      ? 'Semua kategori Refold kamu saat ini berstatus aktif dan siap digunakan.'
+                      : 'Tambahkan kategori Refold pertamamu agar pencatatan sesi makin rapi.'}
+              </text>
+              <view
+                className="CatalogEmptyBtn"
+                bindtap={() => {
+                  if (query.trim().length > 0) {
+                    setQuery('');
+                    setSearchKey((k) => k + 1);
+                  } else if (filter !== 'all') {
+                    setFilter('all');
+                  } else {
+                    openAddForm();
+                  }
+                }}
+              >
+                <text className="CatalogEmptyBtn__text">
+                  {query.trim().length > 0
+                    ? 'Reset Pencarian'
+                    : filter !== 'all'
+                      ? 'Tampilkan Semua'
+                      : '+ Tambah Kategori'}
+                </text>
+              </view>
             </view>
           ) : (
             filtered.map((item, idx) => {
@@ -472,7 +508,12 @@ export function RefoldCategoryListScreen({
                         : {}),
                     }}
                     bindtouchstart={(e) => handleTouchStart(item.id, e)}
-                    bindtouchmove={(e) => handleTouchMove(item.id, idx, e)}
+                    bindtouchmove={
+                      !isDragging ? (e) => handleTouchMove(item.id, idx, e) : undefined
+                    }
+                    catchtouchmove={
+                      isDragging ? (e) => handleTouchMove(item.id, idx, e) : undefined
+                    }
                     bindtouchend={() => handleTouchEnd(item.id)}
                     bindtouchcancel={() => handleTouchEnd(item.id)}
                     bindlongpress={() => handleLongPress(item.id)}
@@ -485,7 +526,10 @@ export function RefoldCategoryListScreen({
                         return;
                       }
                       if (isMaintenance) {
-                        showNotice(`"${item.title}" sedang inaktif dan tidak bisa dipilih.`, 'error');
+                        showNotice(
+                          `Kategori "${item.title}" sedang nonaktif. Ubah statusnya ke Aktif terlebih dahulu agar bisa dipilih.`,
+                          'error',
+                        );
                         return;
                       }
                       setNotice(null);
@@ -722,12 +766,15 @@ export function RefoldCategoryListScreen({
           className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
           bindtap={() => setPendingDelete(null)}
         >
-          <view className="ConfirmDialog ConfirmDialog--enter" catchtap={() => {}}>
-            <text className="SectionTitle">Hapus Kategori?</text>
-            <text className="MutedText">
+          <view className="CatalogDeleteDialog ConfirmDialog--enter" catchtap={() => {}}>
+            <view className="CatalogDeleteDialog__iconWrap">
+              <text className="CatalogDeleteDialog__icon">!</text>
+            </view>
+            <text className="CatalogDeleteDialog__title">Hapus Kategori?</text>
+            <text className="CatalogDeleteDialog__desc">
               {`Kategori "${pendingDelete.title}" akan dihapus dari daftar. Riwayat sesi lama tetap tersimpan aman.`}
             </text>
-            <view className="ButtonRow">
+            <view className="ButtonRow CatalogDeleteDialog__actions">
               <view
                 className="SecondaryButton ButtonFlex"
                 bindtap={() => setPendingDelete(null)}
