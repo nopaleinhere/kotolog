@@ -8,13 +8,13 @@
 
 <p>
   <img src="https://img.shields.io/badge/Android-7.0%2B-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android 7.0+" />
-  <img src="https://img.shields.io/badge/Version-2.2.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 2.2.0" />
+  <img src="https://img.shields.io/badge/Version-2.3.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 2.3.0" />
   <img src="https://img.shields.io/badge/Offline-100%25%20Lokal-818CF8?style=for-the-badge" alt="Offline First" />
   <img src="https://img.shields.io/badge/License-MIT-A855F7?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
-  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v2.2.0/kotolog-v2.2.0-release.apk">
+  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v2.3.0/kotolog-v2.3.0-release.apk">
     <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20APK%20Terbaru-0EA5E9?style=for-the-badge" alt="Download KotoLog APK" />
   </a>
 </p>
@@ -96,6 +96,10 @@ Belajar bahasa itu maraton, bukan sprint. Kadang lo udah capek nonton anime, mar
       <h3>🎯 Misi Dunia Nyata &amp; Shadowing Voice Lab</h3>
       <p>Dapatkan tantangan imersi harian acak (24 variasi misi) dan latih pelafalan lewat studio rekam suara lokal dengan timer hitung mundur saat putar ulang serta transkrip suara otomatis.</p>
     </td>
+    <td width="50%" valign="top">
+      <h3>🗂️ Kategori Refold &amp; Jenis Media Kustom</h3>
+      <p>Kelola daftar kategori Refold dan jenis media sendiri di layar terpisah — lengkap dengan 18 pilihan warna, status <b>Aktif/Inaktif</b>, favorit bintang, filter, geser kiri untuk hapus, serta tahan &amp; geser untuk mengatur urutan prioritas.</p>
+    </td>
   </tr>
 </table>
 
@@ -116,7 +120,7 @@ Makin rajin ngumpulin jam belajar, makin banyak **11 gelar keren** (lengkap sama
 
 ## Cara Pasang
 
-1. Download [**kotolog-v2.2.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v2.2.0) untuk versi 2.2.0.
+1. Download [**kotolog-v2.3.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v2.3.0) untuk versi 2.3.0.
 2. Buka file APK-nya di HP Android lo, terus izinkan instalasi kalau diminta.
 3. Buka **KotoLog**, isi nama panggilan sama target harianmu, pilih bahasanya, dan langsung gas sesi pertama!
 
