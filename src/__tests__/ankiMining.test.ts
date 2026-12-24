@@ -27,7 +27,7 @@ describe('AnkiDroid sentence mining service (KTL-024)', () => {
     expect(extractMiningCandidates('   ', '')).toEqual([]);
   });
 
-  test('validates required front field and builds styled HTML payload with tags', () => {
+  test('builds styled HTML card with language-only badge, audio slot, watermark, and no redundant back source', () => {
     const invalid = buildAnkiCardPayload({
       front: '   ',
       back: 'arti',
@@ -48,11 +48,15 @@ describe('AnkiDroid sentence mining service (KTL-024)', () => {
     });
     expect(valid.ok).toBe(true);
     expect(valid.deckName).toBe('KotoLog::Jepang');
-    expect(valid.frontHtml).toContain('KOTOLOG • JEPANG');
+    expect(valid.frontHtml).toContain('>JEPANG<');
+    expect(valid.frontHtml).not.toContain('KOTOLOG •');
+    expect(valid.frontHtml).toContain('<!--AUDIO_SLOT-->');
+    expect(valid.frontHtml).toContain('<b>Sedate</b>');
     expect(valid.frontHtml).toContain('諦めないで');
     expect(valid.backHtml).toContain('ARTI &amp; CATATAN');
     expect(valid.backHtml).toContain('Jangan menyerah');
-    expect(valid.back).toContain('Sumber: Vinland Saga Ep 12 • Anime • Jepang');
+    expect(valid.backHtml).not.toContain('Sumber:');
+    expect(valid.backHtml).toContain('<b>Sedate</b>');
     expect(valid.tagsCsv).toBe('kotolog,ja,anime');
   });
 
@@ -67,6 +71,8 @@ describe('AnkiDroid sentence mining service (KTL-024)', () => {
     expect(emptyMeaning.ok).toBe(true);
     expect(emptyMeaning.backHtml).toContain('BELUM ADA ARTI');
     expect(emptyMeaning.backHtml).toContain('https://jisho.org/search/');
+    expect(emptyMeaning.backHtml).not.toContain('Sumber:');
+    expect(emptyMeaning.backHtml).toContain('<b>Sedate</b>');
     expect(escapeHtml('<script>"x"</script>')).toBe('&lt;script&gt;&quot;x&quot;&lt;/script&gt;');
     expect(buildDictionaryLookupUrl('hello world', 'en')).toContain('sl=en&tl=id');
   });

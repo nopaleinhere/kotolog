@@ -199,15 +199,26 @@ public final class AnkiDroidBridge {
             try {
                 ContentResolver resolver = appContext.getContentResolver();
 
+                String audioSlotHtml = "";
                 if (includeAudio) {
                     tempAudio = synthesizeAudioFile(appContext, plainSpeech, languageCode);
                     if (tempAudio != null && tempAudio.exists() && tempAudio.length() > 0) {
                         String ankiMediaName = uploadMediaToAnki(appContext, resolver, tempAudio);
                         if (ankiMediaName != null && !ankiMediaName.isEmpty()) {
-                            frontField = safeFront + "<div style=\"text-align:center;margin-top:12px;\">[sound:" + ankiMediaName + "]</div>";
+                            audioSlotHtml =
+                                "<div style=\"margin:6px 0 4px 0;\">"
+                                + "<span style=\"display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;"
+                                + "background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.34);font-size:11px;font-weight:700;color:#0284c7;\">"
+                                + "[sound:" + ankiMediaName + "]<span>Pengucapan</span>"
+                                + "</span></div>";
                             audioAttached = true;
                         }
                     }
+                }
+                if (safeFront.contains("<!--AUDIO_SLOT-->")) {
+                    frontField = safeFront.replace("<!--AUDIO_SLOT-->", audioSlotHtml);
+                } else if (!audioSlotHtml.isEmpty()) {
+                    frontField = safeFront + audioSlotHtml;
                 }
 
                 long deckId = resolveOrCreateDeckId(resolver, safeDeck);

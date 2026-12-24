@@ -39,6 +39,7 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
   const [frontKey, setFrontKey] = useState(0);
   const [backKey, setBackKey] = useState(0);
   const [includeAudio, setIncludeAudio] = useState(true);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [ankiInstalled, setAnkiInstalled] = useState<boolean | null>(null);
   const [ankiPermitted, setAnkiPermitted] = useState<boolean>(false);
   const [busy, setBusy] = useState(false);
@@ -53,6 +54,7 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
     setDeckName(buildDefaultAnkiDeckName(log.language ?? 'ja'));
     setFrontKey((k) => k + 1);
     setBackKey((k) => k + 1);
+    setShowAdvanced(false);
     setSentResult(null);
     setNotice(null);
     setBusy(false);
@@ -314,34 +316,48 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
                     />
                   </view>
 
-                  <view className="AnkiField">
-                    <text className="CardLabel">Deck AnkiDroid</text>
-                    <input
-                      key={`anki-deck-${log.id}`}
-                      data-testid="anki-deck-input"
-                      className="TextInput"
-                      default-value={deckName}
-                      placeholder="KotoLog::Jepang"
-                      maxlength={80}
-                      bindinput={(e) => setDeckName(e.detail.value)}
-                    />
+                  <view
+                    data-testid="anki-advanced-toggle"
+                    className="AnkiAdvancedToggle"
+                    bindtap={() => setShowAdvanced((v) => !v)}
+                  >
+                    <text className="AnkiAdvancedToggle__text">
+                      {showAdvanced ? 'Sembunyikan Opsi Lanjutan ▴' : 'Opsi Lanjutan (Deck & Audio) ▾'}
+                    </text>
                   </view>
 
-                  <view
-                    data-testid="anki-audio-toggle"
-                    className="AnkiAudioRow"
-                    bindtap={() => setIncludeAudio((v) => !v)}
-                  >
-                    <view className="AnkiAudioRow__info">
-                      <text className="AnkiAudioRow__title">Auto-Generate Suara Pengucapan</text>
-                      <text className="MutedText">
-                        Otomatis sertakan audio TTS lokal ke dalam kartu Anki
-                      </text>
+                  {showAdvanced && (
+                    <view className="AnkiAdvancedBox">
+                      <view className="AnkiField">
+                        <text className="CardLabel">Deck AnkiDroid</text>
+                        <input
+                          key={`anki-deck-${log.id}`}
+                          data-testid="anki-deck-input"
+                          className="TextInput"
+                          default-value={deckName}
+                          placeholder="KotoLog::Jepang"
+                          maxlength={80}
+                          bindinput={(e) => setDeckName(e.detail.value)}
+                        />
+                      </view>
+
+                      <view
+                        data-testid="anki-audio-toggle"
+                        className="AnkiAudioRow"
+                        bindtap={() => setIncludeAudio((v) => !v)}
+                      >
+                        <view className="AnkiAudioRow__info">
+                          <text className="AnkiAudioRow__title">Auto-Generate Suara Pengucapan</text>
+                          <text className="MutedText">
+                            Otomatis sertakan audio TTS lokal ke dalam kartu Anki
+                          </text>
+                        </view>
+                        <view className={includeAudio ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}>
+                          <view className={includeAudio ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
+                        </view>
+                      </view>
                     </view>
-                    <view className={includeAudio ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}>
-                      <view className={includeAudio ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
-                    </view>
-                  </view>
+                  )}
                 </view>
 
                 {notice && (

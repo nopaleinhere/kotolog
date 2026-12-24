@@ -21,6 +21,9 @@ export interface AnkiCardPayloadResult {
   tagsCsv: string;
 }
 
+const SEDATE_WATERMARK_HTML =
+  '<div style="margin-top:14px;text-align:right;font-size:10px;opacity:0.5;letter-spacing:0.4px;">It&#39;s <b>Sedate</b> Time</div>';
+
 export function buildDefaultAnkiDeckName(language: LanguageCode): string {
   const label = LANGUAGE_MAP[language]?.label ?? language.toUpperCase();
   return `KotoLog::${label}`;
@@ -98,44 +101,50 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
   const langLabel = LANGUAGE_MAP[input.language]?.label ?? input.language.toUpperCase();
   const mediaLabel = MEDIA_MAP[input.media]?.label ?? input.media;
   const sourceTitle = input.sourceTitle?.trim();
-  const sourceLine = sourceTitle
-    ? `Sumber: ${sourceTitle} • ${mediaLabel} • ${langLabel}`
-    : `Sumber: ${mediaLabel} • ${langLabel}`;
+  const contextLabel = sourceTitle ? `${sourceTitle} • ${mediaLabel}` : mediaLabel;
 
   const backBody = input.back.trim();
-  const back = backBody ? `${backBody}\n\n${sourceLine}` : sourceLine;
+  const back = backBody ? `${backBody}\n\n${contextLabel}` : contextLabel;
 
   const safeFront = escapeHtml(front).replace(/\r?\n/g, '<br>');
   const safeLangUpper = escapeHtml(langLabel.toUpperCase());
-  const safeSource = escapeHtml(sourceLine);
+  const safeContext = escapeHtml(contextLabel);
 
   const frontHtml = [
-    '<div style="font-family:sans-serif;text-align:center;padding:18px 14px;border-radius:16px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);">',
-    `<div style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.16);color:#0284c7;font-size:10px;font-weight:800;letter-spacing:1.1px;margin-bottom:14px;">KOTOLOG • ${safeLangUpper}</div>`,
-    `<div style="font-size:26px;font-weight:800;line-height:1.45;margin:6px 0 10px 0;">${safeFront}</div>`,
-    `<div style="font-size:11px;opacity:0.65;">${safeSource}</div>`,
+    '<div style="font-family:sans-serif;text-align:center;padding:16px 16px 14px 16px;border-radius:18px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.28);">',
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">',
+    `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(56,189,248,0.16);color:#0284c7;font-size:10px;font-weight:800;letter-spacing:1px;">${safeLangUpper}</span>`,
+    `<span style="font-size:11px;opacity:0.65;text-align:right;">${safeContext}</span>`,
+    '</div>',
+    `<div style="font-size:28px;font-weight:800;line-height:1.45;margin:12px 0 12px 0;">${safeFront}</div>`,
+    '<!--AUDIO_SLOT-->',
+    SEDATE_WATERMARK_HTML,
     '</div>',
   ].join('');
 
   let backHtml: string;
   if (backBody) {
     const safeBack = escapeHtml(backBody).replace(/\r?\n/g, '<br>');
+    const contextFooter = sourceTitle
+      ? `<div style="font-size:11px;opacity:0.68;padding-top:10px;margin-top:12px;border-top:1px solid rgba(148,163,184,0.28);">Konteks: ${escapeHtml(sourceTitle)}</div>`
+      : '';
     backHtml = [
-      '<div style="font-family:sans-serif;text-align:left;padding:16px;border-radius:16px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.28);">',
+      '<div style="font-family:sans-serif;text-align:left;padding:16px;border-radius:18px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.28);">',
       '<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#16a34a;margin-bottom:8px;">ARTI &amp; CATATAN</div>',
-      `<div style="font-size:18px;font-weight:700;line-height:1.5;margin-bottom:12px;">${safeBack}</div>`,
-      `<div style="font-size:11px;opacity:0.68;padding-top:10px;border-top:1px solid rgba(148,163,184,0.28);">${safeSource}</div>`,
+      `<div style="font-size:18px;font-weight:700;line-height:1.5;">${safeBack}</div>`,
+      contextFooter,
+      SEDATE_WATERMARK_HTML,
       '</div>',
     ].join('');
   } else {
     const lookupUrl = buildDictionaryLookupUrl(front, input.language);
     const lookupLabel = input.language === 'ja' ? 'Cari Arti di Jisho ↗' : 'Cari Arti di Kamus ↗';
     backHtml = [
-      '<div style="font-family:sans-serif;text-align:center;padding:16px;border-radius:16px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);">',
+      '<div style="font-family:sans-serif;text-align:center;padding:18px 16px 14px 16px;border-radius:18px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);">',
       '<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#d97706;margin-bottom:8px;">BELUM ADA ARTI</div>',
-      '<div style="font-size:14px;line-height:1.5;opacity:0.88;margin-bottom:12px;">Ingat maknanya dari konteks aslinya atau ketuk <b>Edit</b> di AnkiDroid untuk menambahkan arti.</div>',
-      `<a href="${lookupUrl}" style="display:inline-block;padding:8px 14px;border-radius:999px;background:#0284c7;color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;margin-bottom:12px;">${lookupLabel}</a>`,
-      `<div style="font-size:11px;opacity:0.68;padding-top:10px;border-top:1px solid rgba(148,163,184,0.28);">${safeSource}</div>`,
+      '<div style="font-size:14px;line-height:1.5;opacity:0.88;margin-bottom:14px;">Ingat maknanya dari konteks aslinya atau ketuk <b>Edit</b> di AnkiDroid untuk menambahkan arti.</div>',
+      `<a href="${lookupUrl}" style="display:inline-block;padding:8px 16px;border-radius:999px;background:#0284c7;color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;">${lookupLabel}</a>`,
+      SEDATE_WATERMARK_HTML,
       '</div>',
     ].join('');
   }
