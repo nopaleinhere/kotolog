@@ -8944,3 +8944,114 @@ text {
 .AppShell--light .AnkiAccentPill__text {
   color: #334155;
 }
+
+/* ===== Global Form Field & Label Precision System ===== */
+.TextInput {
+  height: 42px;
+  margin-top: 2px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.AppShell--midnight .TextInput {
+  background-color: #141e33;
+}
+
+.AppShell--light .TextInput {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.TextInput--error {
+  border-color: #f87171;
+}
+
+.AppShell--light .TextInput--error {
+  border-color: #dc2626;
+}
+
+.EditLogTitleField {
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.EditLogNotesArea {
+  height: 90px;
+  padding: 10px 13px;
+  border-radius: 12px;
+}
+
+.InlineNoteArea {
+  height: 88px;
+  margin: 2px 0 10px 0;
+  padding: 10px 13px;
+  border-radius: 12px;
+}
+
+.AppShell--light .InlineNoteArea,
+.AppShell--light .EditLogTitleField,
+.AppShell--light .EditLogNotesArea {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.AnkiField,
+.EditLogField,
+.AuthFieldItem {
+  gap: 5px;
+}
+
+.AnkiCardSection {
+  gap: 12px;
+}
+
+.AnkiAdvancedBox {
+  gap: 12px;
+}
+
+.AuthFieldGroup {
+  gap: 10px;
+}
+
+.AnkiField .CardLabel,
+.EditLogField .CardLabel,
+.AuthFieldItem .CardLabel,
+.AnkiFieldHeader .CardLabel,
+.EditLogFieldHeader .CardLabel {
+  margin-bottom: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  padding-left: 2px;
+}
+
+.AnkiField .TextInput,
+.EditLogField .TextInput,
+.AuthFieldItem .TextInput,
+.AuthFieldGroup .TextInput {
+  margin-top: 0;
+}
+
+.AnkiField .InlineNoteArea,
+.AnkiBackArea {
+  margin: 0;
+  height: 76px;
+  min-height: 76px;
+}
+
+.AnkiFieldHeader,
+.EditLogFieldHeader {
+  margin-bottom: 0;
+  align-items: center;
+}
+
+.AnkiAdvancedToggle {
+  margin-top: 0;
+  padding: 2px 2px;
+}
