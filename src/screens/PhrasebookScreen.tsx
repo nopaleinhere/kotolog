@@ -39,7 +39,9 @@ const STATUS_FILTERS: readonly { id: 'all' | PhraseMasteryStatus; label: string 
 
 export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
   const [statusFilter, setStatusFilter] = useState<'all' | PhraseMasteryStatus>('all');
+  const [mediaFilter, setMediaFilter] = useState<'all' | MediaType>('all');
   const [scope, setScope] = useState<'active' | 'all'>('active');
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [searchKey, setSearchKey] = useState(0);
   const [notice, setNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
@@ -79,10 +81,26 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
       filterPhraseEntries(store.phrasebook, {
         query,
         language: scope === 'active' ? store.selectedLanguage : 'all',
+        media: mediaFilter,
         status: statusFilter,
       }),
-    [store.phrasebook, query, scope, store.selectedLanguage, statusFilter],
+    [store.phrasebook, query, scope, mediaFilter, store.selectedLanguage, statusFilter],
   );
+
+  const activeFilterLabels: string[] = [];
+  if (statusFilter !== 'all') activeFilterLabels.push(PHRASE_STATUS_LABELS[statusFilter]);
+  if (scope === 'all') activeFilterLabels.push('Semua Bahasa');
+  if (mediaFilter !== 'all') {
+    activeFilterLabels.push(resolveMediaMeta(mediaFilter, store.mediaTypes).label);
+  }
+  const activeFilterCount = activeFilterLabels.length;
+  const hasActiveFilter = activeFilterCount > 0;
+
+  const resetAllFilters = () => {
+    setStatusFilter('all');
+    setMediaFilter('all');
+    setScope('active');
+  };
 
   const masteredCount = useMemo(
     () => store.phrasebook.filter((e) => e.status === 'mastered').length,
@@ -218,71 +236,65 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
       </view>
 
       <view className="CatalogControls">
-        <view className="InputWithSuffix CatalogSearchWrap">
-          <input
-            key={`phr-search-${searchKey}`}
-            data-testid="phrasebook-search-input"
-            className="InputWithSuffix__input"
-            default-value={query}
-            placeholder="Cari kalimat, arti, atau sumber..."
-            maxlength={60}
-            bindinput={(e) => setQuery(e.detail.value)}
-          />
-          {query.length > 0 && (
-            <view
-              className="CatalogSearchClearBtn"
-              bindtap={() => {
-                setQuery('');
-                setSearchKey((k) => k + 1);
-              }}
-            >
-              <text className="CatalogSearchClearBtn__text">✕</text>
-            </view>
-          )}
-        </view>
-
-        <view className="CatalogFilterBar">
-          {STATUS_FILTERS.map((opt) => (
-            <view
-              key={opt.id}
-              data-testid={`phrasebook-filter-${opt.id}`}
-              className={
-                statusFilter === opt.id
-                  ? 'CatalogFilterChip CatalogFilterChip--active'
-                  : 'CatalogFilterChip'
-              }
-              bindtap={() => setStatusFilter(opt.id)}
-            >
-              <text
-                className={
-                  statusFilter === opt.id
-                    ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                    : 'CatalogFilterChip__text'
-                }
+        <view className="CatalogSearchFilterRow">
+          <view className="InputWithSuffix CatalogSearchWrap">
+            <input
+              key={`phr-search-${searchKey}`}
+              data-testid="phrasebook-search-input"
+              className="InputWithSuffix__input"
+              default-value={query}
+              placeholder="Cari kalimat, arti, atau sumber..."
+              maxlength={60}
+              bindinput={(e) => setQuery(e.detail.value)}
+            />
+            {query.length > 0 && (
+              <view
+                className="CatalogSearchClearBtn"
+                bindtap={() => {
+                  setQuery('');
+                  setSearchKey((k) => k + 1);
+                }}
               >
-                {opt.label}
-              </text>
-            </view>
-          ))}
+                <text className="CatalogSearchClearBtn__text">✕</text>
+              </view>
+            )}
+          </view>
+
           <view
+            data-testid="phrasebook-filter-open-btn"
             className={
-              scope === 'all'
-                ? 'CatalogFilterChip CatalogFilterChip--active'
-                : 'CatalogFilterChip'
+              hasActiveFilter
+                ? 'FilterTriggerButton FilterTriggerButton--active'
+                : 'FilterTriggerButton'
             }
-            bindtap={() => setScope((prev) => (prev === 'active' ? 'all' : 'active'))}
+            bindtap={() => setFilterSheetOpen(true)}
           >
             <text
               className={
-                scope === 'all'
-                  ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                  : 'CatalogFilterChip__text'
+                hasActiveFilter
+                  ? 'FilterTriggerButton__text FilterTriggerButton__text--active'
+                  : 'FilterTriggerButton__text'
               }
             >
-              {scope === 'all' ? 'Semua Bahasa' : LANGUAGE_MAP[store.selectedLanguage].label}
+              {hasActiveFilter ? `Filter (${activeFilterCount})` : 'Filter'}
             </text>
           </view>
         </view>
+
+        {hasActiveFilter && (
+          <view className="ActiveFilterBar">
+            <view className="ActiveFilterBar__tags">
+              {activeFilterLabels.map((lbl) => (
+                <view key={lbl} className="ActiveFilterTag">
+                  <text className="ActiveFilterTag__text">{lbl}</text>
+                </view>
+              ))}
+            </view>
+            <view data-testid="phrasebook-filter-reset" bindtap={resetAllFilters}>
+              <text className="LinkText">Reset</text>
+            </view>
+          </view>
+        )}
 
         <view className="ButtonRow PhraseBatchBar">
           <view
@@ -391,6 +403,122 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         </view>
       </scroll-view>
 
+      {/* Bottom Sheet Filter Bank Kalimat */}
+      <BottomSheet
+        visible={filterSheetOpen}
+        onClose={() => setFilterSheetOpen(false)}
+        title="Filter Bank Kalimat"
+        testId="phrasebook-filter-sheet"
+        elevated
+        scrollable
+        headerRight={
+          <view className="FilterBottomSheet__headerRight">
+            {hasActiveFilter && (
+              <view className="FilterResetPill" bindtap={resetAllFilters}>
+                <text className="FilterResetPill__text">Reset</text>
+              </view>
+            )}
+            <view className="FilterCloseIconBtn" bindtap={() => setFilterSheetOpen(false)}>
+              <text className="FilterCloseIconBtn__text">✕</text>
+            </view>
+          </view>
+        }
+        footer={
+          <view
+            data-testid="phrasebook-filter-apply-btn"
+            className="PrimaryButton"
+            bindtap={() => setFilterSheetOpen(false)}
+          >
+            <text className="PrimaryButton__text">
+              {`Terapkan (${filtered.length} Kalimat)`}
+            </text>
+          </view>
+        }
+      >
+        <view className="FilterBottomSheet__content">
+          <view className="FilterSection FilterGroupCard">
+            <text className="FilterSection__title">Status Hafalan</text>
+            <view className="ChipGrid">
+              {STATUS_FILTERS.map((opt) => (
+                <view
+                  key={opt.id}
+                  data-testid={`phrasebook-filter-${opt.id}`}
+                  className={statusFilter === opt.id ? 'Chip Chip--active' : 'Chip'}
+                  bindtap={() => setStatusFilter(opt.id)}
+                >
+                  <text
+                    className={
+                      statusFilter === opt.id ? 'Chip__text Chip__text--active' : 'Chip__text'
+                    }
+                  >
+                    {opt.label}
+                  </text>
+                </view>
+              ))}
+            </view>
+          </view>
+
+          <view className="FilterSection FilterGroupCard">
+            <text className="FilterSection__title">Cakupan Bahasa</text>
+            <view className="ChipGrid">
+              <view
+                className={scope === 'active' ? 'Chip Chip--active' : 'Chip'}
+                bindtap={() => setScope('active')}
+              >
+                <text
+                  className={scope === 'active' ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                >
+                  {LANGUAGE_MAP[store.selectedLanguage].label}
+                </text>
+              </view>
+              <view
+                className={scope === 'all' ? 'Chip Chip--active' : 'Chip'}
+                bindtap={() => setScope('all')}
+              >
+                <text
+                  className={scope === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                >
+                  Semua Bahasa
+                </text>
+              </view>
+            </view>
+          </view>
+
+          <view className="FilterSection FilterGroupCard">
+            <text className="FilterSection__title">Jenis Media</text>
+            <view className="ChipGrid">
+              <view
+                className={mediaFilter === 'all' ? 'Chip Chip--active' : 'Chip'}
+                bindtap={() => setMediaFilter('all')}
+              >
+                <text
+                  className={
+                    mediaFilter === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'
+                  }
+                >
+                  Semua
+                </text>
+              </view>
+              {activeMediaOptions.map((m) => (
+                <view
+                  key={m.id}
+                  className={mediaFilter === m.id ? 'Chip Chip--active' : 'Chip'}
+                  bindtap={() => setMediaFilter(m.id)}
+                >
+                  <text
+                    className={
+                      mediaFilter === m.id ? 'Chip__text Chip__text--active' : 'Chip__text'
+                    }
+                  >
+                    {m.title}
+                  </text>
+                </view>
+              ))}
+            </view>
+          </view>
+        </view>
+      </BottomSheet>
+
       <BottomSheet
         visible={formOpen}
         onClose={() => setFormOpen(false)}
@@ -416,117 +544,123 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           </>
         }
       >
-        <view className="CatalogFormFields">
-                <view className="EditLogField">
-                  <text className="CardLabel">Kalimat / Kosakata</text>
-                  <view className="InputWithSuffix">
-                    <input
-                      key={`phr-sentence-${formKey}`}
-                      data-testid="phrasebook-form-sentence"
-                      className="InputWithSuffix__input"
-                      default-value={sentence}
-                      placeholder="Contoh: 一石二鳥"
-                      maxlength={180}
-                      bindinput={(e) => {
-                        setSentence(e.detail.value);
-                        if (formError) setFormError('');
-                      }}
-                    />
-                    <view
-                      className="InputSuffixIconBtn"
-                      bindtap={() =>
-                        previewAnkiPronunciation(sentence, editingEntry?.language ?? store.selectedLanguage)
-                      }
-                    >
-                      <text className="PhraseTtsBtn__text">▶</text>
-                    </view>
-                  </view>
+        <view className="EditLogSheet__content">
+          {/* Card 1: Kalimat & Arti */}
+          <view className="EditLogCard">
+            <view className="EditLogField">
+              <text className="CardLabel">Kalimat / Kosakata</text>
+              <view className="InputWithSuffix">
+                <input
+                  key={`phr-sentence-${formKey}`}
+                  data-testid="phrasebook-form-sentence"
+                  className="InputWithSuffix__input"
+                  default-value={sentence}
+                  placeholder="Contoh: 一石二鳥"
+                  maxlength={180}
+                  bindinput={(e) => {
+                    setSentence(e.detail.value);
+                    if (formError) setFormError('');
+                  }}
+                />
+                <view
+                  className="InputSuffixIconBtn"
+                  bindtap={() =>
+                    previewAnkiPronunciation(
+                      sentence,
+                      editingEntry?.language ?? store.selectedLanguage,
+                    )
+                  }
+                >
+                  <text className="PhraseTtsBtn__text">▶</text>
                 </view>
-
-                <view className="EditLogField">
-                  <text className="CardLabel">Arti / Catatan</text>
-                  <textarea
-                    key={`phr-meaning-${formKey}`}
-                    data-testid="phrasebook-form-meaning"
-                    className="InlineNoteArea CatalogFormDescArea"
-                    default-value={meaning}
-                    placeholder="Tulis arti, nuansa, atau bacaan..."
-                    maxlength={220}
-                    maxlines={3}
-                    bindinput={(e) => setMeaning(e.detail.value)}
-                  />
-                </view>
-
-                <view className="EditLogField">
-                  <text className="CardLabel">Sumber (Opsional)</text>
-                  <input
-                    key={`phr-source-${formKey}`}
-                    className="TextInput"
-                    default-value={sourceTitle}
-                    placeholder="Contoh: Frieren Ep 3"
-                    maxlength={60}
-                    bindinput={(e) => setSourceTitle(e.detail.value)}
-                  />
-                </view>
-
-                <view className="EditLogField">
-                  <text className="CardLabel">Status Hafalan</text>
-                  <view className="CatalogStatusToggle">
-                    {(['new', 'review', 'mastered'] as const).map((st) => (
-                      <view
-                        key={st}
-                        className={
-                          status === st
-                            ? 'CatalogStatusOption CatalogStatusOption--active'
-                            : 'CatalogStatusOption'
-                        }
-                        bindtap={() => setStatus(st)}
-                      >
-                        <text
-                          className={
-                            status === st
-                              ? 'CatalogStatusOption__text CatalogStatusOption__text--active'
-                              : 'CatalogStatusOption__text'
-                          }
-                        >
-                          {PHRASE_STATUS_LABELS[st]}
-                        </text>
-                      </view>
-                    ))}
-                  </view>
-                </view>
-
-                <view className="EditLogField">
-                  <text className="CardLabel">Jenis Media</text>
-                  <view className="CatalogFilterBar">
-                    {activeMediaOptions.map((m) => (
-                      <view
-                        key={m.id}
-                        className={
-                          media === m.id
-                            ? 'CatalogFilterChip CatalogFilterChip--active'
-                            : 'CatalogFilterChip'
-                        }
-                        bindtap={() => setMedia(m.id)}
-                      >
-                        <text
-                          className={
-                            media === m.id
-                              ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                              : 'CatalogFilterChip__text'
-                          }
-                        >
-                          {m.title}
-                        </text>
-                      </view>
-                    ))}
-                  </view>
-                </view>
-
-                {formError.length > 0 && (
-                  <text className="AuthFieldError">{formError}</text>
-                )}
               </view>
+            </view>
+
+            <view className="EditLogDivider" />
+
+            <view className="EditLogField">
+              <text className="CardLabel">Arti / Catatan</text>
+              <textarea
+                key={`phr-meaning-${formKey}`}
+                data-testid="phrasebook-form-meaning"
+                className="InlineNoteArea CatalogFormDescArea"
+                default-value={meaning}
+                placeholder="Tulis arti, nuansa, atau bacaan..."
+                maxlength={220}
+                maxlines={3}
+                bindinput={(e) => setMeaning(e.detail.value)}
+              />
+            </view>
+          </view>
+
+          {/* Card 2: Status Hafalan */}
+          <view className="EditLogCard">
+            <view className="EditLogField">
+              <text className="CardLabel">Status Hafalan</text>
+              <view className="FormStatusRow">
+                {([
+                  { id: 'new', tone: 'slate' },
+                  { id: 'review', tone: 'amber' },
+                  { id: 'mastered', tone: 'emerald' },
+                ] as const).map((opt) => (
+                  <view
+                    key={opt.id}
+                    className={
+                      status === opt.id
+                        ? `FormStatusPill FormStatusPill--${opt.tone}`
+                        : 'FormStatusPill'
+                    }
+                    bindtap={() => setStatus(opt.id)}
+                  >
+                    <text className="FormStatusPill__text">
+                      {PHRASE_STATUS_LABELS[opt.id]}
+                    </text>
+                  </view>
+                ))}
+              </view>
+            </view>
+          </view>
+
+          {/* Card 3: Sumber & Jenis Media */}
+          <view className="EditLogCard">
+            <view className="EditLogField">
+              <text className="CardLabel">Sumber (Opsional)</text>
+              <input
+                key={`phr-source-${formKey}`}
+                className="TextInput"
+                default-value={sourceTitle}
+                placeholder="Contoh: Frieren Ep 3"
+                maxlength={60}
+                bindinput={(e) => setSourceTitle(e.detail.value)}
+              />
+            </view>
+
+            <view className="EditLogDivider" />
+
+            <view className="EditLogField">
+              <text className="CardLabel">Jenis Media</text>
+              <view className="ChipGrid">
+                {activeMediaOptions.map((m) => (
+                  <view
+                    key={m.id}
+                    className={media === m.id ? 'Chip Chip--active' : 'Chip'}
+                    bindtap={() => setMedia(m.id)}
+                  >
+                    <text
+                      className={media === m.id ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                    >
+                      {m.title}
+                    </text>
+                  </view>
+                ))}
+              </view>
+            </view>
+          </view>
+
+          {formError.length > 0 && (
+            <text className="AuthFieldError">{formError}</text>
+          )}
+        </view>
       </BottomSheet>
 
       {pendingDelete && (

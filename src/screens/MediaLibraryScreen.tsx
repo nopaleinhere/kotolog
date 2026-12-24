@@ -38,7 +38,9 @@ export function MediaLibraryScreen({
   onStartTimerForItem,
 }: MediaLibraryScreenProps) {
   const [statusFilter, setStatusFilter] = useState<'all' | LibraryItemStatus>('all');
+  const [mediaFilter, setMediaFilter] = useState<'all' | MediaType>('all');
   const [scope, setScope] = useState<'active' | 'all'>('active');
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [searchKey, setSearchKey] = useState(0);
 
@@ -74,9 +76,24 @@ export function MediaLibraryScreen({
         statusFilter,
         query,
         scope === 'active' ? store.selectedLanguage : 'all',
-      ),
-    [store.mediaLibrary, statusFilter, query, scope, store.selectedLanguage],
+      ).filter((item) => mediaFilter === 'all' || item.media === mediaFilter),
+    [store.mediaLibrary, statusFilter, mediaFilter, query, scope, store.selectedLanguage],
   );
+
+  const activeFilterLabels: string[] = [];
+  if (statusFilter !== 'all') activeFilterLabels.push(LIBRARY_STATUS_LABELS[statusFilter]);
+  if (scope === 'all') activeFilterLabels.push('Semua Bahasa');
+  if (mediaFilter !== 'all') {
+    activeFilterLabels.push(resolveMediaMeta(mediaFilter, store.mediaTypes).label);
+  }
+  const activeFilterCount = activeFilterLabels.length;
+  const hasActiveFilter = activeFilterCount > 0;
+
+  const resetAllFilters = () => {
+    setStatusFilter('all');
+    setMediaFilter('all');
+    setScope('active');
+  };
 
   const ongoingCount = useMemo(
     () => store.mediaLibrary.filter((it) => it.status === 'ongoing').length,
@@ -171,71 +188,65 @@ export function MediaLibraryScreen({
       </view>
 
       <view className="CatalogControls">
-        <view className="InputWithSuffix CatalogSearchWrap">
-          <input
-            key={`lib-search-${searchKey}`}
-            data-testid="library-search-input"
-            className="InputWithSuffix__input"
-            default-value={query}
-            placeholder="Cari judul anime, buku, podcast..."
-            maxlength={60}
-            bindinput={(e) => setQuery(e.detail.value)}
-          />
-          {query.length > 0 && (
-            <view
-              className="CatalogSearchClearBtn"
-              bindtap={() => {
-                setQuery('');
-                setSearchKey((k) => k + 1);
-              }}
-            >
-              <text className="CatalogSearchClearBtn__text">✕</text>
-            </view>
-          )}
-        </view>
-
-        <view className="CatalogFilterBar">
-          {STATUS_FILTERS.map((opt) => (
-            <view
-              key={opt.id}
-              data-testid={`library-filter-${opt.id}`}
-              className={
-                statusFilter === opt.id
-                  ? 'CatalogFilterChip CatalogFilterChip--active'
-                  : 'CatalogFilterChip'
-              }
-              bindtap={() => setStatusFilter(opt.id)}
-            >
-              <text
-                className={
-                  statusFilter === opt.id
-                    ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                    : 'CatalogFilterChip__text'
-                }
+        <view className="CatalogSearchFilterRow">
+          <view className="InputWithSuffix CatalogSearchWrap">
+            <input
+              key={`lib-search-${searchKey}`}
+              data-testid="library-search-input"
+              className="InputWithSuffix__input"
+              default-value={query}
+              placeholder="Cari judul anime, buku, podcast..."
+              maxlength={60}
+              bindinput={(e) => setQuery(e.detail.value)}
+            />
+            {query.length > 0 && (
+              <view
+                className="CatalogSearchClearBtn"
+                bindtap={() => {
+                  setQuery('');
+                  setSearchKey((k) => k + 1);
+                }}
               >
-                {opt.label}
-              </text>
-            </view>
-          ))}
+                <text className="CatalogSearchClearBtn__text">✕</text>
+              </view>
+            )}
+          </view>
+
           <view
+            data-testid="library-filter-open-btn"
             className={
-              scope === 'all'
-                ? 'CatalogFilterChip CatalogFilterChip--active'
-                : 'CatalogFilterChip'
+              hasActiveFilter
+                ? 'FilterTriggerButton FilterTriggerButton--active'
+                : 'FilterTriggerButton'
             }
-            bindtap={() => setScope((prev) => (prev === 'active' ? 'all' : 'active'))}
+            bindtap={() => setFilterSheetOpen(true)}
           >
             <text
               className={
-                scope === 'all'
-                  ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                  : 'CatalogFilterChip__text'
+                hasActiveFilter
+                  ? 'FilterTriggerButton__text FilterTriggerButton__text--active'
+                  : 'FilterTriggerButton__text'
               }
             >
-              {scope === 'all' ? 'Semua Bahasa' : LANGUAGE_MAP[store.selectedLanguage].label}
+              {hasActiveFilter ? `Filter (${activeFilterCount})` : 'Filter'}
             </text>
           </view>
         </view>
+
+        {hasActiveFilter && (
+          <view className="ActiveFilterBar">
+            <view className="ActiveFilterBar__tags">
+              {activeFilterLabels.map((lbl) => (
+                <view key={lbl} className="ActiveFilterTag">
+                  <text className="ActiveFilterTag__text">{lbl}</text>
+                </view>
+              ))}
+            </view>
+            <view data-testid="library-filter-reset" bindtap={resetAllFilters}>
+              <text className="LinkText">Reset</text>
+            </view>
+          </view>
+        )}
       </view>
 
       <scroll-view scroll-orientation="vertical" className="CatalogListScroll">
@@ -359,6 +370,122 @@ export function MediaLibraryScreen({
         </view>
       </scroll-view>
 
+      {/* Bottom Sheet Filter Pustaka */}
+      <BottomSheet
+        visible={filterSheetOpen}
+        onClose={() => setFilterSheetOpen(false)}
+        title="Filter Pustaka"
+        testId="library-filter-sheet"
+        elevated
+        scrollable
+        headerRight={
+          <view className="FilterBottomSheet__headerRight">
+            {hasActiveFilter && (
+              <view className="FilterResetPill" bindtap={resetAllFilters}>
+                <text className="FilterResetPill__text">Reset</text>
+              </view>
+            )}
+            <view className="FilterCloseIconBtn" bindtap={() => setFilterSheetOpen(false)}>
+              <text className="FilterCloseIconBtn__text">✕</text>
+            </view>
+          </view>
+        }
+        footer={
+          <view
+            data-testid="library-filter-apply-btn"
+            className="PrimaryButton"
+            bindtap={() => setFilterSheetOpen(false)}
+          >
+            <text className="PrimaryButton__text">
+              {`Terapkan (${filtered.length} Seri)`}
+            </text>
+          </view>
+        }
+      >
+        <view className="FilterBottomSheet__content">
+          <view className="FilterSection FilterGroupCard">
+            <text className="FilterSection__title">Status Seri</text>
+            <view className="ChipGrid">
+              {STATUS_FILTERS.map((opt) => (
+                <view
+                  key={opt.id}
+                  data-testid={`library-filter-${opt.id}`}
+                  className={statusFilter === opt.id ? 'Chip Chip--active' : 'Chip'}
+                  bindtap={() => setStatusFilter(opt.id)}
+                >
+                  <text
+                    className={
+                      statusFilter === opt.id ? 'Chip__text Chip__text--active' : 'Chip__text'
+                    }
+                  >
+                    {opt.label}
+                  </text>
+                </view>
+              ))}
+            </view>
+          </view>
+
+          <view className="FilterSection FilterGroupCard">
+            <text className="FilterSection__title">Cakupan Bahasa</text>
+            <view className="ChipGrid">
+              <view
+                className={scope === 'active' ? 'Chip Chip--active' : 'Chip'}
+                bindtap={() => setScope('active')}
+              >
+                <text
+                  className={scope === 'active' ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                >
+                  {LANGUAGE_MAP[store.selectedLanguage].label}
+                </text>
+              </view>
+              <view
+                className={scope === 'all' ? 'Chip Chip--active' : 'Chip'}
+                bindtap={() => setScope('all')}
+              >
+                <text
+                  className={scope === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                >
+                  Semua Bahasa
+                </text>
+              </view>
+            </view>
+          </view>
+
+          <view className="FilterSection FilterGroupCard">
+            <text className="FilterSection__title">Jenis Media</text>
+            <view className="ChipGrid">
+              <view
+                className={mediaFilter === 'all' ? 'Chip Chip--active' : 'Chip'}
+                bindtap={() => setMediaFilter('all')}
+              >
+                <text
+                  className={
+                    mediaFilter === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'
+                  }
+                >
+                  Semua
+                </text>
+              </view>
+              {activeMediaOptions.map((m) => (
+                <view
+                  key={m.id}
+                  className={mediaFilter === m.id ? 'Chip Chip--active' : 'Chip'}
+                  bindtap={() => setMediaFilter(m.id)}
+                >
+                  <text
+                    className={
+                      mediaFilter === m.id ? 'Chip__text Chip__text--active' : 'Chip__text'
+                    }
+                  >
+                    {m.title}
+                  </text>
+                </view>
+              ))}
+            </view>
+          </view>
+        </view>
+      </BottomSheet>
+
       <BottomSheet
         visible={formOpen}
         onClose={() => setFormOpen(false)}
@@ -384,157 +511,156 @@ export function MediaLibraryScreen({
           </>
         }
       >
-        <view className="CatalogFormFields">
-                <view className="EditLogField">
-                  <text className="CardLabel">Judul Seri / Konten</text>
-                  <input
-                    key={`lib-title-${formKey}`}
-                    data-testid="library-form-title"
-                    className="TextInput"
-                    default-value={title}
-                    placeholder="Contoh: Frieren, Yotsuba, Podcast NHK"
-                    maxlength={60}
-                    bindinput={(e) => {
-                      setTitle(e.detail.value);
-                      if (formError) setFormError('');
-                    }}
-                  />
-                </view>
+        <view className="EditLogSheet__content">
+          {/* Card 1: Identitas & Status */}
+          <view className="EditLogCard">
+            <view className="EditLogField">
+              <text className="CardLabel">Judul Seri / Konten</text>
+              <input
+                key={`lib-title-${formKey}`}
+                data-testid="library-form-title"
+                className="TextInput"
+                default-value={title}
+                placeholder="Contoh: Frieren, Yotsuba, Podcast NHK"
+                maxlength={60}
+                bindinput={(e) => {
+                  setTitle(e.detail.value);
+                  if (formError) setFormError('');
+                }}
+              />
+            </view>
 
-                <view className="EditLogField">
-                  <text className="CardLabel">Status</text>
-                  <view className="CatalogStatusToggle">
-                    {(['ongoing', 'completed', 'paused'] as const).map((st) => (
-                      <view
-                        key={st}
-                        className={
-                          status === st
-                            ? 'CatalogStatusOption CatalogStatusOption--active'
-                            : 'CatalogStatusOption'
-                        }
-                        bindtap={() => setStatus(st)}
-                      >
-                        <text
-                          className={
-                            status === st
-                              ? 'CatalogStatusOption__text CatalogStatusOption__text--active'
-                              : 'CatalogStatusOption__text'
-                          }
-                        >
-                          {LIBRARY_STATUS_LABELS[st]}
-                        </text>
-                      </view>
-                    ))}
-                  </view>
-                </view>
+            <view className="EditLogDivider" />
 
-                <view className="EditLogField">
-                  <text className="CardLabel">Jenis Media</text>
-                  <view className="CatalogFilterBar">
-                    {activeMediaOptions.map((m) => (
-                      <view
-                        key={m.id}
-                        className={
-                          media === m.id
-                            ? 'CatalogFilterChip CatalogFilterChip--active'
-                            : 'CatalogFilterChip'
-                        }
-                        bindtap={() => setMedia(m.id)}
-                      >
-                        <text
-                          className={
-                            media === m.id
-                              ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                              : 'CatalogFilterChip__text'
-                          }
-                        >
-                          {m.title}
-                        </text>
-                      </view>
-                    ))}
+            <view className="EditLogField">
+              <text className="CardLabel">Status</text>
+              <view className="FormStatusRow">
+                {([
+                  { id: 'ongoing', tone: 'sky' },
+                  { id: 'completed', tone: 'emerald' },
+                  { id: 'paused', tone: 'amber' },
+                ] as const).map((opt) => (
+                  <view
+                    key={opt.id}
+                    className={
+                      status === opt.id
+                        ? `FormStatusPill FormStatusPill--${opt.tone}`
+                        : 'FormStatusPill'
+                    }
+                    bindtap={() => setStatus(opt.id)}
+                  >
+                    <text className="FormStatusPill__text">
+                      {LIBRARY_STATUS_LABELS[opt.id]}
+                    </text>
                   </view>
-                </view>
-
-                <view className="EditLogField">
-                  <text className="CardLabel">Kategori Refold</text>
-                  <view className="CatalogFilterBar">
-                    {activeCategoryOptions.map((c) => (
-                      <view
-                        key={c.id}
-                        className={
-                          category === c.id
-                            ? 'CatalogFilterChip CatalogFilterChip--active'
-                            : 'CatalogFilterChip'
-                        }
-                        bindtap={() => setCategory(c.id)}
-                      >
-                        <text
-                          className={
-                            category === c.id
-                              ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                              : 'CatalogFilterChip__text'
-                          }
-                        >
-                          {c.shortLabel}
-                        </text>
-                      </view>
-                    ))}
-                  </view>
-                </view>
-
-                <view className="ButtonRow">
-                  <view className="EditLogField ButtonFlex">
-                    <text className="CardLabel">Label (Ep/Bab)</text>
-                    <input
-                      key={`lib-unitlabel-${formKey}`}
-                      className="TextInput"
-                      default-value={unitLabel}
-                      placeholder="Ep"
-                      maxlength={12}
-                      bindinput={(e) => setUnitLabel(e.detail.value)}
-                    />
-                  </view>
-                  <view className="EditLogField ButtonFlex">
-                    <text className="CardLabel">Selesai</text>
-                    <input
-                      key={`lib-done-${formKey}`}
-                      className="TextInput"
-                      type="digit"
-                      default-value={completedUnits}
-                      placeholder="0"
-                      bindinput={(e) => setCompletedUnits(e.detail.value)}
-                    />
-                  </view>
-                  <view className="EditLogField ButtonFlex">
-                    <text className="CardLabel">Total</text>
-                    <input
-                      key={`lib-total-${formKey}`}
-                      className="TextInput"
-                      type="digit"
-                      default-value={totalUnits}
-                      placeholder="12"
-                      bindinput={(e) => setTotalUnits(e.detail.value)}
-                    />
-                  </view>
-                </view>
-
-                <view className="EditLogField">
-                  <text className="CardLabel">Catatan (Opsional)</text>
-                  <textarea
-                    key={`lib-notes-${formKey}`}
-                    className="InlineNoteArea CatalogFormDescArea"
-                    default-value={notes}
-                    placeholder="Kesan singkat, link, atau catatan episode..."
-                    maxlength={160}
-                    maxlines={2}
-                    bindinput={(e) => setNotes(e.detail.value)}
-                  />
-                </view>
-
-                {formError.length > 0 && (
-                  <text className="AuthFieldError">{formError}</text>
-                )}
+                ))}
               </view>
+            </view>
+          </view>
+
+          {/* Card 2: Jenis Media & Kategori Refold */}
+          <view className="EditLogCard">
+            <view className="EditLogField">
+              <text className="CardLabel">Jenis Media</text>
+              <view className="ChipGrid">
+                {activeMediaOptions.map((m) => (
+                  <view
+                    key={m.id}
+                    className={media === m.id ? 'Chip Chip--active' : 'Chip'}
+                    bindtap={() => setMedia(m.id)}
+                  >
+                    <text
+                      className={media === m.id ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                    >
+                      {m.title}
+                    </text>
+                  </view>
+                ))}
+              </view>
+            </view>
+
+            <view className="EditLogDivider" />
+
+            <view className="EditLogField">
+              <text className="CardLabel">Kategori Refold</text>
+              <view className="ChipGrid">
+                {activeCategoryOptions.map((c) => (
+                  <view
+                    key={c.id}
+                    className={category === c.id ? 'Chip Chip--active' : 'Chip'}
+                    bindtap={() => setCategory(c.id)}
+                  >
+                    <text
+                      className={
+                        category === c.id ? 'Chip__text Chip__text--active' : 'Chip__text'
+                      }
+                    >
+                      {c.shortLabel}
+                    </text>
+                  </view>
+                ))}
+              </view>
+            </view>
+          </view>
+
+          {/* Card 3: Progres Unit & Catatan */}
+          <view className="EditLogCard">
+            <view className="ButtonRow">
+              <view className="EditLogField ButtonFlex">
+                <text className="CardLabel">Label (Ep/Bab)</text>
+                <input
+                  key={`lib-unitlabel-${formKey}`}
+                  className="TextInput"
+                  default-value={unitLabel}
+                  placeholder="Ep"
+                  maxlength={12}
+                  bindinput={(e) => setUnitLabel(e.detail.value)}
+                />
+              </view>
+              <view className="EditLogField ButtonFlex">
+                <text className="CardLabel">Selesai</text>
+                <input
+                  key={`lib-done-${formKey}`}
+                  className="TextInput"
+                  type="digit"
+                  default-value={completedUnits}
+                  placeholder="0"
+                  bindinput={(e) => setCompletedUnits(e.detail.value)}
+                />
+              </view>
+              <view className="EditLogField ButtonFlex">
+                <text className="CardLabel">Total</text>
+                <input
+                  key={`lib-total-${formKey}`}
+                  className="TextInput"
+                  type="digit"
+                  default-value={totalUnits}
+                  placeholder="12"
+                  bindinput={(e) => setTotalUnits(e.detail.value)}
+                />
+              </view>
+            </view>
+
+            <view className="EditLogDivider" />
+
+            <view className="EditLogField">
+              <text className="CardLabel">Catatan (Opsional)</text>
+              <textarea
+                key={`lib-notes-${formKey}`}
+                className="InlineNoteArea CatalogFormDescArea"
+                default-value={notes}
+                placeholder="Kesan singkat, link, atau catatan episode..."
+                maxlength={160}
+                maxlines={2}
+                bindinput={(e) => setNotes(e.detail.value)}
+              />
+            </view>
+          </view>
+
+          {formError.length > 0 && (
+            <text className="AuthFieldError">{formError}</text>
+          )}
+        </view>
       </BottomSheet>
 
       {pendingDelete && (
