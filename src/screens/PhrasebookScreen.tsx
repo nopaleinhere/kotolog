@@ -732,7 +732,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           <view className="EditLogCard">
             <view
               data-testid="phrasebook-auto-audio-toggle"
-              className="AnkiAudioRow"
+              className="AnkiAudioRow AnkiAudioRow--card"
               bindtap={() => setAutoAudio((v) => !v)}
             >
               <view className="AnkiAudioRow__info">
