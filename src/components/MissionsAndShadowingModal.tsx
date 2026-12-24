@@ -43,7 +43,6 @@ export function MissionsAndShadowingModal({
   const [recordedSeconds, setRecordedSeconds] = useState(0);
   const [displaySeconds, setDisplaySeconds] = useState(0);
   const [transcript, setTranscript] = useState('');
-  const [transcriptKey, setTranscriptKey] = useState(0);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -99,7 +98,6 @@ export function MissionsAndShadowingModal({
       setRecordedSeconds(0);
       setDisplaySeconds(0);
       setTranscript('');
-      setTranscriptKey((k) => k + 1);
       setShowTranscript(false);
     } else if (!status.isRecording && status.durationSeconds > 0) {
       setRecordedSeconds(status.durationSeconds);
@@ -110,7 +108,6 @@ export function MissionsAndShadowingModal({
     }
     if (status.transcript && status.transcript.trim().length > 0) {
       setTranscript(status.transcript);
-      setTranscriptKey((k) => k + 1);
     }
     if (status.message) {
       setAudioMsg(status.message);
@@ -388,20 +385,32 @@ export function MissionsAndShadowingModal({
                       {showTranscript && (
                         <view className="ShadowingTranscriptBox">
                           <text className="CardLabel">Hasil Transkrip</text>
-                          <textarea
-                            key={`shadowing-tr-${transcriptKey}`}
-                            data-testid="shadowing-transcript-input"
-                            className="InlineNoteArea ShadowingTranscriptArea"
-                            default-value={transcript}
-                            placeholder={
-                              isTranscribing
-                                ? 'Sedang memproses transkrip suara...'
-                                : 'Belum ada teks terdeteksi. Coba rekam dengan suara lebih jelas atau ketik catatanmu di sini...'
-                            }
-                            maxlength={600}
-                            maxlines={4}
-                            bindinput={(e) => setTranscript(e.detail.value)}
-                          />
+                          {isTranscribing ? (
+                            <view className="ShadowingTranscriptResult">
+                              <text className="ShadowingTranscriptLoading">
+                                Sedang memproses transkrip suara...
+                              </text>
+                            </view>
+                          ) : transcript.trim().length > 0 ? (
+                            <view
+                              className="ShadowingTranscriptResult"
+                              data-testid="shadowing-transcript-text"
+                            >
+                              <text className="ShadowingTranscriptResult__text">
+                                {transcript}
+                              </text>
+                            </view>
+                          ) : (
+                            <view
+                              className="ShadowingTranscriptError"
+                              data-testid="shadowing-transcript-error"
+                            >
+                              <text className="ShadowingTranscriptError__text">
+                                Transkrip tidak terdeteksi. Pastikan suara jelas dan layanan
+                                pengenalan suara aktif di perangkat, lalu coba rekam ulang.
+                              </text>
+                            </view>
+                          )}
                         </view>
                       )}
                     </>

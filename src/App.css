@@ -9163,22 +9163,56 @@ text {
   padding-left: 2px;
 }
 
-.ShadowingTranscriptArea {
-  margin: 0;
-  height: 84px;
-  min-height: 84px;
+.ShadowingTranscriptResult {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
   background-color: rgba(15, 23, 42, 0.45);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 10px 13px;
-  color: var(--text-primary);
+  box-sizing: border-box;
 }
 
-.AppShell--midnight .ShadowingTranscriptArea {
+.AppShell--midnight .ShadowingTranscriptResult {
   background-color: #141e33;
 }
 
-.AppShell--light .ShadowingTranscriptArea {
+.AppShell--light .ShadowingTranscriptResult {
   background-color: #f8fafc;
   border-color: rgba(15, 23, 42, 0.14);
+}
+
+.ShadowingTranscriptResult__text {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-primary);
+}
+
+.ShadowingTranscriptLoading {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-secondary);
+}
+
+.ShadowingTranscriptError {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.34);
+  box-sizing: border-box;
+}
+
+.AppShell--light .ShadowingTranscriptError {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.28);
+}
+
+.ShadowingTranscriptError__text {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #fca5a5;
+}
+
+.AppShell--light .ShadowingTranscriptError__text {
+  color: #dc2626;
 }
