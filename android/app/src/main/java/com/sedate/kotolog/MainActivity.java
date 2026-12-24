@@ -493,7 +493,7 @@ public class MainActivity extends AppCompatActivity
                 if (nm != null && nm.isNotificationPolicyAccessGranted()) {
                     nm.setInterruptionFilter(savedInterruptionFilter);
                 }
-            } catch (SecurityException | IllegalArgumentException ignored) {
+            } catch (Throwable ignored) {
                 // Ignore if permission was revoked while active
             }
         }
@@ -519,7 +519,7 @@ public class MainActivity extends AppCompatActivity
                     nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY);
                     focusDndApplied = true;
                 }
-            } catch (SecurityException | IllegalArgumentException ignored) {
+            } catch (Throwable ignored) {
                 focusDndApplied = false;
             }
         });
