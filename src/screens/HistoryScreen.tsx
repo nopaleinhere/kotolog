@@ -707,7 +707,7 @@ export function HistoryScreen({
         </view>
       )}
 
-      {editingLog && !catalogPickerOpen && (() => {
+      {editingLog && (() => {
         const parsedPreview = Number.parseInt(editDurationText.trim(), 10);
         const previewMinutes =
           Number.isFinite(parsedPreview) && parsedPreview > 0
@@ -724,7 +724,13 @@ export function HistoryScreen({
         };
 
         return (
-          <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
+          <view
+            className={
+              catalogPickerOpen
+                ? 'ModalBackdrop ModalBackdrop--sheet ModalBackdrop--hidden'
+                : 'ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter'
+            }
+          >
             <view className="BottomSheetDismissArea" bindtap={() => setEditingLog(null)} />
             <view className="EditLogSheet ModalSheet--enter" catchtap={() => {}}>
               <view className="BottomSheetHandle" />
@@ -956,11 +962,7 @@ export function HistoryScreen({
                     >
                       <view className="EditSelectorRow__left">
                         <text className="EditSelectorRow__label">Jenis Media</text>
-                        <view className="EditSelectorRow__selected">
-                          <view className="EditMediaPill">
-                            <text className="EditMediaPill__text">{editMediaLabel}</text>
-                          </view>
-                        </view>
+                        <text className="EditSelectorRow__mediaValue">{editMediaLabel}</text>
                         {editMediaMeta.description ? (
                           <text className="EditSelectorRow__desc">{editMediaMeta.description}</text>
                         ) : null}

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from '@lynx-js/react';
+import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
 import { Icon } from '../components/Icon';
 import {
@@ -50,6 +50,9 @@ const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
 const SWIPE_OPEN_X = -92;
 const SWIPE_THRESHOLD_X = -42;
 const DRAG_SWAP_STEP_Y = 54;
+const AUTO_SCROLL_TOP_Y = 230;
+const AUTO_SCROLL_BOTTOM_Y = 610;
+const AUTO_SCROLL_STEP_PX = 68;
 
 function getTouchCoords(e: unknown): { x: number; y: number } | null {
   if (!e || typeof e !== 'object') return null;
@@ -104,16 +107,60 @@ export function RefoldCategoryListScreen({
   const [dragOffsetY, setDragOffsetY] = useState(0);
   const [swappedId, setSwappedId] = useState<string | null>(null);
   const swapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoScrollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const scrollTopRef = useRef(0);
+  const lastTouchYRef = useRef(0);
+  const draggingIndexRef = useRef(-1);
+  const filteredLenRef = useRef(0);
 
   const gestureRef = useRef<{
     id: string;
     startX: number;
     startY: number;
     dragAnchorY: number;
+    anchorInitialized: boolean;
     baseSwipeX: number;
     didDrag: boolean;
     didSwipe: boolean;
   } | null>(null);
+
+  const stopAutoScroll = () => {
+    if (autoScrollTimerRef.current !== null) {
+      clearInterval(autoScrollTimerRef.current);
+      autoScrollTimerRef.current = null;
+    }
+  };
+
+  const scrollListTo = (nextOffset: number) => {
+    const clamped = Math.max(0, nextOffset);
+    scrollTopRef.current = clamped;
+    try {
+      if (typeof lynx !== 'undefined' && typeof lynx.createSelectorQuery === 'function') {
+        lynx
+          .createSelectorQuery()
+          .select('#refold-list-scroll')
+          .invoke({
+            method: 'scrollTo',
+            params: { offset: clamped, smooth: false },
+          })
+          .exec();
+      }
+    } catch {
+      // Safe no-op outside Lynx runtime
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      stopAutoScroll();
+      if (swapTimerRef.current !== null) {
+        clearTimeout(swapTimerRef.current);
+      }
+      if (noticeTimerRef.current !== null) {
+        clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<RefoldCategoryItem | null>(null);
@@ -133,6 +180,7 @@ export function RefoldCategoryListScreen({
     () => filterCatalogItems(items, filter, query),
     [items, filter, query],
   );
+  filteredLenRef.current = filtered.length;
 
   const totalActive = useMemo(
     () => items.filter((item) => item.status === 'active').length,
@@ -162,13 +210,15 @@ export function RefoldCategoryListScreen({
       startX: pt.x,
       startY: pt.y,
       dragAnchorY: pt.y,
+      anchorInitialized: false,
       baseSwipeX,
       didDrag: false,
       didSwipe: false,
     };
+    lastTouchYRef.current = pt.y;
   };
 
-  const handleLongPress = (id: string) => {
+  const handleLongPress = (id: string, idx: number) => {
     if (!canReorder) {
       showNotice('Reset filter & pencarian untuk menggeser urutan item.', 'info');
       return;
@@ -178,10 +228,28 @@ export function RefoldCategoryListScreen({
     setLiveSwipeX(0);
     setDraggingId(id);
     setDragOffsetY(0);
+    draggingIndexRef.current = idx;
     if (gestureRef.current && gestureRef.current.id === id) {
       gestureRef.current.didDrag = true;
-      gestureRef.current.dragAnchorY = gestureRef.current.startY;
+      gestureRef.current.anchorInitialized = false;
     }
+    stopAutoScroll();
+    autoScrollTimerRef.current = setInterval(() => {
+      const y = lastTouchYRef.current;
+      const curIdx = draggingIndexRef.current;
+      const len = filteredLenRef.current;
+      if (y < AUTO_SCROLL_TOP_Y && curIdx > 0) {
+        onMoveUp(id);
+        draggingIndexRef.current = curIdx - 1;
+        scrollListTo(scrollTopRef.current - AUTO_SCROLL_STEP_PX);
+        triggerSwapAnim(id);
+      } else if (y > AUTO_SCROLL_BOTTOM_Y && curIdx >= 0 && curIdx < len - 1) {
+        onMoveDown(id);
+        draggingIndexRef.current = curIdx + 1;
+        scrollListTo(scrollTopRef.current + AUTO_SCROLL_STEP_PX);
+        triggerSwapAnim(id);
+      }
+    }, 180);
   };
 
   const handleTouchMove = (id: string, idx: number, e: unknown) => {
@@ -189,20 +257,35 @@ export function RefoldCategoryListScreen({
     if (!g || g.id !== id) return;
     const pt = getTouchCoords(e);
     if (!pt) return;
+    lastTouchYRef.current = pt.y;
 
     if (draggingId === id) {
+      if (!g.anchorInitialized) {
+        g.anchorInitialized = true;
+        g.dragAnchorY = pt.y;
+        setDragOffsetY(0);
+        return;
+      }
       const dy = pt.y - g.dragAnchorY;
       setDragOffsetY(dy);
       if (dy <= -DRAG_SWAP_STEP_Y && idx > 0) {
         onMoveUp(id);
+        draggingIndexRef.current = idx - 1;
         g.dragAnchorY = pt.y;
         setDragOffsetY(0);
         triggerSwapAnim(id);
+        if (pt.y < AUTO_SCROLL_TOP_Y + 40) {
+          scrollListTo(scrollTopRef.current - AUTO_SCROLL_STEP_PX);
+        }
       } else if (dy >= DRAG_SWAP_STEP_Y && idx < filtered.length - 1) {
         onMoveDown(id);
+        draggingIndexRef.current = idx + 1;
         g.dragAnchorY = pt.y;
         setDragOffsetY(0);
         triggerSwapAnim(id);
+        if (pt.y > AUTO_SCROLL_BOTTOM_Y - 40) {
+          scrollListTo(scrollTopRef.current + AUTO_SCROLL_STEP_PX);
+        }
       }
       return;
     }
@@ -218,10 +301,12 @@ export function RefoldCategoryListScreen({
   };
 
   const handleTouchEnd = (id: string) => {
+    stopAutoScroll();
     const g = gestureRef.current;
     if (draggingId === id) {
       setDraggingId(null);
       setDragOffsetY(0);
+      draggingIndexRef.current = -1;
     }
     if (g && g.id === id && g.didSwipe) {
       if (liveSwipeId === id && liveSwipeX <= SWIPE_THRESHOLD_X) {
@@ -394,7 +479,18 @@ export function RefoldCategoryListScreen({
         </view>
       </view>
 
-      <scroll-view scroll-orientation="vertical" className="CatalogListScroll">
+      <scroll-view
+        id="refold-list-scroll"
+        scroll-orientation="vertical"
+        enable-scroll={draggingId === null}
+        bindscroll={(e) => {
+          const top = (e.detail as { scrollTop?: number } | undefined)?.scrollTop;
+          if (typeof top === 'number' && Number.isFinite(top)) {
+            scrollTopRef.current = top;
+          }
+        }}
+        className="CatalogListScroll"
+      >
         <view className="CatalogList">
           {filtered.length === 0 ? (
             <view className="CatalogEmptyCard">
@@ -516,7 +612,7 @@ export function RefoldCategoryListScreen({
                     }
                     bindtouchend={() => handleTouchEnd(item.id)}
                     bindtouchcancel={() => handleTouchEnd(item.id)}
-                    bindlongpress={() => handleLongPress(item.id)}
+                    bindlongpress={() => handleLongPress(item.id, idx)}
                     bindtap={() => {
                       if (gestureRef.current?.didDrag || gestureRef.current?.didSwipe) {
                         return;

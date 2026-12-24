@@ -770,11 +770,7 @@ export function TrackScreen({
                   >
                     <view className="EditSelectorRow__left">
                       <text className="EditSelectorRow__label">Jenis Media</text>
-                      <view className="EditSelectorRow__selected">
-                        <view className="EditMediaPill">
-                          <text className="EditMediaPill__text">{selectedMedia.label}</text>
-                        </view>
-                      </view>
+                      <text className="EditSelectorRow__mediaValue">{selectedMedia.label}</text>
                       {selectedMedia.description ? (
                         <text className="EditSelectorRow__desc">{selectedMedia.description}</text>
                       ) : null}
