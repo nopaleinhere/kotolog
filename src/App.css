@@ -9414,6 +9414,7 @@ text {
 
 /* Solid Opaque Dedicated List Screens */
 .CatalogScreen {
+  position: relative;
   background-color: #0b0f17;
 }
 
@@ -9699,7 +9700,6 @@ text {
 
 .CatalogSwipeWrap--dragging {
   overflow: visible;
-  z-index: 20;
 }
 
 .CatalogDropPlaceholder {
@@ -9708,7 +9708,6 @@ text {
   right: 16px;
   bottom: 0;
   left: 16px;
-  z-index: 1;
   border-radius: 16px;
   border: 2px dashed #a855f7;
   background-color: rgba(168, 85, 247, 0.1);
@@ -9814,13 +9813,24 @@ text {
   opacity: 0.6;
 }
 
+.CatalogCard--dragSource {
+  opacity: 0;
+}
+
 .CatalogCard--dragging {
   border-style: solid;
   border-color: #a855f7;
   border-width: 2px;
-  z-index: 10;
   box-shadow: 0 10px 26px rgba(168, 85, 247, 0.32);
   transition: none;
+}
+
+.CatalogDragOverlay {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  z-index: 30;
+  pointer-events: none;
 }
 
 .AppShell--light .CatalogCard--dragging {

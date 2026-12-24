@@ -103,7 +103,7 @@ export function RefoldCategoryListScreen({
   const [liveSwipeX, setLiveSwipeX] = useState(0);
 
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [dragOffsetY, setDragOffsetY] = useState(0);
+  const [dragTouchY, setDragTouchY] = useState(0);
   const [dragFromIdx, setDragFromIdx] = useState(-1);
   const [dragTargetIdx, setDragTargetIdx] = useState(-1);
   const [slotHeight, setSlotHeight] = useState(DEFAULT_CARD_SLOT_HEIGHT);
@@ -194,7 +194,6 @@ export function RefoldCategoryListScreen({
     const minOffset = -fromIdx * sh - 16;
     const maxOffset = (len - 1 - fromIdx) * sh + 16;
     const nextOffset = Math.max(minOffset, Math.min(maxOffset, rawOffset));
-    setDragOffsetY(nextOffset);
     const nextTarget = Math.max(0, Math.min(len - 1, fromIdx + Math.round(nextOffset / sh)));
     if (nextTarget !== dragTargetIdxRef.current) {
       dragTargetIdxRef.current = nextTarget;
@@ -254,6 +253,9 @@ export function RefoldCategoryListScreen({
     () => items.filter((item) => item.status === 'active').length,
     [items],
   );
+  const draggingItem = draggingId
+    ? filtered.find((item) => item.id === draggingId) ?? null
+    : null;
 
   const handleTouchStart = (id: string, e: unknown) => {
     const pt = getTouchCoords(e);
@@ -285,13 +287,13 @@ export function RefoldCategoryListScreen({
     setLiveSwipeId(null);
     setLiveSwipeX(0);
     setDraggingId(id);
+    setDragTouchY(lastTouchYRef.current);
     setDragFromIdx(idx);
     setDragTargetIdx(idx);
     dragFromIdxRef.current = idx;
     dragTargetIdxRef.current = idx;
     slotHeightRef.current = DEFAULT_CARD_SLOT_HEIGHT;
     setSlotHeight(DEFAULT_CARD_SLOT_HEIGHT);
-    setDragOffsetY(0);
     listRectRef.current = null;
     if (gestureRef.current && gestureRef.current.id === id) {
       gestureRef.current.didDrag = true;
@@ -326,6 +328,7 @@ export function RefoldCategoryListScreen({
     lastTouchYRef.current = pt.y;
 
     if (draggingId === id) {
+      setDragTouchY(pt.y);
       updateDragPosition(pt.y);
       return;
     }
@@ -347,11 +350,11 @@ export function RefoldCategoryListScreen({
       const fromIdx = dragFromIdxRef.current;
       const toIdx = dragTargetIdxRef.current;
       setDraggingId(null);
+      setDragTouchY(0);
       setDragFromIdx(-1);
       setDragTargetIdx(-1);
       dragFromIdxRef.current = -1;
       dragTargetIdxRef.current = -1;
-      setDragOffsetY(0);
       if (fromIdx >= 0 && toIdx >= 0 && fromIdx !== toIdx) {
         if (toIdx < fromIdx) {
           for (let i = 0; i < fromIdx - toIdx; i++) {
@@ -538,7 +541,7 @@ export function RefoldCategoryListScreen({
       <scroll-view
         id="refold-list-scroll"
         scroll-orientation="vertical"
-        enable-scroll={draggingId === null}
+        enable-scroll={true}
         bindscroll={(e) => {
           const top = (e.detail as { scrollTop?: number } | undefined)?.scrollTop;
           if (typeof top === 'number' && Number.isFinite(top)) {
@@ -617,9 +620,8 @@ export function RefoldCategoryListScreen({
                       ? slotHeight
                       : 0
                   : 0;
-              const cardTransform = isDragging
-                ? `translateY(${dragOffsetY}px)`
-                : offsetX !== 0
+              const cardTransform =
+                !isDragging && offsetX !== 0
                   ? `translateX(${offsetX}px)`
                   : 'translateY(0px)';
 
@@ -666,7 +668,7 @@ export function RefoldCategoryListScreen({
                       'CatalogCard',
                       isSelected ? 'CatalogCard--selected' : '',
                       isMaintenance ? 'CatalogCard--maintenance' : '',
-                      isDragging ? 'CatalogCard--dragging' : '',
+                      isDragging ? 'CatalogCard--dragSource' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -775,6 +777,76 @@ export function RefoldCategoryListScreen({
           )}
         </view>
       </scroll-view>
+
+      {draggingItem && (
+        <view
+          className="CatalogDragOverlay"
+          style={{ top: `${Math.round(dragTouchY - (slotHeight - 10) / 2)}px` }}
+        >
+          <view
+            className="CatalogCard CatalogCard--dragging"
+            style={
+              selectedId === draggingItem.id && draggingItem.status !== 'maintenance'
+                ? { borderColor: draggingItem.color }
+                : undefined
+            }
+          >
+            <view className="CatalogCard__mainRow">
+              <view
+                className="CatalogColorBar"
+                style={{ backgroundColor: draggingItem.color }}
+              />
+              <view className="CatalogCard__texts">
+                <view className="CatalogCard__nameLine">
+                  <text className="CatalogCard__title">{draggingItem.title}</text>
+                  <view
+                    className={
+                      draggingItem.status === 'maintenance'
+                        ? 'CatalogStatusPill CatalogStatusPill--maint'
+                        : 'CatalogStatusPill CatalogStatusPill--active'
+                    }
+                  >
+                    <text
+                      className={
+                        draggingItem.status === 'maintenance'
+                          ? 'CatalogStatusPill__text CatalogStatusPill__text--maint'
+                          : 'CatalogStatusPill__text CatalogStatusPill__text--active'
+                      }
+                    >
+                      {draggingItem.status === 'maintenance' ? 'Inaktif' : 'Aktif'}
+                    </text>
+                  </view>
+                </view>
+                {draggingItem.description.length > 0 && (
+                  <text className="CatalogCard__desc">{draggingItem.description}</text>
+                )}
+              </view>
+              <view className="CatalogCardTrailing">
+                <view
+                  className={
+                    draggingItem.starred
+                      ? 'CatalogIconBtn CatalogIconBtn--starred'
+                      : 'CatalogIconBtn'
+                  }
+                >
+                  <text
+                    className={
+                      draggingItem.starred
+                        ? 'CatalogIconBtn__text CatalogIconBtn__text--starred'
+                        : 'CatalogIconBtn__text'
+                    }
+                  >
+                    {draggingItem.starred ? '★' : '☆'}
+                  </text>
+                </view>
+                <view className="CatalogIconBtn">
+                  <text className="CatalogIconBtn__text">✎</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      )}
 
       {formOpen && (
         <view
