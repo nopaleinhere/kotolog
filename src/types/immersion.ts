@@ -1,4 +1,4 @@
-export type ImmersionCategory =
+export type BuiltInImmersionCategory =
   | 'listening_active'
   | 'listening_passive'
   | 'reading'
@@ -9,7 +9,9 @@ export type ImmersionCategory =
   | 'shadowing'
   | 'output';
 
-export type MediaType =
+export type ImmersionCategory = BuiltInImmersionCategory | (string & {});
+
+export type BuiltInMediaType =
   | 'anime'
   | 'drama_movie'
   | 'youtube'
@@ -25,6 +27,33 @@ export type MediaType =
   | 'srs'
   | 'conversation'
   | 'other';
+
+export type MediaType = BuiltInMediaType | (string & {});
+
+export type CatalogItemStatus = 'active' | 'maintenance';
+
+export interface RefoldCategoryItem {
+  id: ImmersionCategory;
+  title: string;
+  shortLabel: string;
+  description: string;
+  color: string;
+  softBg: string;
+  status: CatalogItemStatus;
+  starred: boolean;
+  order: number;
+  isBuiltIn?: boolean;
+}
+
+export interface MediaTypeItem {
+  id: MediaType;
+  title: string;
+  description: string;
+  status: CatalogItemStatus;
+  starred: boolean;
+  order: number;
+  isBuiltIn?: boolean;
+}
 
 export type LanguageCode = 'ja' | 'en' | 'ko' | 'zh' | 'es' | 'de' | 'fr' | 'ar';
 
@@ -159,4 +188,6 @@ export interface PersistedState {
   onboardingCompleted: boolean;
   authMode?: AuthMode;
   completedMissionsByDate?: Record<string, string[]>;
+  refoldCategories?: RefoldCategoryItem[];
+  mediaTypes?: MediaTypeItem[];
 }

@@ -14,21 +14,21 @@ import {
 } from '../services/mediaAutoDetect';
 import {
   ACTIVITY_PRESETS,
-  CATEGORIES,
   COMPREHENSION_LEVELS,
   COUNTDOWN_INCREMENT_OPTIONS,
   COUNTDOWN_PRESETS,
-  MEDIA_MAP,
-  MEDIA_TYPES,
   QUICK_DURATION_PRESETS,
 } from '../constants/immersion';
 import { formatDuration, formatTimer } from '../services/analytics';
+import { resolveCategoryMeta, resolveMediaMeta } from '../services/catalogManager';
 import type { KotoLogStore } from '../state/useKotoLogStore';
 
 interface TrackScreenProps {
   store: KotoLogStore;
   initialMode?: 'timer' | 'quick';
   onEnterFocusMode?: () => void;
+  onOpenCategoryPicker?: (selectedId: string, onSelect: (id: string) => void) => void;
+  onOpenMediaPicker?: (selectedId: string, onSelect: (id: string) => void) => void;
 }
 
 type TrackMode = 'timer' | 'quick';
@@ -40,11 +40,16 @@ interface ToastState {
   tone: ToastTone;
 }
 
-export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: TrackScreenProps) {
+export function TrackScreen({
+  store,
+  initialMode = 'timer',
+  onEnterFocusMode,
+  onOpenCategoryPicker,
+  onOpenMediaPicker,
+}: TrackScreenProps) {
   const [mode, setMode] = useState<TrackMode>(initialMode);
   const [quickMinutes, setQuickMinutes] = useState<number>(30);
   const [activityDropdownOpen, setActivityDropdownOpen] = useState(false);
-  const [metaPickerOpen, setMetaPickerOpen] = useState<'category' | 'media' | null>(null);
   const [mediaPermGranted, setMediaPermGranted] = useState<boolean | null>(null);
   const [detectedMedia, setDetectedMedia] = useState<DetectedMediaSession | null>(null);
   const manualScanRef = useRef(false);
@@ -718,112 +723,69 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
             </view>
           )}
 
-          {/* Klasifikasi Sesi (Sama seperti Edit Sesi: Accordion Picker Rapih) */}
-          <view className="Card EditLogPickerCard">
-            {/* Picker 1: Kategori Refold */}
-            <view
-              data-testid="track-picker-category"
-              className="EditLogPickerRow"
-              bindtap={() =>
-                setMetaPickerOpen(metaPickerOpen === 'category' ? null : 'category')
-              }
-            >
-              <text className="EditLogPickerRow__label">Kategori Refold</text>
-              <view className="EditLogPickerRow__right">
-                <CategoryBadge category={store.selectedCategory} compact />
-                <text className="EditLogPickerRow__chevron">
-                  {metaPickerOpen === 'category' ? '▴' : '▾'}
-                </text>
-              </view>
-            </view>
-
-            {metaPickerOpen === 'category' && (
-              <view className="EditLogPickerGrid">
-                {CATEGORIES.map((cat) => {
-                  const active = store.selectedCategory === cat.id;
-                  return (
+          {/* Klasifikasi Sesi: Enhanced Selector Cards menuju screen list terpisah */}
+          <view className="Card SelectorCardGroup">
+            {(() => {
+              const selectedCat = resolveCategoryMeta(store.selectedCategory, store.refoldCategories);
+              const selectedMedia = resolveMediaMeta(store.selectedMedia, store.mediaTypes);
+              return (
+                <>
+                  <view
+                    data-testid="track-picker-category"
+                    className="SelectorCardRow"
+                    bindtap={() =>
+                      onOpenCategoryPicker?.(store.selectedCategory, (id) =>
+                        store.setSelectedCategory(id),
+                      )
+                    }
+                  >
                     <view
-                      key={cat.id}
-                      data-testid={`track-cat-${cat.id}`}
-                      className={
-                        active
-                          ? 'EditLogPickerOption EditLogPickerOption--active'
-                          : 'EditLogPickerOption'
-                      }
-                      style={
-                        active
-                          ? { backgroundColor: cat.softBg, borderColor: cat.color }
-                          : undefined
-                      }
-                      bindtap={() => {
-                        store.setSelectedCategory(cat.id);
-                      }}
-                    >
-                      <view className="EditCatDot" style={{ backgroundColor: cat.color }} />
-                      <text
-                        className="EditLogPickerOption__text"
-                        style={active ? { color: cat.color } : undefined}
-                      >
-                        {cat.shortLabel}
-                      </text>
+                      className="SelectorCardRow__accent"
+                      style={{ backgroundColor: selectedCat.color }}
+                    />
+                    <view className="SelectorCardRow__body">
+                      <text className="SelectorCardRow__label">Kategori Refold</text>
+                      <view className="SelectorCardRow__valueRow">
+                        <CategoryBadge
+                          category={store.selectedCategory}
+                          categories={store.refoldCategories}
+                          compact
+                        />
+                        {selectedCat.description ? (
+                          <text className="SelectorCardRow__desc">{selectedCat.description}</text>
+                        ) : null}
+                      </view>
                     </view>
-                  );
-                })}
-              </view>
-            )}
-
-            <view className="EditLogDivider" />
-
-            {/* Picker 2: Jenis Media */}
-            <view
-              data-testid="track-picker-media"
-              className="EditLogPickerRow"
-              bindtap={() =>
-                setMetaPickerOpen(metaPickerOpen === 'media' ? null : 'media')
-              }
-            >
-              <text className="EditLogPickerRow__label">Jenis Media</text>
-              <view className="EditLogPickerRow__right">
-                <text className="EditLogPickerRow__value">
-                  {MEDIA_MAP[store.selectedMedia]?.label ?? store.selectedMedia}
-                </text>
-                <text className="EditLogPickerRow__chevron">
-                  {metaPickerOpen === 'media' ? '▴' : '▾'}
-                </text>
-              </view>
-            </view>
-
-            {metaPickerOpen === 'media' && (
-              <view className="EditLogPickerGrid">
-                {MEDIA_TYPES.map((media) => {
-                  const active = store.selectedMedia === media.id;
-                  return (
-                    <view
-                      key={media.id}
-                      data-testid={`track-media-${media.id}`}
-                      className={
-                        active
-                          ? 'EditLogPickerOption EditLogPickerOption--active'
-                          : 'EditLogPickerOption'
-                      }
-                      bindtap={() => {
-                        store.setSelectedMedia(media.id);
-                      }}
-                    >
-                      <text
-                        className={
-                          active
-                            ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
-                            : 'EditLogPickerOption__text'
-                        }
-                      >
-                        {media.label}
-                      </text>
+                    <view className="SelectorCardRow__cta">
+                      <text className="SelectorCardRow__ctaText">Pilih ›</text>
                     </view>
-                  );
-                })}
-              </view>
-            )}
+                  </view>
+
+                  <view className="EditLogDivider" />
+
+                  <view
+                    data-testid="track-picker-media"
+                    className="SelectorCardRow"
+                    bindtap={() =>
+                      onOpenMediaPicker?.(store.selectedMedia, (id) =>
+                        store.setSelectedMedia(id),
+                      )
+                    }
+                  >
+                    <view className="SelectorCardRow__body">
+                      <text className="SelectorCardRow__label">Jenis Media</text>
+                      <text className="SelectorCardRow__value">{selectedMedia.label}</text>
+                      {selectedMedia.description ? (
+                        <text className="SelectorCardRow__desc">{selectedMedia.description}</text>
+                      ) : null}
+                    </view>
+                    <view className="SelectorCardRow__cta">
+                      <text className="SelectorCardRow__ctaText">Pilih ›</text>
+                    </view>
+                  </view>
+                </>
+              );
+            })()}
           </view>
         </view>
       </scroll-view>

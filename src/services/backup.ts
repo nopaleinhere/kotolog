@@ -174,6 +174,8 @@ export function mergePersistedStates(
       schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
       logs: mergedLogs,
       dailyGoalsByLanguage: mergedGoals,
+      refoldCategories: current.refoldCategories ?? incoming.refoldCategories,
+      mediaTypes: current.mediaTypes ?? incoming.mediaTypes,
       onboardingCompleted: true,
     },
     addedLogs,

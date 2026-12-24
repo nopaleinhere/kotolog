@@ -1,13 +1,14 @@
-import { CATEGORY_MAP } from '../constants/immersion';
-import type { ImmersionCategory } from '../types/immersion';
+import { resolveCategoryMeta } from '../services/catalogManager';
+import type { ImmersionCategory, RefoldCategoryItem } from '../types/immersion';
 
 interface CategoryBadgeProps {
   category: ImmersionCategory;
+  categories?: readonly RefoldCategoryItem[];
   compact?: boolean;
 }
 
-export function CategoryBadge({ category, compact = false }: CategoryBadgeProps) {
-  const meta = CATEGORY_MAP[category];
+export function CategoryBadge({ category, categories, compact = false }: CategoryBadgeProps) {
+  const meta = resolveCategoryMeta(category, categories);
   return (
     <view className="Badge" style={{ backgroundColor: meta.softBg }}>
       <view className="Badge__dot" style={{ backgroundColor: meta.color }} />

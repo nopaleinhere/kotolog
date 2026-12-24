@@ -1,10 +1,14 @@
 import {
-  CATEGORY_MAP,
   DEFAULT_DAILY_GOAL_MINUTES,
   DEFAULT_LANGUAGE,
   LANGUAGE_MAP,
-  MEDIA_MAP,
 } from '../constants/immersion';
+import {
+  createDefaultMediaTypes,
+  createDefaultRefoldCategories,
+  sanitizeMediaTypes,
+  sanitizeRefoldCategories,
+} from './catalogManager';
 import type {
   AppSettings,
   AppTheme,
@@ -41,11 +45,11 @@ export function isValidLanguageCode(value: unknown): value is LanguageCode {
 }
 
 function isValidCategory(value: unknown): value is ImmersionCategory {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(CATEGORY_MAP, value);
+  return typeof value === 'string' && value.trim().length > 0;
 }
 
 function isValidMedia(value: unknown): value is MediaType {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(MEDIA_MAP, value);
+  return typeof value === 'string' && value.trim().length > 0;
 }
 
 export function createDefaultPersistedState(): PersistedState {
@@ -61,6 +65,8 @@ export function createDefaultPersistedState(): PersistedState {
     onboardingCompleted: false,
     authMode: 'unselected',
     completedMissionsByDate: {},
+    refoldCategories: createDefaultRefoldCategories(),
+    mediaTypes: createDefaultMediaTypes(),
   };
 }
 
@@ -258,6 +264,9 @@ export function migratePersistedState(raw: unknown): PersistedState {
     }
   }
 
+  const refoldCategories = sanitizeRefoldCategories(parsed.refoldCategories);
+  const mediaTypes = sanitizeMediaTypes(parsed.mediaTypes);
+
   return {
     schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
     logs,
@@ -271,5 +280,7 @@ export function migratePersistedState(raw: unknown): PersistedState {
     onboardingCompleted,
     authMode,
     completedMissionsByDate,
+    refoldCategories,
+    mediaTypes,
   };
 }

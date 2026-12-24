@@ -170,7 +170,7 @@ test('supports countdown adjustment, focus mode inline title/notes, activity dro
   expect(await findByText('Tanpa Subtitle')).toBeInTheDocument();
 
   fireEvent.tap(await findByTestId('track-picker-category'));
-  fireEvent.tap(await findByTestId('track-cat-reading_intensive'));
+  fireEvent.tap(await findByTestId('refold-item-reading_intensive'));
   fireEvent.tap(await findByTestId('track-picker-media'));
   fireEvent.tap(await findByText('Visual Novel'));
   fireEvent.tap(await findByText('Quick Log'));
@@ -319,9 +319,9 @@ test('allows editing saved history logs and configuring per-language daily goals
   fireLynxInput(await findByTestId('edit-log-duration-input'), '45');
   fireLynxInput(await findByTestId('edit-log-title-input'), 'Yotsuba Vol 2');
   fireEvent.tap(await findByTestId('edit-picker-category'));
-  fireEvent.tap(await findByTestId('edit-cat-reading'));
+  fireEvent.tap(await findByTestId('refold-item-reading'));
   fireEvent.tap(await findByTestId('edit-picker-media'));
-  fireEvent.tap(await findByTestId('edit-media-manga'));
+  fireEvent.tap(await findByTestId('media-item-manga'));
   fireLynxInput(await findByTestId('edit-log-notes-input'), 'Bab 8-9 lancar');
   fireEvent.tap(await findByTestId('edit-log-save-btn'));
 

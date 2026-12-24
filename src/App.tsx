@@ -10,7 +10,8 @@ import { OnboardingDialogs } from './components/OnboardingDialogs';
 import { PageTransitionLayer } from './components/PageTransitionLayer';
 import { SplashScreen } from './components/SplashScreen';
 import { TitleUnlockCelebration } from './components/TitleUnlockCelebration';
-import { CATEGORY_MAP, LANGUAGE_MAP, LANGUAGES, MEDIA_MAP } from './constants/immersion';
+import { LANGUAGE_MAP, LANGUAGES } from './constants/immersion';
+import { resolveCategoryMeta, resolveMediaMeta } from './services/catalogManager';
 import {
   getInitialActiveLiveTimer,
   getInitialNetworkOnline,
@@ -28,7 +29,9 @@ import { DashboardScreen } from './screens/DashboardScreen';
 import { AuthScreen } from './screens/AuthScreen';
 import { EditProfileScreen } from './screens/EditProfileScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { MediaTypeListScreen } from './screens/MediaTypeListScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { RefoldCategoryListScreen } from './screens/RefoldCategoryListScreen';
 import { StatsScreen } from './screens/StatsScreen';
 import { TrackScreen } from './screens/TrackScreen';
 import { evaluateAchievements, getActiveTitle, RARITY_META } from './services/achievements';
@@ -66,6 +69,11 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   const [showAuthFromProfile, setShowAuthFromProfile] = useState(false);
   const [isNetworkOnline, setIsNetworkOnline] = useState<boolean>(() => getInitialNetworkOnline());
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
+  const [catalogPicker, setCatalogPicker] = useState<{
+    screen: 'refold-categories' | 'media-types';
+    selectedId: string;
+    onSelect: (id: string) => void;
+  } | null>(null);
 
   useNetworkStatusListener((online) => {
     setIsNetworkOnline(online);
@@ -130,7 +138,8 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     activeTab !== 'dashboard' ||
     unlockQueue.length > 0 ||
     focusMode ||
-    languageModalOpen;
+    languageModalOpen ||
+    catalogPicker !== null;
 
   useSystemBars(store.settings.theme);
 
@@ -140,9 +149,11 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   useEffect(() => {
     const active = store.isTimerRunning || hasTimerElapsed;
     const titlePart = store.sessionTitle.trim();
+    const activeCatLabel = resolveCategoryMeta(store.selectedCategory, store.refoldCategories).label;
+    const activeMediaLabel = resolveMediaMeta(store.selectedMedia, store.mediaTypes).label;
     const label = titlePart
-      ? `${titlePart} • ${MEDIA_MAP[store.selectedMedia].label}`
-      : `${CATEGORY_MAP[store.selectedCategory].label} • ${MEDIA_MAP[store.selectedMedia].label}`;
+      ? `${titlePart} • ${activeMediaLabel}`
+      : `${activeCatLabel} • ${activeMediaLabel}`;
     const metaJson = active
       ? JSON.stringify({
           language: store.selectedLanguage,
@@ -170,6 +181,8 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     store.selectedLanguage,
     store.selectedCategory,
     store.selectedMedia,
+    store.refoldCategories,
+    store.mediaTypes,
     store.sessionTitle,
     store.sessionActivity,
     store.sessionNotes,
@@ -227,6 +240,10 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     }
     if (showAuthFromProfile) {
       setShowAuthFromProfile(false);
+      return true;
+    }
+    if (catalogPicker) {
+      setCatalogPicker(null);
       return true;
     }
     if (unlockQueue.length > 0) {
@@ -372,10 +389,25 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
                 store={store}
                 initialMode={requestedTrackMode}
                 onEnterFocusMode={() => setFocusMode(true)}
+                onOpenCategoryPicker={(selectedId, onSelect) =>
+                  setCatalogPicker({ screen: 'refold-categories', selectedId, onSelect })
+                }
+                onOpenMediaPicker={(selectedId, onSelect) =>
+                  setCatalogPicker({ screen: 'media-types', selectedId, onSelect })
+                }
               />
             )}
             {activeTab === 'history' && (
-              <HistoryScreen store={store} onNavigate={handleSelectTab} />
+              <HistoryScreen
+                store={store}
+                onNavigate={handleSelectTab}
+                onOpenCategoryPicker={(selectedId, onSelect) =>
+                  setCatalogPicker({ screen: 'refold-categories', selectedId, onSelect })
+                }
+                onOpenMediaPicker={(selectedId, onSelect) =>
+                  setCatalogPicker({ screen: 'media-types', selectedId, onSelect })
+                }
+              />
             )}
             {activeTab === 'stats' && <StatsScreen store={store} />}
           </view>
@@ -479,6 +511,38 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           achievements={achievements}
           activeTitle={activeTitle}
           onBack={() => setProfileView('profile')}
+        />
+      </PageTransitionLayer>
+
+      <PageTransitionLayer visible={catalogPicker?.screen === 'refold-categories'} zIndex={38}>
+        <RefoldCategoryListScreen
+          items={store.refoldCategories}
+          selectedId={catalogPicker?.selectedId ?? store.selectedCategory}
+          onSelect={(id) => {
+            catalogPicker?.onSelect(id);
+          }}
+          onBack={() => setCatalogPicker(null)}
+          onAdd={store.addCategoryItem}
+          onUpdate={store.updateCategoryItem}
+          onDelete={store.deleteCategoryItem}
+          onToggleStar={store.toggleCategoryStar}
+          onMoveUp={store.moveCategoryUp}
+        />
+      </PageTransitionLayer>
+
+      <PageTransitionLayer visible={catalogPicker?.screen === 'media-types'} zIndex={38}>
+        <MediaTypeListScreen
+          items={store.mediaTypes}
+          selectedId={catalogPicker?.selectedId ?? store.selectedMedia}
+          onSelect={(id) => {
+            catalogPicker?.onSelect(id);
+          }}
+          onBack={() => setCatalogPicker(null)}
+          onAdd={store.addMediaItem}
+          onUpdate={store.updateMediaItem}
+          onDelete={store.deleteMediaItem}
+          onToggleStar={store.toggleMediaStar}
+          onMoveUp={store.moveMediaUp}
         />
       </PageTransitionLayer>
 

@@ -6,14 +6,11 @@ import { CategoryBadge } from '../components/CategoryBadge';
 import { Icon } from '../components/Icon';
 import {
   ACTIVITY_PRESETS,
-  CATEGORIES,
-  CATEGORY_MAP,
   COMPREHENSION_LEVELS,
   getComprehensionMeta,
-  MEDIA_MAP,
-  MEDIA_TYPES,
   QUICK_DURATION_PRESETS,
 } from '../constants/immersion';
+import { resolveCategoryMeta, resolveMediaMeta } from '../services/catalogManager';
 import {
   filterLogsByLanguage,
   formatDuration,
@@ -30,12 +27,19 @@ import type { ImmersionCategory, ImmersionLog, MediaType, TabId } from '../types
 interface HistoryScreenProps {
   store: KotoLogStore;
   onNavigate?: (tab: TabId, trackMode?: 'timer' | 'quick') => void;
+  onOpenCategoryPicker?: (selectedId: string, onSelect: (id: string) => void) => void;
+  onOpenMediaPicker?: (selectedId: string, onSelect: (id: string) => void) => void;
 }
 
 type DateFilterValue = 'all' | 'today' | '7d' | '30d' | string;
 type ActivityFilterValue = 'all' | '__none__' | string;
 
-export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
+export function HistoryScreen({
+  store,
+  onNavigate,
+  onOpenCategoryPicker,
+  onOpenMediaPicker,
+}: HistoryScreenProps) {
   const [pendingDelete, setPendingDelete] = useState<ImmersionLog | null>(null);
   const [ankiLog, setAnkiLog] = useState<ImmersionLog | null>(null);
   const [editingLog, setEditingLog] = useState<ImmersionLog | null>(null);
@@ -196,8 +200,12 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
     }
   }
 
-  const availableCategories = CATEGORIES.filter((c) => (categoryCounts.get(c.id) ?? 0) > 0);
-  const availableMedia = MEDIA_TYPES.filter((m) => (mediaCounts.get(m.id) ?? 0) > 0);
+  const availableCategories = Array.from(categoryCounts.keys()).map((id) =>
+    resolveCategoryMeta(id, store.refoldCategories),
+  );
+  const availableMedia = Array.from(mediaCounts.keys()).map((id) =>
+    resolveMediaMeta(id, store.mediaTypes),
+  );
   const availableActivities = Array.from(activityCounts.entries())
     .sort((a, b) => b[1] - a[1])
     .map(([act]) => act);
@@ -215,10 +223,10 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
     );
   }
   if (categoryFilter !== 'all') {
-    activeFilterLabels.push(CATEGORY_MAP[categoryFilter].label);
+    activeFilterLabels.push(resolveCategoryMeta(categoryFilter, store.refoldCategories).label);
   }
   if (mediaFilter !== 'all') {
-    activeFilterLabels.push(MEDIA_MAP[mediaFilter].label);
+    activeFilterLabels.push(resolveMediaMeta(mediaFilter, store.mediaTypes).label);
   }
   if (activityFilter !== 'all') {
     activeFilterLabels.push(activityFilter === '__none__' ? 'Tanpa Aktivitas' : activityFilter);
@@ -239,7 +247,7 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
   };
 
   const pendingMediaLabel = pendingDelete
-    ? (MEDIA_MAP[pendingDelete.media]?.label ?? pendingDelete.media)
+    ? resolveMediaMeta(pendingDelete.media, store.mediaTypes).label
     : '';
   const pendingDisplayTitle = pendingDelete?.title?.trim()
     ? pendingDelete.title.trim()
@@ -343,8 +351,8 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                   {isDateExpanded && (
                     <view className="HistorySessionList">
                       {group.items.map((log) => {
-                        const catMeta = CATEGORY_MAP[log.category];
-                        const mediaLabel = MEDIA_MAP[log.media]?.label ?? log.media;
+                        const catMeta = resolveCategoryMeta(log.category, store.refoldCategories);
+                        const mediaLabel = resolveMediaMeta(log.media, store.mediaTypes).label;
                         const hasCustomTitle = Boolean(log.title && log.title.trim().length > 0);
                         const primaryTitle = hasCustomTitle
                           ? (log.title?.trim() ?? mediaLabel)
@@ -703,8 +711,9 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
           Number.isFinite(parsedPreview) && parsedPreview > 0
             ? parsedPreview
             : editingLog.durationMinutes;
-        const editCatMeta = CATEGORY_MAP[editCategory];
-        const editMediaLabel = MEDIA_MAP[editMedia]?.label ?? editMedia;
+        const editCatMeta = resolveCategoryMeta(editCategory, store.refoldCategories);
+        const editMediaMeta = resolveMediaMeta(editMedia, store.mediaTypes);
+        const editMediaLabel = editMediaMeta.label;
 
         const stepDuration = (delta: number) => {
           const next = Math.max(1, previewMinutes + delta);
@@ -910,110 +919,54 @@ export function HistoryScreen({ store, onNavigate }: HistoryScreenProps) {
                     {/* Picker 1: Kategori Refold */}
                     <view
                       data-testid="edit-picker-category"
-                      className="EditLogPickerRow"
+                      className="SelectorCardRow"
                       bindtap={() =>
-                        setEditOpenPicker(editOpenPicker === 'category' ? null : 'category')
+                        onOpenCategoryPicker?.(editCategory, (id) => setEditCategory(id))
                       }
                     >
-                      <text className="EditLogPickerRow__label">Kategori Refold</text>
-                      <view className="EditLogPickerRow__right">
-                        <CategoryBadge category={editCategory} compact />
-                        <text className="EditLogPickerRow__chevron">
-                          {editOpenPicker === 'category' ? '▴' : '▾'}
-                        </text>
+                      <view
+                        className="SelectorCardRow__accent"
+                        style={{ backgroundColor: editCatMeta.color }}
+                      />
+                      <view className="SelectorCardRow__body">
+                        <text className="SelectorCardRow__label">Kategori Refold</text>
+                        <view className="SelectorCardRow__valueRow">
+                          <CategoryBadge
+                            category={editCategory}
+                            categories={store.refoldCategories}
+                            compact
+                          />
+                          {editCatMeta.description ? (
+                            <text className="SelectorCardRow__desc">{editCatMeta.description}</text>
+                          ) : null}
+                        </view>
+                      </view>
+                      <view className="SelectorCardRow__cta">
+                        <text className="SelectorCardRow__ctaText">Pilih ›</text>
                       </view>
                     </view>
-
-                    {editOpenPicker === 'category' && (
-                      <view className="EditLogPickerGrid">
-                        {CATEGORIES.map((cat) => {
-                          const active = editCategory === cat.id;
-                          return (
-                            <view
-                              key={cat.id}
-                              data-testid={`edit-cat-${cat.id}`}
-                              className={
-                                active
-                                  ? 'EditLogPickerOption EditLogPickerOption--active'
-                                  : 'EditLogPickerOption'
-                              }
-                              style={
-                                active
-                                  ? { backgroundColor: cat.softBg, borderColor: cat.color }
-                                  : undefined
-                              }
-                              bindtap={() => {
-                                setEditCategory(cat.id);
-                                setEditOpenPicker(null);
-                              }}
-                            >
-                              <view
-                                className="EditCatDot"
-                                style={{ backgroundColor: cat.color }}
-                              />
-                              <text
-                                className="EditLogPickerOption__text"
-                                style={active ? { color: cat.color } : undefined}
-                              >
-                                {cat.shortLabel}
-                              </text>
-                            </view>
-                          );
-                        })}
-                      </view>
-                    )}
 
                     <view className="EditLogDivider" />
 
                     {/* Picker 2: Jenis Media */}
                     <view
                       data-testid="edit-picker-media"
-                      className="EditLogPickerRow"
+                      className="SelectorCardRow"
                       bindtap={() =>
-                        setEditOpenPicker(editOpenPicker === 'media' ? null : 'media')
+                        onOpenMediaPicker?.(editMedia, (id) => setEditMedia(id))
                       }
                     >
-                      <text className="EditLogPickerRow__label">Jenis Media</text>
-                      <view className="EditLogPickerRow__right">
-                        <text className="EditLogPickerRow__value">{editMediaLabel}</text>
-                        <text className="EditLogPickerRow__chevron">
-                          {editOpenPicker === 'media' ? '▴' : '▾'}
-                        </text>
+                      <view className="SelectorCardRow__body">
+                        <text className="SelectorCardRow__label">Jenis Media</text>
+                        <text className="SelectorCardRow__value">{editMediaLabel}</text>
+                        {editMediaMeta.description ? (
+                          <text className="SelectorCardRow__desc">{editMediaMeta.description}</text>
+                        ) : null}
+                      </view>
+                      <view className="SelectorCardRow__cta">
+                        <text className="SelectorCardRow__ctaText">Pilih ›</text>
                       </view>
                     </view>
-
-                    {editOpenPicker === 'media' && (
-                      <view className="EditLogPickerGrid">
-                        {MEDIA_TYPES.map((media) => {
-                          const active = editMedia === media.id;
-                          return (
-                            <view
-                              key={media.id}
-                              data-testid={`edit-media-${media.id}`}
-                              className={
-                                active
-                                  ? 'EditLogPickerOption EditLogPickerOption--active'
-                                  : 'EditLogPickerOption'
-                              }
-                              bindtap={() => {
-                                setEditMedia(media.id);
-                                setEditOpenPicker(null);
-                              }}
-                            >
-                              <text
-                                className={
-                                  active
-                                    ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
-                                    : 'EditLogPickerOption__text'
-                                }
-                              >
-                                {media.label}
-                              </text>
-                            </view>
-                          );
-                        })}
-                      </view>
-                    )}
 
                     <view className="EditLogDivider" />
 
