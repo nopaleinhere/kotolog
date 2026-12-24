@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
 import { BottomSheet } from '../components/BottomSheet';
 import { Icon } from '../components/Icon';
+import { useBackDismissable } from '../hooks/useAndroidBackHandler';
 import {
   CATEGORY_COLOR_PALETTE,
   type CatalogFilter,
@@ -240,6 +241,7 @@ export function RefoldCategoryListScreen({
   const [formError, setFormError] = useState('');
 
   const [pendingDelete, setPendingDelete] = useState<RefoldCategoryItem | null>(null);
+  useBackDismissable(Boolean(pendingDelete), () => setPendingDelete(null));
 
   const canReorder = filter === 'all' && query.trim().length === 0;
   const backIconColor = theme === 'light' ? '#0f172a' : '#f8fafc';

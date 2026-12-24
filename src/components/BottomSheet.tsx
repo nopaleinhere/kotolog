@@ -1,5 +1,7 @@
 import type { ReactNode } from '@lynx-js/react';
 
+import { useBackDismissable } from '../hooks/useAndroidBackHandler';
+
 export interface BottomSheetProps {
   visible: boolean;
   onClose: () => void;
@@ -31,6 +33,8 @@ export function BottomSheet({
   footer,
   children,
 }: BottomSheetProps) {
+  useBackDismissable(visible && !hidden, onClose);
+
   if (!visible) return null;
 
   const backdropClasses = [

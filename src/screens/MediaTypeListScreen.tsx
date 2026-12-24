@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
 import { BottomSheet } from '../components/BottomSheet';
 import { Icon } from '../components/Icon';
+import { useBackDismissable } from '../hooks/useAndroidBackHandler';
 import {
   type CatalogFilter,
   filterCatalogItems,
@@ -236,6 +237,7 @@ export function MediaTypeListScreen({
   const [formError, setFormError] = useState('');
 
   const [pendingDelete, setPendingDelete] = useState<MediaTypeItem | null>(null);
+  useBackDismissable(Boolean(pendingDelete), () => setPendingDelete(null));
 
   const canReorder = filter === 'all' && query.trim().length === 0;
   const backIconColor = theme === 'light' ? '#0f172a' : '#f8fafc';

@@ -2,6 +2,7 @@ import { useState } from '@lynx-js/react';
 
 import {
   shareSystemWrappedCard,
+  useBackDismissable,
   useWrappedShareResultListener,
 } from '../hooks/useAndroidBackHandler';
 import { RARITY_META } from '../services/achievements';
@@ -26,6 +27,8 @@ export function WrappedModal({
 }: WrappedModalProps) {
   const [period, setPeriod] = useState<WrappedPeriod>('weekly');
   const [shareNotice, setShareNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+
+  useBackDismissable(open, onClose);
 
   useWrappedShareResultListener((ok, message) => {
     setShareNotice({

@@ -1,3 +1,5 @@
+import { useBackDismissable } from '../hooks/useAndroidBackHandler';
+
 interface RuleInfoButtonProps {
   testId?: string;
   onPress: () => void;
@@ -21,6 +23,8 @@ interface RuleInfoDialogProps {
 }
 
 export function RuleInfoDialog({ visible, onClose }: RuleInfoDialogProps) {
+  useBackDismissable(visible, onClose);
+
   if (!visible) return null;
 
   return (

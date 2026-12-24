@@ -13,6 +13,7 @@ import { TitleUnlockCelebration } from './components/TitleUnlockCelebration';
 import { LANGUAGE_MAP, LANGUAGES } from './constants/immersion';
 import { resolveCategoryMeta, resolveMediaMeta } from './services/catalogManager';
 import {
+  consumeTopBackOverlay,
   getInitialActiveLiveTimer,
   getInitialNetworkOnline,
   getInitialShortcutAction,
@@ -20,6 +21,7 @@ import {
   resolveBackStep,
   syncTimerNotification,
   useAndroidBackHandler,
+  useHasBackOverlay,
   useNetworkStatusListener,
   useShortcutActionListener,
   useSystemBars,
@@ -238,8 +240,13 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     }
   });
 
-  useAndroidBackHandler(canGoBack || showAuthFromProfile, () => {
+  const hasBackOverlay = useHasBackOverlay();
+
+  useAndroidBackHandler(canGoBack || showAuthFromProfile || hasBackOverlay, () => {
     if (splashPhase !== 'done' || onboardingStep !== 'done') {
+      return true;
+    }
+    if (consumeTopBackOverlay()) {
       return true;
     }
     if (showAuthFromProfile) {

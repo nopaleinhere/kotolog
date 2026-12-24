@@ -3,6 +3,7 @@ import { useMemo, useState } from '@lynx-js/react';
 import { BottomSheet } from '../components/BottomSheet';
 import { Icon } from '../components/Icon';
 import { ProgressBar } from '../components/ProgressBar';
+import { useBackDismissable } from '../hooks/useAndroidBackHandler';
 import { LANGUAGE_MAP } from '../constants/immersion';
 import { formatDuration } from '../services/analytics';
 import { resolveCategoryMeta, resolveMediaMeta } from '../services/catalogManager';
@@ -58,6 +59,7 @@ export function MediaLibraryScreen({
   const [formError, setFormError] = useState('');
 
   const [pendingDelete, setPendingDelete] = useState<MediaLibraryItem | null>(null);
+  useBackDismissable(Boolean(pendingDelete), () => setPendingDelete(null));
 
   const backIconColor = store.settings.theme === 'light' ? '#0f172a' : '#f8fafc';
   const activeMediaOptions = useMemo(

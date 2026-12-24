@@ -5,6 +5,7 @@ import { AnkiMiningSheet } from '../components/AnkiMiningSheet';
 import { BottomSheet } from '../components/BottomSheet';
 import { CategoryBadge } from '../components/CategoryBadge';
 import { Icon } from '../components/Icon';
+import { useBackDismissable } from '../hooks/useAndroidBackHandler';
 import {
   ACTIVITY_PRESETS,
   COMPREHENSION_LEVELS,
@@ -44,6 +45,7 @@ export function HistoryScreen({
   onOpenMediaPicker,
 }: HistoryScreenProps) {
   const [pendingDelete, setPendingDelete] = useState<ImmersionLog | null>(null);
+  useBackDismissable(Boolean(pendingDelete), () => setPendingDelete(null));
   const [ankiLog, setAnkiLog] = useState<ImmersionLog | null>(null);
   const [editingLog, setEditingLog] = useState<ImmersionLog | null>(null);
   const [editDurationText, setEditDurationText] = useState('');

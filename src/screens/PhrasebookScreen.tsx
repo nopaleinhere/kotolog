@@ -7,6 +7,7 @@ import {
   exportSystemBackupFile,
   previewAnkiPronunciation,
   sendToAnkiDroid,
+  useBackDismissable,
 } from '../hooks/useAndroidBackHandler';
 import {
   buildAnkiCardPayload,
@@ -62,6 +63,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
   const ttsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [pendingDelete, setPendingDelete] = useState<PhrasebookEntry | null>(null);
+  useBackDismissable(Boolean(pendingDelete), () => setPendingDelete(null));
 
   const backIconColor = store.settings.theme === 'light' ? '#0f172a' : '#f8fafc';
   const ttsIdleColor = store.settings.theme === 'light' ? '#0284c7' : '#38bdf8';
@@ -662,7 +664,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             </view>
           </view>
 
-          {/* Card 2: Status Hafalan & Auto Audio */}
+          {/* Card 2: Status Hafalan */}
           <view className="EditLogCard">
             <view className="EditLogField">
               <text className="CardLabel">Status Hafalan</text>
@@ -686,24 +688,6 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                     </text>
                   </view>
                 ))}
-              </view>
-            </view>
-
-            <view className="EditLogDivider" />
-
-            <view
-              data-testid="phrasebook-auto-audio-toggle"
-              className="AnkiAudioRow"
-              bindtap={() => setAutoAudio((v) => !v)}
-            >
-              <view className="AnkiAudioRow__info">
-                <text className="AnkiAudioRow__title">Auto-Generate Suara Pengucapan</text>
-                <text className="MutedText">
-                  Otomatis sertakan audio TTS saat kirim ke AnkiDroid
-                </text>
-              </view>
-              <view className={autoAudio ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}>
-                <view className={autoAudio ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
               </view>
             </view>
           </view>
@@ -740,6 +724,25 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                     </text>
                   </view>
                 ))}
+              </view>
+            </view>
+          </view>
+
+          {/* Card 4: Auto Audio TTS (Paling Bawah) */}
+          <view className="EditLogCard">
+            <view
+              data-testid="phrasebook-auto-audio-toggle"
+              className="AnkiAudioRow"
+              bindtap={() => setAutoAudio((v) => !v)}
+            >
+              <view className="AnkiAudioRow__info">
+                <text className="AnkiAudioRow__title">Auto-Generate Suara Pengucapan</text>
+                <text className="MutedText">
+                  Otomatis sertakan audio TTS saat kirim ke AnkiDroid
+                </text>
+              </view>
+              <view className={autoAudio ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}>
+                <view className={autoAudio ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
               </view>
             </view>
           </view>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from '@lynx-js/react';
+import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import type {
   AppTheme,
@@ -1517,4 +1517,65 @@ export function useShadowingAudioListener(
       emitter.removeListener('onShadowingAudioStatus', listener);
     };
   }, []);
+}
+
+/* =====================================================================
+ * Global LIFO Back-Overlay Stack (BottomSheets & Dialogs)
+ * ===================================================================== */
+
+interface BackOverlayEntry {
+  id: number;
+  handler: () => void;
+}
+
+let nextBackOverlayId = 1;
+const backOverlayStack: BackOverlayEntry[] = [];
+const backOverlayListeners = new Set<() => void>();
+
+function notifyBackOverlayListeners() {
+  for (const listener of backOverlayListeners) {
+    listener();
+  }
+}
+
+export function useBackDismissable(active: boolean, onDismiss: () => void): void {
+  const ref = useRef(onDismiss);
+  ref.current = onDismiss;
+
+  useEffect(() => {
+    if (!active) return;
+    const entry: BackOverlayEntry = {
+      id: nextBackOverlayId++,
+      handler: () => ref.current(),
+    };
+    backOverlayStack.push(entry);
+    notifyBackOverlayListeners();
+    return () => {
+      const idx = backOverlayStack.indexOf(entry);
+      if (idx !== -1) {
+        backOverlayStack.splice(idx, 1);
+        notifyBackOverlayListeners();
+      }
+    };
+  }, [active]);
+}
+
+export function consumeTopBackOverlay(): boolean {
+  if (backOverlayStack.length === 0) return false;
+  const top = backOverlayStack[backOverlayStack.length - 1];
+  top.handler();
+  return true;
+}
+
+export function useHasBackOverlay(): boolean {
+  const [hasOverlay, setHasOverlay] = useState(() => backOverlayStack.length > 0);
+  useEffect(() => {
+    const sync = () => setHasOverlay(backOverlayStack.length > 0);
+    sync();
+    backOverlayListeners.add(sync);
+    return () => {
+      backOverlayListeners.delete(sync);
+    };
+  }, []);
+  return hasOverlay;
 }
