@@ -57,9 +57,6 @@ text {
 
 .AppShell--light {
   background-color: #f1f5f9;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --border-subtle: rgba(15, 23, 42, 0.1);
 }
 
 .AppShell--light .TopHeader,
