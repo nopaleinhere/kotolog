@@ -9370,6 +9370,10 @@ text {
   pointer-events: none;
 }
 
+.ModalBackdrop--catalog {
+  z-index: 80;
+}
+
 .EditSelectorRow__mediaValue {
   font-size: 14.5px;
   font-weight: 700;
@@ -9387,6 +9391,10 @@ text {
 .AppShell--light .ModalBackdrop--hidden {
   opacity: 0;
   pointer-events: none;
+}
+
+.ModalBackdrop--catalog {
+  z-index: 80;
 }
 
 .EditSelectorRow__mediaValue {
