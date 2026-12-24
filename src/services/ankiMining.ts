@@ -58,7 +58,7 @@ export interface AnkiCardPayloadResult {
 }
 
 const SEDATE_WATERMARK_HTML =
-  '<div style="margin-top:14px;text-align:right;font-size:10px;opacity:0.5;letter-spacing:0.4px;">It&#39;s <b>Sedate</b> Time</div>';
+  '<div style="margin-top:22px;text-align:right;font-size:10px;opacity:0.42;letter-spacing:0.4px;">It&#39;s <b>Sedate</b> Time</div>';
 
 export interface AnkiDeckPreset {
   label: string;
@@ -164,19 +164,14 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
   const back = backBody ? `${backBody}\n\n${contextLabel}` : contextLabel;
 
   const safeFront = escapeHtml(front).replace(/\r?\n/g, '<br>');
-  const safeLangUpper = escapeHtml(langLabel.toUpperCase());
-  const safeMediaUpper = escapeHtml(mediaLabel.toUpperCase());
   const sourceFooterText = sourceTitle
     ? `Sumber: ${sourceTitle} • ${mediaLabel}`
     : `Sumber: ${mediaLabel} • ${langLabel}`;
   const safeSourceFooter = escapeHtml(sourceFooterText);
 
   const frontHtml = [
-    `<div style="font-family:sans-serif;text-align:center;padding:18px 16px 14px 16px;border-radius:18px;background:${accentMeta.softBg};border:1px solid ${accentMeta.border};">`,
-    '<div style="margin-bottom:12px;">',
-    `<span style="display:inline-block;padding:4px 12px;border-radius:999px;background:${accentMeta.softBg};border:1px solid ${accentMeta.border};color:${accentMeta.color};font-size:10px;font-weight:800;letter-spacing:0.9px;">${safeLangUpper} • ${safeMediaUpper}</span>`,
-    '</div>',
-    `<div style="font-size:28px;font-weight:800;line-height:1.45;margin:8px 0 12px 0;">${safeFront}</div>`,
+    `<div style="font-family:sans-serif;text-align:center;padding:12px 8px 6px 8px;--ktl-accent:${accentMeta.color};--ktl-accent-bg:${accentMeta.softBg};--ktl-accent-border:${accentMeta.border};">`,
+    `<div style="font-size:32px;font-weight:800;line-height:1.4;letter-spacing:0.2px;margin:8px 0 0 0;">${safeFront}</div>`,
     '<!--AUDIO_SLOT-->',
     SEDATE_WATERMARK_HTML,
     '</div>',
@@ -186,21 +181,21 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
   if (backBody) {
     const safeBack = escapeHtml(backBody).replace(/\r?\n/g, '<br>');
     backHtml = [
-      '<div style="font-family:sans-serif;text-align:left;padding:16px;border-radius:18px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.28);">',
-      '<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#16a34a;margin-bottom:8px;">ARTI &amp; CATATAN</div>',
-      `<div style="font-size:18px;font-weight:700;line-height:1.5;">${safeBack}</div>`,
-      `<div style="font-size:11px;opacity:0.65;padding-top:10px;margin-top:14px;border-top:1px solid rgba(148,163,184,0.28);text-align:left;">${safeSourceFooter}</div>`,
+      '<div style="font-family:sans-serif;text-align:left;padding:10px 8px 4px 8px;">',
+      `<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:${accentMeta.color};margin-bottom:8px;">ARTI &amp; CATATAN</div>`,
+      `<div style="font-size:18px;font-weight:700;line-height:1.55;">${safeBack}</div>`,
+      `<div style="font-size:11px;opacity:0.6;padding-top:10px;margin-top:14px;border-top:1px solid rgba(148,163,184,0.28);text-align:left;">${safeSourceFooter}</div>`,
       '</div>',
     ].join('');
   } else {
     const lookupUrl = buildDictionaryLookupUrl(front, input.language);
     const lookupLabel = input.language === 'ja' ? 'Cari Arti di Jisho ↗' : 'Cari Arti di Kamus ↗';
     backHtml = [
-      '<div style="font-family:sans-serif;text-align:center;padding:18px 16px 14px 16px;border-radius:18px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);">',
+      '<div style="font-family:sans-serif;text-align:center;padding:12px 8px 4px 8px;">',
       '<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#d97706;margin-bottom:8px;">BELUM ADA ARTI</div>',
-      '<div style="font-size:14px;line-height:1.5;opacity:0.88;margin-bottom:14px;">Ingat maknanya dari konteks aslinya atau ketuk <b>Edit</b> di AnkiDroid untuk menambahkan arti.</div>',
-      `<a href="${lookupUrl}" style="display:inline-block;padding:8px 16px;border-radius:999px;background:${accentMeta.color};color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;">${lookupLabel}</a>`,
-      `<div style="font-size:11px;opacity:0.65;padding-top:10px;margin-top:14px;border-top:1px solid rgba(148,163,184,0.28);text-align:center;">${safeSourceFooter}</div>`,
+      '<div style="font-size:14px;line-height:1.5;opacity:0.85;margin-bottom:14px;">Ingat maknanya dari konteks aslinya atau ketuk <b>Edit</b> di AnkiDroid untuk menambahkan arti.</div>',
+      `<a href="${lookupUrl}" style="display:inline-block;padding:9px 18px;border-radius:999px;background:${accentMeta.color};color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;">${lookupLabel}</a>`,
+      `<div style="font-size:11px;opacity:0.6;padding-top:10px;margin-top:16px;border-top:1px solid rgba(148,163,184,0.28);text-align:center;">${safeSourceFooter}</div>`,
       '</div>',
     ].join('');
   }

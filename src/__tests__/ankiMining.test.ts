@@ -57,10 +57,10 @@ describe('AnkiDroid sentence mining service (KTL-024)', () => {
     });
     expect(valid.ok).toBe(true);
     expect(valid.deckName).toBe('KotoLog::Jepang');
-    expect(valid.frontHtml).toContain('>JEPANG • ANIME<');
-    expect(valid.frontHtml).not.toContain('KOTOLOG •');
+    expect(valid.frontHtml).not.toContain('JEPANG');
+    expect(valid.frontHtml).not.toContain('background:rgba(');
+    expect(valid.frontHtml).toContain('--ktl-accent:#db2777');
     expect(valid.frontHtml).toContain('<!--AUDIO_SLOT-->');
-    expect(valid.frontHtml).toContain('#db2777');
     expect(valid.frontHtml).toContain('<b>Sedate</b>');
     expect(valid.frontHtml).toContain('諦めないで');
     expect(valid.backHtml).toContain('ARTI &amp; CATATAN');

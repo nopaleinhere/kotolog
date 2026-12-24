@@ -348,13 +348,18 @@ public final class AnkiDroidBridge {
                         if (ankiMediaName != null && !ankiMediaName.isEmpty()) {
                             audioSlotHtml =
                                 "<style>"
-                                + ".ktl-audio{margin:8px 0 4px 0;display:flex;justify-content:center;}"
-                                + ".ktl-audio .replay-button{display:inline-flex!important;align-items:center;justify-content:center;"
-                                + "width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#0284c7);"
-                                + "box-shadow:0 4px 14px rgba(2,132,199,0.32);text-decoration:none;}"
-                                + ".ktl-audio .replay-button svg{display:none!important;}"
-                                + ".ktl-audio .replay-button::after{content:\"\";display:block;width:20px;height:20px;"
-                                + "background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5' fill='%23ffffff'/%3E%3Cpath d='M15.54 8.46a5 5 0 0 1 0 7.07'/%3E%3Cpath d='M19.07 4.93a10 10 0 0 1 0 14.14'/%3E%3C/svg%3E\") no-repeat center/20px 20px;}"
+                                + ".ktl-audio{margin:16px auto 0 auto;text-align:center;}"
+                                + ".ktl-audio a.replay-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;"
+                                + "width:48px!important;height:48px!important;border-radius:999px!important;"
+                                + "background:var(--ktl-accent-bg,rgba(56,189,248,0.14))!important;"
+                                + "border:1.5px solid var(--ktl-accent-border,rgba(56,189,248,0.42))!important;"
+                                + "box-shadow:0 4px 14px rgba(2,132,199,0.16)!important;text-decoration:none!important;"
+                                + "padding:0!important;margin:0!important;box-sizing:border-box!important;transition:transform 0.12s ease!important;}"
+                                + ".ktl-audio a.replay-button:active{transform:scale(0.93)!important;}"
+                                + ".ktl-audio a.replay-button svg{width:22px!important;height:22px!important;display:block!important;margin:0 0 0 2px!important;}"
+                                + ".ktl-audio a.replay-button svg circle{fill:transparent!important;stroke:none!important;}"
+                                + ".ktl-audio a.replay-button svg path{fill:var(--ktl-accent,#0284c7)!important;stroke:none!important;}"
+                                + ".nightMode .ktl-audio a.replay-button svg path{fill:var(--ktl-accent,#38bdf8)!important;}"
                                 + "</style>"
                                 + "<div class=\"ktl-audio\">[sound:" + ankiMediaName + "]</div>";
                             audioAttached = true;
