@@ -57,6 +57,9 @@ text {
 
 .AppShell--light {
   background-color: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-subtle: rgba(15, 23, 42, 0.1);
 }
 
 .AppShell--light .TopHeader,
@@ -144,6 +147,16 @@ text {
 .AppShell--light .SoftList__text,
 .AppShell--light .ModalCloseBtn__text,
 .AppShell--light .TextInput,
+.AppShell--light .InputWithSuffix__input,
+.AppShell--light .SubPageHeader__title,
+.AppShell--light .CatalogCard__title,
+.AppShell--light .CatalogEmptyTitle,
+.AppShell--light .CatalogDeleteDialog__title,
+.AppShell--light .EditSelectorRow__mediaValue,
+.AppShell--light .HubCard__value,
+.AppShell--light .PacePeriodBox__title,
+.AppShell--light .PaceCustomItem__title,
+.AppShell--light .PhraseCard__sentence,
 .AppShell--light .SplashTitle {
   color: #0f172a;
 }
@@ -159,6 +172,18 @@ text {
 .AppShell--light .BarChart__label,
 .AppShell--light .HeatmapCell__text,
 .AppShell--light .MilestoneStatus,
+.AppShell--light .CatalogFilterChip__text,
+.AppShell--light .CatalogSearchClearBtn__text,
+.AppShell--light .CatalogTipStrip__item,
+.AppShell--light .CatalogTipStrip__sep,
+.AppShell--light .CatalogCard__desc,
+.AppShell--light .CatalogIconBtn__text,
+.AppShell--light .CatalogStatusOption__text,
+.AppShell--light .CatalogEmptyDesc,
+.AppShell--light .CatalogDeleteDialog__desc,
+.AppShell--light .HubCard__arrow,
+.AppShell--light .PhraseCard__meaning,
+.AppShell--light .EditSelectorRow__chevron,
 .AppShell--light .SplashSubtitle {
   color: #475569;
 }
@@ -10358,6 +10383,10 @@ text {
   border: 1px solid var(--border-subtle);
 }
 
+.AppShell--midnight .PacePeriodBox {
+  background-color: #10182b;
+}
+
 .AppShell--light .PacePeriodBox {
   background-color: #f8fafc;
   border-color: rgba(15, 23, 42, 0.08);
@@ -10391,6 +10420,10 @@ text {
   border-radius: 12px;
   background-color: rgba(148, 163, 184, 0.08);
   border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .PaceCustomItem {
+  background-color: #10182b;
 }
 
 .AppShell--light .PaceCustomItem {
@@ -10438,6 +10471,30 @@ text {
   font-size: 10.5px;
   font-weight: 700;
   color: var(--text-primary);
+}
+
+.PaceStatusPill--done .PaceStatusPill__text {
+  color: #34d399;
+}
+
+.AppShell--light .PaceStatusPill--done .PaceStatusPill__text {
+  color: #059669;
+}
+
+.PaceStatusPill--track .PaceStatusPill__text {
+  color: #38bdf8;
+}
+
+.AppShell--light .PaceStatusPill--track .PaceStatusPill__text {
+  color: #0284c7;
+}
+
+.PaceStatusPill--warn .PaceStatusPill__text {
+  color: #fbbf24;
+}
+
+.AppShell--light .PaceStatusPill--warn .PaceStatusPill__text {
+  color: #b45309;
 }
 
 .PaceDeleteLink {
@@ -10509,6 +10566,30 @@ text {
   font-size: 10.5px;
   font-weight: 700;
   color: var(--text-primary);
+}
+
+.LibraryStatusPill--ongoing .LibraryStatusPill__text {
+  color: #38bdf8;
+}
+
+.AppShell--light .LibraryStatusPill--ongoing .LibraryStatusPill__text {
+  color: #0284c7;
+}
+
+.LibraryStatusPill--done .LibraryStatusPill__text {
+  color: #34d399;
+}
+
+.AppShell--light .LibraryStatusPill--done .LibraryStatusPill__text {
+  color: #059669;
+}
+
+.LibraryStatusPill--paused .LibraryStatusPill__text {
+  color: #fbbf24;
+}
+
+.AppShell--light .LibraryStatusPill--paused .LibraryStatusPill__text {
+  color: #b45309;
 }
 
 .LibraryMetaRow {
@@ -10658,6 +10739,30 @@ text {
   font-size: 11px;
   font-weight: 700;
   color: var(--text-primary);
+}
+
+.PhraseStatusPill--new .PhraseStatusPill__text {
+  color: #cbd5e1;
+}
+
+.AppShell--light .PhraseStatusPill--new .PhraseStatusPill__text {
+  color: #475569;
+}
+
+.PhraseStatusPill--review .PhraseStatusPill__text {
+  color: #fbbf24;
+}
+
+.AppShell--light .PhraseStatusPill--review .PhraseStatusPill__text {
+  color: #b45309;
+}
+
+.PhraseStatusPill--mastered .PhraseStatusPill__text {
+  color: #34d399;
+}
+
+.AppShell--light .PhraseStatusPill--mastered .PhraseStatusPill__text {
+  color: #059669;
 }
 
 .PhraseAnkiBadge {
