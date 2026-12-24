@@ -12,7 +12,6 @@ import {
   ANKI_CARD_ACCENTS,
   type AnkiCardAccent,
   buildAnkiCardPayload,
-  buildAnkiDeckPresets,
   buildDefaultAnkiDeckName,
   extractMiningCandidates,
 } from '../services/ankiMining';
@@ -299,25 +298,25 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
 
                 <view className="AnkiCardSection">
                   <view className="AnkiField">
-                    <view className="RowBetween">
-                      <text className="CardLabel">Depan (Kalimat / Kosakata)</text>
+                    <text className="CardLabel">Depan (Kalimat / Kosakata)</text>
+                    <view className="InputWithSuffix">
+                      <input
+                        key={`anki-front-${log.id}-${frontKey}`}
+                        data-testid="anki-front-input"
+                        className="InputWithSuffix__input"
+                        default-value={front}
+                        placeholder="Contoh: 諦めないで"
+                        maxlength={240}
+                        bindinput={(e) => setFront(e.detail.value)}
+                      />
                       <view
                         data-testid="anki-preview-audio-btn"
-                        className="AnkiPreviewBtn"
+                        className="InputSuffixIconBtn"
                         bindtap={handlePreviewAudio}
                       >
-                        <text className="AnkiPreviewBtn__text">▶ Dengar</text>
+                        <text className="InputSuffixIconBtn__icon">▶</text>
                       </view>
                     </view>
-                    <input
-                      key={`anki-front-${log.id}-${frontKey}`}
-                      data-testid="anki-front-input"
-                      className="TextInput"
-                      default-value={front}
-                      placeholder="Contoh: 諦めないで"
-                      maxlength={240}
-                      bindinput={(e) => setFront(e.detail.value)}
-                    />
                   </view>
 
                   <view className="AnkiField">
@@ -357,25 +356,6 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
                           maxlength={80}
                           bindinput={(e) => setDeckName(e.detail.value)}
                         />
-                        <view className="ChipGrid">
-                          {buildAnkiDeckPresets(logLang, log.media).map((preset) => {
-                            const active = deckName.trim() === preset.deckName;
-                            return (
-                              <view
-                                key={preset.deckName}
-                                className={active ? 'Chip Chip--active' : 'Chip'}
-                                bindtap={() => {
-                                  setDeckName(preset.deckName);
-                                  setDeckKey((k) => k + 1);
-                                }}
-                              >
-                                <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                                  {preset.label}
-                                </text>
-                              </view>
-                            );
-                          })}
-                        </view>
                       </view>
 
                       <view className="AnkiField">

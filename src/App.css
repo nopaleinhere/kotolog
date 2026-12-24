@@ -9008,15 +9008,24 @@ text {
 }
 
 .AnkiCardSection {
-  gap: 12px;
+  gap: 16px;
 }
 
 .AnkiAdvancedBox {
-  gap: 12px;
+  gap: 16px;
+  padding-top: 12px;
 }
 
 .AuthFieldGroup {
-  gap: 10px;
+  gap: 14px;
+}
+
+.EditLogCard {
+  gap: 16px;
+}
+
+.EditLogPickerCard {
+  gap: 0px;
 }
 
 .AnkiField .CardLabel,
@@ -9054,4 +9063,65 @@ text {
 .AnkiAdvancedToggle {
   margin-top: 0;
   padding: 2px 2px;
+}
+
+.InputWithSuffix {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 42px;
+  padding: 0 6px 0 0;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .InputWithSuffix {
+  background-color: #141e33;
+}
+
+.AppShell--light .InputWithSuffix {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.InputWithSuffix__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 13px;
+  background-color: transparent;
+  border: none;
+  font-size: 14px;
+  color: var(--text-primary);
+  box-sizing: border-box;
+}
+
+.InputSuffixIconBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.AppShell--light .InputSuffixIconBtn {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.26);
+}
+
+.InputSuffixIconBtn__icon {
+  font-size: 11px;
+  color: #38bdf8;
+  padding-left: 2px;
+}
+
+.AppShell--light .InputSuffixIconBtn__icon {
+  color: #0284c7;
 }
