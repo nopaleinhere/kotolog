@@ -3,6 +3,16 @@ import { useEffect, useRef, useState } from '@lynx-js/react';
 import { CategoryBadge } from '../components/CategoryBadge';
 import { ProgressBar } from '../components/ProgressBar';
 import {
+  checkMediaDetectPermission,
+  openMediaDetectSettings,
+  scanActiveMedia,
+  useMediaDetectListener,
+} from '../hooks/useAndroidBackHandler';
+import {
+  mapDetectedMediaToImmersion,
+  type DetectedMediaSession,
+} from '../services/mediaAutoDetect';
+import {
   ACTIVITY_PRESETS,
   CATEGORIES,
   COMPREHENSION_LEVELS,
@@ -35,6 +45,46 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
   const [quickMinutes, setQuickMinutes] = useState<number>(30);
   const [activityDropdownOpen, setActivityDropdownOpen] = useState(false);
   const [metaPickerOpen, setMetaPickerOpen] = useState<'category' | 'media' | null>(null);
+  const [mediaPermGranted, setMediaPermGranted] = useState<boolean | null>(null);
+  const [detectedMedia, setDetectedMedia] = useState<DetectedMediaSession | null>(null);
+  const manualScanRef = useRef(false);
+
+  useEffect(() => {
+    manualScanRef.current = false;
+    checkMediaDetectPermission();
+  }, []);
+
+  useMediaDetectListener({
+    onPermission: (granted) => {
+      setMediaPermGranted(granted);
+      if (granted) {
+        manualScanRef.current = false;
+        scanActiveMedia();
+      }
+    },
+    onDetected: (session) => {
+      setDetectedMedia(session.active ? session : null);
+      if (!session.active && manualScanRef.current) {
+        showToast('Tidak ada media aktif yang terdeteksi.', 'error');
+      }
+      manualScanRef.current = false;
+    },
+  });
+
+  const handleApplyDetectedMedia = () => {
+    if (!detectedMedia) return;
+    const mapped = mapDetectedMediaToImmersion(detectedMedia);
+    if (mapped.displayTitle) {
+      handleTitleInput(mapped.displayTitle);
+      setTitleSyncKey((k) => k + 1);
+    }
+    store.setSelectedCategory(mapped.category);
+    store.setSelectedMedia(mapped.media);
+    if (mode === 'quick' && mapped.suggestedMinutes > 0) {
+      setQuickMinutes(mapped.suggestedMinutes);
+    }
+    showToast(`Terisi dari ${mapped.appLabel}!`, 'success');
+  };
 
   const [titleSyncKey, setTitleSyncKey] = useState(0);
   const [notesSyncKey, setNotesSyncKey] = useState(0);
@@ -188,6 +238,79 @@ export function TrackScreen({ store, initialMode = 'timer', onEnterFocusMode }: 
                 Quick Log
               </text>
             </view>
+          </view>
+
+          {/* Auto-Detect Media (KTL-023) */}
+          <view className="MediaDetectBar" data-testid="media-detect-bar">
+            {detectedMedia ? (() => {
+              const mapped = mapDetectedMediaToImmersion(detectedMedia);
+              return (
+                <>
+                  <view
+                    className={
+                      detectedMedia.isPlaying
+                        ? 'MediaDetectBar__dot MediaDetectBar__dot--playing'
+                        : 'MediaDetectBar__dot MediaDetectBar__dot--ready'
+                    }
+                  />
+                  <view className="MediaDetectBar__info">
+                    <text className="MediaDetectBar__label">
+                      {`${mapped.appLabel.toUpperCase()} • ${detectedMedia.isPlaying ? 'DIPUTAR' : 'DIJEDA'}`}
+                    </text>
+                    <text className="MediaDetectBar__title">
+                      {mapped.displayTitle || 'Media terdeteksi'}
+                    </text>
+                  </view>
+                  <view
+                    data-testid="media-detect-apply-btn"
+                    className="MediaDetectBar__btn MediaDetectBar__btn--apply"
+                    bindtap={handleApplyDetectedMedia}
+                  >
+                    <text className="MediaDetectBar__btnText MediaDetectBar__btnText--apply">
+                      Pakai
+                    </text>
+                  </view>
+                </>
+              );
+            })() : (
+              <>
+                <view
+                  className={
+                    mediaPermGranted === false
+                      ? 'MediaDetectBar__dot MediaDetectBar__dot--warn'
+                      : 'MediaDetectBar__dot MediaDetectBar__dot--ready'
+                  }
+                />
+                <view className="MediaDetectBar__info">
+                  <text className="MediaDetectBar__label">AUTO-DETECT MEDIA</text>
+                  <text className="MediaDetectBar__hint">
+                    {mediaPermGranted === false
+                      ? 'Aktifkan izin notifikasi untuk deteksi YouTube / Spotify.'
+                      : 'Siap mendeteksi media yang sedang diputar.'}
+                  </text>
+                </view>
+                <view
+                  data-testid="media-detect-action-btn"
+                  className="MediaDetectBar__btn"
+                  bindtap={() => {
+                    if (mediaPermGranted === false) {
+                      openMediaDetectSettings();
+                    } else {
+                      manualScanRef.current = true;
+                      const ok = scanActiveMedia();
+                      if (!ok) {
+                        manualScanRef.current = false;
+                        showToast('Auto-Detect Media hanya tersedia di Android.', 'error');
+                      }
+                    }
+                  }}
+                >
+                  <text className="MediaDetectBar__btnText">
+                    {mediaPermGranted === false ? 'Aktifkan Izin' : 'Deteksi'}
+                  </text>
+                </view>
+              </>
+            )}
           </view>
 
           {mode === 'timer' ? (

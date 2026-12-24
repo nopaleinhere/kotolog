@@ -35,6 +35,29 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCloudAuthSignOut();
         void onCloudSyncPull();
         void onCloudSyncPush(String stateJson, int logCount, int schemaVersion);
+        void onCheckAnkiDroidStatus();
+        void onRequestAnkiDroidPermission();
+        void onSendToAnkiDroid(
+            String front,
+            String back,
+            String deckName,
+            String tagsCsv,
+            String languageCode,
+            boolean includeAudio,
+            String speechText
+        );
+        void onOpenAnkiDroidApp();
+        void onPreviewAnkiPronunciation(String text, String languageCode);
+        void onCheckMediaDetectPermission();
+        void onOpenMediaDetectSettings();
+        void onScanActiveMedia();
+        void onCheckShadowingStatus();
+        void onRequestShadowingMicPermission();
+        void onStartShadowingRecord(String languageCode);
+        void onStopShadowingRecord();
+        void onPlayShadowingTake();
+        void onStopShadowingPlay();
+        void onDeleteShadowingTake();
         void onOpenExternalUrl(String url);
         void onOpenOemBackgroundSettings(boolean appDetailsOnly);
         void onTimerNotificationChanged(
@@ -301,6 +324,136 @@ public class KotoLogNavigationModule extends LynxModule {
                 Math.max(1, schemaVersion)
             );
         }
+    }
+
+    @LynxMethod
+    public void checkAnkiDroidStatus() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCheckAnkiDroidStatus();
+        }
+    }
+
+    @LynxMethod
+    public void checkMediaDetectPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCheckMediaDetectPermission();
+        }
+    }
+
+    @LynxMethod
+    public void requestAnkiDroidPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onRequestAnkiDroidPermission();
+        }
+    }
+
+    @LynxMethod
+    public void openMediaDetectSettings() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onOpenMediaDetectSettings();
+        }
+    }
+
+    @LynxMethod
+    public void sendToAnkiDroid(
+        String front,
+        String back,
+        String deckName,
+        String tagsCsv,
+        String languageCode,
+        boolean includeAudio,
+        String speechText
+    ) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onSendToAnkiDroid(
+                front != null ? front : "",
+                back != null ? back : "",
+                deckName != null ? deckName : "",
+                tagsCsv != null ? tagsCsv : "",
+                languageCode != null ? languageCode : "ja",
+                includeAudio,
+                speechText != null ? speechText : ""
+            );
+        }
+    }
+
+    @LynxMethod
+    public void openAnkiDroidApp() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onOpenAnkiDroidApp();
+        }
+    }
+
+    @LynxMethod
+    public void previewAnkiPronunciation(String text, String languageCode) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onPreviewAnkiPronunciation(
+                text != null ? text : "",
+                languageCode != null ? languageCode : "ja"
+            );
+        }
+    }
+
+    @LynxMethod
+    public void scanActiveMedia() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onScanActiveMedia();
+        }
+    }
+
+    @LynxMethod
+    public void checkShadowingStatus() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onCheckShadowingStatus();
+    }
+
+    @LynxMethod
+    public void requestShadowingMicPermission() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onRequestShadowingMicPermission();
+    }
+
+    @LynxMethod
+    public void startShadowingRecord(String languageCode) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            String lang = (languageCode != null && !languageCode.trim().isEmpty())
+                ? languageCode.trim()
+                : "ja";
+            listener.onStartShadowingRecord(lang);
+        }
+    }
+
+    @LynxMethod
+    public void stopShadowingRecord() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onStopShadowingRecord();
+    }
+
+    @LynxMethod
+    public void playShadowingTake() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onPlayShadowingTake();
+    }
+
+    @LynxMethod
+    public void stopShadowingPlay() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onStopShadowingPlay();
+    }
+
+    @LynxMethod
+    public void deleteShadowingTake() {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onDeleteShadowingTake();
     }
 
     @LynxMethod

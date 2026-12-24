@@ -8018,3 +8018,1201 @@ text {
   color: #ffffff;
   text-align: center;
 }
+
+/* ===== KTL-024: AnkiDroid 1-Tap Sentence Mining ===== */
+.AnkiMineBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background-color: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.42);
+  box-sizing: border-box;
+}
+
+.AppShell--light .AnkiMineBtn {
+  background-color: rgba(147, 51, 234, 0.1);
+  border-color: rgba(126, 34, 206, 0.35);
+}
+
+.AnkiMineBtn__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #c084fc;
+}
+
+.AppShell--light .AnkiMineBtn__text {
+  color: #7e22ce;
+}
+
+.AnkiSheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 82%;
+  background-color: #111827;
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  padding: 10px 16px 18px 16px;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .AnkiSheet {
+  background-color: #0b1120;
+}
+
+.AppShell--light .AnkiSheet {
+  background-color: #ffffff;
+  border-top-color: rgba(15, 23, 42, 0.12);
+}
+
+.AnkiSheet__header {
+  width: 100%;
+}
+
+.AnkiSheet__scroll {
+  width: 100%;
+  max-height: 360px;
+}
+
+.AnkiSheet__content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+
+.AnkiField {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 6px;
+}
+
+.AnkiBackArea {
+  min-height: 76px;
+}
+
+.AnkiStatusPill {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+
+.AnkiStatusPill--ok {
+  background-color: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.AnkiStatusPill--warn {
+  background-color: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.AnkiStatusPill__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.AppShell--light .AnkiStatusPill__text {
+  color: #0f172a;
+}
+
+.AnkiSubmitBtn {
+  width: 100%;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+
+/* ===== KTL-023: Auto-Detect Media ===== */
+.MediaDetectBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background-color: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .MediaDetectBar {
+  background-color: rgba(56, 189, 248, 0.07);
+  border-color: rgba(56, 189, 248, 0.22);
+}
+
+.AppShell--light .MediaDetectBar {
+  background-color: rgba(2, 132, 199, 0.07);
+  border-color: rgba(2, 132, 199, 0.22);
+}
+
+.MediaDetectBar__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.MediaDetectBar__label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .MediaDetectBar__label {
+  color: #0284c7;
+}
+
+.MediaDetectBar__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.AppShell--light .MediaDetectBar__title {
+  color: #0f172a;
+}
+
+.MediaDetectBar__hint {
+  font-size: 11.5px;
+  color: #94a3b8;
+  line-height: 15px;
+}
+
+.AppShell--light .MediaDetectBar__hint {
+  color: #475569;
+}
+
+.MediaDetectBar__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  box-sizing: border-box;
+}
+
+.MediaDetectBar__btn--apply {
+  background-color: #38bdf8;
+  border-color: #38bdf8;
+}
+
+.MediaDetectBar__btnText {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.AppShell--light .MediaDetectBar__btnText {
+  color: #0f172a;
+}
+
+.MediaDetectBar__btnText--apply {
+  color: #082f49;
+}
+
+
+/* ===== KTL-025: Real-World Immersion Missions & Shadowing Voice Lab ===== */
+.MissionsTriggerCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.MissionsTriggerCard__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.MissionsTriggerCard__btn {
+  width: 100%;
+  height: 40px;
+}
+
+.MissionsSheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 84%;
+  background-color: #111827;
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  padding: 10px 16px 18px 16px;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .MissionsSheet {
+  background-color: #0b1120;
+}
+
+.AppShell--light .MissionsSheet {
+  background-color: #ffffff;
+  border-top-color: rgba(15, 23, 42, 0.12);
+}
+
+.MissionsSheet__header {
+  width: 100%;
+}
+
+.MissionsSheet__scroll {
+  width: 100%;
+  max-height: 410px;
+}
+
+.MissionsSheet__content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+.MissionProgressBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.MissionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.07);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.MissionCard--done {
+  background-color: rgba(52, 211, 153, 0.09);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.MissionCard__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.MissionCard__title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.AppShell--light .MissionCard__title {
+  color: #0f172a;
+}
+
+.MissionCard__meta {
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+  margin-top: 2px;
+}
+
+.AppShell--light .MissionCard__meta {
+  color: #0284c7;
+}
+
+.MissionCard__btn {
+  width: 100%;
+  height: 40px;
+}
+
+.ShadowingLabCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 14px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.07);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  text-align: center;
+}
+
+.ShadowingTimer {
+  font-size: 36px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .ShadowingTimer {
+  color: #0284c7;
+}
+
+.ShadowingBtnStack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ShadowingBtn {
+  width: 100%;
+  height: 40px;
+}
+
+.ShadowingDeleteBtn {
+  min-width: 84px;
+  width: auto;
+  padding: 0 14px;
+  height: 40px;
+}
+
+.ShadowingGuideBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background-color: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+/* ===== v2.2.0 UX Polish: History Actions, Anki Sheet, Media Detect, Missions & Shadowing Lab ===== */
+.HistoryDetailActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.HistoryDetailEditBtn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 40px;
+}
+
+.AnkiMineBtn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background-color: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.36);
+}
+
+.AnkiMineBtn__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #c084fc;
+}
+
+.AppShell--light .AnkiMineBtn {
+  background-color: rgba(147, 51, 234, 0.1);
+  border-color: rgba(126, 34, 206, 0.3);
+}
+
+.AppShell--light .AnkiMineBtn__text {
+  color: #7e22ce;
+}
+
+.AnkiSheet__titleWrap,
+.MissionsSheet__titleWrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+
+.AnkiStatusPill {
+  gap: 8px;
+}
+
+.AnkiStatusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.AnkiStatusDot--ok {
+  background-color: #22c55e;
+}
+
+.AnkiStatusDot--warn {
+  background-color: #f59e0b;
+}
+
+.AnkiCardSection {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-sizing: border-box;
+}
+
+.AppShell--light .AnkiCardSection {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.MediaDetectBar {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background-color: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.AppShell--midnight .MediaDetectBar {
+  background-color: rgba(11, 17, 32, 0.85);
+}
+
+.AppShell--light .MediaDetectBar {
+  background-color: #ffffff;
+  border-color: rgba(2, 132, 199, 0.26);
+}
+
+.MediaDetectBar__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.MediaDetectBar__dot--playing {
+  background-color: #22c55e;
+}
+
+.MediaDetectBar__dot--ready {
+  background-color: #38bdf8;
+}
+
+.MediaDetectBar__dot--warn {
+  background-color: #f59e0b;
+}
+
+.MediaDetectBar__label {
+  letter-spacing: 0.4px;
+}
+
+.MissionProgressBox__left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.MissionProgressBox__sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.AppShell--light .MissionProgressBox__sub {
+  color: #0f172a;
+}
+
+.MissionRerollBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  flex-shrink: 0;
+}
+
+.MissionRerollBtn__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .MissionRerollBtn__text {
+  color: #0284c7;
+}
+
+.MissionCard__top {
+  width: 100%;
+}
+
+.MissionTagRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.MissionCategoryPill,
+.MissionDurationPill,
+.MissionDoneBadge {
+  display: flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.MissionDurationPill {
+  background-color: rgba(148, 163, 184, 0.1);
+}
+
+.MissionCategoryPill__text,
+.MissionDurationPill__text {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.AppShell--light .MissionDurationPill__text {
+  color: #334155;
+}
+
+.MissionDoneBadge {
+  background-color: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+.MissionDoneBadge__text {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #34d399;
+}
+
+.AppShell--light .MissionDoneBadge__text {
+  color: #059669;
+}
+
+.ShadowingStatusRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+
+.ShadowingStatusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: #64748b;
+}
+
+.ShadowingStatusDot--rec {
+  background-color: #ef4444;
+}
+
+.ShadowingStatusDot--play {
+  background-color: #38bdf8;
+}
+
+.ShadowingStatusDot--ready {
+  background-color: #22c55e;
+}
+
+.ShadowingStatusText {
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.6px;
+}
+
+.AppShell--light .ShadowingStatusText {
+  color: #475569;
+}
+
+.ShadowingHint {
+  font-size: 12px;
+  line-height: 17px;
+  color: #cbd5e1;
+  text-align: center;
+}
+
+.AppShell--light .ShadowingHint {
+  color: #475569;
+}
+
+.ShadowingStepRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ShadowingStepNum {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ShadowingStepNum__text {
+  font-size: 11px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .ShadowingStepNum__text {
+  color: #0284c7;
+}
+
+.ShadowingStepText {
+  font-size: 12px;
+  color: #cbd5e1;
+  flex: 1;
+}
+
+.AppShell--light .ShadowingStepText {
+  color: #334155;
+}
+
+/* ===== AnkiDroid TTS Audio & Rich Success View ===== */
+.AnkiPreviewBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+}
+
+.AnkiPreviewBtn__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .AnkiPreviewBtn__text {
+  color: #0284c7;
+}
+
+.AnkiAudioRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.AnkiAudioRow__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.AnkiAudioRow__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.AppShell--light .AnkiAudioRow__title {
+  color: #0f172a;
+}
+
+.AnkiSuccessCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 14px 10px 14px;
+  border-radius: 16px;
+  background-color: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  text-align: center;
+}
+
+.AnkiSuccessIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background-color: #22c55e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AnkiSuccessIcon__text {
+  font-size: 26px;
+  font-weight: 800;
+  color: #052e16;
+}
+
+.AnkiSuccessTitle {
+  font-size: 17px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.AppShell--light .AnkiSuccessTitle {
+  color: #0f172a;
+}
+
+.AnkiSuccessWordBox {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background-color: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--light .AnkiSuccessWordBox {
+  background-color: #ffffff;
+  border-color: rgba(2, 132, 199, 0.28);
+}
+
+.AnkiSuccessWord {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 30px;
+  color: #38bdf8;
+  text-align: center;
+}
+
+.AppShell--light .AnkiSuccessWord {
+  color: #0284c7;
+}
+
+.AnkiSuccessMetaRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.AnkiSuccessBadge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.AnkiSuccessBadge--audio {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.AnkiSuccessBadge__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.AppShell--light .AnkiSuccessBadge__text {
+  color: #0f172a;
+}
+
+.AnkiSuccessBadge__text--audio {
+  color: #38bdf8;
+}
+
+.AppShell--light .AnkiSuccessBadge__text--audio {
+  color: #0284c7;
+}
+
+.AnkiSuccessDesc {
+  text-align: center;
+}
+
+.AnkiSuccessActions {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.AnkiSuccessBtn {
+  width: 100%;
+  height: 40px;
+}
+
+.AnkiAdvancedToggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: -4px;
+  padding: 2px 2px;
+  background-color: transparent;
+}
+
+.AnkiAdvancedToggle__text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .AnkiAdvancedToggle__text {
+  color: #0284c7;
+}
+
+.AnkiAdvancedBox {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.AnkiAccentRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.AnkiAccentPill {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-sizing: border-box;
+}
+
+.AnkiAccentPill--active {
+  border-width: 1.5px;
+}
+
+.AnkiAccentDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.AnkiAccentPill__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.AppShell--light .AnkiAccentPill__text {
+  color: #334155;
+}
+
+/* ===== Global Form Field & Label Precision System ===== */
+.TextInput {
+  height: 42px;
+  margin-top: 2px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.AppShell--midnight .TextInput {
+  background-color: #141e33;
+}
+
+.AppShell--light .TextInput {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.TextInput--error {
+  border-color: #f87171;
+}
+
+.AppShell--light .TextInput--error {
+  border-color: #dc2626;
+}
+
+.EditLogTitleField {
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.EditLogNotesArea {
+  height: 90px;
+  padding: 10px 13px;
+  border-radius: 12px;
+}
+
+.InlineNoteArea {
+  height: 88px;
+  margin: 2px 0 10px 0;
+  padding: 10px 13px;
+  border-radius: 12px;
+}
+
+.AppShell--light .InlineNoteArea,
+.AppShell--light .EditLogTitleField,
+.AppShell--light .EditLogNotesArea {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.AnkiField,
+.EditLogField,
+.AuthFieldItem {
+  gap: 5px;
+}
+
+.AnkiCardSection {
+  gap: 16px;
+}
+
+.AnkiAdvancedBox {
+  gap: 16px;
+  padding-top: 12px;
+}
+
+.AuthFieldGroup {
+  gap: 14px;
+}
+
+.EditLogCard {
+  gap: 16px;
+}
+
+.EditLogPickerCard {
+  gap: 0px;
+}
+
+.AnkiField .CardLabel,
+.EditLogField .CardLabel,
+.AuthFieldItem .CardLabel,
+.AnkiFieldHeader .CardLabel,
+.EditLogFieldHeader .CardLabel {
+  margin-bottom: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  padding-left: 2px;
+}
+
+.AnkiField .TextInput,
+.EditLogField .TextInput,
+.AuthFieldItem .TextInput,
+.AuthFieldGroup .TextInput {
+  margin-top: 0;
+}
+
+.AnkiField .InlineNoteArea,
+.AnkiBackArea {
+  margin: 0;
+  height: 76px;
+  min-height: 76px;
+}
+
+.AnkiFieldHeader,
+.EditLogFieldHeader {
+  margin-bottom: 0;
+  align-items: center;
+}
+
+.AnkiAdvancedToggle {
+  margin-top: 0;
+  padding: 2px 2px;
+}
+
+.InputWithSuffix {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 42px;
+  padding: 0 6px 0 0;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .InputWithSuffix {
+  background-color: #141e33;
+}
+
+.AppShell--light .InputWithSuffix {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.InputWithSuffix__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 13px;
+  background-color: transparent;
+  border: none;
+  font-size: 14px;
+  color: var(--text-primary);
+  box-sizing: border-box;
+}
+
+.InputSuffixIconBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.AppShell--light .InputSuffixIconBtn {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.26);
+}
+
+.InputSuffixIconBtn__icon {
+  font-size: 11px;
+  color: #38bdf8;
+  padding-left: 2px;
+}
+
+.AppShell--light .InputSuffixIconBtn__icon {
+  color: #0284c7;
+}
+
+/* ===== Shadowing Transcript Expandable UI ===== */
+.ShadowingTranscriptToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 6px 4px 2px 4px;
+  background-color: transparent;
+}
+
+.ShadowingTranscriptToggle__text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .ShadowingTranscriptToggle__text {
+  color: #0284c7;
+}
+
+.ShadowingTranscriptBox {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 5px;
+  text-align: left;
+  margin-top: 4px;
+}
+
+.ShadowingTranscriptBox .CardLabel {
+  margin-bottom: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  padding-left: 2px;
+}
+
+.ShadowingTranscriptResult {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background-color: rgba(15, 23, 42, 0.45);
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .ShadowingTranscriptResult {
+  background-color: #141e33;
+}
+
+.AppShell--light .ShadowingTranscriptResult {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.ShadowingTranscriptResult__text {
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-primary);
+}
+
+.ShadowingTranscriptLoading {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-secondary);
+}
+
+.ShadowingTranscriptError {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.34);
+  box-sizing: border-box;
+}
+
+.AppShell--light .ShadowingTranscriptError {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.28);
+}
+
+.ShadowingTranscriptError__text {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #fca5a5;
+}
+
+.AppShell--light .ShadowingTranscriptError__text {
+  color: #dc2626;
+}

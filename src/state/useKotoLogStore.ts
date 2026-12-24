@@ -8,6 +8,7 @@ import {
   savePersistedState,
 } from '../services/storage';
 import { mergePersistedStates, replacePersistedState } from '../services/backup';
+import type { ImmersionMission } from '../services/missionsAndShadowing';
 import { trackDatadogAction } from '../services/datadogRum';
 import type {
   AppSettings,
@@ -37,6 +38,7 @@ export interface KotoLogStore {
   settings: AppSettings;
   onboardingCompleted: boolean;
   authMode: AuthMode;
+  completedMissionsByDate: Record<string, string[]>;
   selectedCategory: ImmersionCategory;
   selectedMedia: MediaType;
   sessionTitle: string;
@@ -82,6 +84,8 @@ export interface KotoLogStore {
   updateSettings: (patch: Partial<AppSettings>) => void;
   completeOnboarding: () => void;
   setAuthMode: (mode: AuthMode) => void;
+  toggleMissionCompleted: (dateKey: string, missionId: string) => void;
+  completeMissionAndLog: (dateKey: string, mission: ImmersionMission) => void;
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -115,6 +119,9 @@ export function useKotoLogStore(): KotoLogStore {
   const [authMode, setAuthModeState] = useState<AuthMode>(
     initial.authMode ?? (initial.onboardingCompleted ? 'offline' : 'unselected'),
   );
+  const [completedMissionsByDate, setCompletedMissionsByDate] = useState<
+    Record<string, string[]>
+  >(initial.completedMissionsByDate ?? {});
 
   const onCommitSessionRef = useRef<
     (category: ImmersionCategory, media: MediaType, durationMinutes: number) => void
@@ -172,6 +179,7 @@ export function useKotoLogStore(): KotoLogStore {
       settings,
       onboardingCompleted,
       authMode,
+      completedMissionsByDate,
     });
   }, [
     logs,
@@ -184,6 +192,7 @@ export function useKotoLogStore(): KotoLogStore {
     settings,
     onboardingCompleted,
     authMode,
+    completedMissionsByDate,
   ]);
 
   const setSelectedLanguage = useCallback((language: LanguageCode) => {
@@ -327,6 +336,7 @@ export function useKotoLogStore(): KotoLogStore {
     settings,
     onboardingCompleted,
     authMode,
+    completedMissionsByDate,
     selectedCategory: timer.selectedCategory,
     selectedMedia: timer.selectedMedia,
     sessionTitle: timer.sessionTitle,
@@ -367,6 +377,26 @@ export function useKotoLogStore(): KotoLogStore {
     updateSettings,
     completeOnboarding,
     setAuthMode,
+    toggleMissionCompleted: (dateKey: string, missionId: string) => {
+      setCompletedMissionsByDate((prev) => {
+        const list = prev[dateKey] ?? [];
+        const exists = list.includes(missionId);
+        const nextList = exists ? list.filter((id) => id !== missionId) : [...list, missionId];
+        return { ...prev, [dateKey]: nextList };
+      });
+    },
+    completeMissionAndLog: (dateKey: string, mission: ImmersionMission) => {
+      setCompletedMissionsByDate((prev) => {
+        const list = prev[dateKey] ?? [];
+        if (list.includes(mission.id)) return prev;
+        return { ...prev, [dateKey]: [...list, mission.id] };
+      });
+      addLogWithTelemetry(mission.category, mission.media, mission.durationMinutes, {
+        title: mission.title,
+        activity: 'Misi Dunia Nyata',
+        source: 'quick_log',
+      });
+    },
     getPersistedStateSnapshot,
     importBackupState,
   };

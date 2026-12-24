@@ -3,4 +3,5 @@
     <cache-path name="apk_updates" path="updates/" />
     <cache-path name="backups" path="backups/" />
     <cache-path name="shares" path="shares/" />
+    <cache-path name="anki_audio" path="anki_audio/" />
 </paths>

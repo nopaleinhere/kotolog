@@ -1,13 +1,12 @@
-### ✨ Update Besar KotoLog v2.0.0!
+### ✨ Update KotoLog v2.2.0!
 
-Versi ini membuat progres imersimu lebih aman, lebih mudah dipantau, dan makin seru untuk dibagikan. Data bisa tetap tersimpan lokal atau dicadangkan melalui akun cloud.
+Versi ini membuat proses mencatat imersi, sentence mining ke AnkiDroid, dan latihan shadowing jadi jauh lebih cepat dan menyenangkan langsung dari HP Android kamu.
 
 **Yang baru di versi ini:**
 
-* ☁️ **Akun & Sinkronisasi Cloud** — Masuk memakai email/kata sandi, Google, atau GitHub untuk menyimpan progres imersi dan menyinkronkannya antar perangkat. KotoLog tetap bisa digunakan secara offline.
-* 💾 **Backup & Restore Lebih Lengkap** — Ekspor seluruh data sebagai JSON atau sesi sebagai CSV, lalu impor backup JSON dengan pilihan menggabungkan data lama atau menggantinya.
-* 🧠 **Comprehension Pulse** — Nilai pemahaman sesi dari 20% hingga 100%, lihat tren harian, dan bandingkan pemahaman berdasarkan jenis media atau bahasa.
-* 🔥 **Heatmap Tahunan 365 Hari** — Pantau hari aktif, pencapaian target, dan total imersi selama satu tahun dengan tampilan tahunan lintas bahasa.
-* 🎴 **KotoLog Wrapped Mingguan & Bulanan** — Lihat ringkasan 7 atau 30 hari terakhir, lalu bagikan kartu PNG berisi durasi, streak, bahasa, media, dan gelar.
+* 🎧 **Deteksi Media Otomatis** — Deteksi media yang sedang diputar di YouTube, Spotify, Netflix, dan aplikasi lainnya untuk mengisi judul dan jenis media secara otomatis di tab Catat.
+* 🃏 **1-Tap Sentence Mining ke AnkiDroid** — Kirim kalimat atau kosakata dari riwayat sesi langsung ke deck AnkiDroid, lengkap dengan auto-generate suara pengucapan native per bahasa, preview audio di dalam form field, tema kartu (`Ocean`, `Emerald`, `Sakura`), tombol audio presisi, dan tombol buka AnkiDroid.
+* 🎯 **Misi Dunia Nyata & Shadowing Voice Lab** — Misi imersi harian yang bisa diacak (24 variasi misi) serta studio rekam suara shadowing lokal dengan timer hitung mundur saat putar ulang dan transkrip suara otomatis.
+* ✨ **Polesan UI/UX & Keyboard Android** — Semua form field kini terangkat otomatis di atas keyboard saat mengetik dengan jarak label dan ukuran input yang konsisten di tema `Dark`, `Midnight`, dan `Light`.
 
 > **Cara pasang:** Download APK di bagian **Assets** di bawah, buka di HP Android kamu, dan lanjutkan sesi imersimu.

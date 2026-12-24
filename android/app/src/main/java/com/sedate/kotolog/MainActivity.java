@@ -78,6 +78,7 @@ public class MainActivity extends AppCompatActivity
     private boolean awaitingOverlaySettings = false;
     private boolean awaitingBatterySettings = false;
     private boolean awaitingDndSettings = false;
+    private boolean awaitingMediaDetectSettings = false;
     private boolean awaitingInstallPermission = false;
     private File pendingInstallApk = null;
     private boolean focusDndApplied = false;
@@ -109,6 +110,33 @@ public class MainActivity extends AppCompatActivity
         registerForActivityResult(
             new ActivityResultContracts.TakePicturePreview(),
             this::handleCapturedAvatarBitmap
+        );
+
+    private final ActivityResultLauncher<String> ankiPermissionLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            isGranted -> sendAnkiStatusEvent(
+                AnkiDroidBridge.isInstalled(this),
+                Boolean.TRUE.equals(isGranted)
+            )
+        );
+
+    private final ActivityResultLauncher<String> micPermissionLauncher =
+        registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            isGranted -> sendShadowingStatus(
+                Boolean.TRUE.equals(isGranted),
+                ShadowingAudioManager.hasRecording(this),
+                false,
+                false,
+                ShadowingAudioManager.getRecordingDurationSeconds(this),
+                Boolean.TRUE.equals(isGranted)
+                    ? "Izin mikrofon aktif. Siap merekam shadowing!"
+                    : "Izin mikrofon belum diberikan."
+            ,
+                "",
+                false
+            )
         );
 
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
@@ -169,6 +197,7 @@ public class MainActivity extends AppCompatActivity
             Insets insets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
             );
+            Insets imeInsets = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
             v.setPadding(insets.left, 0, insets.right, 0);
 
             ViewGroup.LayoutParams topLp = statusBarSpacer.getLayoutParams();
@@ -177,9 +206,10 @@ public class MainActivity extends AppCompatActivity
                 statusBarSpacer.setLayoutParams(topLp);
             }
 
+            int bottomInset = Math.max(insets.bottom, imeInsets.bottom);
             ViewGroup.LayoutParams botLp = navBarSpacer.getLayoutParams();
-            if (botLp.height != insets.bottom) {
-                botLp.height = insets.bottom;
+            if (botLp.height != bottomInset) {
+                botLp.height = bottomInset;
                 navBarSpacer.setLayoutParams(botLp);
             }
 
@@ -1187,6 +1217,203 @@ public class MainActivity extends AppCompatActivity
         FirebaseSyncManager.pushState(stateJson, logCount, schemaVersion, this::sendCloudPushEvent);
     }
 
+    private void sendAnkiStatusEvent(boolean installed, boolean permitted) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(installed);
+                args.pushBoolean(permitted);
+                lynxView.sendGlobalEvent("onAnkiDroidStatus", args);
+            }
+        });
+    }
+
+    private void sendAnkiResultEvent(boolean ok, String status, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(status != null ? status : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onAnkiDroidResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCheckAnkiDroidStatus() {
+        sendAnkiStatusEvent(
+            AnkiDroidBridge.isInstalled(this),
+            AnkiDroidBridge.hasPermission(this)
+        );
+    }
+
+    @Override
+    public void onRequestAnkiDroidPermission() {
+        runOnUiThread(() -> {
+            if (!AnkiDroidBridge.isInstalled(this)) {
+                sendAnkiStatusEvent(false, false);
+                return;
+            }
+            if (AnkiDroidBridge.hasPermission(this)) {
+                sendAnkiStatusEvent(true, true);
+                return;
+            }
+            try {
+                ankiPermissionLauncher.launch(AnkiDroidBridge.PERMISSION_READ_WRITE_DATABASE);
+            } catch (Throwable t) {
+                sendAnkiResultEvent(false, "error", "Tidak dapat meminta izin AnkiDroid.");
+            }
+        });
+    }
+
+    @Override
+    public void onSendToAnkiDroid(
+        String front,
+        String back,
+        String deckName,
+        String tagsCsv,
+        String languageCode,
+        boolean includeAudio,
+        String speechText
+    ) {
+        AnkiDroidBridge.addNote(
+            this,
+            front,
+            back,
+            deckName,
+            tagsCsv,
+            languageCode,
+            includeAudio,
+            speechText,
+            this::sendAnkiResultEvent
+        );
+    }
+
+    @Override
+    public void onOpenAnkiDroidApp() {
+        runOnUiThread(() -> AnkiDroidBridge.openAnkiDroid(this));
+    }
+
+    @Override
+    public void onPreviewAnkiPronunciation(String text, String languageCode) {
+        AnkiDroidBridge.previewPronunciation(this, text, languageCode);
+    }
+
+
+    private void sendMediaDetectPermissionEvent(boolean granted) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(granted);
+                lynxView.sendGlobalEvent("onMediaDetectPermission", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCheckMediaDetectPermission() {
+        sendMediaDetectPermissionEvent(KotoLogMediaListenerService.isEnabled(this));
+    }
+
+    @Override
+    public void onOpenMediaDetectSettings() {
+        awaitingMediaDetectSettings = true;
+        runOnUiThread(() -> KotoLogMediaListenerService.openSettings(this));
+    }
+
+    @Override
+    public void onScanActiveMedia() {
+        KotoLogMediaListenerService.DetectedSession session =
+            KotoLogMediaListenerService.queryActiveSession(this);
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(session.active);
+                args.pushString(session.title);
+                args.pushString(session.artist);
+                args.pushString(session.packageName);
+                args.pushBoolean(session.isPlaying);
+                args.pushInt(session.durationSeconds);
+                args.pushInt(session.positionSeconds);
+                lynxView.sendGlobalEvent("onMediaDetected", args);
+            }
+        });
+    }
+
+
+    private void sendShadowingStatus(
+        boolean hasMicPermission,
+        boolean hasRecording,
+        boolean isRecording,
+        boolean isPlaying,
+        int durationSeconds,
+        String message,
+        String transcript,
+        boolean isTranscribing
+    ) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(hasMicPermission);
+                args.pushBoolean(hasRecording);
+                args.pushBoolean(isRecording);
+                args.pushBoolean(isPlaying);
+                args.pushInt(Math.max(0, durationSeconds));
+                args.pushString(message != null ? message : "");
+                args.pushString(transcript != null ? transcript : "");
+                args.pushBoolean(isTranscribing);
+                lynxView.sendGlobalEvent("onShadowingAudioStatus", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCheckShadowingStatus() {
+        ShadowingAudioManager.emitStatus(this, this::sendShadowingStatus, "");
+    }
+
+    @Override
+    public void onRequestShadowingMicPermission() {
+        runOnUiThread(() -> {
+            if (ShadowingAudioManager.hasPermission(this)) {
+                ShadowingAudioManager.emitStatus(this, this::sendShadowingStatus, "Izin mikrofon aktif.");
+                return;
+            }
+            try {
+                micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
+            } catch (Throwable t) {
+                sendShadowingStatus(false, false, false, false, 0, "Gagal meminta izin mikrofon.", "", false);
+            }
+        });
+    }
+
+    @Override
+    public void onStartShadowingRecord(String languageCode) {
+        runOnUiThread(() -> ShadowingAudioManager.startRecording(this, languageCode, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onStopShadowingRecord() {
+        runOnUiThread(() -> ShadowingAudioManager.stopRecording(this, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onPlayShadowingTake() {
+        runOnUiThread(() -> ShadowingAudioManager.playRecording(this, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onStopShadowingPlay() {
+        runOnUiThread(() -> ShadowingAudioManager.stopPlayback(this, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onDeleteShadowingTake() {
+        runOnUiThread(() -> ShadowingAudioManager.deleteRecording(this, this::sendShadowingStatus));
+    }
+
+
     public void onOpenOemBackgroundSettings(boolean appDetailsOnly) {
         runOnUiThread(() -> {
             if (!appDetailsOnly && tryLaunchOemAutoStartSettings()) {
@@ -1322,6 +1549,10 @@ public class MainActivity extends AppCompatActivity
         if (awaitingDndSettings) {
             awaitingDndSettings = false;
             sendDndPermissionEvent(isDndPermissionGranted());
+        }
+        if (awaitingMediaDetectSettings) {
+            awaitingMediaDetectSettings = false;
+            sendMediaDetectPermissionEvent(KotoLogMediaListenerService.isEnabled(this));
         }
         if (awaitingInstallPermission && pendingInstallApk != null) {
             awaitingInstallPermission = false;
@@ -1466,6 +1697,7 @@ public class MainActivity extends AppCompatActivity
             }
             networkCallback = null;
         }
+        ShadowingAudioManager.release();
         restoreFocusDndIfNeeded();
         TimerForegroundService.clearActionListener(this);
         if (timerActive && isNotificationPermissionGranted()) {

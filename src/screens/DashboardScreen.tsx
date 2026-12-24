@@ -1,5 +1,9 @@
+import { useState } from '@lynx-js/react';
+
+import { MissionsAndShadowingModal } from '../components/MissionsAndShadowingModal';
 import { ProgressBar } from '../components/ProgressBar';
 import { CATEGORY_MAP, MEDIA_MAP } from '../constants/immersion';
+import { getDailyMissionProgress } from '../services/missionsAndShadowing';
 import {
   filterLogsByLanguage,
   formatDuration,
@@ -19,8 +23,14 @@ interface DashboardScreenProps {
 }
 
 export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
+  const [missionsOpen, setMissionsOpen] = useState(false);
   const langLogs = filterLogsByLanguage(store.logs, store.selectedLanguage);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
+  const missionProgress = getDailyMissionProgress(
+    todayKey,
+    store.selectedLanguage,
+    store.completedMissionsByDate,
+  );
   const todayMinutes = getTodayMinutes(langLogs, todayKey);
   const totalMinutes = getTotalMinutes(langLogs);
   const milestone = getNextMilestone(totalMinutes);
@@ -158,7 +168,38 @@ export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
             </view>
           )}
         </view>
+
+        {/* Misi Dunia Nyata & Shadowing Voice Lab (KTL-025) */}
+        <view className="Card MissionsTriggerCard" data-testid="missions-trigger-card">
+          <view className="RowBetween">
+            <view className="MissionsTriggerCard__info">
+              <text className="CardLabel">Misi Dunia Nyata & Voice Lab</text>
+              <text className="MutedText">
+                {`${missionProgress.completedCount}/${missionProgress.totalCount} misi hari ini selesai • Rekam shadowing lokal`}
+              </text>
+            </view>
+            <text className="AccentText">{`${missionProgress.percent}%`}</text>
+          </view>
+          <ProgressBar
+            percentage={missionProgress.percent}
+            color={missionProgress.percent >= 100 ? '#34D399' : '#38BDF8'}
+          />
+          <view
+            data-testid="open-missions-btn"
+            className="SecondaryButton MissionsTriggerCard__btn"
+            bindtap={() => setMissionsOpen(true)}
+          >
+            <text className="SecondaryButton__text">Buka Misi & Lab</text>
+          </view>
+        </view>
       </view>
+
+      <MissionsAndShadowingModal
+        visible={missionsOpen}
+        store={store}
+        dateKey={todayKey}
+        onClose={() => setMissionsOpen(false)}
+      />
     </scroll-view>
   );
 }
