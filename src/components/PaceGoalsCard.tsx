@@ -311,178 +311,158 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
           </>
         }
       >
-        <view className="CatalogFormFields">
-                <view className="EditLogField">
-                  <text className="CardLabel">Target Mingguan (Jam)</text>
-                  <view className="CatalogFilterBar">
-                    {WEEKLY_PRESETS_HOURS.map((h) => (
-                      <view
-                        key={h}
-                        className={
-                          weeklyHoursInput === String(h)
-                            ? 'CatalogFilterChip CatalogFilterChip--active'
-                            : 'CatalogFilterChip'
-                        }
-                        bindtap={() => {
-                          setWeeklyHoursInput(String(h));
-                          setSheetKey((k) => k + 1);
-                        }}
-                      >
-                        <text
-                          className={
-                            weeklyHoursInput === String(h)
-                              ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                              : 'CatalogFilterChip__text'
-                          }
-                        >
-                          {`${h}j`}
-                        </text>
-                      </view>
-                    ))}
-                  </view>
-                  <input
-                    key={`weekly-h-${sheetKey}`}
-                    className="TextInput"
-                    type="digit"
-                    default-value={weeklyHoursInput}
-                    placeholder="Contoh: 7"
-                    bindinput={(e) => {
-                      setWeeklyHoursInput(e.detail.value);
-                      if (formError) setFormError('');
+        <view className="EditLogSheet__content">
+          {/* Card 1: Target Rutin (Mingguan & Bulanan) */}
+          <view className="EditLogCard">
+            <view className="EditLogField">
+              <text className="CardLabel">Target Mingguan (Jam)</text>
+              <view className="ChipGrid">
+                {WEEKLY_PRESETS_HOURS.map((h) => (
+                  <view
+                    key={h}
+                    className={weeklyHoursInput === String(h) ? 'Chip Chip--active' : 'Chip'}
+                    bindtap={() => {
+                      setWeeklyHoursInput(String(h));
+                      setSheetKey((k) => k + 1);
                     }}
-                  />
-                </view>
-
-                <view className="EditLogField">
-                  <text className="CardLabel">Target Bulanan (Jam)</text>
-                  <view className="CatalogFilterBar">
-                    {MONTHLY_PRESETS_HOURS.map((h) => (
-                      <view
-                        key={h}
-                        className={
-                          monthlyHoursInput === String(h)
-                            ? 'CatalogFilterChip CatalogFilterChip--active'
-                            : 'CatalogFilterChip'
-                        }
-                        bindtap={() => {
-                          setMonthlyHoursInput(String(h));
-                          setSheetKey((k) => k + 1);
-                        }}
-                      >
-                        <text
-                          className={
-                            monthlyHoursInput === String(h)
-                              ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                              : 'CatalogFilterChip__text'
-                          }
-                        >
-                          {`${h}j`}
-                        </text>
-                      </view>
-                    ))}
-                  </view>
-                  <input
-                    key={`monthly-h-${sheetKey}`}
-                    className="TextInput"
-                    type="digit"
-                    default-value={monthlyHoursInput}
-                    placeholder="Contoh: 30"
-                    bindinput={(e) => {
-                      setMonthlyHoursInput(e.detail.value);
-                      if (formError) setFormError('');
-                    }}
-                  />
-                </view>
-
-                <view className="PaceSheetDivider" />
-
-                <view className="EditLogField">
-                  <text className="CardLabel">Tambah Target Kustom (Opsional)</text>
-                  <input
-                    key={`goal-title-${sheetKey}`}
-                    data-testid="pace-goal-title-input"
-                    className="TextInput"
-                    default-value={goalTitle}
-                    placeholder="Contoh: 100 jam sebelum JLPT N3"
-                    maxlength={50}
-                    bindinput={(e) => {
-                      setGoalTitle(e.detail.value);
-                      if (formError) setFormError('');
-                    }}
-                  />
-                </view>
-
-                <view className="ButtonRow">
-                  <view className="EditLogField ButtonFlex">
-                    <text className="CardLabel">Target (Jam)</text>
-                    <input
-                      key={`goal-hours-${sheetKey}`}
-                      className="TextInput"
-                      type="digit"
-                      default-value={goalHours}
-                      placeholder="50"
-                      bindinput={(e) => setGoalHours(e.detail.value)}
-                    />
-                  </view>
-                  <view className="EditLogField ButtonFlex">
-                    <text className="CardLabel">Deadline (YYYY-MM-DD)</text>
-                    <input
-                      key={`goal-deadline-${sheetKey}`}
-                      className="TextInput"
-                      default-value={goalDeadline}
-                      placeholder="2027-07-06"
-                      maxlength={10}
-                      bindinput={(e) => setGoalDeadline(e.detail.value)}
-                    />
-                  </view>
-                </view>
-
-                <view className="EditLogField">
-                  <text className="CardLabel">Cakupan Bahasa</text>
-                  <view className="CatalogStatusToggle">
-                    <view
+                  >
+                    <text
                       className={
-                        goalLang !== 'all'
-                          ? 'CatalogStatusOption CatalogStatusOption--active'
-                          : 'CatalogStatusOption'
+                        weeklyHoursInput === String(h) ? 'Chip__text Chip__text--active' : 'Chip__text'
                       }
-                      bindtap={() => setGoalLang(store.selectedLanguage)}
                     >
-                      <text
-                        className={
-                          goalLang !== 'all'
-                            ? 'CatalogStatusOption__text CatalogStatusOption__text--active'
-                            : 'CatalogStatusOption__text'
-                        }
-                      >
-                        {activeLangMeta.label}
-                      </text>
-                    </view>
-                    <view
-                      className={
-                        goalLang === 'all'
-                          ? 'CatalogStatusOption CatalogStatusOption--active'
-                          : 'CatalogStatusOption'
-                      }
-                      bindtap={() => setGoalLang('all')}
-                    >
-                      <text
-                        className={
-                          goalLang === 'all'
-                            ? 'CatalogStatusOption__text CatalogStatusOption__text--active'
-                            : 'CatalogStatusOption__text'
-                        }
-                      >
-                        Semua Bahasa
-                      </text>
-                    </view>
+                      {`${h}j`}
+                    </text>
                   </view>
-                </view>
-
-                {formError.length > 0 && (
-                  <text className="AuthFieldError">{formError}</text>
-                )}
+                ))}
               </view>
+              <input
+                key={`weekly-h-${sheetKey}`}
+                className="TextInput"
+                type="digit"
+                default-value={weeklyHoursInput}
+                placeholder="Contoh: 7"
+                bindinput={(e) => {
+                  setWeeklyHoursInput(e.detail.value);
+                  if (formError) setFormError('');
+                }}
+              />
+            </view>
+
+            <view className="EditLogDivider" />
+
+            <view className="EditLogField">
+              <text className="CardLabel">Target Bulanan (Jam)</text>
+              <view className="ChipGrid">
+                {MONTHLY_PRESETS_HOURS.map((h) => (
+                  <view
+                    key={h}
+                    className={monthlyHoursInput === String(h) ? 'Chip Chip--active' : 'Chip'}
+                    bindtap={() => {
+                      setMonthlyHoursInput(String(h));
+                      setSheetKey((k) => k + 1);
+                    }}
+                  >
+                    <text
+                      className={
+                        monthlyHoursInput === String(h) ? 'Chip__text Chip__text--active' : 'Chip__text'
+                      }
+                    >
+                      {`${h}j`}
+                    </text>
+                  </view>
+                ))}
+              </view>
+              <input
+                key={`monthly-h-${sheetKey}`}
+                className="TextInput"
+                type="digit"
+                default-value={monthlyHoursInput}
+                placeholder="Contoh: 30"
+                bindinput={(e) => {
+                  setMonthlyHoursInput(e.detail.value);
+                  if (formError) setFormError('');
+                }}
+              />
+            </view>
+          </view>
+
+          {/* Card 2: Tambah Target Kustom (Opsional) */}
+          <view className="EditLogCard">
+            <view className="EditLogField">
+              <text className="CardLabel">Tambah Target Kustom (Opsional)</text>
+              <input
+                key={`goal-title-${sheetKey}`}
+                data-testid="pace-goal-title-input"
+                className="TextInput"
+                default-value={goalTitle}
+                placeholder="Contoh: 100 jam sebelum JLPT N3"
+                maxlength={50}
+                bindinput={(e) => {
+                  setGoalTitle(e.detail.value);
+                  if (formError) setFormError('');
+                }}
+              />
+            </view>
+
+            <view className="ButtonRow">
+              <view className="EditLogField ButtonFlex">
+                <text className="CardLabel">Target (Jam)</text>
+                <input
+                  key={`goal-hours-${sheetKey}`}
+                  className="TextInput"
+                  type="digit"
+                  default-value={goalHours}
+                  placeholder="50"
+                  bindinput={(e) => setGoalHours(e.detail.value)}
+                />
+              </view>
+              <view className="EditLogField ButtonFlex">
+                <text className="CardLabel">Deadline (YYYY-MM-DD)</text>
+                <input
+                  key={`goal-deadline-${sheetKey}`}
+                  className="TextInput"
+                  default-value={goalDeadline}
+                  placeholder="2027-07-06"
+                  maxlength={10}
+                  bindinput={(e) => setGoalDeadline(e.detail.value)}
+                />
+              </view>
+            </view>
+
+            <view className="EditLogDivider" />
+
+            <view className="EditLogField">
+              <text className="CardLabel">Cakupan Bahasa</text>
+              <view className="FormStatusRow">
+                <view
+                  className={
+                    goalLang !== 'all'
+                      ? 'FormStatusPill FormStatusPill--sky'
+                      : 'FormStatusPill'
+                  }
+                  bindtap={() => setGoalLang(store.selectedLanguage)}
+                >
+                  <text className="FormStatusPill__text">{activeLangMeta.label}</text>
+                </view>
+                <view
+                  className={
+                    goalLang === 'all'
+                      ? 'FormStatusPill FormStatusPill--sky'
+                      : 'FormStatusPill'
+                  }
+                  bindtap={() => setGoalLang('all')}
+                >
+                  <text className="FormStatusPill__text">Semua Bahasa</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          {formError.length > 0 && (
+            <text className="AuthFieldError">{formError}</text>
+          )}
+        </view>
       </BottomSheet>
     </view>
   );

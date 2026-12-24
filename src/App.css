@@ -10826,21 +10826,30 @@ text {
   max-height: 88%;
   display: flex;
   flex-direction: column;
-  padding: 10px 18px calc(18px + env(safe-area-inset-bottom)) 18px;
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom)) 18px;
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
   background-color: #111827;
-  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  border-top: 1px solid rgba(148, 163, 184, 0.26);
+  border-left: 1px solid rgba(148, 163, 184, 0.14);
+  border-right: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.45);
   box-sizing: border-box;
 }
 
 .AppShell--midnight .AppBottomSheet {
   background-color: #0b1120;
+  border-top-color: rgba(148, 163, 184, 0.22);
+  border-left-color: rgba(148, 163, 184, 0.12);
+  border-right-color: rgba(148, 163, 184, 0.12);
 }
 
 .AppShell--light .AppBottomSheet {
   background-color: #ffffff;
   border-top-color: rgba(15, 23, 42, 0.1);
+  border-left-color: rgba(15, 23, 42, 0.08);
+  border-right-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.12);
 }
 
 .AppBottomSheet__header {

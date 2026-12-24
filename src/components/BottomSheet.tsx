@@ -47,14 +47,24 @@ export function BottomSheet({
     .join(' ');
 
   return (
-    <view className={backdropClasses}>
-      <view className="BottomSheetDismissArea" bindtap={onClose} />
+    <view
+      className={backdropClasses}
+      catchtouchstart={() => {}}
+      catchtouchmove={() => {}}
+    >
+      <view
+        className="BottomSheetDismissArea"
+        catchtap={onClose}
+        catchtouchstart={() => {}}
+        catchtouchmove={() => {}}
+      />
       <view
         className="AppBottomSheet ModalSheet--enter"
         data-testid={testId}
         catchtap={() => {}}
+        catchtouchstart={() => {}}
+        catchtouchmove={() => {}}
       >
-        <view className="BottomSheetHandle" />
 
         {(title || headerRight) && (
           <view className="AppBottomSheet__header">
