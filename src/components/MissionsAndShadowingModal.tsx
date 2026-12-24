@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
-import { CATEGORY_MAP } from '../constants/immersion';
+import { resolveCategoryMeta } from '../services/catalogManager';
 import {
   checkShadowingStatus,
   deleteShadowingTake,
@@ -253,7 +253,7 @@ export function MissionsAndShadowingModal({
 
               {progress.missions.map((mission) => {
                 const done = progress.completedIds.includes(mission.id);
-                const catMeta = CATEGORY_MAP[mission.category];
+                const catMeta = resolveCategoryMeta(mission.category, store.refoldCategories);
                 return (
                   <view
                     key={mission.id}

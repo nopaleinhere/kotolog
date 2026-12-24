@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
-import {
-  CATEGORIES,
-  CATEGORY_MAP,
-  COUNTDOWN_INCREMENT_OPTIONS,
-  MEDIA_TYPES,
-} from '../constants/immersion';
+import { COUNTDOWN_INCREMENT_OPTIONS } from '../constants/immersion';
+import { resolveCategoryMeta, resolveMediaMeta } from '../services/catalogManager';
 import { hideSystemKeyboard, setSystemFocusDnd } from '../hooks/useAndroidBackHandler';
 import { formatTimer } from '../services/analytics';
 import type { KotoLogStore } from '../state/useKotoLogStore';
@@ -26,8 +22,6 @@ interface ToastState {
   message: string;
   tone: ToastTone;
 }
-
-const MEDIA_LABEL_MAP = Object.fromEntries(MEDIA_TYPES.map((m) => [m.id, m.label]));
 
 export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayProps) {
   const [mounted, setMounted] = useState(visible);
@@ -194,8 +188,8 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
     }
   };
 
-  const category = CATEGORY_MAP[store.selectedCategory];
-  const mediaLabel = MEDIA_LABEL_MAP[store.selectedMedia] ?? store.selectedMedia;
+  const category = resolveCategoryMeta(store.selectedCategory, store.refoldCategories);
+  const mediaLabel = resolveMediaMeta(store.selectedMedia, store.mediaTypes).label;
 
   const overlayClass = [
     'FocusOverlay',
@@ -318,7 +312,9 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
             <text className="FocusDropdownSheet__title">Pilih Kategori</text>
             <scroll-view scroll-orientation="vertical" className="FocusDropdownSheet__scroll">
               <view className="FocusDropdownSheet__list">
-                {CATEGORIES.map((cat) => {
+                {store.refoldCategories
+                  .filter((cat) => cat.status === 'active')
+                  .map((cat) => {
                   const selected = store.selectedCategory === cat.id;
                   return (
                     <view
@@ -335,7 +331,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
                     >
                       <view className="FocusDropdown__left">
                         <view className="Badge__dot" style={{ backgroundColor: cat.color }} />
-                        <text className="FocusDropdown__text">{cat.label}</text>
+                        <text className="FocusDropdown__text">{cat.title}</text>
                       </view>
                       {selected && <text className="FocusDropdown__check">✓</text>}
                     </view>

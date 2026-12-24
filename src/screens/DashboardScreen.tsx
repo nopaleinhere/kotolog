@@ -2,7 +2,7 @@ import { useState } from '@lynx-js/react';
 
 import { MissionsAndShadowingModal } from '../components/MissionsAndShadowingModal';
 import { ProgressBar } from '../components/ProgressBar';
-import { CATEGORY_MAP, MEDIA_MAP } from '../constants/immersion';
+import { resolveCategoryMeta, resolveMediaMeta } from '../services/catalogManager';
 import { getDailyMissionProgress } from '../services/missionsAndShadowing';
 import {
   filterLogsByLanguage,
@@ -125,8 +125,8 @@ export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
           ) : (
             <view className="HistorySessionList">
               {recentLogs.map((log) => {
-                const catMeta = CATEGORY_MAP[log.category];
-                const mediaLabel = MEDIA_MAP[log.media]?.label ?? log.media;
+                const catMeta = resolveCategoryMeta(log.category, store.refoldCategories);
+                const mediaLabel = resolveMediaMeta(log.media, store.mediaTypes).label;
                 const hasCustomTitle = Boolean(log.title && log.title.trim().length > 0);
                 const displayTitle = hasCustomTitle
                   ? (log.title?.trim() ?? mediaLabel)

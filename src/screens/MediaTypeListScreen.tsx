@@ -1,0 +1,991 @@
+import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
+
+import { Icon } from '../components/Icon';
+import {
+  type CatalogFilter,
+  filterCatalogItems,
+} from '../services/catalogManager';
+import type {
+  AppTheme,
+  CatalogItemStatus,
+  MediaType,
+  MediaTypeItem,
+} from '../types/immersion';
+
+interface MediaTypeListScreenProps {
+  items: MediaTypeItem[];
+  selectedId: MediaType;
+  theme?: AppTheme;
+  onSelect: (id: MediaType) => void;
+  onBack: () => void;
+  onAdd: (input: {
+    title: string;
+    description: string;
+    status: CatalogItemStatus;
+  }) => void;
+  onUpdate: (
+    id: string,
+    patch: Partial<{
+      title: string;
+      description: string;
+      status: CatalogItemStatus;
+    }>,
+  ) => void;
+  onDelete: (id: string) => { ok: boolean; error?: string };
+  onToggleStar: (id: string) => void;
+  onMoveUp: (id: string) => void;
+  onMoveDown: (id: string) => void;
+}
+
+const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
+  { id: 'all', label: 'Semua' },
+  { id: 'starred', label: '★ Favorit' },
+  { id: 'active', label: 'Aktif' },
+  { id: 'maintenance', label: 'Inaktif' },
+];
+
+const SWIPE_OPEN_X = -92;
+const SWIPE_THRESHOLD_X = -42;
+const DEFAULT_CARD_SLOT_HEIGHT = 95;
+const AUTO_SCROLL_EDGE_PX = 60;
+const AUTO_SCROLL_STEP_PX = 28;
+
+function getTouchCoords(e: unknown): { x: number; y: number } | null {
+  if (!e || typeof e !== 'object') return null;
+  const ev = e as {
+    touches?: Array<{ clientX?: number; clientY?: number; pageX?: number; pageY?: number }>;
+    changedTouches?: Array<{ clientX?: number; clientY?: number; pageX?: number; pageY?: number }>;
+  };
+  const pt = ev.touches?.[0] ?? ev.changedTouches?.[0];
+  if (!pt) return null;
+  const x = typeof pt.clientX === 'number' ? pt.clientX : pt.pageX;
+  const y = typeof pt.clientY === 'number' ? pt.clientY : pt.pageY;
+  if (typeof x !== 'number' || typeof y !== 'number') return null;
+  return { x, y };
+}
+
+export function MediaTypeListScreen({
+  items,
+  selectedId,
+  theme = 'dark',
+  onSelect,
+  onBack,
+  onAdd,
+  onUpdate,
+  onDelete,
+  onToggleStar,
+  onMoveUp,
+  onMoveDown,
+}: MediaTypeListScreenProps) {
+  const [filter, setFilter] = useState<CatalogFilter>('all');
+  const [query, setQuery] = useState('');
+  const [searchKey, setSearchKey] = useState(0);
+  const [notice, setNotice] = useState<{ text: string; tone: 'error' | 'info' } | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showNotice = (text: string, tone: 'error' | 'info' = 'error') => {
+    if (noticeTimerRef.current !== null) {
+      clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = null;
+    }
+    setNotice({ text, tone });
+    noticeTimerRef.current = setTimeout(() => {
+      setNotice(null);
+      noticeTimerRef.current = null;
+    }, 2600);
+  };
+
+  const [swipedId, setSwipedId] = useState<string | null>(null);
+  const [liveSwipeId, setLiveSwipeId] = useState<string | null>(null);
+  const [liveSwipeX, setLiveSwipeX] = useState(0);
+
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragTouchY, setDragTouchY] = useState(0);
+  const [dragFromIdx, setDragFromIdx] = useState(-1);
+  const [dragTargetIdx, setDragTargetIdx] = useState(-1);
+  const [slotHeight, setSlotHeight] = useState(DEFAULT_CARD_SLOT_HEIGHT);
+  const autoScrollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const scrollTopRef = useRef(0);
+  const listRectRef = useRef<{ top: number; bottom: number } | null>(null);
+  const lastTouchYRef = useRef(0);
+  const dragFromIdxRef = useRef(-1);
+  const dragTargetIdxRef = useRef(-1);
+  const slotHeightRef = useRef(DEFAULT_CARD_SLOT_HEIGHT);
+  const filteredLenRef = useRef(0);
+
+  const gestureRef = useRef<{
+    id: string;
+    startX: number;
+    startY: number;
+    dragAnchorY: number;
+    dragStartScrollTop: number;
+    anchorInitialized: boolean;
+    baseSwipeX: number;
+    didDrag: boolean;
+    didSwipe: boolean;
+  } | null>(null);
+
+  const stopAutoScroll = () => {
+    if (autoScrollTimerRef.current !== null) {
+      clearInterval(autoScrollTimerRef.current);
+      autoScrollTimerRef.current = null;
+    }
+  };
+
+  const measureDragBounds = (idx: number) => {
+    try {
+      const pixelRatio =
+        (globalThis as { SystemInfo?: { pixelRatio?: number } }).SystemInfo?.pixelRatio ?? 1;
+      if (typeof lynx !== 'undefined' && typeof lynx.createSelectorQuery === 'function') {
+        lynx
+          .createSelectorQuery()
+          .select('#media-list-scroll')
+          .invoke({
+            method: 'boundingClientRect',
+            success: (res: unknown) => {
+              const r = res as { top?: number; bottom?: number; height?: number } | null;
+              if (r && typeof r.top === 'number') {
+                const rawBottom =
+                  typeof r.bottom === 'number'
+                    ? r.bottom
+                    : typeof r.height === 'number'
+                      ? r.top + r.height
+                      : 0;
+                if (rawBottom > r.top) {
+                  const scale = rawBottom > 1200 && pixelRatio > 1 ? pixelRatio : 1;
+                  listRectRef.current = {
+                    top: r.top / scale,
+                    bottom: rawBottom / scale,
+                  };
+                }
+              }
+            },
+          })
+          .select(`#media-wrap-${idx}`)
+          .invoke({
+            method: 'boundingClientRect',
+            success: (res: unknown) => {
+              const r = res as { height?: number } | null;
+              if (r && typeof r.height === 'number' && Number.isFinite(r.height)) {
+                const dpH = r.height > 180 && pixelRatio > 1 ? r.height / pixelRatio : r.height;
+                const nextSlot = Math.max(76, Math.min(132, Math.round(dpH + 10)));
+                slotHeightRef.current = nextSlot;
+                setSlotHeight(nextSlot);
+              }
+            },
+          })
+          .exec();
+      }
+    } catch {
+      // Safe no-op outside Lynx runtime
+    }
+  };
+
+  const updateDragPosition = (touchY: number) => {
+    const g = gestureRef.current;
+    const fromIdx = dragFromIdxRef.current;
+    const len = filteredLenRef.current;
+    if (!g || fromIdx < 0 || len <= 0) return;
+    const sh = slotHeightRef.current;
+    const rawOffset = touchY - g.dragAnchorY + (scrollTopRef.current - g.dragStartScrollTop);
+    const minOffset = -fromIdx * sh - 16;
+    const maxOffset = (len - 1 - fromIdx) * sh + 16;
+    const nextOffset = Math.max(minOffset, Math.min(maxOffset, rawOffset));
+    const nextTarget = Math.max(0, Math.min(len - 1, fromIdx + Math.round(nextOffset / sh)));
+    if (nextTarget !== dragTargetIdxRef.current) {
+      dragTargetIdxRef.current = nextTarget;
+      setDragTargetIdx(nextTarget);
+    }
+  };
+
+  const scrollListTo = (nextOffset: number) => {
+    const clamped = Math.max(0, nextOffset);
+    scrollTopRef.current = clamped;
+    try {
+      if (typeof lynx !== 'undefined' && typeof lynx.createSelectorQuery === 'function') {
+        lynx
+          .createSelectorQuery()
+          .select('#media-list-scroll')
+          .invoke({
+            method: 'scrollTo',
+            params: { offset: clamped, smooth: false },
+          })
+          .exec();
+      }
+    } catch {
+      // Safe no-op outside Lynx runtime
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      stopAutoScroll();
+      if (noticeTimerRef.current !== null) {
+        clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<MediaTypeItem | null>(null);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [status, setStatus] = useState<CatalogItemStatus>('active');
+  const [formKey, setFormKey] = useState(0);
+  const [formError, setFormError] = useState('');
+
+  const [pendingDelete, setPendingDelete] = useState<MediaTypeItem | null>(null);
+
+  const canReorder = filter === 'all' && query.trim().length === 0;
+  const backIconColor = theme === 'light' ? '#0f172a' : '#f8fafc';
+
+  const filtered = useMemo(
+    () => filterCatalogItems(items, filter, query),
+    [items, filter, query],
+  );
+  filteredLenRef.current = filtered.length;
+
+  const totalActive = useMemo(
+    () => items.filter((item) => item.status === 'active').length,
+    [items],
+  );
+  const draggingItem = draggingId
+    ? filtered.find((item) => item.id === draggingId) ?? null
+    : null;
+
+  const handleTouchStart = (id: string, e: unknown) => {
+    const pt = getTouchCoords(e);
+    if (!pt) return;
+    const baseSwipeX = swipedId === id ? SWIPE_OPEN_X : 0;
+    if (swipedId && swipedId !== id) {
+      setSwipedId(null);
+    }
+    gestureRef.current = {
+      id,
+      startX: pt.x,
+      startY: pt.y,
+      dragAnchorY: pt.y,
+      dragStartScrollTop: scrollTopRef.current,
+      anchorInitialized: false,
+      baseSwipeX,
+      didDrag: false,
+      didSwipe: false,
+    };
+    lastTouchYRef.current = pt.y;
+  };
+
+  const handleLongPress = (id: string, idx: number) => {
+    if (!canReorder) {
+      showNotice('Reset filter & pencarian untuk menggeser urutan item.', 'info');
+      return;
+    }
+    setSwipedId(null);
+    setLiveSwipeId(null);
+    setLiveSwipeX(0);
+    setDraggingId(id);
+    setDragTouchY(lastTouchYRef.current);
+    setDragFromIdx(idx);
+    setDragTargetIdx(idx);
+    dragFromIdxRef.current = idx;
+    dragTargetIdxRef.current = idx;
+    slotHeightRef.current = DEFAULT_CARD_SLOT_HEIGHT;
+    setSlotHeight(DEFAULT_CARD_SLOT_HEIGHT);
+    listRectRef.current = null;
+    if (gestureRef.current && gestureRef.current.id === id) {
+      gestureRef.current.didDrag = true;
+      gestureRef.current.dragAnchorY = lastTouchYRef.current;
+      gestureRef.current.dragStartScrollTop = scrollTopRef.current;
+      gestureRef.current.anchorInitialized = true;
+    }
+    measureDragBounds(idx);
+    stopAutoScroll();
+    autoScrollTimerRef.current = setInterval(() => {
+      const rect = listRectRef.current;
+      if (!rect) return;
+      const y = lastTouchYRef.current;
+      if (y < rect.top + AUTO_SCROLL_EDGE_PX && scrollTopRef.current > 0) {
+        scrollListTo(scrollTopRef.current - AUTO_SCROLL_STEP_PX);
+        updateDragPosition(y);
+      } else if (
+        y > rect.bottom - AUTO_SCROLL_EDGE_PX &&
+        dragTargetIdxRef.current < filteredLenRef.current - 1
+      ) {
+        scrollListTo(scrollTopRef.current + AUTO_SCROLL_STEP_PX);
+        updateDragPosition(y);
+      }
+    }, 80);
+  };
+
+  const handleTouchMove = (id: string, _idx: number, e: unknown) => {
+    const g = gestureRef.current;
+    if (!g || g.id !== id) return;
+    const pt = getTouchCoords(e);
+    if (!pt) return;
+    lastTouchYRef.current = pt.y;
+
+    if (draggingId === id) {
+      setDragTouchY(pt.y);
+      updateDragPosition(pt.y);
+      return;
+    }
+
+    const dx = pt.x - g.startX;
+    const dy = pt.y - g.startY;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      g.didSwipe = true;
+      const nextX = Math.max(SWIPE_OPEN_X - 6, Math.min(0, g.baseSwipeX + dx));
+      setLiveSwipeId(id);
+      setLiveSwipeX(nextX);
+    }
+  };
+
+  const handleTouchEnd = (id: string) => {
+    stopAutoScroll();
+    const g = gestureRef.current;
+    if (draggingId === id) {
+      const fromIdx = dragFromIdxRef.current;
+      const toIdx = dragTargetIdxRef.current;
+      setDraggingId(null);
+      setDragTouchY(0);
+      setDragFromIdx(-1);
+      setDragTargetIdx(-1);
+      dragFromIdxRef.current = -1;
+      dragTargetIdxRef.current = -1;
+      if (fromIdx >= 0 && toIdx >= 0 && fromIdx !== toIdx) {
+        if (toIdx < fromIdx) {
+          for (let i = 0; i < fromIdx - toIdx; i++) {
+            onMoveUp(id);
+          }
+        } else {
+          for (let i = 0; i < toIdx - fromIdx; i++) {
+            onMoveDown(id);
+          }
+        }
+      }
+    }
+    if (g && g.id === id && g.didSwipe) {
+      if (liveSwipeId === id && liveSwipeX <= SWIPE_THRESHOLD_X) {
+        setSwipedId(id);
+      } else {
+        setSwipedId(null);
+      }
+      setLiveSwipeId(null);
+      setLiveSwipeX(0);
+    }
+    if (g && !g.didDrag && !g.didSwipe) {
+      gestureRef.current = null;
+    } else {
+      setTimeout(() => {
+        gestureRef.current = null;
+      }, 60);
+    }
+  };
+
+  const openAddForm = () => {
+    setSwipedId(null);
+    setEditingItem(null);
+    setTitle('');
+    setDescription('');
+    setStatus('active');
+    setFormError('');
+    setFormKey((k) => k + 1);
+    setFormOpen(true);
+  };
+
+  const openEditForm = (item: MediaTypeItem) => {
+    setSwipedId(null);
+    setEditingItem(item);
+    setTitle(item.title);
+    setDescription(item.description);
+    setStatus(item.status);
+    setFormError('');
+    setFormKey((k) => k + 1);
+    setFormOpen(true);
+  };
+
+  const handleSaveForm = () => {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) {
+      setFormError('Judul jenis media wajib diisi.');
+      return;
+    }
+    if (editingItem) {
+      const wouldDeactivateLast =
+        editingItem.status === 'active' &&
+        status === 'maintenance' &&
+        totalActive <= 1;
+      if (wouldDeactivateLast) {
+        setFormError('Minimal harus ada 1 jenis media berstatus Aktif.');
+        return;
+      }
+      onUpdate(editingItem.id, {
+        title: cleanTitle,
+        description,
+        status,
+      });
+    } else {
+      onAdd({
+        title: cleanTitle,
+        description,
+        status,
+      });
+    }
+    setFormOpen(false);
+    setEditingItem(null);
+    setNotice(null);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!pendingDelete) return;
+    const res = onDelete(pendingDelete.id);
+    setPendingDelete(null);
+    setSwipedId(null);
+    if (!res.ok) {
+      showNotice(res.error ?? 'Tidak dapat menghapus jenis media.', 'error');
+    } else {
+      setNotice(null);
+    }
+  };
+
+  return (
+    <view className="SubScreen CatalogScreen" data-testid="media-type-screen">
+      <view className="SubHeader CatalogHeader">
+        <view className="IconButton" data-testid="media-back-btn" bindtap={onBack}>
+          <Icon name="back" size={22} color={backIconColor} />
+        </view>
+        <view className="SubPageHeader__titleWrap">
+          <text className="SubPageHeader__title">Jenis Media</text>
+          <text className="MutedText">{`${items.length} media • ${totalActive} aktif`}</text>
+        </view>
+        <view
+          data-testid="media-add-btn"
+          className="CatalogAddBtn"
+          bindtap={openAddForm}
+        >
+          <text className="CatalogAddBtn__plus">+</text>
+          <text className="CatalogAddBtn__text">Tambah</text>
+        </view>
+      </view>
+
+      <view className="CatalogControls">
+        <view className="InputWithSuffix CatalogSearchWrap">
+          <input
+            key={`media-search-${searchKey}`}
+            data-testid="media-search-input"
+            className="InputWithSuffix__input"
+            default-value={query}
+            placeholder="Cari jenis media..."
+            maxlength={60}
+            bindinput={(e) => {
+              setQuery(e.detail.value);
+              setSwipedId(null);
+            }}
+          />
+          {query.length > 0 && (
+            <view
+              className="CatalogSearchClearBtn"
+              bindtap={() => {
+                setQuery('');
+                setSearchKey((k) => k + 1);
+              }}
+            >
+              <text className="CatalogSearchClearBtn__text">✕</text>
+            </view>
+          )}
+        </view>
+
+        <view className="CatalogFilterBar">
+          {FILTER_OPTIONS.map((opt) => {
+            const active = filter === opt.id;
+            return (
+              <view
+                key={opt.id}
+                data-testid={`media-filter-${opt.id}`}
+                className={
+                  active ? 'CatalogFilterChip CatalogFilterChip--active' : 'CatalogFilterChip'
+                }
+                bindtap={() => {
+                  setFilter(opt.id);
+                  setSwipedId(null);
+                }}
+              >
+                <text
+                  className={
+                    active
+                      ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
+                      : 'CatalogFilterChip__text'
+                  }
+                >
+                  {opt.label}
+                </text>
+              </view>
+            );
+          })}
+        </view>
+
+        <view className="CatalogTipStrip">
+          <text className="CatalogTipStrip__item">☰ Tahan &amp; geser untuk urutkan</text>
+          <text className="CatalogTipStrip__sep">•</text>
+          <text className="CatalogTipStrip__item">← Geser kiri untuk hapus</text>
+        </view>
+      </view>
+
+      <scroll-view
+        id="media-list-scroll"
+        scroll-orientation="vertical"
+        enable-scroll={true}
+        bindscroll={(e) => {
+          const top = (e.detail as { scrollTop?: number } | undefined)?.scrollTop;
+          if (typeof top === 'number' && Number.isFinite(top)) {
+            scrollTopRef.current = top;
+          }
+        }}
+        className="CatalogListScroll"
+      >
+        <view className="CatalogList">
+          {filtered.length === 0 ? (
+            <view className="CatalogEmptyCard">
+              <view className="CatalogEmptyIcon">
+                <text className="CatalogEmptyIcon__text">
+                  {filter === 'starred' ? '☆' : filter === 'maintenance' ? '○' : '⌕'}
+                </text>
+              </view>
+              <text className="CatalogEmptyTitle">
+                {query.trim().length > 0
+                  ? 'Jenis media tidak ditemukan'
+                  : filter === 'starred'
+                    ? 'Belum ada media favorit'
+                    : filter === 'maintenance'
+                      ? 'Tidak ada media inaktif'
+                      : 'Daftar media kosong'}
+              </text>
+              <text className="CatalogEmptyDesc">
+                {query.trim().length > 0
+                  ? `Tidak ada hasil untuk "${query.trim()}". Coba kata kunci lain.`
+                  : filter === 'starred'
+                    ? 'Ketuk ikon bintang (☆) pada kartu untuk menyimpannya di daftar favorit.'
+                    : filter === 'maintenance'
+                      ? 'Semua jenis media kamu saat ini berstatus aktif dan siap digunakan.'
+                      : 'Tambahkan jenis media pertamamu agar pencatatan sesi makin rapi.'}
+              </text>
+              <view
+                className="CatalogEmptyBtn"
+                bindtap={() => {
+                  if (query.trim().length > 0) {
+                    setQuery('');
+                    setSearchKey((k) => k + 1);
+                  } else if (filter !== 'all') {
+                    setFilter('all');
+                  } else {
+                    openAddForm();
+                  }
+                }}
+              >
+                <text className="CatalogEmptyBtn__text">
+                  {query.trim().length > 0
+                    ? 'Reset Pencarian'
+                    : filter !== 'all'
+                      ? 'Tampilkan Semua'
+                      : '+ Tambah Media'}
+                </text>
+              </view>
+            </view>
+          ) : (
+            filtered.map((item, idx) => {
+              const isSelected = selectedId === item.id;
+              const isMaintenance = item.status === 'maintenance';
+              const isDragging = draggingId === item.id;
+              const isSwipeVisible =
+                !isDragging &&
+                ((liveSwipeId === item.id && liveSwipeX < -4) || swipedId === item.id);
+              const offsetX =
+                liveSwipeId === item.id
+                  ? liveSwipeX
+                  : swipedId === item.id
+                    ? SWIPE_OPEN_X
+                    : 0;
+              const shiftY =
+                draggingId !== null && !isDragging
+                  ? dragFromIdx < dragTargetIdx && idx > dragFromIdx && idx <= dragTargetIdx
+                    ? -slotHeight
+                    : dragFromIdx > dragTargetIdx && idx >= dragTargetIdx && idx < dragFromIdx
+                      ? slotHeight
+                      : 0
+                  : 0;
+              const cardTransform =
+                !isDragging && offsetX !== 0
+                  ? `translateX(${offsetX}px)`
+                  : 'translateY(0px)';
+
+              return (
+                <view
+                  key={idx}
+                  id={`media-wrap-${idx}`}
+                  className={
+                    isDragging ? 'CatalogSwipeWrap CatalogSwipeWrap--dragging' : 'CatalogSwipeWrap'
+                  }
+                  style={
+                    !isDragging
+                      ? { transform: `translateY(${shiftY}px)` }
+                      : undefined
+                  }
+                >
+                  {isDragging && (
+                    <view
+                      className="CatalogDropPlaceholder"
+                      style={{
+                        transform: `translateY(${(dragTargetIdx - dragFromIdx) * slotHeight}px)`,
+                      }}
+                    >
+                      <text className="CatalogDropPlaceholder__text">
+                        Posisi baru — lepas di sini
+                      </text>
+                    </view>
+                  )}
+
+                  {isSwipeVisible && (
+                    <view
+                      data-testid={`media-delete-${item.id}`}
+                      className="CatalogSwipeDeleteAction"
+                      catchtap={() => setPendingDelete(item)}
+                    >
+                      <text className="CatalogSwipeDeleteAction__icon">✕</text>
+                      <text className="CatalogSwipeDeleteAction__text">Hapus</text>
+                    </view>
+                  )}
+
+                  <view
+                    data-testid={`media-item-${item.id}`}
+                    className={[
+                      'CatalogCard',
+                      isSelected ? 'CatalogCard--selected' : '',
+                      isMaintenance ? 'CatalogCard--maintenance' : '',
+                      isDragging ? 'CatalogCard--dragSource' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    style={{ transform: cardTransform }}
+                    bindtouchstart={(e) => handleTouchStart(item.id, e)}
+                    bindtouchmove={
+                      !isDragging ? (e) => handleTouchMove(item.id, idx, e) : undefined
+                    }
+                    catchtouchmove={
+                      isDragging ? (e) => handleTouchMove(item.id, idx, e) : undefined
+                    }
+                    bindtouchend={() => handleTouchEnd(item.id)}
+                    bindtouchcancel={() => handleTouchEnd(item.id)}
+                    bindlongpress={() => handleLongPress(item.id, idx)}
+                    bindtap={() => {
+                      if (gestureRef.current?.didDrag || gestureRef.current?.didSwipe) {
+                        return;
+                      }
+                      if (swipedId === item.id) {
+                        setSwipedId(null);
+                        return;
+                      }
+                      if (isMaintenance) {
+                        showNotice(
+                          `Media "${item.title}" sedang nonaktif. Ubah statusnya ke Aktif terlebih dahulu agar bisa dipilih.`,
+                          'error',
+                        );
+                        return;
+                      }
+                      setNotice(null);
+                      onSelect(item.id);
+                      onBack();
+                    }}
+                  >
+                    <view className="CatalogCard__mainRow">
+                      <view className="CatalogCard__texts">
+                        <view className="CatalogCard__nameLine">
+                          <text className="CatalogCard__title">{item.title}</text>
+                          <view
+                            className={
+                              isMaintenance
+                                ? 'CatalogStatusPill CatalogStatusPill--maint'
+                                : 'CatalogStatusPill CatalogStatusPill--active'
+                            }
+                          >
+                            <text
+                              className={
+                                isMaintenance
+                                  ? 'CatalogStatusPill__text CatalogStatusPill__text--maint'
+                                  : 'CatalogStatusPill__text CatalogStatusPill__text--active'
+                              }
+                            >
+                              {isMaintenance ? 'Inaktif' : 'Aktif'}
+                            </text>
+                          </view>
+                        </view>
+
+                        {item.description.length > 0 && (
+                          <text className="CatalogCard__desc">{item.description}</text>
+                        )}
+                      </view>
+
+                      <view className="CatalogCardTrailing" catchtap={() => {}}>
+                        <view
+                          data-testid={`media-star-${item.id}`}
+                          className={
+                            item.starred
+                              ? 'CatalogIconBtn CatalogIconBtn--starred'
+                              : 'CatalogIconBtn'
+                          }
+                          bindtap={() => onToggleStar(item.id)}
+                        >
+                          <text
+                            className={
+                              item.starred
+                                ? 'CatalogIconBtn__text CatalogIconBtn__text--starred'
+                                : 'CatalogIconBtn__text'
+                            }
+                          >
+                            {item.starred ? '★' : '☆'}
+                          </text>
+                        </view>
+                        <view
+                          data-testid={`media-edit-${item.id}`}
+                          className="CatalogIconBtn"
+                          bindtap={() => openEditForm(item)}
+                        >
+                          <text className="CatalogIconBtn__text">✎</text>
+                        </view>
+                      </view>
+                    </view>
+                  </view>
+                </view>
+              );
+            })
+          )}
+        </view>
+      </scroll-view>
+
+      {draggingItem && (
+        <view
+          className="CatalogDragOverlay"
+          style={{ top: `${Math.round(dragTouchY - (slotHeight - 10) / 2)}px` }}
+        >
+          <view className="CatalogCard CatalogCard--dragging">
+            <view className="CatalogCard__mainRow">
+              <view className="CatalogCard__texts">
+                <view className="CatalogCard__nameLine">
+                  <text className="CatalogCard__title">{draggingItem.title}</text>
+                  <view
+                    className={
+                      draggingItem.status === 'maintenance'
+                        ? 'CatalogStatusPill CatalogStatusPill--maint'
+                        : 'CatalogStatusPill CatalogStatusPill--active'
+                    }
+                  >
+                    <text
+                      className={
+                        draggingItem.status === 'maintenance'
+                          ? 'CatalogStatusPill__text CatalogStatusPill__text--maint'
+                          : 'CatalogStatusPill__text CatalogStatusPill__text--active'
+                      }
+                    >
+                      {draggingItem.status === 'maintenance' ? 'Inaktif' : 'Aktif'}
+                    </text>
+                  </view>
+                </view>
+                {draggingItem.description.length > 0 && (
+                  <text className="CatalogCard__desc">{draggingItem.description}</text>
+                )}
+              </view>
+              <view className="CatalogCardTrailing">
+                <view
+                  className={
+                    draggingItem.starred
+                      ? 'CatalogIconBtn CatalogIconBtn--starred'
+                      : 'CatalogIconBtn'
+                  }
+                >
+                  <text
+                    className={
+                      draggingItem.starred
+                        ? 'CatalogIconBtn__text CatalogIconBtn__text--starred'
+                        : 'CatalogIconBtn__text'
+                    }
+                  >
+                    {draggingItem.starred ? '★' : '☆'}
+                  </text>
+                </view>
+                <view className="CatalogIconBtn">
+                  <text className="CatalogIconBtn__text">✎</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      )}
+
+      {formOpen && (
+        <view
+          className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter"
+          bindtap={() => setFormOpen(false)}
+        >
+          <view
+            className="CatalogFormSheet ModalSheet--enter"
+            data-testid="media-form-sheet"
+            catchtap={() => {}}
+          >
+            <view className="BottomSheetHandle" />
+            <view className="RowBetween">
+              <view className="CatalogFormSheet__headerText">
+                <text className="SectionTitle">
+                  {editingItem ? 'Ubah Jenis Media' : 'Tambah Jenis Media'}
+                </text>
+                <text className="MutedText">Atur judul, deskripsi, dan status media</text>
+              </view>
+              <view className="FilterCloseIconBtn" bindtap={() => setFormOpen(false)}>
+                <text className="FilterCloseIconBtn__text">✕</text>
+              </view>
+            </view>
+
+            <view className="CatalogFormFields">
+              <view className="EditLogField">
+                <text className="CardLabel">Title</text>
+                <input
+                  key={`media-title-${formKey}`}
+                  data-testid="media-form-title"
+                  className="TextInput"
+                  default-value={title}
+                  placeholder="Contoh: Web Novel"
+                  maxlength={40}
+                  bindinput={(e) => {
+                    setTitle(e.detail.value);
+                    if (formError) setFormError('');
+                  }}
+                />
+              </view>
+
+              <view className="EditLogField">
+                <text className="CardLabel">Deskripsi</text>
+                <textarea
+                  key={`media-desc-${formKey}`}
+                  data-testid="media-form-desc"
+                  className="InlineNoteArea CatalogFormDescArea"
+                  default-value={description}
+                  placeholder="Jelaskan singkat jenis media ini..."
+                  maxlength={160}
+                  maxlines={3}
+                  bindinput={(e) => setDescription(e.detail.value)}
+                />
+              </view>
+
+              <view className="EditLogField">
+                <text className="CardLabel">Status</text>
+                <view className="CatalogStatusToggle">
+                  <view
+                    data-testid="media-status-active"
+                    className={
+                      status === 'active'
+                        ? 'CatalogStatusOption CatalogStatusOption--active'
+                        : 'CatalogStatusOption'
+                    }
+                    bindtap={() => setStatus('active')}
+                  >
+                    <text
+                      className={
+                        status === 'active'
+                          ? 'CatalogStatusOption__text CatalogStatusOption__text--active'
+                          : 'CatalogStatusOption__text'
+                      }
+                    >
+                      Aktif
+                    </text>
+                  </view>
+                  <view
+                    data-testid="media-status-maintenance"
+                    className={
+                      status === 'maintenance'
+                        ? 'CatalogStatusOption CatalogStatusOption--maint'
+                        : 'CatalogStatusOption'
+                    }
+                    bindtap={() => setStatus('maintenance')}
+                  >
+                    <text
+                      className={
+                        status === 'maintenance'
+                          ? 'CatalogStatusOption__text CatalogStatusOption__text--maint'
+                          : 'CatalogStatusOption__text'
+                      }
+                    >
+                      Inaktif
+                    </text>
+                  </view>
+                </view>
+              </view>
+
+              {formError.length > 0 && (
+                <text className="AuthFieldError" data-testid="media-form-error">
+                  {formError}
+                </text>
+              )}
+            </view>
+
+            <view className="ButtonRow CatalogFormActions">
+              <view
+                className="SecondaryButton ButtonFlex"
+                bindtap={() => setFormOpen(false)}
+              >
+                <text className="SecondaryButton__text">Batal</text>
+              </view>
+              <view
+                data-testid="media-form-save"
+                className="PrimaryButton ButtonFlex"
+                bindtap={handleSaveForm}
+              >
+                <text className="PrimaryButton__text">
+                  {editingItem ? 'Simpan Perubahan' : 'Tambahkan'}
+                </text>
+              </view>
+            </view>
+          </view>
+        </view>
+      )}
+
+      {pendingDelete && (
+        <view
+          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
+          bindtap={() => setPendingDelete(null)}
+        >
+          <view className="CatalogDeleteDialog ConfirmDialog--enter" catchtap={() => {}}>
+            <view className="CatalogDeleteDialog__iconWrap">
+              <text className="CatalogDeleteDialog__icon">!</text>
+            </view>
+            <text className="CatalogDeleteDialog__title">Hapus Jenis Media?</text>
+            <text className="CatalogDeleteDialog__desc">
+              {`Media "${pendingDelete.title}" akan dihapus dari daftar. Riwayat sesi lama tetap tersimpan aman.`}
+            </text>
+            <view className="ButtonRow CatalogDeleteDialog__actions">
+              <view
+                className="SecondaryButton ButtonFlex"
+                bindtap={() => setPendingDelete(null)}
+              >
+                <text className="SecondaryButton__text">Batal</text>
+              </view>
+              <view
+                data-testid="media-confirm-delete"
+                className="DangerButton ButtonFlex"
+                bindtap={handleConfirmDelete}
+              >
+                <text className="DangerButton__text">Hapus</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      )}
+      {notice && (
+        <view
+          data-testid="media-notice"
+          className={
+            notice.tone === 'error' ? 'AppToast AppToast--danger' : 'AppToast AppToast--success'
+          }
+        >
+          <text className="AppToast__text">{notice.text}</text>
+        </view>
+      )}
+    </view>
+  );
+}

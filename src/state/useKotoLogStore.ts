@@ -10,15 +10,31 @@ import {
 import { mergePersistedStates, replacePersistedState } from '../services/backup';
 import type { ImmersionMission } from '../services/missionsAndShadowing';
 import { trackDatadogAction } from '../services/datadogRum';
+import {
+  addMediaType,
+  addRefoldCategory,
+  deleteMediaType,
+  deleteRefoldCategory,
+  moveCatalogItemDown,
+  moveCatalogItemUp,
+  sanitizeMediaTypes,
+  sanitizeRefoldCategories,
+  toggleCatalogStar,
+  updateMediaType,
+  updateRefoldCategory,
+} from '../services/catalogManager';
 import type {
   AppSettings,
   AuthMode,
+  CatalogItemStatus,
   DailyGoalByLanguage,
   ImmersionCategory,
   ImmersionLog,
   LanguageCode,
   MediaType,
+  MediaTypeItem,
   PersistedState,
+  RefoldCategoryItem,
   SessionMetaInput,
   TimerMode,
 } from '../types/immersion';
@@ -39,6 +55,8 @@ export interface KotoLogStore {
   onboardingCompleted: boolean;
   authMode: AuthMode;
   completedMissionsByDate: Record<string, string[]>;
+  refoldCategories: RefoldCategoryItem[];
+  mediaTypes: MediaTypeItem[];
   selectedCategory: ImmersionCategory;
   selectedMedia: MediaType;
   sessionTitle: string;
@@ -86,6 +104,42 @@ export interface KotoLogStore {
   setAuthMode: (mode: AuthMode) => void;
   toggleMissionCompleted: (dateKey: string, missionId: string) => void;
   completeMissionAndLog: (dateKey: string, mission: ImmersionMission) => void;
+  addCategoryItem: (input: {
+    title: string;
+    description: string;
+    color: string;
+    status: CatalogItemStatus;
+  }) => void;
+  updateCategoryItem: (
+    id: string,
+    patch: Partial<{
+      title: string;
+      description: string;
+      color: string;
+      status: CatalogItemStatus;
+    }>,
+  ) => void;
+  deleteCategoryItem: (id: string) => { ok: boolean; error?: string };
+  toggleCategoryStar: (id: string) => void;
+  moveCategoryUp: (id: string) => void;
+  moveCategoryDown: (id: string) => void;
+  addMediaItem: (input: {
+    title: string;
+    description: string;
+    status: CatalogItemStatus;
+  }) => void;
+  updateMediaItem: (
+    id: string,
+    patch: Partial<{
+      title: string;
+      description: string;
+      status: CatalogItemStatus;
+    }>,
+  ) => void;
+  deleteMediaItem: (id: string) => { ok: boolean; error?: string };
+  toggleMediaStar: (id: string) => void;
+  moveMediaUp: (id: string) => void;
+  moveMediaDown: (id: string) => void;
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -122,6 +176,12 @@ export function useKotoLogStore(): KotoLogStore {
   const [completedMissionsByDate, setCompletedMissionsByDate] = useState<
     Record<string, string[]>
   >(initial.completedMissionsByDate ?? {});
+  const [refoldCategories, setRefoldCategories] = useState<RefoldCategoryItem[]>(() =>
+    sanitizeRefoldCategories(initial.refoldCategories),
+  );
+  const [mediaTypes, setMediaTypes] = useState<MediaTypeItem[]>(() =>
+    sanitizeMediaTypes(initial.mediaTypes),
+  );
 
   const onCommitSessionRef = useRef<
     (category: ImmersionCategory, media: MediaType, durationMinutes: number) => void
@@ -180,6 +240,8 @@ export function useKotoLogStore(): KotoLogStore {
       onboardingCompleted,
       authMode,
       completedMissionsByDate,
+      refoldCategories,
+      mediaTypes,
     });
   }, [
     logs,
@@ -193,6 +255,8 @@ export function useKotoLogStore(): KotoLogStore {
     onboardingCompleted,
     authMode,
     completedMissionsByDate,
+    refoldCategories,
+    mediaTypes,
   ]);
 
   const setSelectedLanguage = useCallback((language: LanguageCode) => {
@@ -275,6 +339,9 @@ export function useKotoLogStore(): KotoLogStore {
       settings,
       onboardingCompleted,
       authMode,
+      completedMissionsByDate,
+      refoldCategories,
+      mediaTypes,
     };
   }, [
     logs,
@@ -287,6 +354,9 @@ export function useKotoLogStore(): KotoLogStore {
     settings,
     onboardingCompleted,
     authMode,
+    completedMissionsByDate,
+    refoldCategories,
+    mediaTypes,
   ]);
 
   const importBackupState = useCallback(
@@ -314,6 +384,8 @@ export function useKotoLogStore(): KotoLogStore {
       setEquippedTitleIdState(replaced.equippedTitleId);
       setSelectedLanguageState(replaced.selectedLanguage);
       setSettingsState(replaced.settings);
+      setRefoldCategories(sanitizeRefoldCategories(replaced.refoldCategories));
+      setMediaTypes(sanitizeMediaTypes(replaced.mediaTypes));
       setOnboardingCompleted(true);
       savePersistedState(replaced);
       return {
@@ -337,6 +409,8 @@ export function useKotoLogStore(): KotoLogStore {
     onboardingCompleted,
     authMode,
     completedMissionsByDate,
+    refoldCategories,
+    mediaTypes,
     selectedCategory: timer.selectedCategory,
     selectedMedia: timer.selectedMedia,
     sessionTitle: timer.sessionTitle,
@@ -396,6 +470,58 @@ export function useKotoLogStore(): KotoLogStore {
         activity: 'Misi Dunia Nyata',
         source: 'quick_log',
       });
+    },
+    addCategoryItem: (input) => {
+      setRefoldCategories((prev) => addRefoldCategory(prev, input));
+    },
+    updateCategoryItem: (id, patch) => {
+      setRefoldCategories((prev) => updateRefoldCategory(prev, id, patch));
+    },
+    deleteCategoryItem: (id) => {
+      const result = deleteRefoldCategory(refoldCategories, id);
+      if (result.ok) {
+        setRefoldCategories(result.items);
+        if (timer.selectedCategory === id) {
+          const fallback = result.items.find((item) => item.status === 'active');
+          if (fallback) timer.setSelectedCategory(fallback.id);
+        }
+      }
+      return { ok: result.ok, error: result.error };
+    },
+    toggleCategoryStar: (id) => {
+      setRefoldCategories((prev) => toggleCatalogStar(prev, id));
+    },
+    moveCategoryUp: (id) => {
+      setRefoldCategories((prev) => moveCatalogItemUp(prev, id));
+    },
+    moveCategoryDown: (id) => {
+      setRefoldCategories((prev) => moveCatalogItemDown(prev, id));
+    },
+    addMediaItem: (input) => {
+      setMediaTypes((prev) => addMediaType(prev, input));
+    },
+    updateMediaItem: (id, patch) => {
+      setMediaTypes((prev) => updateMediaType(prev, id, patch));
+    },
+    deleteMediaItem: (id) => {
+      const result = deleteMediaType(mediaTypes, id);
+      if (result.ok) {
+        setMediaTypes(result.items);
+        if (timer.selectedMedia === id) {
+          const fallback = result.items.find((item) => item.status === 'active');
+          if (fallback) timer.setSelectedMedia(fallback.id);
+        }
+      }
+      return { ok: result.ok, error: result.error };
+    },
+    toggleMediaStar: (id) => {
+      setMediaTypes((prev) => toggleCatalogStar(prev, id));
+    },
+    moveMediaUp: (id) => {
+      setMediaTypes((prev) => moveCatalogItemUp(prev, id));
+    },
+    moveMediaDown: (id) => {
+      setMediaTypes((prev) => moveCatalogItemDown(prev, id));
     },
     getPersistedStateSnapshot,
     importBackupState,
