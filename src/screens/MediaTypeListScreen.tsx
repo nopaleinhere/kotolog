@@ -46,10 +46,9 @@ const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
 
 const SWIPE_OPEN_X = -92;
 const SWIPE_THRESHOLD_X = -42;
-const DRAG_SWAP_STEP_Y = 64;
-const AUTO_SCROLL_EDGE_PX = 56;
-const AUTO_SCROLL_STEP_PX = 76;
-const DRAG_OFFSET_CLAMP_PX = 85;
+const DEFAULT_CARD_SLOT_HEIGHT = 96;
+const AUTO_SCROLL_EDGE_PX = 60;
+const AUTO_SCROLL_STEP_PX = 28;
 
 function getTouchCoords(e: unknown): { x: number; y: number } | null {
   if (!e || typeof e !== 'object') return null;
@@ -102,13 +101,18 @@ export function MediaTypeListScreen({
 
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOffsetY, setDragOffsetY] = useState(0);
+  const [dragFromIdx, setDragFromIdx] = useState(-1);
+  const [dragTargetIdx, setDragTargetIdx] = useState(-1);
+  const [slotHeight, setSlotHeight] = useState(DEFAULT_CARD_SLOT_HEIGHT);
   const [swappedId, setSwappedId] = useState<string | null>(null);
   const swapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoScrollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const scrollTopRef = useRef(0);
   const listRectRef = useRef<{ top: number; bottom: number } | null>(null);
   const lastTouchYRef = useRef(0);
-  const draggingIndexRef = useRef(-1);
+  const dragFromIdxRef = useRef(-1);
+  const dragTargetIdxRef = useRef(-1);
+  const slotHeightRef = useRef(DEFAULT_CARD_SLOT_HEIGHT);
   const filteredLenRef = useRef(0);
 
   const gestureRef = useRef<{
@@ -116,6 +120,7 @@ export function MediaTypeListScreen({
     startX: number;
     startY: number;
     dragAnchorY: number;
+    dragStartScrollTop: number;
     anchorInitialized: boolean;
     baseSwipeX: number;
     didDrag: boolean;
@@ -129,7 +134,7 @@ export function MediaTypeListScreen({
     }
   };
 
-  const measureListRect = () => {
+  const measureDragBounds = (idx: number) => {
     try {
       if (typeof lynx !== 'undefined' && typeof lynx.createSelectorQuery === 'function') {
         lynx
@@ -152,10 +157,40 @@ export function MediaTypeListScreen({
               }
             },
           })
+          .select(`#media-wrap-${idx}`)
+          .invoke({
+            method: 'boundingClientRect',
+            success: (res: unknown) => {
+              const r = res as { height?: number } | null;
+              if (r && typeof r.height === 'number' && Number.isFinite(r.height)) {
+                const nextSlot = Math.max(68, Math.min(136, Math.round(r.height + 10)));
+                slotHeightRef.current = nextSlot;
+                setSlotHeight(nextSlot);
+              }
+            },
+          })
           .exec();
       }
     } catch {
       // Safe no-op outside Lynx runtime
+    }
+  };
+
+  const updateDragPosition = (touchY: number) => {
+    const g = gestureRef.current;
+    const fromIdx = dragFromIdxRef.current;
+    const len = filteredLenRef.current;
+    if (!g || fromIdx < 0 || len <= 0) return;
+    const sh = slotHeightRef.current;
+    const rawOffset = touchY - g.dragAnchorY + (scrollTopRef.current - g.dragStartScrollTop);
+    const minOffset = -fromIdx * sh - 16;
+    const maxOffset = (len - 1 - fromIdx) * sh + 16;
+    const nextOffset = Math.max(minOffset, Math.min(maxOffset, rawOffset));
+    setDragOffsetY(nextOffset);
+    const nextTarget = Math.max(0, Math.min(len - 1, fromIdx + Math.round(nextOffset / sh)));
+    if (nextTarget !== dragTargetIdxRef.current) {
+      dragTargetIdxRef.current = nextTarget;
+      setDragTargetIdx(nextTarget);
     }
   };
 
@@ -237,6 +272,7 @@ export function MediaTypeListScreen({
       startX: pt.x,
       startY: pt.y,
       dragAnchorY: pt.y,
+      dragStartScrollTop: scrollTopRef.current,
       anchorInitialized: false,
       baseSwipeX,
       didDrag: false,
@@ -254,38 +290,39 @@ export function MediaTypeListScreen({
     setLiveSwipeId(null);
     setLiveSwipeX(0);
     setDraggingId(id);
+    setDragFromIdx(idx);
+    setDragTargetIdx(idx);
+    dragFromIdxRef.current = idx;
+    dragTargetIdxRef.current = idx;
+    slotHeightRef.current = DEFAULT_CARD_SLOT_HEIGHT;
+    setSlotHeight(DEFAULT_CARD_SLOT_HEIGHT);
     setDragOffsetY(0);
-    draggingIndexRef.current = idx;
     listRectRef.current = null;
-    measureListRect();
     if (gestureRef.current && gestureRef.current.id === id) {
       gestureRef.current.didDrag = true;
       gestureRef.current.anchorInitialized = false;
+      gestureRef.current.dragStartScrollTop = scrollTopRef.current;
     }
+    measureDragBounds(idx);
     stopAutoScroll();
     autoScrollTimerRef.current = setInterval(() => {
       const rect = listRectRef.current;
       if (!rect) return;
       const y = lastTouchYRef.current;
-      const curIdx = draggingIndexRef.current;
-      const len = filteredLenRef.current;
-      if (y < rect.top + AUTO_SCROLL_EDGE_PX && curIdx > 0) {
-        onMoveUp(id);
-        draggingIndexRef.current = curIdx - 1;
-        setDragOffsetY(0);
+      if (y < rect.top + AUTO_SCROLL_EDGE_PX && scrollTopRef.current > 0) {
         scrollListTo(scrollTopRef.current - AUTO_SCROLL_STEP_PX);
-        triggerSwapAnim(id);
-      } else if (y > rect.bottom - AUTO_SCROLL_EDGE_PX && curIdx >= 0 && curIdx < len - 1) {
-        onMoveDown(id);
-        draggingIndexRef.current = curIdx + 1;
-        setDragOffsetY(0);
+        updateDragPosition(y);
+      } else if (
+        y > rect.bottom - AUTO_SCROLL_EDGE_PX &&
+        dragTargetIdxRef.current < filteredLenRef.current - 1
+      ) {
         scrollListTo(scrollTopRef.current + AUTO_SCROLL_STEP_PX);
-        triggerSwapAnim(id);
+        updateDragPosition(y);
       }
-    }, 220);
+    }, 80);
   };
 
-  const handleTouchMove = (id: string, idx: number, e: unknown) => {
+  const handleTouchMove = (id: string, _idx: number, e: unknown) => {
     const g = gestureRef.current;
     if (!g || g.id !== id) return;
     const pt = getTouchCoords(e);
@@ -296,32 +333,11 @@ export function MediaTypeListScreen({
       if (!g.anchorInitialized) {
         g.anchorInitialized = true;
         g.dragAnchorY = pt.y;
+        g.dragStartScrollTop = scrollTopRef.current;
         setDragOffsetY(0);
         return;
       }
-      const dy = pt.y - g.dragAnchorY;
-      const clampedDy = Math.max(-DRAG_OFFSET_CLAMP_PX, Math.min(DRAG_OFFSET_CLAMP_PX, dy));
-      setDragOffsetY(clampedDy);
-      const rect = listRectRef.current;
-      if (dy <= -DRAG_SWAP_STEP_Y && idx > 0) {
-        onMoveUp(id);
-        draggingIndexRef.current = idx - 1;
-        g.dragAnchorY = pt.y;
-        setDragOffsetY(0);
-        triggerSwapAnim(id);
-        if (rect && pt.y < rect.top + AUTO_SCROLL_EDGE_PX) {
-          scrollListTo(scrollTopRef.current - AUTO_SCROLL_STEP_PX);
-        }
-      } else if (dy >= DRAG_SWAP_STEP_Y && idx < filtered.length - 1) {
-        onMoveDown(id);
-        draggingIndexRef.current = idx + 1;
-        g.dragAnchorY = pt.y;
-        setDragOffsetY(0);
-        triggerSwapAnim(id);
-        if (rect && pt.y > rect.bottom - AUTO_SCROLL_EDGE_PX) {
-          scrollListTo(scrollTopRef.current + AUTO_SCROLL_STEP_PX);
-        }
-      }
+      updateDragPosition(pt.y);
       return;
     }
 
@@ -339,9 +355,26 @@ export function MediaTypeListScreen({
     stopAutoScroll();
     const g = gestureRef.current;
     if (draggingId === id) {
+      const fromIdx = dragFromIdxRef.current;
+      const toIdx = dragTargetIdxRef.current;
       setDraggingId(null);
+      setDragFromIdx(-1);
+      setDragTargetIdx(-1);
+      dragFromIdxRef.current = -1;
+      dragTargetIdxRef.current = -1;
       setDragOffsetY(0);
-      draggingIndexRef.current = -1;
+      if (fromIdx >= 0 && toIdx >= 0 && fromIdx !== toIdx) {
+        if (toIdx < fromIdx) {
+          for (let i = 0; i < fromIdx - toIdx; i++) {
+            onMoveUp(id);
+          }
+        } else {
+          for (let i = 0; i < toIdx - fromIdx; i++) {
+            onMoveDown(id);
+          }
+        }
+        triggerSwapAnim(id);
+      }
     }
     if (g && g.id === id && g.didSwipe) {
       if (liveSwipeId === id && liveSwipeX <= SWIPE_THRESHOLD_X) {
@@ -585,21 +618,37 @@ export function MediaTypeListScreen({
                   : swipedId === item.id
                     ? SWIPE_OPEN_X
                     : 0;
+              const shiftY =
+                draggingId !== null && !isDragging
+                  ? dragFromIdx < dragTargetIdx && idx > dragFromIdx && idx <= dragTargetIdx
+                    ? -slotHeight
+                    : dragFromIdx > dragTargetIdx && idx >= dragTargetIdx && idx < dragFromIdx
+                      ? slotHeight
+                      : 0
+                  : 0;
               const cardTransform = isDragging
                 ? `translateY(${dragOffsetY}px) scale(1.02)`
-                : offsetX !== 0
-                  ? `translateX(${offsetX}px)`
-                  : 'translateX(0px)';
+                : shiftY !== 0
+                  ? `translateY(${shiftY}px)`
+                  : offsetX !== 0
+                    ? `translateX(${offsetX}px)`
+                    : 'translateX(0px)';
 
               return (
                 <view
                   key={item.id}
+                  id={`media-wrap-${idx}`}
                   className={
                     isDragging ? 'CatalogSwipeWrap CatalogSwipeWrap--dragging' : 'CatalogSwipeWrap'
                   }
                 >
                   {isDragging && (
-                    <view className="CatalogDropPlaceholder">
+                    <view
+                      className="CatalogDropPlaceholder"
+                      style={{
+                        transform: `translateY(${(dragTargetIdx - dragFromIdx) * slotHeight}px)`,
+                      }}
+                    >
                       <text className="CatalogDropPlaceholder__text">
                         Posisi baru — lepas di sini
                       </text>

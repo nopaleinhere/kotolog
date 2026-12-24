@@ -9708,6 +9708,7 @@ text {
   right: 16px;
   bottom: 0;
   left: 16px;
+  z-index: 1;
   border-radius: 16px;
   border: 2px dashed #a855f7;
   background-color: rgba(168, 85, 247, 0.1);
@@ -9715,6 +9716,7 @@ text {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  transition: transform 0.14s ease;
 }
 
 .AppShell--light .CatalogDropPlaceholder {
@@ -9816,7 +9818,7 @@ text {
 .CatalogCard--dragging {
   border-color: #a855f7;
   border-width: 2px;
-  z-index: 5;
+  z-index: 10;
   box-shadow: 0 10px 26px rgba(168, 85, 247, 0.32);
   transition: none;
 }
