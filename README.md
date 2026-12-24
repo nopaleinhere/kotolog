@@ -8,13 +8,13 @@
 
 <p>
   <img src="https://img.shields.io/badge/Android-7.0%2B-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android 7.0+" />
-  <img src="https://img.shields.io/badge/Version-2.3.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 2.3.0" />
+  <img src="https://img.shields.io/badge/Version-2.3.1-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 2.3.1" />
   <img src="https://img.shields.io/badge/Offline-100%25%20Lokal-818CF8?style=for-the-badge" alt="Offline First" />
   <img src="https://img.shields.io/badge/License-MIT-A855F7?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
-  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v2.3.0/kotolog-v2.3.0-release.apk">
+  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v2.3.1/kotolog-v2.3.1-release.apk">
     <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20APK%20Terbaru-0EA5E9?style=for-the-badge" alt="Download KotoLog APK" />
   </a>
 </p>
@@ -120,7 +120,7 @@ Makin rajin ngumpulin jam belajar, makin banyak **11 gelar keren** (lengkap sama
 
 ## Cara Pasang
 
-1. Download [**kotolog-v2.3.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v2.3.0) untuk versi 2.3.0.
+1. Download [**kotolog-v2.3.1-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v2.3.1) untuk versi 2.3.1.
 2. Buka file APK-nya di HP Android lo, terus izinkan instalasi kalau diminta.
 3. Buka **KotoLog**, isi nama panggilan sama target harianmu, pilih bahasanya, dan langsung gas sesi pertama!
 

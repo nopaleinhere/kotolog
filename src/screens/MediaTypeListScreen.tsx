@@ -821,7 +821,7 @@ export function MediaTypeListScreen({
 
       {formOpen && (
         <view
-          className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter"
+          className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--catalog ModalBackdrop--enter"
           bindtap={() => setFormOpen(false)}
         >
           <view
@@ -947,7 +947,7 @@ export function MediaTypeListScreen({
 
       {pendingDelete && (
         <view
-          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
+          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--catalog ModalBackdrop--enter"
           bindtap={() => setPendingDelete(null)}
         >
           <view className="CatalogDeleteDialog ConfirmDialog--enter" catchtap={() => {}}>
