@@ -8,13 +8,13 @@
 
 <p>
   <img src="https://img.shields.io/badge/Android-7.0%2B-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android 7.0+" />
-  <img src="https://img.shields.io/badge/Version-2.0.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 2.0.0" />
+  <img src="https://img.shields.io/badge/Version-2.2.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 2.2.0" />
   <img src="https://img.shields.io/badge/Offline-100%25%20Lokal-818CF8?style=for-the-badge" alt="Offline First" />
   <img src="https://img.shields.io/badge/License-MIT-A855F7?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
-  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v2.0.0/kotolog-v2.0.0-release.apk">
+  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v2.2.0/kotolog-v2.2.0-release.apk">
     <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20APK%20Terbaru-0EA5E9?style=for-the-badge" alt="Download KotoLog APK" />
   </a>
 </p>
@@ -85,6 +85,16 @@ Belajar bahasa itu maraton, bukan sprint. Kadang lo udah capek nonton anime, mar
     <td width="50%" valign="top">
       <h3>☁️ Akun, Sinkronisasi &amp; Backup</h3>
       <p>Data bisa tetap disimpan hanya di HP atau disinkronkan melalui akun cloud. Masuk pakai email/kata sandi, Google, atau GitHub; ekspor data sebagai JSON atau sesi sebagai CSV, lalu pulihkan backup JSON dengan menggabungkan atau mengganti data lama.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🎧 Deteksi Media &amp; 1-Tap AnkiDroid</h3>
+      <p>Isi judul &amp; jenis media otomatis dari aplikasi yang sedang diputar, lalu kirim kalimat atau kosakata dari riwayat sesi langsung ke deck <b>AnkiDroid</b> lengkap dengan audio pengucapan native per bahasa.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎯 Misi Dunia Nyata &amp; Shadowing Voice Lab</h3>
+      <p>Dapatkan tantangan imersi harian acak (24 variasi misi) dan latih pelafalan lewat studio rekam suara lokal dengan timer hitung mundur saat putar ulang serta transkrip suara otomatis.</p>
     </td>
   </tr>
 </table>
