@@ -1,7 +1,9 @@
 package com.sedate.kotolog;
 
 import android.app.Activity;
+import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.OAuthProvider;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -51,6 +53,10 @@ public final class FirebaseSyncManager {
             || upper.contains("INVALID_CREDENTIAL")
             || upper.contains("USER_NOT_FOUND")) {
             return "Email atau kata sandi tidak cocok.";
+        }
+        if (upper.contains("ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL")
+            || ex instanceof FirebaseAuthUserCollisionException) {
+            return "Email ini sudah terdaftar dengan metode login lain. Masuk dengan metode tersebut agar akun terhubung otomatis.";
         }
         if (upper.contains("EMAIL_ALREADY_IN_USE")) {
             return "Email sudah terdaftar. Silakan masuk dengan akun tersebut.";
@@ -143,8 +149,60 @@ public final class FirebaseSyncManager {
                             "Berhasil masuk dengan " + providerLabel + "."
                         );
                     } else {
+                        Exception ex = task.getException();
+                        if (ex instanceof FirebaseAuthUserCollisionException) {
+                            FirebaseAuthUserCollisionException collision =
+                                (FirebaseAuthUserCollisionException) ex;
+                            AuthCredential pendingCred = collision.getUpdatedCredential();
+                            String collisionEmail = collision.getEmail();
+                            String altProviderId = "github".equals(providerKey)
+                                ? "google.com"
+                                : "github.com";
+                            OAuthProvider.Builder altBuilder = OAuthProvider.newBuilder(altProviderId);
+                            if ("google.com".equals(altProviderId)
+                                && collisionEmail != null
+                                && !collisionEmail.isEmpty()) {
+                                altBuilder.addCustomParameter("login_hint", collisionEmail);
+                            }
+                            auth.startActivityForSignInWithProvider(activity, altBuilder.build())
+                                .addOnCompleteListener(altTask -> {
+                                    if (!altTask.isSuccessful()) {
+                                        callback.onResult(
+                                            false,
+                                            "",
+                                            friendlyAuthError(
+                                                altTask.getException(),
+                                                "Email sudah terdaftar dengan metode login lain."
+                                            )
+                                        );
+                                        return;
+                                    }
+                                    FirebaseUser user = auth.getCurrentUser();
+                                    String resolvedEmail =
+                                        user != null && user.getEmail() != null
+                                            ? user.getEmail()
+                                            : (collisionEmail != null ? collisionEmail : providerLabel);
+                                    if (user != null && pendingCred != null) {
+                                        user.linkWithCredential(pendingCred)
+                                            .addOnCompleteListener(linkTask ->
+                                                callback.onResult(
+                                                    true,
+                                                    resolvedEmail,
+                                                    "Berhasil masuk & menghubungkan akun " + providerLabel + "."
+                                                )
+                                            );
+                                    } else {
+                                        callback.onResult(
+                                            true,
+                                            resolvedEmail,
+                                            "Berhasil masuk ke akun yang sudah terdaftar."
+                                        );
+                                    }
+                                });
+                            return;
+                        }
                         String msg = friendlyAuthError(
-                            task.getException(),
+                            ex,
                             "Gagal masuk dengan " + providerLabel + "."
                         );
                         callback.onResult(false, "", msg);
