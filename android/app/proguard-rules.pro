@@ -74,6 +74,12 @@
 -keep class com.tencent.mmkv.** { *; }
 
 # ------------------------------------------------------------------------------
+# Native Google Sign-In (Android Credential Manager)
+# ------------------------------------------------------------------------------
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-dontwarn androidx.credentials.**
+
+# ------------------------------------------------------------------------------
 # Firebase & Datadog SDKs
 # ------------------------------------------------------------------------------
 -keep class com.google.firebase.** { *; }

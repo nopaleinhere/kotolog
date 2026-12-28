@@ -5,9 +5,11 @@ import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.OAuthProvider;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.sedate.kotolog.auth.GoogleCredentialAuth;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -158,14 +160,8 @@ public final class FirebaseSyncManager {
                             String altProviderId = "github".equals(providerKey)
                                 ? "google.com"
                                 : "github.com";
-                            OAuthProvider.Builder altBuilder = OAuthProvider.newBuilder(altProviderId);
-                            if ("google.com".equals(altProviderId)
-                                && collisionEmail != null
-                                && !collisionEmail.isEmpty()) {
-                                altBuilder.addCustomParameter("login_hint", collisionEmail);
-                            }
-                            auth.startActivityForSignInWithProvider(activity, altBuilder.build())
-                                .addOnCompleteListener(altTask -> {
+                            com.google.android.gms.tasks.OnCompleteListener<com.google.firebase.auth.AuthResult> altComplete =
+                                altTask -> {
                                     if (!altTask.isSuccessful()) {
                                         callback.onResult(
                                             false,
@@ -198,7 +194,38 @@ public final class FirebaseSyncManager {
                                             "Berhasil masuk ke akun yang sudah terdaftar."
                                         );
                                     }
+                                };
+                            Runnable launchAltWebFlow = () -> {
+                                OAuthProvider.Builder altBuilder = OAuthProvider.newBuilder(altProviderId);
+                                if ("google.com".equals(altProviderId)
+                                    && collisionEmail != null
+                                    && !collisionEmail.isEmpty()) {
+                                    altBuilder.addCustomParameter("login_hint", collisionEmail);
+                                }
+                                auth.startActivityForSignInWithProvider(activity, altBuilder.build())
+                                    .addOnCompleteListener(altComplete);
+                            };
+                            if ("google.com".equals(altProviderId)) {
+                                GoogleCredentialAuth.signIn(activity, new GoogleCredentialAuth.Callback() {
+                                    @Override
+                                    public void onIdToken(String idToken) {
+                                        AuthCredential cred = GoogleAuthProvider.getCredential(idToken, null);
+                                        auth.signInWithCredential(cred).addOnCompleteListener(altComplete);
+                                    }
+
+                                    @Override
+                                    public void onCancelled() {
+                                        callback.onResult(false, "", "Proses login dibatalkan.");
+                                    }
+
+                                    @Override
+                                    public void onFallbackToWebOAuth() {
+                                        launchAltWebFlow.run();
+                                    }
                                 });
+                            } else {
+                                launchAltWebFlow.run();
+                            }
                             return;
                         }
                         String msg = friendlyAuthError(
@@ -216,6 +243,26 @@ public final class FirebaseSyncManager {
                 auth.startActivityForSignInWithProvider(activity, provider.build())
                     .addOnCompleteListener(handler);
             };
+            if ("google".equals(providerKey)) {
+                GoogleCredentialAuth.signIn(activity, new GoogleCredentialAuth.Callback() {
+                    @Override
+                    public void onIdToken(String idToken) {
+                        AuthCredential cred = GoogleAuthProvider.getCredential(idToken, null);
+                        auth.signInWithCredential(cred).addOnCompleteListener(handler);
+                    }
+
+                    @Override
+                    public void onCancelled() {
+                        callback.onResult(false, "", "Proses login dibatalkan.");
+                    }
+
+                    @Override
+                    public void onFallbackToWebOAuth() {
+                        launchFreshFlow.run();
+                    }
+                });
+                return;
+            }
             if (pending != null) {
                 pending.addOnCompleteListener(pendingTask -> {
                     if (pendingTask.isSuccessful()) {
