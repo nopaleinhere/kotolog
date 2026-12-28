@@ -1,6 +1,6 @@
 import { useCallback, useState } from '@lynx-js/react';
 
-import { getLocalDateKey } from '../services/analytics';
+import { getLocalDateKey } from '../shared/services/analytics';
 import type {
   ImmersionCategory,
   ImmersionLog,
@@ -8,7 +8,7 @@ import type {
   LogSource,
   MediaType,
   SessionMetaInput,
-} from '../types/immersion';
+} from '../shared/types/immersion';
 
 export interface UpdateLogInput {
   durationMinutes?: number;

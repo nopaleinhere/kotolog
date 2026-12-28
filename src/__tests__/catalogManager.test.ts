@@ -15,7 +15,7 @@ import {
   toggleCatalogStar,
   updateMediaType,
   updateRefoldCategory,
-} from '../services/catalogManager';
+} from '../features/catalogs/catalogManager';
 
 describe('Catalog Manager service (KTL-026)', () => {
   test('seeds default Refold categories (with colors) and media types', () => {

@@ -3,6 +3,9 @@
   "version": "2.4.0",
   "license": "MIT",
   "private": true,
+  "sideEffects": [
+    "*.css"
+  ],
   "type": "module",
   "scripts": {
     "build": "rsbuild build",

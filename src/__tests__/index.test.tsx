@@ -3,7 +3,7 @@ import { act, createEvent, fireEvent, render, waitFor } from '@lynx-js/react/tes
 import { beforeEach, expect, test } from '@rstest/core';
 
 import { App } from '../App';
-import { resetMemoryStorageForTest } from '../services/storage';
+import { resetMemoryStorageForTest } from '../shared/services/storage';
 
 function fireLynxInput(element: HTMLElement, value: string) {
   const event = createEvent('bindEvent:input', element);

@@ -7,7 +7,7 @@ import {
   buildDictionaryLookupUrl,
   escapeHtml,
   extractMiningCandidates,
-} from '../services/ankiMining';
+} from '../features/history/ankiMining';
 
 describe('AnkiDroid sentence mining service (KTL-024)', () => {
   test('builds default deck name and smart hierarchical sub-deck presets', () => {

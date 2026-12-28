@@ -4,9 +4,9 @@ import {
   formatSyncTimestamp,
   resolveCloudSyncMerge,
   validateCloudAuthInput,
-} from '../services/cloudSync';
-import { createDefaultPersistedState } from '../services/storageMigration';
-import type { ImmersionLog, PersistedState } from '../types/immersion';
+} from '../features/profile/cloudSync';
+import { createDefaultPersistedState } from '../shared/services/storageMigration';
+import type { ImmersionLog, PersistedState } from '../shared/types/immersion';
 
 function makeLog(overrides: Partial<ImmersionLog> = {}): ImmersionLog {
   return {

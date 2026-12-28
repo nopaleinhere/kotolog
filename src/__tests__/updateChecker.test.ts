@@ -6,7 +6,7 @@ import {
   getInstalledAppVersion,
   selectLatestRelease,
   type GitHubReleaseItem,
-} from '../services/updateChecker';
+} from '../features/profile/updateChecker';
 
 describe('updateChecker', () => {
   test('reads the installed version from Android host global props', () => {
