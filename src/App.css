@@ -711,8 +711,8 @@ text {
 
 .CardInfoMeta {
   font-size: 12px;
-  font-weight: 600;
-  color: #94a3b8;
+  font-weight: 700;
+  color: #a5b4fc;
 }
 
 .CardInfoMeta--done {
@@ -720,7 +720,7 @@ text {
 }
 
 .AppShell--light .CardInfoMeta {
-  color: #64748b;
+  color: #4f46e5;
 }
 
 .AppShell--light .CardInfoMeta--done {
