@@ -49,8 +49,7 @@ const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
 const SWIPE_OPEN_X = -92;
 const SWIPE_THRESHOLD_X = -42;
 const DEFAULT_CARD_SLOT_HEIGHT = 95;
-const AUTO_SCROLL_EDGE_PX = 60;
-const AUTO_SCROLL_STEP_PX = 28;
+const AUTO_SCROLL_EDGE_PX = 115;
 
 function getTouchCoords(e: unknown): { x: number; y: number } | null {
   if (!e || typeof e !== 'object') return null;
@@ -108,6 +107,8 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
   const [slotHeight, setSlotHeight] = useState(DEFAULT_CARD_SLOT_HEIGHT);
   const draggingIdRef = useRef<string | null>(null);
   const dragInitialTopRef = useRef<number | null>(null);
+  const dragOverlayTopRef = useRef<number | null>(null);
+  const screenTopRef = useRef(0);
   const autoScrollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const scrollTopRef = useRef(0);
   const listRectRef = useRef<{ top: number; bottom: number } | null>(null);
@@ -153,6 +154,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
               if (r && typeof r.height === 'number' && Number.isFinite(r.height) && r.height > 0) {
                 scale = r.height > 1200 && pixelRatio > 1 ? pixelRatio : 1;
                 screenTop = (typeof r.top === 'number' ? r.top : 0) / scale;
+                screenTopRef.current = screenTop;
               }
             },
           })
@@ -194,7 +196,9 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                   const initialTop = cardTop - screenTop;
                   dragInitialTopRef.current = initialTop;
                   const anchorY = gestureRef.current?.dragAnchorY ?? lastTouchYRef.current;
-                  setDragOverlayTop(initialTop + (lastTouchYRef.current - anchorY));
+                  const nextOverlayTop = initialTop + (lastTouchYRef.current - anchorY);
+                  dragOverlayTopRef.current = nextOverlayTop;
+                  setDragOverlayTop(nextOverlayTop);
                 }
               }
             },
@@ -203,11 +207,13 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
       } else {
         const fallbackTop = Math.max(0, lastTouchYRef.current - (DEFAULT_CARD_SLOT_HEIGHT - 10) / 2);
         dragInitialTopRef.current = fallbackTop;
+        dragOverlayTopRef.current = fallbackTop;
         setDragOverlayTop(fallbackTop);
       }
     } catch {
       const fallbackTop = Math.max(0, lastTouchYRef.current - (DEFAULT_CARD_SLOT_HEIGHT - 10) / 2);
       dragInitialTopRef.current = fallbackTop;
+      dragOverlayTopRef.current = fallbackTop;
       setDragOverlayTop(fallbackTop);
     }
   };
@@ -333,6 +339,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
     setDraggingId(id);
     draggingIdRef.current = id;
     dragInitialTopRef.current = null;
+    dragOverlayTopRef.current = null;
     setDragOverlayTop(null);
     setDragFromIdx(idx);
     setDragTargetIdx(idx);
@@ -352,18 +359,29 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
     autoScrollTimerRef.current = setInterval(() => {
       const rect = listRectRef.current;
       if (!rect) return;
-      const y = lastTouchYRef.current;
-      if (y < rect.top + AUTO_SCROLL_EDGE_PX && scrollTopRef.current > 0) {
-        scrollListTo(scrollTopRef.current - AUTO_SCROLL_STEP_PX);
-        updateDragPosition(y);
-      } else if (
-        y > rect.bottom - AUTO_SCROLL_EDGE_PX &&
-        dragTargetIdxRef.current < filteredLenRef.current - 1
-      ) {
-        scrollListTo(scrollTopRef.current + AUTO_SCROLL_STEP_PX);
-        updateDragPosition(y);
+      const listH = rect.bottom - rect.top;
+      const totalContentH = filteredLenRef.current * slotHeightRef.current + 46;
+      const maxScroll = Math.max(0, totalContentH - listH);
+      const cardH = Math.max(76, slotHeightRef.current - 10);
+      const overlayTop = dragOverlayTopRef.current;
+      const cardTop =
+        overlayTop !== null
+          ? screenTopRef.current + overlayTop
+          : lastTouchYRef.current - cardH / 2;
+      const cardBottom = cardTop + cardH;
+
+      if (cardTop < rect.top + AUTO_SCROLL_EDGE_PX && scrollTopRef.current > 0) {
+        const depth = Math.min(1, (rect.top + AUTO_SCROLL_EDGE_PX - cardTop) / AUTO_SCROLL_EDGE_PX);
+        const step = Math.round(6 + depth * 14);
+        scrollListTo(Math.max(0, scrollTopRef.current - step));
+        updateDragPosition(lastTouchYRef.current);
+      } else if (cardBottom > rect.bottom - AUTO_SCROLL_EDGE_PX && scrollTopRef.current < maxScroll) {
+        const depth = Math.min(1, (cardBottom - (rect.bottom - AUTO_SCROLL_EDGE_PX)) / AUTO_SCROLL_EDGE_PX);
+        const step = Math.round(6 + depth * 14);
+        scrollListTo(Math.min(maxScroll, scrollTopRef.current + step));
+        updateDragPosition(lastTouchYRef.current);
       }
-    }, 80);
+    }, 32);
   };
 
   const handleTouchMove = (id: string, _idx: number, e: unknown) => {
@@ -374,7 +392,9 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
 
     if (activeDragId !== null) {
       if (dragInitialTopRef.current !== null && gestureRef.current) {
-        setDragOverlayTop(dragInitialTopRef.current + (pt.y - gestureRef.current.dragAnchorY));
+        const nextOverlayTop = dragInitialTopRef.current + (pt.y - gestureRef.current.dragAnchorY);
+        dragOverlayTopRef.current = nextOverlayTop;
+        setDragOverlayTop(nextOverlayTop);
       }
       updateDragPosition(pt.y);
       return;
@@ -401,6 +421,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
       const toIdx = dragTargetIdxRef.current;
       draggingIdRef.current = null;
       dragInitialTopRef.current = null;
+      dragOverlayTopRef.current = null;
       setDragOverlayTop(null);
       setDraggingId(null);
       setDragFromIdx(-1);
@@ -599,7 +620,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
       <scroll-view
         id="media-list-scroll"
         scroll-orientation="vertical"
-        enable-scroll={draggingId === null}
+        enable-scroll={true}
         bindscroll={(e) => {
           const top = (e.detail as { scrollTop?: number } | undefined)?.scrollTop;
           if (typeof top === 'number' && Number.isFinite(top)) {

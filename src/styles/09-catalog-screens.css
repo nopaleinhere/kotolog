@@ -493,8 +493,6 @@
 }
 
 .CatalogDropPlaceholder {
-  width: 100%;
-  min-height: 82px;
   border-radius: 16px;
   border: 2px dashed #a855f7;
   background-color: rgba(168, 85, 247, 0.1);
@@ -507,12 +505,10 @@
 
 .CatalogDropPlaceholder--inSlot {
   position: absolute;
-  width: auto;
   top: 0;
   left: 16px;
   right: 16px;
   bottom: 0;
-  min-height: 0;
   pointer-events: none;
 }
 
