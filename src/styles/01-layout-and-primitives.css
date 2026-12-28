@@ -1,0 +1,936 @@
+/* 01-layout-and-primitives.css — ScreenScroll, Cards, Buttons, CardInfoMeta, TimerCard base, EmptyState, BarChart, Breakdown, Milestones, Heatmap & Achievements */
+.ScreenScroll {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.ScreenContent {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  gap: 14px;
+}
+
+.Card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--bg-card);
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  border-radius: 16px;
+  padding: 16px;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.HeroCard {
+  background-color: #131c2e;
+  background-image: linear-gradient(145deg, #131c2e 0%, #0f172a 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  gap: 4px;
+}
+
+.CardLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.HeroValue {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.SectionTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.MutedText {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.AccentText {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.CardInfoMeta {
+  font-size: 12px;
+  font-weight: 700;
+  color: #a5b4fc;
+}
+
+.CardInfoMeta--done {
+  color: #34d399;
+}
+
+.AppShell--light .CardInfoMeta {
+  color: #4f46e5;
+}
+
+.AppShell--light .CardInfoMeta--done {
+  color: #059669;
+}
+
+.LinkText {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.RowBetween {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.SpacerSm {
+  height: 8px;
+}
+
+.SpacerMd {
+  height: 12px;
+}
+
+.MetricGrid {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 12px;
+}
+
+.MetricCard {
+  flex: 1;
+  width: auto;
+}
+
+.MetricValue {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 4px 0;
+}
+
+.ProgressTrack {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.ProgressFill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.PrimaryButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 38px;
+  box-sizing: border-box;
+  background-color: var(--accent-primary);
+  border-radius: 12px;
+  padding: 0 16px;
+}
+
+.PrimaryButton__text {
+  font-size: 14px;
+  font-weight: 700;
+  color: #082f49;
+}
+
+.SecondaryButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  box-sizing: border-box;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 0 16px;
+}
+
+.SecondaryButton__text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.SuccessButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 38px;
+  box-sizing: border-box;
+  background-color: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  border-radius: 12px;
+  padding: 0 16px;
+}
+
+.SuccessButton__text {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-success);
+}
+
+.ButtonRow {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  width: 100%;
+}
+
+.ButtonFlex {
+  flex: 1;
+  width: auto;
+}
+
+.Segmented {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 4px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 4px;
+}
+
+.Segmented__item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 9px;
+}
+
+.Segmented__item--active {
+  background-color: var(--bg-elevated);
+}
+
+.Segmented__text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.Segmented__text--active {
+  color: var(--text-primary);
+}
+
+.TimerCard {
+  align-items: center;
+}
+
+.TimerDisplay {
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 14px 0 18px 0;
+}
+
+.QuickDurationRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 10px 0 14px 0;
+}
+
+.QuickDurationValue {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.StepButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  box-sizing: border-box;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0 16px;
+}
+
+.StepButton__text {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ChipGrid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  width: 100%;
+  row-gap: 8px;
+  column-gap: 8px;
+  margin-top: 8px;
+}
+
+.Chip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 7px 11px;
+}
+
+.Chip--active {
+  border-color: var(--accent-primary);
+  background-color: rgba(56, 189, 248, 0.16);
+}
+
+.Chip__text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.Chip__text--active {
+  color: var(--accent-primary);
+}
+
+.FeedbackBanner {
+  background-color: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.FeedbackBanner__text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-success);
+}
+
+.TrackScreenWrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.BottomToast {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 12px;
+  z-index: 15;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  border-radius: 14px;
+  padding: 11px 14px;
+  box-sizing: border-box;
+}
+
+.BottomToast--success {
+  background-color: #102a24;
+  border: 1px solid rgba(52, 211, 153, 0.55);
+}
+
+.BottomToast--error {
+  background-color: #2c1319;
+  border: 1px solid rgba(248, 113, 113, 0.6);
+}
+
+.BottomToast__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.BottomToast__dot--success {
+  background-color: #34d399;
+}
+
+.BottomToast__dot--error {
+  background-color: #f87171;
+}
+
+.BottomToast__text {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.BottomToast__text--success {
+  color: #34d399;
+}
+
+.BottomToast__text--error {
+  color: #f87171;
+}
+
+.AppShell--light .BottomToast--success {
+  background-color: #ecfdf5;
+  border-color: rgba(5, 150, 105, 0.45);
+}
+
+.AppShell--light .BottomToast__text--success {
+  color: #047857;
+}
+
+.AppShell--light .BottomToast__dot--success {
+  background-color: #059669;
+}
+
+.AppShell--light .BottomToast--error {
+  background-color: #fef2f2;
+  border-color: rgba(220, 38, 38, 0.45);
+}
+
+.AppShell--light .BottomToast__text--error {
+  color: #dc2626;
+}
+
+.AppShell--light .BottomToast__dot--error {
+  background-color: #dc2626;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes toastSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+.BottomToast--enter {
+  animation: toastSlideIn 0.24s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
+}
+
+.BottomToast--exit {
+  animation: toastSlideOut 0.2s ease-in forwards;
+}
+
+.Badge {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.Badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.Badge__text {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.EmptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 10px;
+  gap: 6px;
+}
+
+.EmptyState--card {
+  padding: 20px 12px 12px 12px;
+  gap: 8px;
+}
+
+.EmptyTitle {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.EmptyStateScreen {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  box-sizing: border-box;
+  gap: 10px;
+}
+
+.EmptyState__image {
+  width: 128px;
+  height: 128px;
+  margin-bottom: 6px;
+}
+
+.EmptyState__desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 20px;
+  width: 100%;
+}
+
+.EmptyState__cta {
+  margin-top: 8px;
+  width: 220px;
+}
+
+.LogList {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  gap: 2px;
+}
+
+.LogRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 12px 0;
+  box-sizing: border-box;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.LogRow__left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.LogRow__right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.LogRow__media {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.LogRow__duration {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.DeleteIconButton {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: rgba(248, 113, 113, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.AppShell--light .DeleteIconButton {
+  background-color: rgba(220, 38, 38, 0.1);
+}
+
+.DangerButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 38px;
+  box-sizing: border-box;
+  background-color: #ef4444;
+  border-radius: 12px;
+  padding: 0 16px;
+}
+
+.DangerButton__text {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ConfirmDialog--enter {
+  animation: titleCardIn 0.24s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
+}
+
+.ConfirmDialog__title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 24px;
+}
+
+.ConfirmDialog__desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 21px;
+}
+
+.AppShell--light .ConfirmDialog__title {
+  color: #0f172a;
+}
+
+.AppShell--light .ConfirmDialog__desc {
+  color: #475569;
+}
+
+.BarChart {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 14px;
+  gap: 6px;
+}
+
+.BarChart__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.BarChart__value {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.BarChart__track {
+  width: 100%;
+  height: 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-color: rgba(148, 163, 184, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.BarChart__bar {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.BarChart__label {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.BreakdownList {
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  gap: 12px;
+}
+
+.BreakdownItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.BreakdownItem__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.MilestoneList {
+  display: flex;
+  flex-direction: column;
+  margin-top: 10px;
+  gap: 10px;
+}
+
+.MilestoneRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.MilestoneRow__left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.MilestoneTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.MilestoneTitle--done {
+  color: var(--accent-success);
+}
+
+.MilestoneStatus {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.MilestoneStatus--done {
+  color: var(--accent-success);
+}
+
+.HeatmapGrid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 12px;
+  gap: 6px;
+}
+
+.HeatmapRow {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 6px;
+}
+
+.HeatmapCell {
+  flex: 1;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.HeatmapCell--today {
+  border: 1px solid #f8fafc;
+}
+
+.HeatmapCell__text {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.HeatmapCell__text--dark {
+  color: #082f49;
+}
+
+.HeatmapLegend {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 10px;
+  gap: 8px;
+}
+
+.HeatmapLegend__swatches {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.HeatmapLegend__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.InsightList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 10px;
+  gap: 10px;
+}
+
+.InsightRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  gap: 8px;
+}
+
+.InsightRow__left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.InsightRow__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.InsightRow__value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.AchievementList {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 10px;
+  gap: 10px;
+}
+
+.AchievementRow {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  gap: 6px;
+}
+
+.AchievementRow__top {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+
+.AchievementRow__meta {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 3px;
+}
+
+.AchievementRow__badges {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.AchievementRow__iconBadge {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.RarityBadge {
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 2px 7px;
+}
+
+.RarityBadge__text {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.AchievementTitle {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.AchievementRow__progress {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 4px;
+}
+
+.EquipPill {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 5px 11px;
+  flex-shrink: 0;
+}
+
+.EquipPill--active {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.EquipPill--locked {
+  background-color: rgba(148, 163, 184, 0.08);
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+.EquipPill__text {
+  font-size: 11px;
+  font-weight: 700;
+}
