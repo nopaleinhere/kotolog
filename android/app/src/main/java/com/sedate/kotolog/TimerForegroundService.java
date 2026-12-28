@@ -22,6 +22,7 @@ import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 import com.sedate.kotolog.services.KotoLogTileService;
+import com.sedate.kotolog.storage.KotoLogStorage;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.text.SimpleDateFormat;
@@ -118,8 +119,7 @@ public class TimerForegroundService extends Service {
         if (context == null) {
             return;
         }
-        SharedPreferences prefs = context.getApplicationContext()
-            .getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE);
+        SharedPreferences prefs = KotoLogStorage.prefs(context, LIVE_TIMER_PREFS);
         boolean active = prefs.getBoolean(KEY_ACTIVE, false);
         if (!active) {
             liveActive = false;
@@ -171,8 +171,7 @@ public class TimerForegroundService extends Service {
         if (!liveActive) {
             return null;
         }
-        SharedPreferences prefs = context.getApplicationContext()
-            .getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE);
+        SharedPreferences prefs = KotoLogStorage.prefs(context, LIVE_TIMER_PREFS);
         String metaJson = prefs.getString(KEY_META_JSON, "");
         try {
             JSONObject obj = (metaJson != null && !metaJson.isEmpty())
@@ -440,7 +439,7 @@ public class TimerForegroundService extends Service {
     }
 
     private boolean restoreStateFromPrefs() {
-        SharedPreferences prefs = getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE);
+        SharedPreferences prefs = KotoLogStorage.prefs(this, LIVE_TIMER_PREFS);
         boolean active = prefs.getBoolean(KEY_ACTIVE, false);
         if (!active) {
             return false;
@@ -487,7 +486,7 @@ public class TimerForegroundService extends Service {
     }
 
     private void persistLiveTimerToPrefs(boolean synchronous) {
-        SharedPreferences.Editor editor = getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE)
+        SharedPreferences.Editor editor = KotoLogStorage.prefs(this, LIVE_TIMER_PREFS)
             .edit()
             .putBoolean(KEY_ACTIVE, timerActive)
             .putBoolean(KEY_RUNNING, isRunning)
@@ -506,7 +505,7 @@ public class TimerForegroundService extends Service {
     }
 
     private void clearLiveTimerPrefs(boolean synchronous) {
-        SharedPreferences.Editor editor = getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE)
+        SharedPreferences.Editor editor = KotoLogStorage.prefs(this, LIVE_TIMER_PREFS)
             .edit()
             .clear();
         if (synchronous) {
@@ -517,7 +516,7 @@ public class TimerForegroundService extends Service {
     }
 
     private boolean isSavedTimerActiveInPrefs() {
-        return getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE).getBoolean(KEY_ACTIVE, false);
+        return KotoLogStorage.prefs(this, LIVE_TIMER_PREFS).getBoolean(KEY_ACTIVE, false);
     }
 
     private PendingIntent buildRestoreAlarmIntent() {
@@ -622,9 +621,9 @@ public class TimerForegroundService extends Service {
             return;
         }
         try {
-            SharedPreferences prefs = getSharedPreferences(
-                KotoLogNavigationModule.PREFS_NAME,
-                MODE_PRIVATE
+            SharedPreferences prefs = KotoLogStorage.prefs(
+                this,
+                KotoLogNavigationModule.PREFS_NAME
             );
             String raw = prefs.getString(KotoLogNavigationModule.STATE_KEY, "");
             JSONObject state = (raw != null && !raw.isEmpty()) ? new JSONObject(raw) : new JSONObject();

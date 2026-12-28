@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.view.View;
 import android.widget.RemoteViews;
+import com.sedate.kotolog.storage.KotoLogStorage;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -142,9 +143,9 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
         int totalMinutes = 0;
 
         try {
-            SharedPreferences prefs = context.getSharedPreferences(
-                KotoLogNavigationModule.PREFS_NAME,
-                Context.MODE_PRIVATE
+            SharedPreferences prefs = KotoLogStorage.prefs(
+                context,
+                KotoLogNavigationModule.PREFS_NAME
             );
             String raw = prefs.getString(KotoLogNavigationModule.STATE_KEY, "");
             if (raw != null && !raw.isEmpty()) {

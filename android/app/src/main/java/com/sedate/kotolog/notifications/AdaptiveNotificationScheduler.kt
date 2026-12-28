@@ -3,6 +3,7 @@ package com.sedate.kotolog.notifications
 import android.content.Context
 import android.content.SharedPreferences
 import com.sedate.kotolog.KotoLogNavigationModule
+import com.sedate.kotolog.storage.KotoLogStorage
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -319,10 +320,7 @@ object AdaptiveNotificationScheduler {
         }
 
     private fun prefs(context: Context): SharedPreferences =
-        context.applicationContext.getSharedPreferences(
-            KotoLogNavigationModule.PREFS_NAME,
-            Context.MODE_PRIVATE,
-        )
+        KotoLogStorage.prefs(context, KotoLogNavigationModule.PREFS_NAME)
 
     private fun readJsonArray(prefs: SharedPreferences, key: String): JSONArray = try {
         val raw = prefs.getString(key, "[]")
