@@ -1,5 +1,7 @@
-import { useEffect, useState } from '@lynx-js/react';
+import { useEffect, useRef, useState } from '@lynx-js/react';
 
+import { BottomSheet } from './BottomSheet';
+import { Icon } from './Icon';
 import {
   checkAnkiDroidStatus,
   openAnkiDroidApp,
@@ -15,11 +17,21 @@ import {
   buildDefaultAnkiDeckName,
   extractMiningCandidates,
 } from '../services/ankiMining';
-import type { ImmersionLog } from '../types/immersion';
+import type { AppTheme, ImmersionLog } from '../types/immersion';
 
 interface AnkiMiningSheetProps {
   log: ImmersionLog | null;
+  theme?: AppTheme;
   onClose: () => void;
+  onSaveToPhrasebook?: (entry: {
+    sentence: string;
+    meaning: string;
+    language: NonNullable<ImmersionLog['language']>;
+    media: ImmersionLog['media'];
+    sourceTitle?: string;
+    autoAudio?: boolean;
+    exportedToAnki?: boolean;
+  }) => void;
 }
 
 interface SentSummary {
@@ -29,7 +41,12 @@ interface SentSummary {
   message: string;
 }
 
-export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
+export function AnkiMiningSheet({
+  log,
+  theme = 'dark',
+  onClose,
+  onSaveToPhrasebook,
+}: AnkiMiningSheetProps) {
   const candidates = log ? extractMiningCandidates(log.notes, log.title) : [];
   const defaultFront = candidates[0] ?? '';
   const logLang = log?.language ?? 'ja';
@@ -49,11 +66,27 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
   const [ankiInstalled, setAnkiInstalled] = useState<boolean | null>(null);
   const [ankiPermitted, setAnkiPermitted] = useState<boolean>(false);
   const [busy, setBusy] = useState(false);
+  const [isPlayingTts, setIsPlayingTts] = useState(false);
+  const ttsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sentResult, setSentResult] = useState<SentSummary | null>(null);
   const [notice, setNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
 
   useEffect(() => {
+    return () => {
+      if (ttsTimerRef.current !== null) {
+        clearTimeout(ttsTimerRef.current);
+        ttsTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     if (!log) return;
+    if (ttsTimerRef.current !== null) {
+      clearTimeout(ttsTimerRef.current);
+      ttsTimerRef.current = null;
+    }
+    setIsPlayingTts(false);
     const nextCandidates = extractMiningCandidates(log.notes, log.title);
     setFront(nextCandidates[0] ?? '');
     setBack('');
@@ -137,6 +170,17 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
       includeAudio,
       payload.front,
     );
+    if (onSaveToPhrasebook && launched) {
+      onSaveToPhrasebook({
+        sentence: payload.front,
+        meaning: back.trim(),
+        language: log.language ?? 'ja',
+        media: log.media,
+        sourceTitle: log.title,
+        autoAudio: includeAudio,
+        exportedToAnki: true,
+      });
+    }
     if (!launched) {
       setBusy(false);
       setNotice({
@@ -156,7 +200,17 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
       return;
     }
     const launched = previewAnkiPronunciation(text, log.language ?? 'ja');
-    if (!launched) {
+    if (launched) {
+      if (ttsTimerRef.current !== null) {
+        clearTimeout(ttsTimerRef.current);
+      }
+      setIsPlayingTts(true);
+      const durationMs = Math.max(1400, Math.min(4500, text.length * 140));
+      ttsTimerRef.current = setTimeout(() => {
+        setIsPlayingTts(false);
+        ttsTimerRef.current = null;
+      }, durationMs);
+    } else {
       setNotice({
         text: 'Preview suara pengucapan hanya tersedia di aplikasi Android.',
         tone: 'error',
@@ -174,21 +228,59 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
   };
 
   return (
-    <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
-      <view className="BottomSheetDismissArea" bindtap={onClose} />
-      <view className="AnkiSheet ModalSheet--enter" data-testid="anki-mining-sheet" catchtap={() => {}}>
-        <view className="BottomSheetHandle" />
-
-        <view className="RowBetween AnkiSheet__header">
-          <view className="AnkiSheet__titleWrap">
-            <text className="SectionTitle">Kirim ke AnkiDroid</text>
-            <text className="MutedText">Simpan kalimat atau kosakata dari sesi ini</text>
+    <BottomSheet
+      visible
+      onClose={onClose}
+      title="Kirim ke AnkiDroid"
+      subtitle="Simpan kalimat atau kosakata dari sesi ini"
+      testId="anki-mining-sheet"
+      closeTestId="anki-sheet-close-btn"
+      scrollable={!sentResult}
+      footer={
+        sentResult ? (
+          <>
+            <view
+              data-testid="anki-send-another-btn"
+              className="SecondaryButton"
+              bindtap={handleResetForAnother}
+            >
+              <text className="SecondaryButton__text">Kirim Kartu Lain</text>
+            </view>
+            <view
+              data-testid="anki-open-app-btn"
+              className="PrimaryButton"
+              bindtap={() => {
+                const ok = openAnkiDroidApp();
+                if (!ok) {
+                  setNotice({
+                    text: 'Tidak dapat membuka aplikasi AnkiDroid.',
+                    tone: 'error',
+                  });
+                }
+              }}
+            >
+              <text className="PrimaryButton__text">Buka AnkiDroid</text>
+            </view>
+          </>
+        ) : (
+          <view
+            data-testid="anki-submit-btn"
+            className="PrimaryButton"
+            bindtap={handleSubmit}
+          >
+            <text className="PrimaryButton__text">
+              {busy
+                ? includeAudio
+                  ? 'Membuat audio & mengirim...'
+                  : 'Mengirim...'
+                : needsPermission
+                  ? 'Izinkan AnkiDroid'
+                  : 'Kirim ke AnkiDroid'}
+            </text>
           </view>
-          <view className="FilterCloseIconBtn" data-testid="anki-sheet-close-btn" bindtap={onClose}>
-            <text className="FilterCloseIconBtn__text">✕</text>
-          </view>
-        </view>
-
+        )
+      }
+    >
         {sentResult ? (
           <view className="AnkiSuccessCard" data-testid="anki-success-card">
             <view className="AnkiSuccessIcon">
@@ -215,31 +307,6 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
                 ? 'Kartumu sudah masuk ke deck beserta audio pengucapannya. Siap langsung direview kapan aja di AnkiDroid!'
                 : 'Kartumu sudah tersimpan rapi di deck AnkiDroid. Buka Anki sekarang atau lanjut kirim kosakata lain.'}
             </text>
-
-            <view className="AnkiSuccessActions">
-              <view
-                data-testid="anki-open-app-btn"
-                className="PrimaryButton AnkiSuccessBtn"
-                bindtap={() => {
-                  const ok = openAnkiDroidApp();
-                  if (!ok) {
-                    setNotice({
-                      text: 'Tidak dapat membuka aplikasi AnkiDroid.',
-                      tone: 'error',
-                    });
-                  }
-                }}
-              >
-                <text className="PrimaryButton__text">Buka AnkiDroid</text>
-              </view>
-              <view
-                data-testid="anki-send-another-btn"
-                className="SecondaryButton AnkiSuccessBtn"
-                bindtap={handleResetForAnother}
-              >
-                <text className="SecondaryButton__text">Kirim Kartu Lain</text>
-              </view>
-            </view>
           </view>
         ) : (
           <>
@@ -268,8 +335,7 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
               </view>
             )}
 
-            <scroll-view scroll-orientation="vertical" className="AnkiSheet__scroll">
-              <view className="AnkiSheet__content">
+            <view className="AnkiSheet__content">
                 {candidates.length > 0 && (
                   <view className="AnkiCardSection">
                     <text className="CardLabel">Pilih Cepat dari Sesi</text>
@@ -311,10 +377,26 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
                       />
                       <view
                         data-testid="anki-preview-audio-btn"
-                        className="InputSuffixIconBtn"
+                        className={
+                          isPlayingTts
+                            ? 'InputSuffixIconBtn TtsPlayBtn--playing'
+                            : 'InputSuffixIconBtn'
+                        }
                         bindtap={handlePreviewAudio}
                       >
-                        <text className="InputSuffixIconBtn__icon">▶</text>
+                        <Icon
+                          name={isPlayingTts ? 'pause' : 'play'}
+                          size={14}
+                          color={
+                            isPlayingTts
+                              ? theme === 'light'
+                                ? '#059669'
+                                : '#34d399'
+                              : theme === 'light'
+                                ? '#0284c7'
+                                : '#38bdf8'
+                          }
+                        />
                       </view>
                     </view>
                   </view>
@@ -433,26 +515,8 @@ export function AnkiMiningSheet({ log, onClose }: AnkiMiningSheetProps) {
                   </text>
                 )}
               </view>
-            </scroll-view>
-
-            <view
-              data-testid="anki-submit-btn"
-              className="PrimaryButton AnkiSubmitBtn"
-              bindtap={handleSubmit}
-            >
-              <text className="PrimaryButton__text">
-                {busy
-                  ? includeAudio
-                    ? 'Membuat audio & mengirim...'
-                    : 'Mengirim...'
-                  : needsPermission
-                    ? 'Izinkan AnkiDroid'
-                    : 'Kirim ke AnkiDroid'}
-              </text>
-            </view>
           </>
         )}
-      </view>
-    </view>
+    </BottomSheet>
   );
 }

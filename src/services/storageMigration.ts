@@ -9,6 +9,9 @@ import {
   sanitizeMediaTypes,
   sanitizeRefoldCategories,
 } from './catalogManager';
+import { sanitizeMediaLibrary } from './mediaLibrary';
+import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from './pacePredictor';
+import { sanitizePhrasebook } from './phrasebook';
 import type {
   AppSettings,
   AppTheme,
@@ -266,6 +269,9 @@ export function migratePersistedState(raw: unknown): PersistedState {
 
   const refoldCategories = sanitizeRefoldCategories(parsed.refoldCategories);
   const mediaTypes = sanitizeMediaTypes(parsed.mediaTypes);
+  const paceGoals = sanitizePaceGoals(parsed.paceGoals ?? DEFAULT_PACE_GOALS);
+  const mediaLibrary = sanitizeMediaLibrary(parsed.mediaLibrary);
+  const phrasebook = sanitizePhrasebook(parsed.phrasebook);
 
   return {
     schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
@@ -282,5 +288,8 @@ export function migratePersistedState(raw: unknown): PersistedState {
     completedMissionsByDate,
     refoldCategories,
     mediaTypes,
+    paceGoals,
+    mediaLibrary,
+    phrasebook,
   };
 }

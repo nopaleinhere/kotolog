@@ -17,6 +17,7 @@ dist/
 
 # Android build artifacts
 android/.gradle/
+android/app/.cxx/
 android/build/
 android/app/build/
 android/local.properties
