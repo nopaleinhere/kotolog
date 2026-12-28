@@ -86,13 +86,29 @@ export function resolveCloudSyncMerge(
   };
 }
 
+const SHORT_MONTHS_ID = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+] as const;
+
 export function formatSyncTimestamp(iso: string | null | undefined): string {
   if (!iso || iso.trim().length === 0) return 'Belum pernah disinkronkan';
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return iso;
   const hh = String(dt.getHours()).padStart(2, '0');
   const mm = String(dt.getMinutes()).padStart(2, '0');
-  const dd = String(dt.getDate()).padStart(2, '0');
-  const mo = String(dt.getMonth() + 1).padStart(2, '0');
-  return `${dd}/${mo} • ${hh}:${mm}`;
+  const dd = String(dt.getDate());
+  const mon = SHORT_MONTHS_ID[dt.getMonth()] ?? '';
+  const yyyy = dt.getFullYear();
+  return `${dd} ${mon} ${yyyy} • ${hh}:${mm}`;
 }

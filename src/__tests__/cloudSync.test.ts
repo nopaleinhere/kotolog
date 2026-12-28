@@ -90,6 +90,7 @@ describe('Cloud Sync service (KTL-019)', () => {
 
   test('formatSyncTimestamp handles empty and valid ISO strings', () => {
     expect(formatSyncTimestamp(null)).toBe('Belum pernah disinkronkan');
-    expect(formatSyncTimestamp('2026-12-24T02:15:00.000Z')).toContain('•');
+    const formatted = formatSyncTimestamp('2026-12-24T02:15:00.000Z');
+    expect(formatted).toContain('Des 2026 •');
   });
 });

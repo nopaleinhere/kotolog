@@ -256,6 +256,9 @@ export function migratePersistedState(raw: unknown): PersistedState {
       typeof rawSettings.timerSoundEnabled === 'boolean'
         ? rawSettings.timerSoundEnabled
         : DEFAULT_SETTINGS.timerSoundEnabled,
+    ...(typeof rawSettings.lastCloudSyncAt === 'string' && rawSettings.lastCloudSyncAt.trim().length > 0
+      ? { lastCloudSyncAt: rawSettings.lastCloudSyncAt.trim() }
+      : {}),
   };
 
   const completedMissionsByDate: Record<string, string[]> = {};

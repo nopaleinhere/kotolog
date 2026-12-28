@@ -1,4 +1,4 @@
-import { useEffect, useState } from '@lynx-js/react';
+import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import avatarDefault from '../../assets/avatar-default.png';
 import { Icon } from '../../shared/components/Icon';
@@ -134,9 +134,31 @@ export function ProfileScreen({
   const [cloudSignedIn, setCloudSignedIn] = useState<boolean>(false);
   const [cloudDraftEmail, setCloudDraftEmail] = useState<string>('');
   const [cloudDraftPassword, setCloudDraftPassword] = useState<string>('');
-  const [cloudLastSync, setCloudLastSync] = useState<string | null>(null);
   const [cloudBusy, setCloudBusy] = useState<boolean>(false);
   const [cloudNotice, setCloudNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const [cloudToast, setCloudToast] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const cloudToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showCloudToast = (text: string, tone: 'success' | 'error' = 'success') => {
+    if (cloudToastTimerRef.current !== null) {
+      clearTimeout(cloudToastTimerRef.current);
+      cloudToastTimerRef.current = null;
+    }
+    setCloudToast({ text, tone });
+    cloudToastTimerRef.current = setTimeout(() => {
+      setCloudToast(null);
+      cloudToastTimerRef.current = null;
+    }, 3000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (cloudToastTimerRef.current !== null) {
+        clearTimeout(cloudToastTimerRef.current);
+        cloudToastTimerRef.current = null;
+      }
+    };
+  }, []);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [pendingImport, setPendingImport] = useState<{
     fileName: string;
@@ -179,11 +201,10 @@ export function ProfileScreen({
       if (signedIn) {
         store.setAuthMode('cloud');
         setCloudDraftPassword('');
-        setCloudNotice(
-          !authOpen && message && message !== 'Terhubung'
-            ? { text: message, tone: 'success' }
-            : null,
-        );
+        setCloudNotice(null);
+        if (!authOpen && message && message !== 'Terhubung') {
+          showCloudToast(message, 'success');
+        }
       } else if (message && message.includes('keluar')) {
         store.setAuthMode('offline');
         setCloudNotice(null);
@@ -194,7 +215,8 @@ export function ProfileScreen({
     onPullResult: (ok, stateJson, updatedAt, message) => {
       if (!ok) {
         setCloudBusy(false);
-        setCloudNotice({ text: message || 'Gagal menarik data cloud.', tone: 'error' });
+        setCloudNotice(null);
+        showCloudToast(message || 'Gagal menarik data cloud.', 'error');
         return;
       }
       const snapshot = store.getPersistedStateSnapshot();
@@ -203,7 +225,7 @@ export function ProfileScreen({
         store.importBackupState(merged.state, 'merge');
       }
       if (updatedAt) {
-        setCloudLastSync(updatedAt);
+        updateSettings({ lastCloudSyncAt: updatedAt });
       }
       const pushed = cloudSyncPush(
         merged.serializedForCloud,
@@ -212,18 +234,20 @@ export function ProfileScreen({
       );
       if (!pushed) {
         setCloudBusy(false);
-        setCloudNotice({ text: 'Sinkronisasi cloud hanya tersedia pada aplikasi Android.', tone: 'error' });
+        setCloudNotice(null);
+        showCloudToast('Sinkronisasi cloud hanya tersedia pada aplikasi Android.', 'error');
       }
     },
     onPushResult: (ok, updatedAt, message) => {
       setCloudBusy(false);
-      if (ok && updatedAt) {
-        setCloudLastSync(updatedAt);
+      setCloudNotice(null);
+      if (ok) {
+        updateSettings({ lastCloudSyncAt: updatedAt || new Date().toISOString() });
       }
-      setCloudNotice({
-        text: message || (ok ? 'Sinkronisasi selesai.' : 'Gagal menyimpan ke cloud.'),
-        tone: ok ? 'success' : 'error',
-      });
+      showCloudToast(
+        message || (ok ? 'Sinkronisasi ke cloud berhasil.' : 'Gagal menyimpan ke cloud.'),
+        ok ? 'success' : 'error',
+      );
     },
   });
 
@@ -252,14 +276,11 @@ export function ProfileScreen({
   const handleCloudSyncNow = () => {
     if (cloudBusy) return;
     setCloudBusy(true);
-    setCloudNotice({ text: 'Menyinkronkan data dengan cloud...', tone: 'success' });
+    setCloudNotice(null);
     const ok = cloudSyncPull();
     if (!ok) {
       setCloudBusy(false);
-      setCloudNotice({
-        text: 'Sinkronisasi cloud hanya tersedia pada aplikasi Android.',
-        tone: 'error',
-      });
+      showCloudToast('Sinkronisasi cloud hanya tersedia pada aplikasi Android.', 'error');
     }
   };
 
@@ -979,7 +1000,7 @@ export function ProfileScreen({
                   <view className="CloudConnectedInfo">
                     <view className="CloudConnectedDot" />
                     <text className="CloudConnectedInfo__text">
-                      {`Terhubung: ${cloudEmail} • ${formatSyncTimestamp(cloudLastSync)}`}
+                      {`Terhubung: ${cloudEmail} • ${formatSyncTimestamp(settings.lastCloudSyncAt)}`}
                     </text>
                   </view>
                   <view
@@ -1245,6 +1266,19 @@ export function ProfileScreen({
         overlayGranted={overlayGranted}
         onClose={() => setShowOemGuide(false)}
       />
+
+      {cloudToast && (
+        <view
+          data-testid="cloud-sync-toast"
+          className={
+            cloudToast.tone === 'error'
+              ? 'AppToast AppToast--danger'
+              : 'AppToast AppToast--success'
+          }
+        >
+          <text className="AppToast__text">{cloudToast.text}</text>
+        </view>
+      )}
     </view>
   );
 }

@@ -169,6 +169,7 @@ export interface AppSettings {
   endOfDayHour: number;
   focusDndEnabled: boolean;
   timerSoundEnabled: boolean;
+  lastCloudSyncAt?: string | null;
 }
 
 export type DailyGoalByLanguage = Partial<Record<LanguageCode, number>>;
