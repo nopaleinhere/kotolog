@@ -20,9 +20,16 @@ import type { TabId } from '../types/immersion';
 interface DashboardScreenProps {
   store: KotoLogStore;
   onNavigate: (tab: TabId, trackMode?: 'timer' | 'quick') => void;
+  onOpenMediaLibrary?: () => void;
+  onOpenPhrasebook?: () => void;
 }
 
-export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
+export function DashboardScreen({
+  store,
+  onNavigate,
+  onOpenMediaLibrary,
+  onOpenPhrasebook,
+}: DashboardScreenProps) {
   const [missionsOpen, setMissionsOpen] = useState(false);
   const langLogs = filterLogsByLanguage(store.logs, store.selectedLanguage);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
@@ -45,7 +52,13 @@ export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
         <view className="Card HeroCard">
           <view className="RowBetween">
             <text className="CardLabel HeroCard__label">Progres Imersi Hari Ini</text>
-            <text className="AccentText">{`${dailyPercent}%`}</text>
+            <text
+              className={
+                dailyPercent >= 100 ? 'CardInfoMeta CardInfoMeta--done' : 'CardInfoMeta'
+              }
+            >
+              {`${dailyPercent}%`}
+            </text>
           </view>
 
           <text className="HeroValue">{formatDuration(todayMinutes)}</text>
@@ -169,6 +182,36 @@ export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
           )}
         </view>
 
+        {/* Quick Hub: Pustaka Konten & Bank Kalimat (KTL-027 & KTL-029) */}
+        <view className="MetricGrid HubGrid">
+          <view
+            className="Card HubCard"
+            data-testid="open-media-library-btn"
+            bindtap={() => onOpenMediaLibrary?.()}
+          >
+            <view className="RowBetween">
+              <text className="CardLabel">Pustaka Konten</text>
+              <text className="HubCard__arrow">›</text>
+            </view>
+            <text className="HubCard__value">
+              {`${store.mediaLibrary.filter((it) => it.status === 'ongoing').length} seri`}
+            </text>
+            <text className="MutedText">Lacak seri &amp; 1-tap timer</text>
+          </view>
+          <view
+            className="Card HubCard"
+            data-testid="open-phrasebook-btn"
+            bindtap={() => onOpenPhrasebook?.()}
+          >
+            <view className="RowBetween">
+              <text className="CardLabel">Bank Kalimat</text>
+              <text className="HubCard__arrow">›</text>
+            </view>
+            <text className="HubCard__value">{`${store.phrasebook.length} frasa`}</text>
+            <text className="MutedText">TTS &amp; batch Anki / CSV</text>
+          </view>
+        </view>
+
         {/* Misi Dunia Nyata & Shadowing Voice Lab (KTL-025) */}
         <view className="Card MissionsTriggerCard" data-testid="missions-trigger-card">
           <view className="RowBetween">
@@ -178,7 +221,13 @@ export function DashboardScreen({ store, onNavigate }: DashboardScreenProps) {
                 {`${missionProgress.completedCount}/${missionProgress.totalCount} misi hari ini selesai • Rekam shadowing lokal`}
               </text>
             </view>
-            <text className="AccentText">{`${missionProgress.percent}%`}</text>
+            <text
+              className={
+                missionProgress.percent >= 100 ? 'CardInfoMeta CardInfoMeta--done' : 'CardInfoMeta'
+              }
+            >
+              {`${missionProgress.percent}%`}
+            </text>
           </view>
           <ProgressBar
             percentage={missionProgress.percent}

@@ -106,7 +106,7 @@ jobs:
         run: |
           SDK_MANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDK_MANAGER" --licenses > /dev/null || true
-          "$SDK_MANAGER" "platform-tools" "build-tools;36.0.0" "platforms;android-36"
+          "$SDK_MANAGER" "platform-tools" "build-tools;36.0.0" "platforms;android-36" "cmake;3.22.1" "ndk;28.2.13676358"
           "$SDK_MANAGER" "platforms;android-37" || "$SDK_MANAGER" --channel=3 "platforms;android-37" || true
 
       - name: Setup Gradle
@@ -257,7 +257,7 @@ jobs:
         run: |
           SDK_MANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDK_MANAGER" --licenses > /dev/null || true
-          "$SDK_MANAGER" "platform-tools" "build-tools;36.0.0" "platforms;android-36"
+          "$SDK_MANAGER" "platform-tools" "build-tools;36.0.0" "platforms;android-36" "cmake;3.22.1" "ndk;28.2.13676358"
           "$SDK_MANAGER" "platforms;android-37" || "$SDK_MANAGER" --channel=3 "platforms;android-37" || true
 
       - name: Setup Gradle

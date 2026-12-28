@@ -1,6 +1,7 @@
 import { useState } from '@lynx-js/react';
 
 import { Icon } from '../components/Icon';
+import { PaceGoalsCard } from '../components/PaceGoalsCard';
 import { ProgressBar } from '../components/ProgressBar';
 import { RuleInfoButton, RuleInfoDialog } from '../components/RuleInfoDialog';
 import { WrappedModal } from '../components/WrappedModal';
@@ -158,7 +159,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view className="WrappedShowcaseCard__body">
             <text className="SectionTitle">KotoLog Wrapped</text>
             <text className="MutedText">
-              Kartu statistik estetik siap pamer ke IG Story, X, & Discord
+              Ringkasan perjalanan imersimu dalam kartu visual yang siap disimpan atau dibagikan.
             </text>
           </view>
 
@@ -200,11 +201,14 @@ export function StatsScreen({ store }: StatsScreenProps) {
           </view>
         </view>
 
+        {/* Target Mingguan, Bulanan & Pace Predictor (KTL-028) */}
+        <PaceGoalsCard store={store} todayKey={todayKey} />
+
         {/* Distribusi Bahasa (Global dengan Bendera) */}
         <view className="Card">
           <view className="RowBetween">
             <text className="SectionTitle">Distribusi Bahasa</text>
-            <text className="AccentText">
+            <text className="CardInfoMeta">
               {languageBreakdown.length > 0
                 ? `${languageBreakdown.length} bahasa dipelajari`
                 : 'Semua bahasa'}
@@ -239,7 +243,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
         <view className="Card">
           <view className="RowBetween">
             <text className="SectionTitle">Grafik 7 Hari Terakhir</text>
-            <text className="AccentText">{`Total ${formatDuration(habit.totalMinutes7d)}`}</text>
+            <text className="CardInfoMeta">{`Total ${formatDuration(habit.totalMinutes7d)}`}</text>
           </view>
           <view className="BarChart">
             {last7Days.map((day) => {
@@ -277,7 +281,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
         <view className="Card">
           <view className="RowBetween">
             <text className="SectionTitle">Kalender Habit 28 Hari</text>
-            <text className="AccentText">{`${habit.goalHitDays30d} hari capai target`}</text>
+            <text className="CardInfoMeta">{`${habit.goalHitDays30d} hari capai target`}</text>
           </view>
           <view className="HeatmapGrid">
             {heatmapWeeks.map((week, wIdx) => (
@@ -319,7 +323,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view className="StatsCardHeader">
             <view className="RowBetween">
               <text className="SectionTitle">Heatmap Tahunan</text>
-              <text className="AccentText">365 Hari</text>
+              <text className="CardInfoMeta">365 Hari</text>
             </view>
             <view className="StatsSegmentBar">
               <view
@@ -444,7 +448,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view className="StatsCardHeader">
             <view className="RowBetween">
               <text className="SectionTitle">Comprehension Pulse</text>
-              <text className="AccentText">
+              <text className="CardInfoMeta">
                 {comprehensionPulse.ratedSessions > 0
                   ? `${comprehensionPulse.avgPercent}%`
                   : 'Belum ada'}
@@ -583,7 +587,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
         <view className="Card">
           <view className="RowBetween">
             <text className="SectionTitle">Distribusi Kategori Refold</text>
-            <text className="AccentText">
+            <text className="CardInfoMeta">
               {activeCategories.length > 0 ? `${activeCategories.length} kategori` : 'Belum ada'}
             </text>
           </view>
@@ -613,7 +617,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view className="Card">
             <view className="RowBetween">
               <text className="SectionTitle">Distribusi Jenis Media</text>
-              <text className="AccentText">{`${mediaBreakdown.length} jenis media`}</text>
+              <text className="CardInfoMeta">{`${mediaBreakdown.length} jenis media`}</text>
             </view>
             <view className="BreakdownList">
               {mediaBreakdown.map((item) => (
@@ -635,7 +639,13 @@ export function StatsScreen({ store }: StatsScreenProps) {
         <view className="Card">
           <view className="RowBetween">
             <text className="SectionTitle">Refold Milestones</text>
-            <text className="AccentText">
+            <text
+              className={
+                milestone.completedCount >= REFOLD_MILESTONES.length
+                  ? 'CardInfoMeta CardInfoMeta--done'
+                  : 'CardInfoMeta'
+              }
+            >
               {`${milestone.completedCount} dari ${REFOLD_MILESTONES.length} selesai`}
             </text>
           </view>

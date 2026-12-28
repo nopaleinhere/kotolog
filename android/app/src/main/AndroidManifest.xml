@@ -165,6 +165,7 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="com.sedate.kotolog.action.DAILY_REMINDER" />
+                <action android:name="com.sedate.kotolog.action.RANDOM_NUDGE" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />

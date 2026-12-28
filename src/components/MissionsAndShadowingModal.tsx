@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
+import { BottomSheet } from './BottomSheet';
 import { resolveCategoryMeta } from '../services/catalogManager';
 import {
   checkShadowingStatus,
@@ -166,25 +167,14 @@ export function MissionsAndShadowingModal({
         : 'ShadowingStatusDot';
 
   return (
-    <view className="ModalBackdrop ModalBackdrop--sheet ModalBackdrop--enter">
-      <view className="BottomSheetDismissArea" bindtap={onClose} />
-      <view
-        className="MissionsSheet ModalSheet--enter"
-        data-testid="missions-shadowing-modal"
-        catchtap={() => {}}
-      >
-        <view className="BottomSheetHandle" />
-
-        <view className="RowBetween MissionsSheet__header">
-          <view className="MissionsSheet__titleWrap">
-            <text className="SectionTitle">Misi Dunia Nyata & Voice Lab</text>
-            <text className="MutedText">Latih imersi nyata & rekam pelafalanmu</text>
-          </view>
-          <view className="FilterCloseIconBtn" bindtap={onClose}>
-            <text className="FilterCloseIconBtn__text">✕</text>
-          </view>
-        </view>
-
+    <BottomSheet
+      visible
+      onClose={onClose}
+      title="Misi Dunia Nyata & Voice Lab"
+      subtitle="Latih imersi nyata & rekam pelafalanmu"
+      testId="missions-shadowing-modal"
+      scrollable
+    >
         <view className="StatsSegmentBar">
           <view
             data-testid="missions-tab-daily"
@@ -226,7 +216,6 @@ export function MissionsAndShadowingModal({
           </view>
         </view>
 
-        <scroll-view scroll-orientation="vertical" className="MissionsSheet__scroll">
           {tab === 'missions' ? (
             <view className="MissionsSheet__content">
               <view className="MissionProgressBox">
@@ -447,8 +436,6 @@ export function MissionsAndShadowingModal({
               </view>
             </view>
           )}
-        </scroll-view>
-      </view>
-    </view>
+    </BottomSheet>
   );
 }

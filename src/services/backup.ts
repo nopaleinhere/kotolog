@@ -176,6 +176,15 @@ export function mergePersistedStates(
       dailyGoalsByLanguage: mergedGoals,
       refoldCategories: current.refoldCategories ?? incoming.refoldCategories,
       mediaTypes: current.mediaTypes ?? incoming.mediaTypes,
+      paceGoals: current.paceGoals ?? incoming.paceGoals,
+      mediaLibrary:
+        current.mediaLibrary && current.mediaLibrary.length > 0
+          ? current.mediaLibrary
+          : incoming.mediaLibrary,
+      phrasebook:
+        current.phrasebook && current.phrasebook.length > 0
+          ? current.phrasebook
+          : incoming.phrasebook,
       onboardingCompleted: true,
     },
     addedLogs,
