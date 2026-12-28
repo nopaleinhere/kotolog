@@ -5,6 +5,7 @@ import { AnkiMiningSheet } from './AnkiMiningSheet';
 import { BottomSheet } from '../../shared/components/BottomSheet';
 import { CategoryBadge } from '../../shared/components/CategoryBadge';
 import { Icon } from '../../shared/components/Icon';
+import { VirtualizedList, type VirtualListEntry } from '../../shared/components/VirtualizedList';
 import { useBackDismissable } from '../../shared/hooks/useAndroidBackHandler';
 import {
   ACTIVITY_PRESETS,
@@ -258,11 +259,11 @@ export function HistoryScreen({
     ? pendingDelete.title.trim()
     : pendingMediaLabel;
 
-  return (
-    <>
-      <scroll-view scroll-orientation="vertical" className="ScreenScroll">
-        <view className="ScreenContent">
-          {/* Ringkasan & Satu Tombol Filter */}
+  const historyListItems: VirtualListEntry[] = [
+    {
+      key: 'history-header',
+      className: 'VirtualListItem--historyHeader',
+      node: (
           <view className="Card HistoryFilterCard">
             <view className="RowBetween">
               <view className="HistorySummaryCard__left">
@@ -312,23 +313,34 @@ export function HistoryScreen({
               </view>
             )}
           </view>
-
-          {grouped.length === 0 ? (
-            <view className="Card EmptyState">
-              <text className="EmptyTitle">Tidak Ada Sesi yang Cocok</text>
-              <text className="EmptyState__desc">
-                Tidak ditemukan riwayat dengan kombinasi filter yang dipilih.
-              </text>
-              <view className="SecondaryButton" bindtap={resetAllFilters}>
-                <text className="SecondaryButton__text">Reset Semua Filter</text>
+      ),
+    },
+    ...(grouped.length === 0
+      ? [
+          {
+            key: 'history-empty',
+            className: 'VirtualListItem--historyGroup',
+            node: (
+              <view className="Card EmptyState">
+                <text className="EmptyTitle">Tidak Ada Sesi yang Cocok</text>
+                <text className="EmptyState__desc">
+                  Tidak ditemukan riwayat dengan kombinasi filter yang dipilih.
+                </text>
+                <view className="SecondaryButton" bindtap={resetAllFilters}>
+                  <text className="SecondaryButton__text">Reset Semua Filter</text>
+                </view>
               </view>
-            </view>
-          ) : (
-            grouped.map((group, groupIndex) => {
-              const isDateExpanded = expandedDates[group.dateKey] ?? groupIndex === 0;
+            ),
+          },
+        ]
+      : grouped.map<VirtualListEntry>((group, groupIndex) => {
+          const isDateExpanded = expandedDates[group.dateKey] ?? groupIndex === 0;
 
-              return (
-                <view key={group.dateKey} className="Card HistoryDateCard">
+          return {
+            key: `date-${group.dateKey}`,
+            className: 'VirtualListItem--historyGroup',
+            node: (
+                <view className="Card HistoryDateCard">
                   <view
                     data-testid={`history-date-header-${group.dateKey}`}
                     className="HistoryDateCard__header"
@@ -493,11 +505,15 @@ export function HistoryScreen({
                     </view>
                   )}
                 </view>
-              );
-            })
-          )}
-        </view>
-      </scroll-view>
+            ),
+          };
+        })),
+    { key: 'history-bottom', className: 'VirtualListSpacer', node: null },
+  ];
+
+  return (
+    <view className="HistoryScreenRoot">
+      <VirtualizedList className="VirtualList VirtualList--history" items={historyListItems} />
 
       {/* Bottom Sheet Semua Filter (Tanggal, Kategori, Jenis Media, Aktivitas) */}
       <BottomSheet
@@ -1082,6 +1098,6 @@ export function HistoryScreen({
           </view>
         </view>
       )}
-    </>
+    </view>
   );
 }

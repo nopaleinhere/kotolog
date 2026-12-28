@@ -3,6 +3,7 @@ import { useMemo, useState } from '@lynx-js/react';
 import { BottomSheet } from '../../shared/components/BottomSheet';
 import { Icon } from '../../shared/components/Icon';
 import { ProgressBar } from '../../shared/components/ProgressBar';
+import { VirtualizedList, type VirtualListEntry } from '../../shared/components/VirtualizedList';
 import { useBackDismissable } from '../../shared/hooks/useAndroidBackHandler';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import { formatDuration } from '../../shared/services/analytics';
@@ -253,9 +254,9 @@ export function MediaLibraryScreen({
         )}
       </view>
 
-      <scroll-view scroll-orientation="vertical" className="CatalogListScroll">
-        <view className="CatalogList">
-          {filtered.length === 0 ? (
+      {filtered.length === 0 ? (
+        <scroll-view scroll-orientation="vertical" className="CatalogListScroll">
+          <view className="CatalogList">
             <view className="CatalogEmptyCard">
               <view className="CatalogEmptyIcon">
                 <text className="CatalogEmptyIcon__text">▤</text>
@@ -268,8 +269,13 @@ export function MediaLibraryScreen({
                 <text className="CatalogEmptyBtn__text">+ Tambah Seri</text>
               </view>
             </view>
-          ) : (
-            filtered.map((item) => {
+          </view>
+        </scroll-view>
+      ) : (
+        <VirtualizedList
+          className="VirtualList VirtualList--catalog"
+          items={[
+            ...filtered.map<VirtualListEntry>((item, idx) => {
               const stats = computeLibraryItemStats(item, store.logs);
               const mediaMeta = resolveMediaMeta(item.media, store.mediaTypes);
               const catMeta = resolveCategoryMeta(item.category, store.refoldCategories);
@@ -284,95 +290,101 @@ export function MediaLibraryScreen({
                     ? 'LibraryStatusPill LibraryStatusPill--paused'
                     : 'LibraryStatusPill LibraryStatusPill--ongoing';
 
-              return (
-                <view key={item.id} className="LibraryCardWrap">
-                  <view className="CatalogCard LibraryCard">
-                    <view className="RowBetween">
-                      <view className="LibraryCard__head">
-                        <view
-                          className="CatalogColorBar"
-                          style={{ backgroundColor: catMeta.color }}
-                        />
-                        <view className="CatalogCard__texts">
-                          <text className="CatalogCard__title">{item.title}</text>
-                          <text className="MutedText">
-                            {`${LANGUAGE_MAP[item.language].label} • ${mediaMeta.label}`}
+              return {
+                key: item.id,
+                className:
+                  idx === 0 ? 'VirtualListItem VirtualListItem--catalogFirst' : 'VirtualListItem',
+                node: (
+                  <view className="LibraryCardWrap">
+                    <view className="CatalogCard LibraryCard">
+                      <view className="RowBetween">
+                        <view className="LibraryCard__head">
+                          <view
+                            className="CatalogColorBar"
+                            style={{ backgroundColor: catMeta.color }}
+                          />
+                          <view className="CatalogCard__texts">
+                            <text className="CatalogCard__title">{item.title}</text>
+                            <text className="MutedText">
+                              {`${LANGUAGE_MAP[item.language].label} • ${mediaMeta.label}`}
+                            </text>
+                          </view>
+                        </view>
+                        <view className={statusClass}>
+                          <text className="LibraryStatusPill__text">
+                            {LIBRARY_STATUS_LABELS[item.status]}
                           </text>
                         </view>
                       </view>
-                      <view className={statusClass}>
-                        <text className="LibraryStatusPill__text">
-                          {LIBRARY_STATUS_LABELS[item.status]}
+
+                      <view className="LibraryMetaRow">
+                        <text className="LibraryDurationText">
+                          {`${formatDuration(stats.totalMinutes)} terkumpul`}
+                        </text>
+                        <text className="MutedText">
+                          {`${stats.sessionCount} sesi`}
                         </text>
                       </view>
-                    </view>
 
-                    <view className="LibraryMetaRow">
-                      <text className="LibraryDurationText">
-                        {`${formatDuration(stats.totalMinutes)} terkumpul`}
-                      </text>
-                      <text className="MutedText">
-                        {`${stats.sessionCount} sesi`}
-                      </text>
-                    </view>
-
-                    {hasUnits && (
-                      <view className="LibraryProgressWrap">
-                        <view className="RowBetween">
-                          <text className="MutedText">
-                            {`${item.unitLabel ?? 'Ep'} ${item.completedUnits ?? 0} / ${item.totalUnits} (${unitPct}%)`}
-                          </text>
-                          {(item.completedUnits ?? 0) < (item.totalUnits ?? 0) && (
-                            <view
-                              data-testid={`library-inc-${item.id}`}
-                              className="LibraryIncBtn"
-                              bindtap={() => store.incrementLibraryUnit(item.id)}
-                            >
-                              <text className="LibraryIncBtn__text">+1</text>
-                            </view>
-                          )}
+                      {hasUnits && (
+                        <view className="LibraryProgressWrap">
+                          <view className="RowBetween">
+                            <text className="MutedText">
+                              {`${item.unitLabel ?? 'Ep'} ${item.completedUnits ?? 0} / ${item.totalUnits} (${unitPct}%)`}
+                            </text>
+                            {(item.completedUnits ?? 0) < (item.totalUnits ?? 0) && (
+                              <view
+                                data-testid={`library-inc-${item.id}`}
+                                className="LibraryIncBtn"
+                                bindtap={() => store.incrementLibraryUnit(item.id)}
+                              >
+                                <text className="LibraryIncBtn__text">+1</text>
+                              </view>
+                            )}
+                          </view>
+                          <ProgressBar
+                            percentage={unitPct}
+                            color={unitPct >= 100 ? '#34D399' : '#38BDF8'}
+                          />
                         </view>
-                        <ProgressBar
-                          percentage={unitPct}
-                          color={unitPct >= 100 ? '#34D399' : '#38BDF8'}
-                        />
-                      </view>
-                    )}
+                      )}
 
-                    {item.notes && item.notes.length > 0 && (
-                      <text className="CatalogCard__desc">{item.notes}</text>
-                    )}
+                      {item.notes && item.notes.length > 0 && (
+                        <text className="CatalogCard__desc">{item.notes}</text>
+                      )}
 
-                    <view className="LibraryActionsRow">
-                      <view
-                        data-testid={`library-start-${item.id}`}
-                        className="PrimaryButton LibraryStartBtn"
-                        bindtap={() => onStartTimerForItem(item)}
-                      >
-                        <text className="PrimaryButton__text">▶ Mulai Timer</text>
-                      </view>
-                      <view
-                        data-testid={`library-edit-${item.id}`}
-                        className="CatalogIconBtn"
-                        bindtap={() => openEditForm(item)}
-                      >
-                        <Icon name="edit" size={15} color={editIconColor} />
-                      </view>
-                      <view
-                        data-testid={`library-delete-${item.id}`}
-                        className="CatalogIconBtn"
-                        bindtap={() => setPendingDelete(item)}
-                      >
-                        <Icon name="trash" size={15} color={deleteIconColor} />
+                      <view className="LibraryActionsRow">
+                        <view
+                          data-testid={`library-start-${item.id}`}
+                          className="PrimaryButton LibraryStartBtn"
+                          bindtap={() => onStartTimerForItem(item)}
+                        >
+                          <text className="PrimaryButton__text">▶ Mulai Timer</text>
+                        </view>
+                        <view
+                          data-testid={`library-edit-${item.id}`}
+                          className="CatalogIconBtn"
+                          bindtap={() => openEditForm(item)}
+                        >
+                          <Icon name="edit" size={15} color={editIconColor} />
+                        </view>
+                        <view
+                          data-testid={`library-delete-${item.id}`}
+                          className="CatalogIconBtn"
+                          bindtap={() => setPendingDelete(item)}
+                        >
+                          <Icon name="trash" size={15} color={deleteIconColor} />
+                        </view>
                       </view>
                     </view>
                   </view>
-                </view>
-              );
-            })
-          )}
-        </view>
-      </scroll-view>
+                ),
+              };
+            }),
+            { key: '__bottom__', className: 'VirtualListSpacer--catalog', node: null },
+          ]}
+        />
+      )}
 
       {/* Bottom Sheet Filter Pustaka */}
       <BottomSheet

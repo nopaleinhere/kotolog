@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
 import { BottomSheet } from '../../shared/components/BottomSheet';
 import { Icon } from '../../shared/components/Icon';
+import { VirtualizedList, type VirtualListEntry } from '../../shared/components/VirtualizedList';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import {
   exportSystemBackupFile,
@@ -367,9 +368,9 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         </view>
       </view>
 
-      <scroll-view scroll-orientation="vertical" className="CatalogListScroll">
-        <view className="CatalogList">
-          {filtered.length === 0 ? (
+      {filtered.length === 0 ? (
+        <scroll-view scroll-orientation="vertical" className="CatalogListScroll">
+          <view className="CatalogList">
             <view className="CatalogEmptyCard">
               <view className="CatalogEmptyIcon">
                 <text className="CatalogEmptyIcon__text">Aa</text>
@@ -382,8 +383,13 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                 <text className="CatalogEmptyBtn__text">+ Tambah Kalimat</text>
               </view>
             </view>
-          ) : (
-            filtered.map((entry) => {
+          </view>
+        </scroll-view>
+      ) : (
+        <VirtualizedList
+          className="VirtualList VirtualList--catalog"
+          items={[
+            ...filtered.map<VirtualListEntry>((entry, idx) => {
               const mediaMeta = resolveMediaMeta(entry.media, store.mediaTypes);
               const statusClass =
                 entry.status === 'mastered'
@@ -392,79 +398,85 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                     ? 'PhraseStatusPill PhraseStatusPill--review'
                     : 'PhraseStatusPill PhraseStatusPill--new';
 
-              return (
-                <view key={entry.id} className="LibraryCardWrap">
-                  <view className="CatalogCard PhraseCard">
-                    <view className="PhraseCard__hero">
-                      <text className="PhraseCard__sentence">{entry.sentence}</text>
-                      <view
-                        data-testid={`phrase-tts-${entry.id}`}
-                        className={
-                          playingTtsKey === entry.id
-                            ? 'CatalogIconBtn PhraseTtsBtn TtsPlayBtn--playing'
-                            : 'CatalogIconBtn PhraseTtsBtn'
-                        }
-                        bindtap={() => triggerTtsPreview(entry.id, entry.sentence, entry.language)}
-                      >
-                        <Icon
-                          name={playingTtsKey === entry.id ? 'pause' : 'play'}
-                          size={14}
-                          color={playingTtsKey === entry.id ? ttsPlayingColor : ttsIdleColor}
-                        />
-                      </view>
-                    </view>
-
-                    {entry.meaning.length > 0 && (
-                      <text className="PhraseCard__meaning">{entry.meaning}</text>
-                    )}
-
-                    <view className="PhraseCard__meta">
-                      <text className="MutedText">
-                        {`${LANGUAGE_MAP[entry.language].label} • ${mediaMeta.label}${entry.sourceTitle ? ` • ${entry.sourceTitle}` : ''}`}
-                      </text>
-                    </view>
-
-                    <view className="PhraseCard__footer">
-                      <view className="PhraseCard__badges">
+              return {
+                key: entry.id,
+                className:
+                  idx === 0 ? 'VirtualListItem VirtualListItem--catalogFirst' : 'VirtualListItem',
+                node: (
+                  <view className="LibraryCardWrap">
+                    <view className="CatalogCard PhraseCard">
+                      <view className="PhraseCard__hero">
+                        <text className="PhraseCard__sentence">{entry.sentence}</text>
                         <view
-                          data-testid={`phrase-status-${entry.id}`}
-                          className={statusClass}
-                          bindtap={() => store.cyclePhraseEntryStatus(entry.id)}
+                          data-testid={`phrase-tts-${entry.id}`}
+                          className={
+                            playingTtsKey === entry.id
+                              ? 'CatalogIconBtn PhraseTtsBtn TtsPlayBtn--playing'
+                              : 'CatalogIconBtn PhraseTtsBtn'
+                          }
+                          bindtap={() => triggerTtsPreview(entry.id, entry.sentence, entry.language)}
                         >
-                          <text className="PhraseStatusPill__text">
-                            {PHRASE_STATUS_LABELS[entry.status]}
-                          </text>
+                          <Icon
+                            name={playingTtsKey === entry.id ? 'pause' : 'play'}
+                            size={14}
+                            color={playingTtsKey === entry.id ? ttsPlayingColor : ttsIdleColor}
+                          />
                         </view>
-                        {entry.exportedToAnki && (
-                          <view className="PhraseAnkiBadge">
-                            <text className="PhraseAnkiBadge__text">Anki ✓</text>
+                      </view>
+
+                      {entry.meaning.length > 0 && (
+                        <text className="PhraseCard__meaning">{entry.meaning}</text>
+                      )}
+
+                      <view className="PhraseCard__meta">
+                        <text className="MutedText">
+                          {`${LANGUAGE_MAP[entry.language].label} • ${mediaMeta.label}${entry.sourceTitle ? ` • ${entry.sourceTitle}` : ''}`}
+                        </text>
+                      </view>
+
+                      <view className="PhraseCard__footer">
+                        <view className="PhraseCard__badges">
+                          <view
+                            data-testid={`phrase-status-${entry.id}`}
+                            className={statusClass}
+                            bindtap={() => store.cyclePhraseEntryStatus(entry.id)}
+                          >
+                            <text className="PhraseStatusPill__text">
+                              {PHRASE_STATUS_LABELS[entry.status]}
+                            </text>
                           </view>
-                        )}
-                      </view>
-                      <view className="CatalogCardTrailing">
-                        <view
-                          data-testid={`phrase-edit-${entry.id}`}
-                          className="CatalogIconBtn"
-                          bindtap={() => openEditForm(entry)}
-                        >
-                          <Icon name="edit" size={15} color={editIconColor} />
+                          {entry.exportedToAnki && (
+                            <view className="PhraseAnkiBadge">
+                              <text className="PhraseAnkiBadge__text">Anki ✓</text>
+                            </view>
+                          )}
                         </view>
-                        <view
-                          data-testid={`phrase-delete-${entry.id}`}
-                          className="CatalogIconBtn"
-                          bindtap={() => setPendingDelete(entry)}
-                        >
-                          <Icon name="trash" size={15} color={deleteIconColor} />
+                        <view className="CatalogCardTrailing">
+                          <view
+                            data-testid={`phrase-edit-${entry.id}`}
+                            className="CatalogIconBtn"
+                            bindtap={() => openEditForm(entry)}
+                          >
+                            <Icon name="edit" size={15} color={editIconColor} />
+                          </view>
+                          <view
+                            data-testid={`phrase-delete-${entry.id}`}
+                            className="CatalogIconBtn"
+                            bindtap={() => setPendingDelete(entry)}
+                          >
+                            <Icon name="trash" size={15} color={deleteIconColor} />
+                          </view>
                         </view>
                       </view>
                     </view>
                   </view>
-                </view>
-              );
-            })
-          )}
-        </view>
-      </scroll-view>
+                ),
+              };
+            }),
+            { key: '__bottom__', className: 'VirtualListSpacer--catalog', node: null },
+          ]}
+        />
+      )}
 
       {/* Bottom Sheet Filter Bank Kalimat */}
       <BottomSheet
