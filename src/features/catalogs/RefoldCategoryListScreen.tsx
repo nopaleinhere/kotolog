@@ -259,6 +259,22 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
   const draggingItem = draggingId
     ? filtered.find((item) => item.id === draggingId) ?? null
     : null;
+  const displayItems = useMemo(() => {
+    if (
+      draggingId === null ||
+      dragFromIdx < 0 ||
+      dragTargetIdx < 0 ||
+      dragFromIdx >= filtered.length ||
+      dragTargetIdx >= filtered.length ||
+      dragFromIdx === dragTargetIdx
+    ) {
+      return filtered;
+    }
+    const next = [...filtered];
+    const [moved] = next.splice(dragFromIdx, 1);
+    next.splice(dragTargetIdx, 0, moved);
+    return next;
+  }, [filtered, draggingId, dragFromIdx, dragTargetIdx]);
 
   const handleTouchStart = (id: string, e: unknown) => {
     const pt = getTouchCoords(e);
@@ -602,7 +618,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
               </view>
             </view>
           ) : (
-            filtered.map((item, idx) => {
+            displayItems.map((item, idx) => {
               const isSelected = selectedId === item.id;
               const isMaintenance = item.status === 'maintenance';
               const isDragging = draggingId === item.id;
@@ -615,14 +631,6 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                   : swipedId === item.id
                     ? SWIPE_OPEN_X
                     : 0;
-              const shiftY =
-                draggingId !== null && !isDragging
-                  ? dragFromIdx < dragTargetIdx && idx > dragFromIdx && idx <= dragTargetIdx
-                    ? -slotHeight
-                    : dragFromIdx > dragTargetIdx && idx >= dragTargetIdx && idx < dragFromIdx
-                      ? slotHeight
-                      : 0
-                  : 0;
               const cardTransform =
                 !isDragging && offsetX !== 0
                   ? `translateX(${offsetX}px)`
@@ -635,25 +643,29 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                   className={
                     isDragging ? 'CatalogSwipeWrap CatalogSwipeWrap--dragging' : 'CatalogSwipeWrap'
                   }
-                  style={
-                    !isDragging
-                      ? { transform: `translateY(${shiftY}px)` }
+                  catchtouchmove={
+                    draggingId !== null
+                      ? (e) => handleTouchMove(draggingId, dragFromIdx, e)
                       : undefined
                   }
+                  bindtouchend={
+                    draggingId !== null ? () => handleTouchEnd(draggingId) : undefined
+                  }
+                  bindtouchcancel={
+                    draggingId !== null ? () => handleTouchEnd(draggingId) : undefined
+                  }
                 >
-                  {isDragging && (
+                  {isDragging ? (
                     <view
                       className="CatalogDropPlaceholder"
-                      style={{
-                        transform: `translateY(${(dragTargetIdx - dragFromIdx) * slotHeight}px)`,
-                      }}
+                      style={{ minHeight: `${Math.max(76, slotHeight - 10)}px` }}
                     >
                       <text className="CatalogDropPlaceholder__text">
                         Posisi baru — lepas di sini
                       </text>
                     </view>
-                  )}
-
+                  ) : (
+                    <>
                   {isSwipeVisible && (
                     <view
                       data-testid={`refold-delete-${item.id}`}
@@ -671,7 +683,6 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                       'CatalogCard',
                       isSelected ? 'CatalogCard--selected' : '',
                       isMaintenance ? 'CatalogCard--maintenance' : '',
-                      isDragging ? 'CatalogCard--dragSource' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -682,12 +693,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                         : {}),
                     }}
                     bindtouchstart={(e) => handleTouchStart(item.id, e)}
-                    bindtouchmove={
-                      !isDragging ? (e) => handleTouchMove(item.id, idx, e) : undefined
-                    }
-                    catchtouchmove={
-                      isDragging ? (e) => handleTouchMove(item.id, idx, e) : undefined
-                    }
+                    bindtouchmove={(e) => handleTouchMove(item.id, idx, e)}
                     bindtouchend={() => handleTouchEnd(item.id)}
                     bindtouchcancel={() => handleTouchEnd(item.id)}
                     bindlongpress={() => handleLongPress(item.id, idx)}
@@ -774,6 +780,8 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                       </view>
                     </view>
                   </view>
+                    </>
+                  )}
                 </view>
               );
             })
