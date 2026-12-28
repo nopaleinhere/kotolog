@@ -62,6 +62,8 @@ export function MediaLibraryScreen({
   useBackDismissable(Boolean(pendingDelete), () => setPendingDelete(null));
 
   const backIconColor = store.settings.theme === 'light' ? '#0f172a' : '#f8fafc';
+  const editIconColor = store.settings.theme === 'light' ? '#475569' : '#cbd5e1';
+  const deleteIconColor = store.settings.theme === 'light' ? '#dc2626' : '#f87171';
   const activeMediaOptions = useMemo(
     () => store.mediaTypes.filter((m) => m.status === 'active').slice(0, 8),
     [store.mediaTypes],
@@ -354,14 +356,14 @@ export function MediaLibraryScreen({
                         className="CatalogIconBtn"
                         bindtap={() => openEditForm(item)}
                       >
-                        <text className="CatalogIconBtn__text">✎</text>
+                        <Icon name="edit" size={15} color={editIconColor} />
                       </view>
                       <view
                         data-testid={`library-delete-${item.id}`}
                         className="CatalogIconBtn"
                         bindtap={() => setPendingDelete(item)}
                       >
-                        <text className="CatalogIconBtn__text LibraryDeleteIcon">✕</text>
+                        <Icon name="trash" size={15} color={deleteIconColor} />
                       </view>
                     </view>
                   </view>

@@ -66,6 +66,8 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
   useBackDismissable(Boolean(pendingDelete), () => setPendingDelete(null));
 
   const backIconColor = store.settings.theme === 'light' ? '#0f172a' : '#f8fafc';
+  const editIconColor = store.settings.theme === 'light' ? '#475569' : '#cbd5e1';
+  const deleteIconColor = store.settings.theme === 'light' ? '#dc2626' : '#f87171';
   const ttsIdleColor = store.settings.theme === 'light' ? '#0284c7' : '#38bdf8';
   const ttsPlayingColor = store.settings.theme === 'light' ? '#059669' : '#34d399';
 
@@ -445,14 +447,14 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                           className="CatalogIconBtn"
                           bindtap={() => openEditForm(entry)}
                         >
-                          <text className="CatalogIconBtn__text">✎</text>
+                          <Icon name="edit" size={15} color={editIconColor} />
                         </view>
                         <view
                           data-testid={`phrase-delete-${entry.id}`}
                           className="CatalogIconBtn"
                           bindtap={() => setPendingDelete(entry)}
                         >
-                          <text className="CatalogIconBtn__text LibraryDeleteIcon">✕</text>
+                          <Icon name="trash" size={15} color={deleteIconColor} />
                         </view>
                       </view>
                     </view>

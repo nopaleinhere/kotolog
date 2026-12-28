@@ -52,7 +52,13 @@ export function DashboardScreen({
         <view className="Card HeroCard">
           <view className="RowBetween">
             <text className="CardLabel HeroCard__label">Progres Imersi Hari Ini</text>
-            <text className="AccentText">{`${dailyPercent}%`}</text>
+            <text
+              className={
+                dailyPercent >= 100 ? 'CardInfoMeta CardInfoMeta--done' : 'CardInfoMeta'
+              }
+            >
+              {`${dailyPercent}%`}
+            </text>
           </view>
 
           <text className="HeroValue">{formatDuration(todayMinutes)}</text>
@@ -215,7 +221,13 @@ export function DashboardScreen({
                 {`${missionProgress.completedCount}/${missionProgress.totalCount} misi hari ini selesai • Rekam shadowing lokal`}
               </text>
             </view>
-            <text className="AccentText">{`${missionProgress.percent}%`}</text>
+            <text
+              className={
+                missionProgress.percent >= 100 ? 'CardInfoMeta CardInfoMeta--done' : 'CardInfoMeta'
+              }
+            >
+              {`${missionProgress.percent}%`}
+            </text>
           </view>
           <ProgressBar
             percentage={missionProgress.percent}

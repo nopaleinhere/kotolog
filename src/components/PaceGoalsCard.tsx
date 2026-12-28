@@ -173,7 +173,13 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
         <view className="PacePeriodBox">
           <view className="RowBetween">
             <text className="PacePeriodBox__title">Target Mingguan</text>
-            <text className="AccentText">{`${weekly.percent}%`}</text>
+            <text
+              className={
+                weekly.percent >= 100 ? 'CardInfoMeta CardInfoMeta--done' : 'CardInfoMeta'
+              }
+            >
+              {`${weekly.percent}%`}
+            </text>
           </view>
           <ProgressBar
             percentage={weekly.percent}
@@ -194,7 +200,13 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
         <view className="PacePeriodBox">
           <view className="RowBetween">
             <text className="PacePeriodBox__title">Target Bulanan</text>
-            <text className="AccentText">{`${monthly.percent}%`}</text>
+            <text
+              className={
+                monthly.percent >= 100 ? 'CardInfoMeta CardInfoMeta--done' : 'CardInfoMeta'
+              }
+            >
+              {`${monthly.percent}%`}
+            </text>
           </view>
           <ProgressBar
             percentage={monthly.percent}

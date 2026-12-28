@@ -1534,6 +1534,7 @@ public class MainActivity extends AppCompatActivity
     protected void onResume() {
         super.onResume();
         KotoLogDatadogModule.onActivityResumed();
+        DailyReminderReceiver.recordAppOpen(this);
         if (awaitingNotificationSettings) {
             awaitingNotificationSettings = false;
             sendNotificationPermissionEvent(isNotificationPermissionGranted());
