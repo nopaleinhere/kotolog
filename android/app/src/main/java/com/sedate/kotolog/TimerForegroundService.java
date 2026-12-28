@@ -242,28 +242,51 @@ public class TimerForegroundService extends Service {
     private int countdownTargetSeconds = 0;
     private boolean countdownBellPlayed = false;
     private final Handler countdownTickHandler = new Handler(Looper.getMainLooper());
+    private boolean canUsePromotedLiveUpdate() {
+        if (Build.VERSION.SDK_INT < 36) {
+            return false;
+        }
+        try {
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager == null) {
+                return false;
+            }
+            Method m = manager.getClass().getMethod("canPostPromotedNotifications");
+            Object result = m.invoke(manager);
+            return Boolean.TRUE.equals(result);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private final Runnable countdownTickRunnable = new Runnable() {
         @Override
         public void run() {
-            if (!timerActive || !isRunning || !countdownMode || countdownTargetSeconds <= 0) {
+            boolean isCountdownActive = countdownMode && countdownTargetSeconds > 0;
+            boolean shouldTick = timerActive && isRunning && (isCountdownActive || canUsePromotedLiveUpdate());
+            if (!shouldTick) {
                 return;
             }
-            int remaining = Math.max(0, countdownTargetSeconds - getCurrentElapsedSeconds());
-            if (remaining <= 0) {
-                if (!countdownBellPlayed) {
-                    countdownBellPlayed = true;
-                    accumulatedSeconds = countdownTargetSeconds;
-                    isRunning = false;
-                    persistLiveTimerToPrefs(true);
-                    BellSoundPlayer.playIfEnabled(TimerForegroundService.this, true);
+            if (isCountdownActive) {
+                int remaining = Math.max(0, countdownTargetSeconds - getCurrentElapsedSeconds());
+                if (remaining <= 0) {
+                    if (!countdownBellPlayed) {
+                        countdownBellPlayed = true;
+                        accumulatedSeconds = countdownTargetSeconds;
+                        isRunning = false;
+                        persistLiveTimerToPrefs(true);
+                        BellSoundPlayer.playIfEnabled(TimerForegroundService.this, true);
+                    }
+                    refreshNotificationQuietly();
+                    syncLiveSnapshotAndWidget();
+                    return;
                 }
+                countdownBellPlayed = false;
                 refreshNotificationQuietly();
                 syncLiveSnapshotAndWidget();
-                return;
+            } else {
+                refreshNotificationQuietly();
             }
-            countdownBellPlayed = false;
-            refreshNotificationQuietly();
-            syncLiveSnapshotAndWidget();
             long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
             long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
             if (delayMs < 120L) {
@@ -867,16 +890,19 @@ public class TimerForegroundService extends Service {
 
     private void syncCountdownTicker() {
         countdownTickHandler.removeCallbacks(countdownTickRunnable);
-        if (timerActive && isRunning && countdownMode && countdownTargetSeconds > 0) {
-            int remaining = Math.max(0, countdownTargetSeconds - getCurrentElapsedSeconds());
-            if (remaining > 0) {
-                long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
-                long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
-                if (delayMs < 120L) {
-                    delayMs += 1000L;
-                }
-                countdownTickHandler.postDelayed(countdownTickRunnable, delayMs);
+        boolean isCountdownActive = countdownMode && countdownTargetSeconds > 0;
+        if (!timerActive || !isRunning) {
+            return;
+        }
+        boolean shouldTick = (isCountdownActive && countdownTargetSeconds - getCurrentElapsedSeconds() > 0)
+            || canUsePromotedLiveUpdate();
+        if (shouldTick) {
+            long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
+            long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
+            if (delayMs < 120L) {
+                delayMs += 1000L;
             }
+            countdownTickHandler.postDelayed(countdownTickRunnable, delayMs);
         }
     }
 
@@ -956,21 +982,27 @@ public class TimerForegroundService extends Service {
 
         // On Android 16 (API 36+), promoted Live Updates with a status bar chip MUST use a standard
         // notification template (no custom RemoteViews / DecoratedCustomViewStyle).
-        if (Build.VERSION.SDK_INT >= 36) {
+        // If promotion permission is not granted, fall back to the rich custom RemoteViews timer.
+        if (canUsePromotedLiveUpdate()) {
             int displaySeconds = isCountdownActive ? currentRemaining : currentElapsed;
+            String liveTime = formatSeconds(displaySeconds);
             String shortChipText;
+            String liveTitle;
             if (!isRunning) {
                 shortChipText = "Dijeda";
+                liveTitle = liveTime + " • " + (isCountdownActive ? "Hitung Mundur Dijeda" : "Timer Dijeda");
             } else if (isCountdownActive && currentRemaining <= 0) {
                 shortChipText = "Selesai";
+                liveTitle = "00:00 • Hitung Mundur Selesai";
             } else {
                 shortChipText = formatCompactChipTime(displaySeconds);
+                liveTitle = liveTime + " • " + (isCountdownActive ? "Hitung Mundur" : "Timer Berjalan");
             }
 
             NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_timer)
                 .setColor(Color.parseColor("#38BDF8"))
-                .setContentTitle(contentTitle)
+                .setContentTitle(liveTitle)
                 .setContentText(currentLabel)
                 .setSubText(isRunning ? (isCountdownActive ? "Hitung Mundur" : "Berjalan") : "Dijeda")
                 .setContentIntent(openIntent)
