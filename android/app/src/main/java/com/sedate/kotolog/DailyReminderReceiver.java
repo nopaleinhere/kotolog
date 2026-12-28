@@ -392,27 +392,16 @@ public class DailyReminderReceiver extends BroadcastReceiver {
         String langLabel = getLanguageLabel(langCode);
 
         String title = streak > 0
-            ? "Jaga Streak " + streak + " Harimu, " + userName
+            ? "Waktunya Imersi • Streak " + streak + " Hari"
             : "Waktunya Imersi, " + userName;
         if (isTest) {
             title = "[Tes] " + title;
         }
 
-        String progressLine = todayMinutes > 0
-            ? "Progres hari ini • " + todayMinutes + " / " + dailyGoalMinutes + " menit"
-            : "Belum ada sesi hari ini • Target " + dailyGoalMinutes + " menit";
-        String streakLine = streak > 0
-            ? "Streak aktif • " + streak + " hari berturut-turut"
-            : "Yuk mulai streak barumu hari ini";
-        String summaryContent = progressLine + " • " + langLabel;
-
-        NotificationCompat.InboxStyle inboxStyle = new NotificationCompat.InboxStyle()
-            .setBigContentTitle(isTest ? "[Tes] Ringkasan Imersi Hari Ini" : "Ringkasan Imersi Hari Ini")
-            .addLine("Bahasa aktif • " + langLabel)
-            .addLine(progressLine)
-            .addLine(streakLine)
-            .addLine(pickDailyClosingLine(appContext))
-            .setSummaryText("It's Sedate Time • KotoLog");
+        String closing = pickDailyClosingLine(appContext);
+        String body = todayMinutes > 0
+            ? "Sudah " + todayMinutes + "/" + dailyGoalMinutes + " menit " + langLabel + " hari ini. " + closing
+            : "Target " + langLabel + " hari ini " + dailyGoalMinutes + " menit. " + closing;
 
         Intent launchIntent = new Intent(appContext, MainActivity.class);
         launchIntent.addFlags(
@@ -444,10 +433,9 @@ public class DailyReminderReceiver extends BroadcastReceiver {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(appContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setColor(Color.parseColor("#38BDF8"))
-            .setSubText("Pengingat Harian")
             .setContentTitle(title)
-            .setContentText(summaryContent)
-            .setStyle(inboxStyle)
+            .setContentText(body)
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
             .addAction(R.drawable.ic_stat_timer, "Mulai Timer", startTimerPi)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
