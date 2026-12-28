@@ -52,6 +52,10 @@ import com.lynx.tasm.LynxView;
 import com.lynx.tasm.LynxViewBuilder;
 import com.lynx.tasm.TemplateData;
 import com.lynx.xelement.XElementBehaviors;
+import com.sedate.kotolog.security.DeviceIntegrityChecker;
+import com.sedate.kotolog.security.DeviceIntegrityReport;
+import com.sedate.kotolog.ui.host.KotoLogHostBridge;
+import com.sedate.kotolog.ui.host.KotoLogHostController;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -70,9 +74,7 @@ public class MainActivity extends AppCompatActivity
     public static final String ACTION_SHORTCUT_START_COUNTDOWN = "com.sedate.kotolog.action.SHORTCUT_START_COUNTDOWN";
     private static final String KEY_NOTIF_PERM_ASKED = "notif_perm_asked";
 
-    private LinearLayout rootLayout;
-    private View statusBarSpacer;
-    private View navBarSpacer;
+    private KotoLogHostController hostController;
     private LynxView lynxView;
     private boolean awaitingNotificationSettings = false;
     private boolean awaitingOverlaySettings = false;
@@ -157,21 +159,6 @@ public class MainActivity extends AppCompatActivity
         TimerForegroundService.setActionListener(this);
         getOnBackPressedDispatcher().addCallback(this, backCallback);
 
-        rootLayout = new LinearLayout(this);
-        rootLayout.setOrientation(LinearLayout.VERTICAL);
-        rootLayout.setBackgroundColor(Color.parseColor("#0B0F17"));
-        rootLayout.setFocusable(true);
-        rootLayout.setFocusableInTouchMode(true);
-        rootLayout.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
-        rootLayout.requestFocus();
-
-        statusBarSpacer = new View(this);
-        statusBarSpacer.setBackgroundColor(Color.parseColor("#0B0F17"));
-        rootLayout.addView(
-            statusBarSpacer,
-            new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0)
-        );
-
         LynxViewBuilder builder = new LynxViewBuilder();
         builder.addBehaviors(new XElementBehaviors().create());
         builder.setTemplateProvider(new KotoLogTemplateProvider(this));
@@ -179,44 +166,13 @@ public class MainActivity extends AppCompatActivity
         builder.registerModule("KotoLogDatadog", KotoLogDatadogModule.class);
 
         lynxView = builder.build(this);
-        LinearLayout.LayoutParams lynxParams = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            0,
-            1.0f
+        DeviceIntegrityReport integrityReport = DeviceIntegrityChecker.check(this);
+        hostController = KotoLogHostBridge.attachComposeHost(
+            this,
+            lynxView,
+            integrityReport,
+            this::finishAffinity
         );
-        rootLayout.addView(lynxView, lynxParams);
-
-        navBarSpacer = new View(this);
-        navBarSpacer.setBackgroundColor(Color.parseColor("#131A26"));
-        rootLayout.addView(
-            navBarSpacer,
-            new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0)
-        );
-
-        ViewCompat.setOnApplyWindowInsetsListener(rootLayout, (v, windowInsets) -> {
-            Insets insets = windowInsets.getInsets(
-                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
-            );
-            Insets imeInsets = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(insets.left, 0, insets.right, 0);
-
-            ViewGroup.LayoutParams topLp = statusBarSpacer.getLayoutParams();
-            if (topLp.height != insets.top) {
-                topLp.height = insets.top;
-                statusBarSpacer.setLayoutParams(topLp);
-            }
-
-            int bottomInset = Math.max(insets.bottom, imeInsets.bottom);
-            ViewGroup.LayoutParams botLp = navBarSpacer.getLayoutParams();
-            if (botLp.height != bottomInset) {
-                botLp.height = bottomInset;
-                navBarSpacer.setLayoutParams(botLp);
-            }
-
-            return WindowInsetsCompat.CONSUMED;
-        });
-
-        setContentView(rootLayout);
         String savedState = getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, MODE_PRIVATE)
             .getString(KotoLogNavigationModule.STATE_KEY, "");
         String activeTimerSnapshot = TimerForegroundService.getActiveTimerSnapshotJson(this);
@@ -279,14 +235,8 @@ public class MainActivity extends AppCompatActivity
             try {
                 int parsedStatus = Color.parseColor(statusBarColor);
                 int parsedNav = Color.parseColor(navigationBarColor);
-                if (rootLayout != null) {
-                    rootLayout.setBackgroundColor(parsedStatus);
-                }
-                if (statusBarSpacer != null) {
-                    statusBarSpacer.setBackgroundColor(parsedStatus);
-                }
-                if (navBarSpacer != null) {
-                    navBarSpacer.setBackgroundColor(parsedNav);
+                if (hostController != null) {
+                    hostController.updateSystemBarColors(parsedStatus, parsedNav);
                 }
                 getWindow().setStatusBarColor(parsedStatus);
                 getWindow().setNavigationBarColor(parsedNav);
@@ -539,8 +489,9 @@ public class MainActivity extends AppCompatActivity
                 current.getGlobalVisibleRect(outRect);
                 if (!outRect.contains((int) ev.getRawX(), (int) ev.getRawY())) {
                     current.clearFocus();
-                    if (rootLayout != null) {
-                        rootLayout.requestFocus();
+                    View decor = getWindow().getDecorView();
+                    if (decor != null) {
+                        decor.requestFocus();
                     }
                     InputMethodManager imm =
                         (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
@@ -558,12 +509,13 @@ public class MainActivity extends AppCompatActivity
         runOnUiThread(() -> {
             try {
                 View focused = getCurrentFocus();
-                View target = focused != null ? focused : rootLayout;
+                View decor = getWindow().getDecorView();
+                View target = focused != null ? focused : decor;
                 if (focused != null) {
                     focused.clearFocus();
                 }
-                if (rootLayout != null) {
-                    rootLayout.requestFocus();
+                if (decor != null) {
+                    decor.requestFocus();
                 }
                 if (target != null) {
                     InputMethodManager imm =
@@ -1535,6 +1487,9 @@ public class MainActivity extends AppCompatActivity
         super.onResume();
         KotoLogDatadogModule.onActivityResumed();
         DailyReminderReceiver.recordAppOpen(this);
+        if (hostController != null) {
+            hostController.updateIntegrityReport(DeviceIntegrityChecker.check(this));
+        }
         if (awaitingNotificationSettings) {
             awaitingNotificationSettings = false;
             sendNotificationPermissionEvent(isNotificationPermissionGranted());
