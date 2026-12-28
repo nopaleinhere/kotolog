@@ -14,12 +14,27 @@ export default defineConfig({
   output: {
     legalComments: 'none',
     sourceMap: isProduction ? { js: false, css: false } : undefined,
+    minify: isProduction
+      ? {
+          js: true,
+          css: true,
+          jsOptions: {
+            minimizerOptions: {
+              mangle: true,
+              compress: {
+                drop_debugger: true,
+                passes: 2,
+              },
+            },
+          },
+        }
+      : false,
     dataUriLimit: {
       image: 100000,
     },
   },
   performance: {
-    removeConsole: isProduction ? ['log'] : false,
+    removeConsole: isProduction ? ['log', 'info'] : false,
   },
   plugins: [
     pluginQRCode({
