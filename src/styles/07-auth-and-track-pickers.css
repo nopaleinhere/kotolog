@@ -601,9 +601,9 @@
 
 .AppToast {
   position: fixed;
-  left: 20px;
-  right: 20px;
-  top: 56px;
+  left: 16px;
+  right: 16px;
+  top: calc(80px + env(safe-area-inset-top));
   z-index: 90;
   display: flex;
   flex-direction: row;
