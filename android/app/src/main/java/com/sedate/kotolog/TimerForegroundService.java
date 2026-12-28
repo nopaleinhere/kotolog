@@ -21,6 +21,7 @@ import android.view.View;
 import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
+import com.sedate.kotolog.services.KotoLogTileService;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.text.SimpleDateFormat;
@@ -721,6 +722,7 @@ public class TimerForegroundService extends Service {
         liveCountdownMode = countdownMode;
         liveCountdownTargetSeconds = countdownTargetSeconds;
         KotoLogTimerWidgetProvider.requestUpdate(this);
+        KotoLogTileService.requestTileUpdate(this);
     }
 
     private void syncOverlay() {
@@ -953,6 +955,65 @@ public class TimerForegroundService extends Service {
             contentTitle = (isCountdownActive ? "Hitung Mundur Dijeda • " : "Timer Dijeda • ") + pausedTime;
         }
 
+        // On Android 16 (API 36+), promoted Live Updates with a status bar chip MUST use a standard
+        // notification template (no custom RemoteViews / DecoratedCustomViewStyle).
+        if (Build.VERSION.SDK_INT >= 36) {
+            int displaySeconds = isCountdownActive ? currentRemaining : currentElapsed;
+            String shortChipText;
+            if (!isRunning) {
+                shortChipText = "Dijeda";
+            } else if (isCountdownActive && currentRemaining <= 0) {
+                shortChipText = "Selesai";
+            } else {
+                shortChipText = formatCompactChipTime(displaySeconds);
+            }
+
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_timer)
+                .setColor(Color.parseColor("#38BDF8"))
+                .setContentTitle(contentTitle)
+                .setContentText(currentLabel)
+                .setSubText(isRunning ? (isCountdownActive ? "Hitung Mundur" : "Berjalan") : "Dijeda")
+                .setContentIntent(openIntent)
+                .setOngoing(true)
+                .setAutoCancel(false)
+                .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+                .setRequestPromotedOngoing(true)
+                .setShortCriticalText(shortChipText)
+                .setOnlyAlertOnce(true)
+                .setCategory(
+                    isCountdownActive
+                        ? NotificationCompat.CATEGORY_PROGRESS
+                        : NotificationCompat.CATEGORY_STOPWATCH
+                )
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .addAction(0, toggleLabel, togglePendingIntent)
+                .addAction(0, "Reset", resetPendingIntent)
+                .addAction(0, "Simpan", savePendingIntent);
+
+            if (isRunning) {
+                builder.setShowWhen(true).setUsesChronometer(true);
+                if (isCountdownActive) {
+                    builder
+                        .setChronometerCountDown(true)
+                        .setWhen(System.currentTimeMillis() + (long) currentRemaining * 1000L)
+                        .setProgress(
+                            countdownTargetSeconds,
+                            Math.min(currentElapsed, countdownTargetSeconds),
+                            false
+                        );
+                } else {
+                    builder
+                        .setChronometerCountDown(false)
+                        .setWhen(System.currentTimeMillis() - (long) currentElapsed * 1000L);
+                }
+            } else {
+                builder.setUsesChronometer(false).setShowWhen(false);
+            }
+
+            return builder.build();
+        }
+
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setColor(Color.parseColor("#38BDF8"))
@@ -1048,6 +1109,17 @@ public class TimerForegroundService extends Service {
                 manager.createNotificationChannel(channel);
             }
         }
+    }
+
+    private static String formatCompactChipTime(int totalSeconds) {
+        int safe = Math.max(0, totalSeconds);
+        int hours = safe / 3600;
+        int minutes = (safe % 3600) / 60;
+        int seconds = safe % 60;
+        if (hours > 0) {
+            return String.format(Locale.US, "%dj%02dm", hours, minutes);
+        }
+        return String.format(Locale.US, "%02d:%02d", minutes, seconds);
     }
 
     private static String formatSeconds(int totalSeconds) {

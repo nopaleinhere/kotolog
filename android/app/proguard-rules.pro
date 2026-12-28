@@ -46,6 +46,7 @@
 -keep class com.sedate.kotolog.TimerForegroundService { *; }
 -keep class com.sedate.kotolog.KotoLogWidgetProvider { *; }
 -keep class com.sedate.kotolog.KotoLogTimerWidgetProvider { *; }
+-keep class com.sedate.kotolog.services.KotoLogTileService { *; }
 
 # ------------------------------------------------------------------------------
 # Fresco Image Loader
