@@ -105,10 +105,12 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
   const [liveSwipeX, setLiveSwipeX] = useState(0);
 
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [dragTouchY, setDragTouchY] = useState(0);
+  const [dragOverlayTop, setDragOverlayTop] = useState<number | null>(null);
   const [dragFromIdx, setDragFromIdx] = useState(-1);
   const [dragTargetIdx, setDragTargetIdx] = useState(-1);
   const [slotHeight, setSlotHeight] = useState(DEFAULT_CARD_SLOT_HEIGHT);
+  const draggingIdRef = useRef<string | null>(null);
+  const dragInitialTopRef = useRef<number | null>(null);
   const autoScrollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const scrollTopRef = useRef(0);
   const listRectRef = useRef<{ top: number; bottom: number } | null>(null);
@@ -142,8 +144,21 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
       const pixelRatio =
         (globalThis as { SystemInfo?: { pixelRatio?: number } }).SystemInfo?.pixelRatio ?? 1;
       if (typeof lynx !== 'undefined' && typeof lynx.createSelectorQuery === 'function') {
+        let scale = 1;
+        let screenTop = 0;
         lynx
           .createSelectorQuery()
+          .select('#refold-screen')
+          .invoke({
+            method: 'boundingClientRect',
+            success: (res: unknown) => {
+              const r = res as { top?: number; height?: number } | null;
+              if (r && typeof r.height === 'number' && Number.isFinite(r.height) && r.height > 0) {
+                scale = r.height > 1200 && pixelRatio > 1 ? pixelRatio : 1;
+                screenTop = (typeof r.top === 'number' ? r.top : 0) / scale;
+              }
+            },
+          })
           .select('#refold-list-scroll')
           .invoke({
             method: 'boundingClientRect',
@@ -157,10 +172,10 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                       ? r.top + r.height
                       : 0;
                 if (rawBottom > r.top) {
-                  const scale = rawBottom > 1200 && pixelRatio > 1 ? pixelRatio : 1;
+                  const s = scale > 1 ? scale : rawBottom > 1200 && pixelRatio > 1 ? pixelRatio : 1;
                   listRectRef.current = {
-                    top: r.top / scale,
-                    bottom: rawBottom / scale,
+                    top: r.top / s,
+                    bottom: rawBottom / s,
                   };
                 }
               }
@@ -170,19 +185,33 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
           .invoke({
             method: 'boundingClientRect',
             success: (res: unknown) => {
-              const r = res as { height?: number } | null;
+              const r = res as { top?: number; height?: number } | null;
               if (r && typeof r.height === 'number' && Number.isFinite(r.height)) {
-                const dpH = r.height > 180 && pixelRatio > 1 ? r.height / pixelRatio : r.height;
+                const s = scale > 1 ? scale : r.height > 180 && pixelRatio > 1 ? pixelRatio : 1;
+                const dpH = r.height / s;
                 const nextSlot = Math.max(76, Math.min(132, Math.round(dpH + 10)));
                 slotHeightRef.current = nextSlot;
                 setSlotHeight(nextSlot);
+                if (typeof r.top === 'number' && Number.isFinite(r.top)) {
+                  const cardTop = r.top / s;
+                  const initialTop = cardTop - screenTop;
+                  dragInitialTopRef.current = initialTop;
+                  const anchorY = gestureRef.current?.dragAnchorY ?? lastTouchYRef.current;
+                  setDragOverlayTop(initialTop + (lastTouchYRef.current - anchorY));
+                }
               }
             },
           })
           .exec();
+      } else {
+        const fallbackTop = Math.max(0, lastTouchYRef.current - (DEFAULT_CARD_SLOT_HEIGHT - 10) / 2);
+        dragInitialTopRef.current = fallbackTop;
+        setDragOverlayTop(fallbackTop);
       }
     } catch {
-      // Safe no-op outside Lynx runtime
+      const fallbackTop = Math.max(0, lastTouchYRef.current - (DEFAULT_CARD_SLOT_HEIGHT - 10) / 2);
+      dragInitialTopRef.current = fallbackTop;
+      setDragOverlayTop(fallbackTop);
     }
   };
 
@@ -306,7 +335,9 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
     setLiveSwipeId(null);
     setLiveSwipeX(0);
     setDraggingId(id);
-    setDragTouchY(lastTouchYRef.current);
+    draggingIdRef.current = id;
+    dragInitialTopRef.current = null;
+    setDragOverlayTop(null);
     setDragFromIdx(idx);
     setDragTargetIdx(idx);
     dragFromIdxRef.current = idx;
@@ -340,18 +371,21 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
   };
 
   const handleTouchMove = (id: string, _idx: number, e: unknown) => {
-    const g = gestureRef.current;
-    if (!g || g.id !== id) return;
+    const activeDragId = draggingIdRef.current;
     const pt = getTouchCoords(e);
     if (!pt) return;
     lastTouchYRef.current = pt.y;
 
-    if (draggingId === id) {
-      setDragTouchY(pt.y);
+    if (activeDragId !== null) {
+      if (dragInitialTopRef.current !== null && gestureRef.current) {
+        setDragOverlayTop(dragInitialTopRef.current + (pt.y - gestureRef.current.dragAnchorY));
+      }
       updateDragPosition(pt.y);
       return;
     }
 
+    const g = gestureRef.current;
+    if (!g || g.id !== id) return;
     const dx = pt.x - g.startX;
     const dy = pt.y - g.startY;
     if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
@@ -365,11 +399,14 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
   const handleTouchEnd = (id: string) => {
     stopAutoScroll();
     const g = gestureRef.current;
-    if (draggingId === id) {
+    const activeDragId = draggingIdRef.current;
+    if (activeDragId !== null) {
       const fromIdx = dragFromIdxRef.current;
       const toIdx = dragTargetIdxRef.current;
+      draggingIdRef.current = null;
+      dragInitialTopRef.current = null;
+      setDragOverlayTop(null);
       setDraggingId(null);
-      setDragTouchY(0);
       setDragFromIdx(-1);
       setDragTargetIdx(-1);
       dragFromIdxRef.current = -1;
@@ -377,11 +414,11 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
       if (fromIdx >= 0 && toIdx >= 0 && fromIdx !== toIdx) {
         if (toIdx < fromIdx) {
           for (let i = 0; i < fromIdx - toIdx; i++) {
-            onMoveUp(id);
+            onMoveUp(activeDragId);
           }
         } else {
           for (let i = 0; i < toIdx - fromIdx; i++) {
-            onMoveDown(id);
+            onMoveDown(activeDragId);
           }
         }
       }
@@ -475,7 +512,17 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
   };
 
   return (
-    <view className="SubScreen CatalogScreen" data-testid="refold-category-screen">
+    <view
+      id="refold-screen"
+      className="SubScreen CatalogScreen"
+      data-testid="refold-category-screen"
+      bindtouchend={
+        draggingId !== null ? () => handleTouchEnd(draggingIdRef.current ?? draggingId) : undefined
+      }
+      bindtouchcancel={
+        draggingId !== null ? () => handleTouchEnd(draggingIdRef.current ?? draggingId) : undefined
+      }
+    >
       <view className="SubHeader CatalogHeader">
         <view className="IconButton" data-testid="refold-back-btn" bindtap={onBack}>
           <Icon name="back" size={22} color={backIconColor} />
@@ -560,7 +607,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
       <scroll-view
         id="refold-list-scroll"
         scroll-orientation="vertical"
-        enable-scroll={true}
+        enable-scroll={draggingId === null}
         bindscroll={(e) => {
           const top = (e.detail as { scrollTop?: number } | undefined)?.scrollTop;
           if (typeof top === 'number' && Number.isFinite(top)) {
@@ -655,17 +702,6 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                     draggingId !== null ? () => handleTouchEnd(draggingId) : undefined
                   }
                 >
-                  {isDragging ? (
-                    <view
-                      className="CatalogDropPlaceholder"
-                      style={{ minHeight: `${Math.max(76, slotHeight - 10)}px` }}
-                    >
-                      <text className="CatalogDropPlaceholder__text">
-                        Posisi baru — lepas di sini
-                      </text>
-                    </view>
-                  ) : (
-                    <>
                   {isSwipeVisible && (
                     <view
                       data-testid={`refold-delete-${item.id}`}
@@ -683,6 +719,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                       'CatalogCard',
                       isSelected ? 'CatalogCard--selected' : '',
                       isMaintenance ? 'CatalogCard--maintenance' : '',
+                      isDragging ? 'CatalogCard--dragSource' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -693,9 +730,9 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                         : {}),
                     }}
                     bindtouchstart={(e) => handleTouchStart(item.id, e)}
-                    bindtouchmove={(e) => handleTouchMove(item.id, idx, e)}
-                    bindtouchend={() => handleTouchEnd(item.id)}
-                    bindtouchcancel={() => handleTouchEnd(item.id)}
+                    bindtouchmove={(e) => handleTouchMove(draggingIdRef.current ?? item.id, idx, e)}
+                    bindtouchend={() => handleTouchEnd(draggingIdRef.current ?? item.id)}
+                    bindtouchcancel={() => handleTouchEnd(draggingIdRef.current ?? item.id)}
                     bindlongpress={() => handleLongPress(item.id, idx)}
                     bindtap={() => {
                       if (gestureRef.current?.didDrag || gestureRef.current?.didSwipe) {
@@ -780,7 +817,12 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                       </view>
                     </view>
                   </view>
-                    </>
+                  {isDragging && (
+                    <view className="CatalogDropPlaceholder CatalogDropPlaceholder--inSlot">
+                      <text className="CatalogDropPlaceholder__text">
+                        Posisi baru — lepas di sini
+                      </text>
+                    </view>
                   )}
                 </view>
               );
@@ -789,10 +831,10 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
         </view>
       </scroll-view>
 
-      {draggingItem && (
+      {draggingItem && dragOverlayTop !== null && (
         <view
           className="CatalogDragOverlay"
-          style={{ top: `${Math.round(dragTouchY - (slotHeight - 10) / 2)}px` }}
+          style={{ top: `${Math.round(dragOverlayTop)}px` }}
         >
           <view
             className="CatalogCard CatalogCard--dragging"
