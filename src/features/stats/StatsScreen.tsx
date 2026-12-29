@@ -121,23 +121,15 @@ export function StatsScreen({ store }: StatsScreenProps) {
               </view>
             </view>
 
-            <view
+            <text
               className={
                 habit.loggedToday
-                  ? 'StatsStreakStatus StatsStreakStatus--done'
-                  : 'StatsStreakStatus'
+                  ? 'StatsStreakStatus__text StatsStreakStatus__text--done'
+                  : 'StatsStreakStatus__text'
               }
             >
-              <text
-                className={
-                  habit.loggedToday
-                    ? 'StatsStreakStatus__text StatsStreakStatus__text--done'
-                    : 'StatsStreakStatus__text'
-                }
-              >
-                {habit.loggedToday ? 'Hari ini tercatat' : 'Belum imersi hari ini'}
-              </text>
-            </view>
+              {habit.loggedToday ? 'Hari ini tercatat' : 'Belum imersi hari ini'}
+            </text>
           </view>
 
           <view className="StatsStreakHero__pills">
