@@ -11,6 +11,7 @@ export interface BottomSheetProps {
   headerRight?: ReactNode;
   testId?: string;
   closeTestId?: string;
+  hideCloseButton?: boolean;
   elevated?: boolean;
   hidden?: boolean;
   scrollable?: boolean;
@@ -27,6 +28,7 @@ export function BottomSheet({
   headerRight,
   testId,
   closeTestId,
+  hideCloseButton = false,
   elevated = false,
   hidden = false,
   scrollable = false,
@@ -74,7 +76,7 @@ export function BottomSheet({
                 {subtitle && <text className="MutedText">{subtitle}</text>}
               </view>
             </view>
-            {headerRight ?? (
+            {headerRight ?? (!hideCloseButton && (
               <view
                 className="FilterCloseIconBtn"
                 data-testid={closeTestId}
@@ -82,7 +84,7 @@ export function BottomSheet({
               >
                 <text className="FilterCloseIconBtn__text">✕</text>
               </view>
-            )}
+            ))}
           </view>
         )}
 

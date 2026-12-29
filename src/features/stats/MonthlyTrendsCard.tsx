@@ -41,36 +41,6 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
             {`${summary.current.fullLabel} vs ${summary.previous.fullLabel}`}
           </text>
         </view>
-        <view className="TrendsWindowToggle">
-          <view
-            className={monthsWindow === 6 ? 'TrendsWinBtn TrendsWinBtn--active' : 'TrendsWinBtn'}
-            bindtap={() => setMonthsWindow(6)}
-          >
-            <text
-              className={
-                monthsWindow === 6
-                  ? 'TrendsWinBtn__text TrendsWinBtn__text--active'
-                  : 'TrendsWinBtn__text'
-              }
-            >
-              6B
-            </text>
-          </view>
-          <view
-            className={monthsWindow === 12 ? 'TrendsWinBtn TrendsWinBtn--active' : 'TrendsWinBtn'}
-            bindtap={() => setMonthsWindow(12)}
-          >
-            <text
-              className={
-                monthsWindow === 12
-                  ? 'TrendsWinBtn__text TrendsWinBtn__text--active'
-                  : 'TrendsWinBtn__text'
-              }
-            >
-              12B
-            </text>
-          </view>
-        </view>
       </view>
 
       <view className="CatalogFilterBar">
@@ -160,7 +130,41 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
       </view>
 
       {/* 6 / 12-Month Bar Chart */}
-      <view className="TrendsChart">
+      <view className="TrendsChartSection">
+        <view className="RowBetween">
+          <text className="CardLabel">{`Tren ${monthsWindow} Bulan Terakhir`}</text>
+          <view className="TrendsWindowToggle">
+            <view
+              className={monthsWindow === 6 ? 'TrendsWinBtn TrendsWinBtn--active' : 'TrendsWinBtn'}
+              bindtap={() => setMonthsWindow(6)}
+            >
+              <text
+                className={
+                  monthsWindow === 6
+                    ? 'TrendsWinBtn__text TrendsWinBtn__text--active'
+                    : 'TrendsWinBtn__text'
+                }
+              >
+                6 Bulan
+              </text>
+            </view>
+            <view
+              className={monthsWindow === 12 ? 'TrendsWinBtn TrendsWinBtn--active' : 'TrendsWinBtn'}
+              bindtap={() => setMonthsWindow(12)}
+            >
+              <text
+                className={
+                  monthsWindow === 12
+                    ? 'TrendsWinBtn__text TrendsWinBtn__text--active'
+                    : 'TrendsWinBtn__text'
+                }
+              >
+                12 Bulan
+              </text>
+            </view>
+          </view>
+        </view>
+        <view className="TrendsChart">
         {summary.series.map((m, idx) => {
           const isCurrent = idx === summary.series.length - 1;
           const heightPct =
@@ -195,6 +199,7 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
             </view>
           );
         })}
+        </view>
       </view>
     </view>
   );

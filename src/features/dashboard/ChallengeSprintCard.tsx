@@ -1,6 +1,7 @@
 import { useMemo, useState } from '@lynx-js/react';
 
 import { BottomSheet } from '../../shared/components/BottomSheet';
+import { Icon } from '../../shared/components/Icon';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import { shiftDateKey } from '../../shared/services/analytics';
@@ -32,6 +33,7 @@ const CATEGORY_OPTIONS: readonly { id: ImmersionCategory | 'all'; label: string 
 export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [type, setType] = useState<ChallengeSprintType>('active_days');
   const [targetInput, setTargetInput] = useState('30');
@@ -40,12 +42,15 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
   const [category, setCategory] = useState<ImmersionCategory | 'all'>('all');
   const [formError, setFormError] = useState('');
 
+  const deleteIconColor = store.settings.theme === 'light' ? '#dc2626' : '#f87171';
+
   const evaluations = useMemo(
     () => store.challenges.map((ch) => evaluateChallenge(ch, store.logs, todayKey)),
     [store.challenges, store.logs, todayKey],
   );
 
   const openCreateSheet = () => {
+    setSelectedPresetId(null);
     setTitle('');
     setType('active_days');
     setTargetInput('30');
@@ -58,6 +63,7 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
   };
 
   const applyPreset = (preset: ChallengePreset) => {
+    setSelectedPresetId(preset.id);
     setTitle(preset.title);
     setType(preset.type);
     setTargetInput(String(preset.inputTarget));
@@ -149,32 +155,58 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
               ev.status === 'completed'
                 ? '#34D399'
                 : ev.status === 'expired'
-                  ? '#94A3B8'
+                  ? '#64748B'
                   : '#38BDF8';
 
             return (
               <view key={ev.challenge.id} className="ChallengeItem">
-                <view className="RowBetween">
-                  <view className="ChallengeItem__info">
-                    <text className="ChallengeItem__title">{ev.challenge.title}</text>
-                    <text className="MutedText">{`${langLabel}${catLabel}`}</text>
+                <view
+                  className="ChallengeItem__accent"
+                  style={{ backgroundColor: barColor }}
+                />
+                <view className="ChallengeItem__content">
+                  <view className="ChallengeItem__topRow">
+                    <view className="ChallengeItem__info">
+                      <text className="ChallengeItem__title">{ev.challenge.title}</text>
+                      <text className="MutedText">{`${langLabel}${catLabel}`}</text>
+                    </view>
+                    <view className="ChallengeItem__actions">
+                      <view className={pillClass}>
+                        <text
+                          className={
+                            ev.status === 'expired'
+                              ? 'ChallengePillExpired__text'
+                              : 'PaceStatusPill__text'
+                          }
+                        >
+                          {ev.badgeLabel}
+                        </text>
+                      </view>
+                      <view
+                        data-testid={`delete-challenge-${ev.challenge.id}`}
+                        className="CatalogIconBtn ChallengeDeleteBtn"
+                        bindtap={() => store.deleteChallenge(ev.challenge.id)}
+                      >
+                        <Icon name="trash" size={14} color={deleteIconColor} />
+                      </view>
+                    </view>
                   </view>
-                  <view className={pillClass}>
-                    <text className={ev.status === 'expired' ? 'ChallengePillExpired__text' : 'PaceStatusPill__text'}>
-                      {ev.badgeLabel}
+
+                  <ProgressBar percentage={ev.percent} color={barColor} />
+
+                  <view className="RowBetween">
+                    <text className="MutedText">
+                      {`${ev.formattedCurrent} / ${ev.formattedTarget}`}
                     </text>
-                  </view>
-                </view>
-                <ProgressBar percentage={ev.percent} color={barColor} />
-                <view className="RowBetween">
-                  <text className="MutedText">
-                    {`${ev.formattedCurrent} / ${ev.formattedTarget} (${ev.percent}%)`}
-                  </text>
-                  <view
-                    data-testid={`delete-challenge-${ev.challenge.id}`}
-                    bindtap={() => store.deleteChallenge(ev.challenge.id)}
-                  >
-                    <text className="PaceDeleteLink">Hapus</text>
+                    <text
+                      className={
+                        ev.status === 'completed'
+                          ? 'CardInfoMeta CardInfoMeta--done'
+                          : 'CardInfoMeta'
+                      }
+                    >
+                      {`${ev.percent}%`}
+                    </text>
                   </view>
                 </view>
               </view>
@@ -187,6 +219,9 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
         visible={sheetOpen}
         title="Buat Tantangan Baru"
         subtitle="Pilih preset atau atur target sprint personal"
+        hideCloseButton
+        elevated
+        scrollable
         onClose={() => setSheetOpen(false)}
         footer={
           <view className="ButtonRow">
@@ -203,119 +238,163 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
           </view>
         }
       >
-        <view className="ChallengeFormSection">
-          <text className="CardLabel">Preset Cepat</text>
-          <view className="CatalogFilterBar">
-            {CHALLENGE_PRESETS.map((preset) => (
-              <view
-                key={preset.id}
-                className="CatalogFilterChip"
-                bindtap={() => applyPreset(preset)}
-              >
-                <text className="CatalogFilterChip__text">{preset.label}</text>
-              </view>
-            ))}
-          </view>
-        </view>
-
-        <view className="ChallengeFormSection">
-          <text className="CardLabel">Judul Tantangan</text>
-          <input
-            key={`chl-title-${formKey}`}
-            className="CatalogInput"
-            placeholder="Contoh: 30-Day Listening Sprint"
-            default-value={title}
-            bindinput={(e: { detail: { value: string } }) => setTitle(e.detail.value)}
-          />
-        </view>
-
-        <view className="ChallengeFormSection">
-          <text className="CardLabel">Jenis Target</text>
-          <view className="FormStatusRow">
-            <view
-              className={type === 'active_days' ? 'FormStatusPill FormStatusPill--sky' : 'FormStatusPill'}
-              bindtap={() => setType('active_days')}
-            >
-              <text className="FormStatusPill__text">Hari Aktif</text>
-            </view>
-            <view
-              className={type === 'hours' ? 'FormStatusPill FormStatusPill--emerald' : 'FormStatusPill'}
-              bindtap={() => setType('hours')}
-            >
-              <text className="FormStatusPill__text">Total Jam</text>
-            </view>
-          </view>
-        </view>
-
-        <view className="MetricGrid">
-          <view className="ChallengeFormSection">
-            <text className="CardLabel">{type === 'hours' ? 'Target Jam' : 'Target Hari'}</text>
-            <input
-              key={`chl-target-${formKey}-${type}`}
-              className="CatalogInput"
-              type="number"
-              placeholder={type === 'hours' ? '50' : '30'}
-              default-value={targetInput}
-              bindinput={(e: { detail: { value: string } }) => setTargetInput(e.detail.value)}
-            />
-          </view>
-          <view className="ChallengeFormSection">
-            <text className="CardLabel">Durasi (Hari)</text>
-            <input
-              key={`chl-days-${formKey}`}
-              className="CatalogInput"
-              type="number"
-              placeholder="30"
-              default-value={durationDaysInput}
-              bindinput={(e: { detail: { value: string } }) =>
-                setDurationDaysInput(e.detail.value)
-              }
-            />
-          </view>
-        </view>
-
-        <view className="ChallengeFormSection">
-          <text className="CardLabel">Bahasa</text>
-          <view className="FormStatusRow">
-            <view
-              className={language === store.selectedLanguage ? 'FormStatusPill FormStatusPill--sky' : 'FormStatusPill'}
-              bindtap={() => setLanguage(store.selectedLanguage)}
-            >
-              <text className="FormStatusPill__text">{LANGUAGE_MAP[store.selectedLanguage].label}</text>
-            </view>
-            <view
-              className={language === 'all' ? 'FormStatusPill FormStatusPill--slate' : 'FormStatusPill'}
-              bindtap={() => setLanguage('all')}
-            >
-              <text className="FormStatusPill__text">Semua Bahasa</text>
-            </view>
-          </view>
-        </view>
-
-        <view className="ChallengeFormSection">
-          <text className="CardLabel">Fokus Kategori</text>
-          <view className="CatalogFilterBar">
-            {CATEGORY_OPTIONS.map((opt) => (
-              <view
-                key={opt.id}
-                className={category === opt.id ? 'CatalogFilterChip CatalogFilterChip--active' : 'CatalogFilterChip'}
-                bindtap={() => setCategory(opt.id)}
-              >
-                <text
+        <view className="FilterBottomSheet__content">
+          <view className="FilterSection FilterGroupCard">
+            <text className="FilterSection__title">Preset Cepat</text>
+            <view className="ChipGrid">
+              {CHALLENGE_PRESETS.map((preset) => (
+                <view
+                  key={preset.id}
                   className={
-                    category === opt.id
-                      ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                      : 'CatalogFilterChip__text'
+                    selectedPresetId === preset.id ? 'Chip Chip--active' : 'Chip'
                   }
+                  bindtap={() => applyPreset(preset)}
                 >
-                  {opt.label}
-                </text>
-              </view>
-            ))}
+                  <text
+                    className={
+                      selectedPresetId === preset.id
+                        ? 'Chip__text Chip__text--active'
+                        : 'Chip__text'
+                    }
+                  >
+                    {preset.label}
+                  </text>
+                </view>
+              ))}
+            </view>
           </view>
-        </view>
 
-        {formError.length > 0 && <text className="FormErrorText">{formError}</text>}
+          <view className="FilterSection FilterGroupCard">
+            <text className="FilterSection__title">Detail Tantangan</text>
+
+            <view className="ChallengeFormSection">
+              <text className="CardLabel">Judul Tantangan</text>
+              <input
+                key={`chl-title-${formKey}`}
+                className="TextInput"
+                placeholder="Contoh: 30-Day Listening Sprint"
+                maxlength={60}
+                default-value={title}
+                bindinput={(e: { detail: { value: string } }) => {
+                  setTitle(e.detail.value);
+                  setSelectedPresetId(null);
+                }}
+              />
+            </view>
+
+            <view className="ChallengeFormSection">
+              <text className="CardLabel">Jenis Target</text>
+              <view className="FormStatusRow">
+                <view
+                  className={
+                    type === 'active_days'
+                      ? 'FormStatusPill FormStatusPill--sky'
+                      : 'FormStatusPill'
+                  }
+                  bindtap={() => setType('active_days')}
+                >
+                  <text className="FormStatusPill__text">Hari Aktif</text>
+                </view>
+                <view
+                  className={
+                    type === 'hours'
+                      ? 'FormStatusPill FormStatusPill--emerald'
+                      : 'FormStatusPill'
+                  }
+                  bindtap={() => setType('hours')}
+                >
+                  <text className="FormStatusPill__text">Total Jam</text>
+                </view>
+              </view>
+            </view>
+
+            <view className="ChallengeTwoCol">
+              <view className="ChallengeTwoCol__item">
+                <text className="CardLabel">{type === 'hours' ? 'Target Jam' : 'Target Hari'}</text>
+                <input
+                  key={`chl-target-${formKey}-${type}`}
+                  className="TextInput"
+                  type="digit"
+                  placeholder={type === 'hours' ? '50' : '30'}
+                  default-value={targetInput}
+                  bindinput={(e: { detail: { value: string } }) =>
+                    setTargetInput(e.detail.value)
+                  }
+                />
+              </view>
+              <view className="ChallengeTwoCol__item">
+                <text className="CardLabel">Durasi (Hari)</text>
+                <input
+                  key={`chl-days-${formKey}`}
+                  className="TextInput"
+                  type="digit"
+                  placeholder="30"
+                  default-value={durationDaysInput}
+                  bindinput={(e: { detail: { value: string } }) =>
+                    setDurationDaysInput(e.detail.value)
+                  }
+                />
+              </view>
+            </view>
+          </view>
+
+          <view className="FilterSection FilterGroupCard">
+            <text className="FilterSection__title">Cakupan &amp; Fokus</text>
+
+            <view className="ChallengeFormSection">
+              <text className="CardLabel">Bahasa</text>
+              <view className="FormStatusRow">
+                <view
+                  className={
+                    language === store.selectedLanguage
+                      ? 'FormStatusPill FormStatusPill--sky'
+                      : 'FormStatusPill'
+                  }
+                  bindtap={() => setLanguage(store.selectedLanguage)}
+                >
+                  <text className="FormStatusPill__text">
+                    {LANGUAGE_MAP[store.selectedLanguage].label}
+                  </text>
+                </view>
+                <view
+                  className={
+                    language === 'all'
+                      ? 'FormStatusPill FormStatusPill--slate'
+                      : 'FormStatusPill'
+                  }
+                  bindtap={() => setLanguage('all')}
+                >
+                  <text className="FormStatusPill__text">Semua Bahasa</text>
+                </view>
+              </view>
+            </view>
+
+            <view className="ChallengeFormSection">
+              <text className="CardLabel">Fokus Kategori</text>
+              <view className="ChipGrid">
+                {CATEGORY_OPTIONS.map((opt) => (
+                  <view
+                    key={opt.id}
+                    className={category === opt.id ? 'Chip Chip--active' : 'Chip'}
+                    bindtap={() => setCategory(opt.id)}
+                  >
+                    <text
+                      className={
+                        category === opt.id
+                          ? 'Chip__text Chip__text--active'
+                          : 'Chip__text'
+                      }
+                    >
+                      {opt.label}
+                    </text>
+                  </view>
+                ))}
+              </view>
+            </view>
+          </view>
+
+          {formError.length > 0 && <text className="FormErrorText">{formError}</text>}
+        </view>
       </BottomSheet>
     </view>
   );

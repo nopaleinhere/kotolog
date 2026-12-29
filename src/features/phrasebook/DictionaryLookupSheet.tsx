@@ -97,6 +97,7 @@ export function DictionaryLookupSheet({
       title="Kamus Cepat"
       subtitle={`${LANGUAGE_MAP[language].label}${activeSourceLabel ? ` • ${activeSourceLabel}` : ''}`}
       testId="dictionary-lookup-sheet"
+      hideCloseButton
       elevated
       scrollable
       footer={
@@ -119,39 +120,37 @@ export function DictionaryLookupSheet({
       <view className="DictSheetBody">
         <input
           key={`dict-input-${inputKey}`}
-          className="CatalogInput"
+          className="TextInput DictQueryInput"
           placeholder="Ketik kata atau kanjinya..."
+          maxlength={120}
           default-value={query}
           bindinput={(e: { detail: { value: string } }) => setQuery(e.detail.value)}
         />
 
         {tokens.length > 1 && (
-          <view className="CatalogFilterBar">
-            {tokens.map((tok) => (
-              <view
-                key={tok}
-                className={
-                  query.trim() === tok
-                    ? 'CatalogFilterChip CatalogFilterChip--active'
-                    : 'CatalogFilterChip'
-                }
-                bindtap={() => {
-                  setQuery(tok);
-                  setInputKey((k) => k + 1);
-                  void runLookup(tok);
-                }}
-              >
-                <text
-                  className={
-                    query.trim() === tok
-                      ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                      : 'CatalogFilterChip__text'
-                  }
+          <view className="DictTokenSection">
+            <text className="CardLabel">Pilih kata dari kalimat:</text>
+            <view className="ChipGrid">
+              {tokens.map((tok) => (
+                <view
+                  key={tok}
+                  className={query.trim() === tok ? 'Chip Chip--active' : 'Chip'}
+                  bindtap={() => {
+                    setQuery(tok);
+                    setInputKey((k) => k + 1);
+                    void runLookup(tok);
+                  }}
                 >
-                  {tok}
-                </text>
-              </view>
-            ))}
+                  <text
+                    className={
+                      query.trim() === tok ? 'Chip__text Chip__text--active' : 'Chip__text'
+                    }
+                  >
+                    {tok}
+                  </text>
+                </view>
+              ))}
+            </view>
           </view>
         )}
 
