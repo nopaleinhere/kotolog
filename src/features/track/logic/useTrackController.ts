@@ -78,13 +78,21 @@ export function useTrackController({ store, initialMode = 'timer' }: UseTrackCon
     }, 2820);
   };
 
+  const mediaAutoDetectEnabled = store.settings.mediaAutoDetectEnabled !== false;
+
   useEffect(() => {
+    if (!mediaAutoDetectEnabled) {
+      setDetectedMedia(null);
+      manualScanRef.current = false;
+      return;
+    }
     manualScanRef.current = false;
     checkMediaDetectPermission();
-  }, []);
+  }, [mediaAutoDetectEnabled]);
 
   useMediaDetectListener({
     onPermission: (granted) => {
+      if (!mediaAutoDetectEnabled) return;
       setMediaPermGranted(granted);
       if (granted) {
         manualScanRef.current = false;
@@ -92,6 +100,7 @@ export function useTrackController({ store, initialMode = 'timer' }: UseTrackCon
       }
     },
     onDetected: (session) => {
+      if (!mediaAutoDetectEnabled) return;
       setDetectedMedia(session.active ? session : null);
       if (!session.active && manualScanRef.current) {
         showToast(STRINGS.track.toast.noActiveMedia, 'error');
@@ -210,6 +219,7 @@ export function useTrackController({ store, initialMode = 'timer' }: UseTrackCon
     activityDropdownOpen,
     setActivityDropdownOpen,
     mediaPermGranted,
+    mediaAutoDetectEnabled,
     detectedMedia,
     titleSyncKey,
     notesSyncKey,

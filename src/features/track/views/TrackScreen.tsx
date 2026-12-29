@@ -54,6 +54,7 @@ export function TrackScreen({
     activityDropdownOpen,
     setActivityDropdownOpen,
     mediaPermGranted,
+    mediaAutoDetectEnabled,
     detectedMedia,
     titleSyncKey,
     notesSyncKey,
@@ -113,6 +114,7 @@ export function TrackScreen({
           </view>
 
           {/* Auto-Detect Media (KTL-023) */}
+          {mediaAutoDetectEnabled && (
           <view className="MediaDetectBar" data-testid="media-detect-bar">
             {detectedMedia ? (() => {
               const mapped = mapDetectedMediaToImmersion(detectedMedia);
@@ -173,6 +175,7 @@ export function TrackScreen({
               </>
             )}
           </view>
+          )}
 
           {mode === 'timer' ? (
             <view className="Card TimerCard">

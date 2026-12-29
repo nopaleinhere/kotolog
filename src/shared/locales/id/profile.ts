@@ -63,6 +63,11 @@ export const profileStrings = {
     restricted: 'Dibatasi',
     optional: 'Opsional',
   },
+  mediaAutoDetect: {
+    label: 'Auto-Detect Media',
+    descOn: 'Aktif • Tampilkan deteksi YouTube / Spotify di tab Catat',
+    descOff: 'Nonaktif • Bar deteksi media disembunyikan dari tab Catat',
+  },
   notices: {
     cloudConnected: 'Terhubung',
     cloudPullFailed: 'Gagal menarik data cloud.',

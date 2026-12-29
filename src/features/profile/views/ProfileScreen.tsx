@@ -476,6 +476,43 @@ export function ProfileScreen({
               </view>
             </view>
 
+            {/* Auto-Detect Media */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">
+                    {STRINGS.profile.mediaAutoDetect.label}
+                  </text>
+                  <text className="MutedText">
+                    {settings.mediaAutoDetectEnabled !== false
+                      ? STRINGS.profile.mediaAutoDetect.descOn
+                      : STRINGS.profile.mediaAutoDetect.descOff}
+                  </text>
+                </view>
+                <view
+                  data-testid="media-auto-detect-switch"
+                  className={
+                    settings.mediaAutoDetectEnabled !== false
+                      ? 'SwitchTrack SwitchTrack--on'
+                      : 'SwitchTrack'
+                  }
+                  bindtap={() =>
+                    updateSettings({
+                      mediaAutoDetectEnabled: settings.mediaAutoDetectEnabled === false,
+                    })
+                  }
+                >
+                  <view
+                    className={
+                      settings.mediaAutoDetectEnabled !== false
+                        ? 'SwitchThumb SwitchThumb--on'
+                        : 'SwitchThumb'
+                    }
+                  />
+                </view>
+              </view>
+            </view>
+
             {/* Tema */}
             <view className="SettingBlock">
               <view className="SettingBlock__info">

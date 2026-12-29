@@ -82,6 +82,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   endOfDayHour: 4,
   focusDndEnabled: true,
   timerSoundEnabled: true,
+  mediaAutoDetectEnabled: true,
 };
 
 const VALID_THEMES: readonly AppTheme[] = ['dark', 'midnight', 'light'];
@@ -303,6 +304,10 @@ export function migratePersistedState(raw: unknown): PersistedState {
       typeof rawSettings.timerSoundEnabled === 'boolean'
         ? rawSettings.timerSoundEnabled
         : DEFAULT_SETTINGS.timerSoundEnabled,
+    mediaAutoDetectEnabled:
+      typeof rawSettings.mediaAutoDetectEnabled === 'boolean'
+        ? rawSettings.mediaAutoDetectEnabled
+        : DEFAULT_SETTINGS.mediaAutoDetectEnabled,
     ...(typeof rawSettings.lastCloudSyncAt === 'string' && rawSettings.lastCloudSyncAt.trim().length > 0
       ? { lastCloudSyncAt: rawSettings.lastCloudSyncAt.trim() }
       : {}),

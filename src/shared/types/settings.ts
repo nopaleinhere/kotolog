@@ -12,6 +12,7 @@ export interface AppSettings {
   endOfDayHour: number;
   focusDndEnabled: boolean;
   timerSoundEnabled: boolean;
+  mediaAutoDetectEnabled?: boolean;
   lastCloudSyncAt?: string | null;
 }
 
