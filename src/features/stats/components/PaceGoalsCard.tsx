@@ -268,7 +268,6 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                       </text>
                     </view>
                     <view className="PaceCustomItem__actions">
-                      <text className={statusTextClass}>{statusText}</text>
                       <IconButton
                         variant="compact"
                         icon="trash"
@@ -295,6 +294,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                     <text className="MutedText">
                       {`${formatDuration(currentMinutes)} / ${formatDuration(goal.targetMinutes)} (${percent}%)`}
                     </text>
+                    <text className={statusTextClass}>{statusText}</text>
                   </view>
                 </view>
               );
