@@ -1,3 +1,3 @@
-export { RefoldCategoryListScreen } from './RefoldCategoryListScreen';
-export { MediaTypeListScreen } from './MediaTypeListScreen';
-export * from './catalogManager';
+export { RefoldCategoryListScreen } from './views/RefoldCategoryListScreen';
+export { MediaTypeListScreen } from './views/MediaTypeListScreen';
+export * from './logic/catalogManager';

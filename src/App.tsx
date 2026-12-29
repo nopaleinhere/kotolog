@@ -4,11 +4,13 @@ import './App.css';
 import avatarDefault from './assets/avatar-default.png';
 import {
   BottomTabBar,
+  ExpandChevron,
   Icon,
   OnboardingDialogs,
   PageTransitionLayer,
   SplashScreen,
 } from './shared/components';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './shared/components/overlayTouchGuard';
 import { LANGUAGE_MAP, LANGUAGES } from './shared/constants/immersion';
 import {
   consumeTopBackOverlay,
@@ -49,8 +51,9 @@ import {
 } from './features/profile';
 import { StatsScreen } from './features/stats';
 import { FocusModeOverlay, TrackScreen } from './features/track';
-import { useKotoLogStore } from './state/useKotoLogStore';
+import { timerStore, useAppFacade } from './state/useKotoLogStore';
 import type { AchievementProgress, TabId } from './shared/types/immersion';
+import { STRINGS } from './shared/locales';
 
 const TAB_ORDER: Record<TabId, number> = {
   dashboard: 0,
@@ -65,7 +68,7 @@ interface AppProps {
 }
 
 export function App({ skipSplash = false, skipAuth = false }: AppProps) {
-  const store = useKotoLogStore();
+  const store = useAppFacade();
   const initialShortcutRef = useRef<string | null>(getInitialShortcutAction());
   const [resumedLiveTimer] = useState(() => getInitialActiveLiveTimer() !== null);
   const handledColdShortcutRef = useRef(false);
@@ -183,7 +186,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     syncTimerNotification(
       active,
       store.isTimerRunning,
-      store.timerSeconds,
+      timerStore.getState().timerSeconds,
       label,
       metaJson,
       store.timerMode === 'countdown',
@@ -404,7 +407,11 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           >
             <image src={activeLanguage.flag} mode="aspectFit" className="LanguagePill__flag" />
             <text className="LanguagePill__label">{activeLanguage.label}</text>
-            <text className="LanguagePill__chevron">▾</text>
+            <ExpandChevron
+              expanded={languageModalOpen}
+              size={12}
+              theme={store.settings.theme}
+            />
           </view>
         </view>
 
@@ -462,18 +469,16 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
       {languageModalOpen && (
         <view
           className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
-          bindtap={() => setLanguageModalOpen(false)}
+          {...OVERLAY_TOUCH_GUARD}
         >
-          <view className="LanguageDialog ConfirmDialog--enter" catchtap={() => {}}>
+          <view className="LanguageDialog ConfirmDialog--enter" {...OVERLAY_SURFACE_GUARD}>
             <view className="LanguageDialog__header">
               <view className="ModalHeader__titleWrap">
-                <text className="SectionTitle">Pilih Bahasa</text>
-                <text className="MutedText">
-                  Beranda, Catat, dan Riwayat mengikuti bahasa ini
-                </text>
+                <text className="SectionTitle">{STRINGS.navigation.ui.pilihBahasa}</text>
+                <text className="MutedText">{STRINGS.navigation.ui.berandaCatatDanRiwayat}</text>
               </view>
               <view className="ModalCloseBtn" bindtap={() => setLanguageModalOpen(false)}>
-                <text className="ModalCloseBtn__text">Tutup</text>
+                <text className="ModalCloseBtn__text">{STRINGS.navigation.ui.tutup}</text>
               </view>
             </view>
 

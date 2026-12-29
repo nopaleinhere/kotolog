@@ -7,7 +7,7 @@ import {
   parseJishoResponse,
   parseWiktionaryResponse,
   pickDictionarySource,
-} from '../features/phrasebook/dictionaryLookup';
+} from '../features/phrasebook/logic/dictionaryLookup';
 
 describe('dictionaryLookup (KTL-039)', () => {
   it('picks appropriate dictionary source and URL by language', () => {

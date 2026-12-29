@@ -1,6 +1,7 @@
 import type { ReactNode } from '@lynx-js/react';
 
 import { useBackDismissable } from '../hooks/useAndroidBackHandler';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './overlayTouchGuard';
 
 export interface BottomSheetProps {
   visible: boolean;
@@ -49,17 +50,15 @@ export function BottomSheet({
     .join(' ');
 
   return (
-    <view className={backdropClasses}>
+    <view className={backdropClasses} {...OVERLAY_TOUCH_GUARD}>
       <view
         className="BottomSheetDismissArea"
-        catchtap={onClose}
-        catchtouchstart={() => {}}
-        catchtouchmove={() => {}}
+        {...OVERLAY_TOUCH_GUARD}
       />
       <view
         className="AppBottomSheet ModalSheet--enter"
         data-testid={testId}
-        catchtap={() => {}}
+        {...OVERLAY_SURFACE_GUARD}
       >
 
         {(title || headerRight) && (

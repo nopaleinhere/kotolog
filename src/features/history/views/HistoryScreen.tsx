@@ -1,0 +1,969 @@
+import emptyHistoryImg from '../../../assets/empty-history.png';
+import { AnkiMiningSheet } from '../components/AnkiMiningSheet';
+import { useHistoryController } from '../logic/useHistoryController';
+import { AppButton } from '../../../shared/components/AppButton';
+import { BottomSheet } from '../../../shared/components/BottomSheet';
+import { CategoryBadge } from '../../../shared/components/CategoryBadge';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { ExpandChevron } from '../../../shared/components/ExpandChevron';
+import { IconButton } from '../../../shared/components/IconButton';
+import { VirtualizedList, type VirtualListEntry } from '../../../shared/components/VirtualizedList';
+import {
+  ACTIVITY_PRESETS,
+  COMPREHENSION_LEVELS,
+  getComprehensionMeta,
+  QUICK_DURATION_PRESETS,
+} from '../../../shared/constants/immersion';
+import { resolveCategoryMeta, resolveMediaMeta } from '../../catalogs/logic/catalogManager';
+import {
+  formatDuration,
+  formatLogClockTime,
+  formatReadableDate,
+} from '../../../shared/services/analytics';
+import type { KotoLogStore } from '../../../state/useKotoLogStore';
+import type { TabId } from '../../../shared/types/immersion';
+import { formatString, STRINGS } from '../../../shared/locales';
+
+interface HistoryScreenProps {
+  store: KotoLogStore;
+  onNavigate?: (tab: TabId, trackMode?: 'timer' | 'quick') => void;
+  catalogPickerOpen?: boolean;
+  onOpenCategoryPicker?: (selectedId: string, onSelect: (id: string) => void) => void;
+  onOpenMediaPicker?: (selectedId: string, onSelect: (id: string) => void) => void;
+}
+
+export function HistoryScreen({
+  store,
+  onNavigate,
+  catalogPickerOpen = false,
+  onOpenCategoryPicker,
+  onOpenMediaPicker,
+}: HistoryScreenProps) {
+  const {
+    pendingDelete,
+    setPendingDelete,
+    ankiLog,
+    setAnkiLog,
+    editingLog,
+    setEditingLog,
+    editDurationText,
+    setEditDurationText,
+    editDurationKey,
+    setEditDurationKey,
+    editTitle,
+    setEditTitle,
+    editTitleKey,
+    setEditTitleKey,
+    editCategory,
+    setEditCategory,
+    editMedia,
+    setEditMedia,
+    editActivity,
+    setEditActivity,
+    editNotes,
+    setEditNotes,
+    editNotesKey,
+    setEditNotesKey,
+    editComprehension,
+    setEditComprehension,
+    editOpenPicker,
+    setEditOpenPicker,
+    filterSheetOpen,
+    setFilterSheetOpen,
+    dateFilter,
+    setDateFilter,
+    categoryFilter,
+    setCategoryFilter,
+    mediaFilter,
+    setMediaFilter,
+    activityFilter,
+    setActivityFilter,
+    expandedDates,
+    expandedItems,
+    openEditModal,
+    handleSaveEdit,
+    langLogs,
+    todayKey,
+    filteredLogs,
+    activeFilterCount,
+    hasActiveFilter,
+    resetAllFilters,
+    totalAllMinutes,
+    totalFilteredMinutes,
+    grouped,
+    uniqueDates,
+    noActivityCount,
+    availableCategories,
+    availableMedia,
+    availableActivities,
+    activeFilterLabels,
+    toggleDateExpanded,
+    toggleItemExpanded,
+    pendingDisplayTitle,
+  } = useHistoryController(store);
+
+  if (langLogs.length === 0) {
+    return (
+      <view className="EmptyStateScreen">
+        <image src={emptyHistoryImg} mode="aspectFit" className="EmptyState__image" />
+        <text className="EmptyTitle">{STRINGS.history.ui.riwayatMasihKosong}</text>
+        <text className="EmptyState__desc">{STRINGS.history.ui.belumAdaSesiImersi}</text>
+        {onNavigate && (
+          <AppButton
+            variant="primary"
+            className="EmptyState__cta"
+            label={STRINGS.history.ui.mulaiCatatImersi}
+            onPress={() => onNavigate('track', 'timer')}
+          />
+        )}
+      </view>
+    );
+  }
+
+  const historyListItems: VirtualListEntry[] = [
+    {
+      key: 'history-header',
+      className: 'VirtualListItem--historyHeader',
+      node: (
+          <view className="Card HistoryFilterCard">
+            <view className="RowBetween">
+              <view className="HistorySummaryCard__left">
+                <text className="SectionTitle">
+                  {formatDuration(hasActiveFilter ? totalFilteredMinutes : totalAllMinutes)}
+                </text>
+                <text className="MutedText">
+                  {hasActiveFilter
+                    ? formatString(STRINGS.history.filters.showingFiltered, {
+                        shown: filteredLogs.length,
+                        total: langLogs.length,
+                      })
+                    : formatString(STRINGS.history.filters.totalLogged, {
+                        total: langLogs.length,
+                      })}
+                </text>
+              </view>
+
+              <view
+                data-testid="history-filter-open-btn"
+                className={
+                  hasActiveFilter
+                    ? 'FilterTriggerButton FilterTriggerButton--active'
+                    : 'FilterTriggerButton'
+                }
+                bindtap={() => setFilterSheetOpen(true)}
+              >
+                <text
+                  className={
+                    hasActiveFilter
+                      ? 'FilterTriggerButton__text FilterTriggerButton__text--active'
+                      : 'FilterTriggerButton__text'
+                  }
+                >
+                  {hasActiveFilter
+                    ? formatString(STRINGS.history.filters.filterWithCount, {
+                        count: activeFilterCount,
+                      })
+                    : STRINGS.history.filters.filter}
+                </text>
+              </view>
+            </view>
+
+            {hasActiveFilter && (
+              <view className="ActiveFilterBar">
+                <view className="ActiveFilterBar__tags">
+                  {activeFilterLabels.map((lbl) => (
+                    <view key={lbl} className="ActiveFilterTag">
+                      <text className="ActiveFilterTag__text">{lbl}</text>
+                    </view>
+                  ))}
+                </view>
+                <view data-testid="history-filter-reset" bindtap={resetAllFilters}>
+                  <text className="LinkText">{STRINGS.history.ui.reset}</text>
+                </view>
+              </view>
+            )}
+          </view>
+      ),
+    },
+    ...(grouped.length === 0
+      ? [
+          {
+            key: 'history-empty',
+            className: 'VirtualListItem--historyGroup',
+            node: (
+              <view className="Card EmptyState">
+                <text className="EmptyTitle">{STRINGS.history.ui.tidakAdaSesiYang}</text>
+                <text className="EmptyState__desc">{STRINGS.history.ui.tidakDitemukanRiwayatDengan}</text>
+                <AppButton
+                  variant="secondary"
+                  label={STRINGS.history.ui.resetSemuaFilter}
+                  onPress={resetAllFilters}
+                />
+              </view>
+            ),
+          },
+        ]
+      : grouped.map<VirtualListEntry>((group, groupIndex) => {
+          const isDateExpanded = expandedDates[group.dateKey] ?? groupIndex === 0;
+
+          return {
+            key: `date-${group.dateKey}`,
+            className: 'VirtualListItem--historyGroup',
+            node: (
+                <view className="Card HistoryDateCard">
+                  <view
+                    data-testid={`history-date-header-${group.dateKey}`}
+                    className="HistoryDateCard__header"
+                    bindtap={() => toggleDateExpanded(group.dateKey, isDateExpanded)}
+                  >
+                    <view className="HistoryDateCard__titleCol">
+                      <text className="SectionTitle">
+                        {formatReadableDate(group.dateKey, todayKey)}
+                      </text>
+                      <text className="MutedText">
+                        {formatString(STRINGS.history.filters.sessionCount, {
+                          count: group.items.length,
+                        })}
+                      </text>
+                    </view>
+
+                    <view className="HistoryDateCard__right">
+                      <view className="HistoryDateTotalPill">
+                        <text className="HistoryDateTotalPill__text">
+                          {formatDuration(group.totalMinutes)}
+                        </text>
+                      </view>
+                      <ExpandChevron
+                        expanded={isDateExpanded}
+                        size={15}
+                        theme={store.settings.theme}
+                      />
+                    </view>
+                  </view>
+
+                  {isDateExpanded && (
+                    <view className="HistorySessionList">
+                      {group.items.map((log) => {
+                        const catMeta = resolveCategoryMeta(log.category, store.refoldCategories);
+                        const mediaLabel = resolveMediaMeta(log.media, store.mediaTypes).label;
+                        const hasCustomTitle = Boolean(log.title && log.title.trim().length > 0);
+                        const primaryTitle = hasCustomTitle
+                          ? (log.title?.trim() ?? mediaLabel)
+                          : `${catMeta.label} — ${mediaLabel}`;
+                        const hasNotes = Boolean(log.notes && log.notes.trim().length > 0);
+                        const hasActivity = Boolean(log.activity && log.activity.trim().length > 0);
+                        const clockTime = formatLogClockTime(log.createdAt);
+                        const itemExpanded = Boolean(expandedItems[log.id]);
+
+                        const subParts: string[] = [];
+                        if (hasCustomTitle) {
+                          subParts.push(catMeta.shortLabel);
+                          subParts.push(mediaLabel);
+                        }
+                        if (hasActivity && log.activity) {
+                          subParts.push(log.activity.trim());
+                        }
+                        if (hasNotes && !itemExpanded) {
+                          subParts.push(STRINGS.history.filters.hasNotes);
+                        }
+                        const subtitleLine = subParts.join(' • ');
+
+                        return (
+                          <view
+                            key={log.id}
+                            data-testid={`history-item-${log.id}`}
+                            className={
+                              itemExpanded
+                                ? 'HistorySessionItem HistorySessionItem--expanded'
+                                : 'HistorySessionItem'
+                            }
+                          >
+                            <view
+                              className="HistorySessionItem__accent"
+                              style={{ backgroundColor: catMeta.color }}
+                            />
+
+                            <view className="HistorySessionItem__body">
+                              <view className="HistorySessionItem__mainRow">
+                                <view
+                                  data-testid={`history-item-toggle-${log.id}`}
+                                  className="HistorySessionItem__info"
+                                  bindtap={() => toggleItemExpanded(log.id)}
+                                >
+                                  <view className="HistorySessionItem__timeRow">
+                                    <text className="HistorySessionItem__clock">{clockTime}</text>
+                                    <ExpandChevron
+                                      expanded={itemExpanded}
+                                      size={13}
+                                      theme={store.settings.theme}
+                                    />
+                                  </view>
+                                  <text className="HistorySessionItem__title">{primaryTitle}</text>
+                                  {subtitleLine.length > 0 && (
+                                    <text className="HistorySessionItem__sub">{subtitleLine}</text>
+                                  )}
+                                </view>
+
+                                <view className="HistorySessionItem__actions">
+                                  <text
+                                    className="HistorySessionItem__duration"
+                                    bindtap={() => toggleItemExpanded(log.id)}
+                                  >
+                                    {formatDuration(log.durationMinutes)}
+                                  </text>
+                                  <IconButton
+                                    variant="delete"
+                                    icon="trash"
+                                    iconSize={15}
+                                    iconColor="#f87171"
+                                    testId="history-delete-btn"
+                                    onPress={() => setPendingDelete(log)}
+                                  />
+                                </view>
+                              </view>
+
+                              {itemExpanded && (
+                                <view className="HistorySessionItem__details">
+                                  <view className="HistoryDetailRow">
+                                    <text className="HistoryDetailRow__label">{STRINGS.history.ui.kategori}</text>
+                                    <CategoryBadge category={log.category} compact />
+                                  </view>
+                                  <view className="HistoryDetailRow">
+                                    <text className="HistoryDetailRow__label">{STRINGS.history.ui.jenisMedia}</text>
+                                    <text className="HistoryDetailRow__value">{mediaLabel}</text>
+                                  </view>
+                                  <view className="HistoryDetailRow">
+                                    <text className="HistoryDetailRow__label">{STRINGS.history.ui.aktivitas}</text>
+                                    <text className="HistoryDetailRow__value">
+                                      {hasActivity
+                                        ? log.activity
+                                        : STRINGS.history.filters.unspecified}
+                                    </text>
+                                  </view>
+                                  {(() => {
+                                    const compMeta = getComprehensionMeta(log.comprehension);
+                                    if (!compMeta) return null;
+                                    return (
+                                      <view className="HistoryDetailRow">
+                                        <text className="HistoryDetailRow__label">{STRINGS.history.ui.pemahaman}</text>
+                                        <text
+                                          className="HistoryDetailRow__value"
+                                          style={{ color: compMeta.color }}
+                                        >
+                                          {`${compMeta.percent}% • ${compMeta.label}`}
+                                        </text>
+                                      </view>
+                                    );
+                                  })()}
+                                  {hasNotes && (
+                                    <view className="HistoryDetailNotes">
+                                      <text className="HistoryDetailRow__label">{STRINGS.history.ui.catatanSesi}</text>
+                                      <text className="HistoryDetailNotes__text">{log.notes}</text>
+                                    </view>
+                                  )}
+                                  <view className="HistoryDetailActions">
+                                    <view
+                                      data-testid={`anki-mine-btn-${log.id}`}
+                                      className="AnkiMineBtn"
+                                      bindtap={() => setAnkiLog(log)}
+                                    >
+                                      <text className="AnkiMineBtn__text">{STRINGS.history.ui.kirimKeAnki}</text>
+                                    </view>
+                                    <view
+                                      data-testid="history-edit-btn"
+                                      className="HistoryDetailEditBtn"
+                                      bindtap={() => openEditModal(log)}
+                                    >
+                                      <text className="HistoryDetailEditBtn__text">{STRINGS.history.ui.editSesi}</text>
+                                    </view>
+                                  </view>
+                                </view>
+                              )}
+                            </view>
+                          </view>
+                        );
+                      })}
+                    </view>
+                  )}
+                </view>
+            ),
+          };
+        })),
+    { key: 'history-bottom', className: 'VirtualListSpacer', node: null },
+  ];
+
+  return (
+    <view className="HistoryScreenRoot">
+      <VirtualizedList className="VirtualList VirtualList--history" items={historyListItems} />
+
+      {/* Bottom Sheet Semua Filter (Tanggal, Kategori, Jenis Media, Aktivitas) */}
+      <BottomSheet
+        visible={filterSheetOpen}
+        onClose={() => setFilterSheetOpen(false)}
+        title={STRINGS.history.ui.filterRiwayat}
+        scrollable
+        headerRight={
+          <view className="FilterBottomSheet__headerRight">
+            {hasActiveFilter && (
+              <view className="FilterResetPill" bindtap={resetAllFilters}>
+                <text className="FilterResetPill__text">{STRINGS.history.ui.reset}</text>
+              </view>
+            )}
+            <view className="FilterCloseIconBtn" bindtap={() => setFilterSheetOpen(false)}>
+              <text className="FilterCloseIconBtn__text">✕</text>
+            </view>
+          </view>
+        }
+        footer={
+          <AppButton
+            variant="primary"
+            testId="filter-sheet-apply-btn"
+            label={formatString(STRINGS.history.filters.applyWithCount, {
+              count: filteredLogs.length,
+            })}
+            onPress={() => setFilterSheetOpen(false)}
+          />
+        }
+      >
+              <view className="FilterBottomSheet__content">
+                {/* 1. Tanggal */}
+                <view className="FilterSection FilterGroupCard">
+                  <text className="FilterSection__title">{STRINGS.history.ui.tanggal}</text>
+                  <view className="ChipGrid">
+                    {[
+                      { id: 'all', label: STRINGS.history.filters.all },
+                      { id: 'today', label: STRINGS.history.filters.today },
+                      { id: '7d', label: STRINGS.history.filters.last7Days },
+                      { id: '30d', label: STRINGS.history.filters.last30Days },
+                      ...uniqueDates.map((dk) => ({
+                        id: dk,
+                        label: formatReadableDate(dk, todayKey),
+                      })),
+                    ].map((opt) => {
+                      const active = dateFilter === opt.id;
+                      return (
+                        <view
+                          key={opt.id}
+                          data-testid={`filter-date-${opt.id}`}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => setDateFilter(opt.id)}
+                        >
+                          <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
+                            {opt.label}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </view>
+
+                {/* 2. Kategori */}
+                <view className="FilterSection FilterGroupCard">
+                  <text className="FilterSection__title">{STRINGS.history.ui.kategoriRefold}</text>
+                  <view className="ChipGrid">
+                    <view
+                      data-testid="filter-cat-all"
+                      className={categoryFilter === 'all' ? 'Chip Chip--active' : 'Chip'}
+                      bindtap={() => setCategoryFilter('all')}
+                    >
+                      <text
+                        className={
+                          categoryFilter === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'
+                        }
+                      >{STRINGS.history.ui.semua}</text>
+                    </view>
+                    {availableCategories.map((cat) => {
+                      const active = categoryFilter === cat.id;
+                      return (
+                        <view
+                          key={cat.id}
+                          data-testid={`filter-cat-${cat.id}`}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          style={
+                            active
+                              ? { borderColor: cat.color, backgroundColor: cat.softBg }
+                              : undefined
+                          }
+                          bindtap={() => setCategoryFilter(active ? 'all' : cat.id)}
+                        >
+                          <view className="Badge__dot" style={{ backgroundColor: cat.color }} />
+                          <text
+                            className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                            style={active ? { color: cat.color } : undefined}
+                          >
+                            {cat.label}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </view>
+
+                {/* 3. Jenis Media */}
+                <view className="FilterSection FilterGroupCard">
+                  <text className="FilterSection__title">{STRINGS.history.ui.jenisMedia}</text>
+                  <view className="ChipGrid">
+                    <view
+                      data-testid="filter-media-all"
+                      className={mediaFilter === 'all' ? 'Chip Chip--active' : 'Chip'}
+                      bindtap={() => setMediaFilter('all')}
+                    >
+                      <text
+                        className={
+                          mediaFilter === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'
+                        }
+                      >{STRINGS.history.ui.semua}</text>
+                    </view>
+                    {availableMedia.map((media) => {
+                      const active = mediaFilter === media.id;
+                      return (
+                        <view
+                          key={media.id}
+                          data-testid={`filter-media-${media.id}`}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => setMediaFilter(active ? 'all' : media.id)}
+                        >
+                          <text
+                            className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                          >
+                            {media.label}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </view>
+
+                {/* 4. Aktivitas */}
+                <view className="FilterSection FilterGroupCard">
+                  <text className="FilterSection__title">{STRINGS.history.ui.aktivitas}</text>
+                  <view className="ChipGrid">
+                    <view
+                      data-testid="filter-activity-all"
+                      className={activityFilter === 'all' ? 'Chip Chip--active' : 'Chip'}
+                      bindtap={() => setActivityFilter('all')}
+                    >
+                      <text
+                        className={
+                          activityFilter === 'all'
+                            ? 'Chip__text Chip__text--active'
+                            : 'Chip__text'
+                        }
+                      >{STRINGS.history.ui.semua}</text>
+                    </view>
+                    {availableActivities.map((act) => {
+                      const active = activityFilter === act;
+                      return (
+                        <view
+                          key={act}
+                          data-testid={`filter-activity-${act}`}
+                          className={active ? 'Chip Chip--active' : 'Chip'}
+                          bindtap={() => setActivityFilter(active ? 'all' : act)}
+                        >
+                          <text
+                            className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                          >
+                            {act}
+                          </text>
+                        </view>
+                      );
+                    })}
+                    {noActivityCount > 0 && (
+                      <view
+                        data-testid="filter-activity-none"
+                        className={activityFilter === '__none__' ? 'Chip Chip--active' : 'Chip'}
+                        bindtap={() =>
+                          setActivityFilter(activityFilter === '__none__' ? 'all' : '__none__')
+                        }
+                      >
+                        <text
+                          className={
+                            activityFilter === '__none__'
+                              ? 'Chip__text Chip__text--active'
+                              : 'Chip__text'
+                          }
+                        >{STRINGS.history.ui.tanpaAktivitas}</text>
+                      </view>
+                    )}
+                  </view>
+                </view>
+              </view>
+      </BottomSheet>
+
+      {editingLog && (() => {
+        const parsedPreview = Number.parseInt(editDurationText.trim(), 10);
+        const previewMinutes =
+          Number.isFinite(parsedPreview) && parsedPreview > 0
+            ? parsedPreview
+            : editingLog.durationMinutes;
+        const editCatMeta = resolveCategoryMeta(editCategory, store.refoldCategories);
+        const editMediaMeta = resolveMediaMeta(editMedia, store.mediaTypes);
+        const editMediaLabel = editMediaMeta.label;
+
+        const stepDuration = (delta: number) => {
+          const next = Math.max(1, previewMinutes + delta);
+          setEditDurationText(String(next));
+          setEditDurationKey((prev) => prev + 1);
+        };
+
+        return (
+          <BottomSheet
+            visible
+            hidden={catalogPickerOpen}
+            onClose={() => setEditingLog(null)}
+            title={STRINGS.history.ui.editSesiImersi}
+            subtitle={`${formatReadableDate(editingLog.dateKey, todayKey)} • ${formatLogClockTime(editingLog.createdAt)}`}
+            headerAccentColor={editCatMeta.color}
+            hideCloseButton
+            scrollable
+            footer={
+              <>
+                <AppButton
+                  variant="secondary"
+                  label={STRINGS.history.ui.batal}
+                  onPress={() => setEditingLog(null)}
+                />
+                <AppButton
+                  variant="primary"
+                  testId="edit-log-save-btn"
+                  label={STRINGS.history.ui.simpanPerubahan}
+                  onPress={handleSaveEdit}
+                />
+              </>
+            }
+          >
+                <view className="EditLogSheet__content">
+                  {/* Hero Durasi */}
+                  <view className="EditLogCard EditLogDurationCard">
+                    <view className="RowBetween">
+                      <text className="CardLabel">{STRINGS.history.ui.durasiSesi}</text>
+                      <view className="EditLogDurationPill">
+                        <text className="EditLogDurationPill__text">
+                          {formatDuration(previewMinutes)}
+                        </text>
+                      </view>
+                    </view>
+
+                    <view className="EditLogStepper">
+                      <view
+                        className="EditLogStepBtn"
+                        bindtap={() => stepDuration(-5)}
+                      >
+                        <text className="EditLogStepBtn__text">-5m</text>
+                      </view>
+                      <view className="EditLogDurationInputWrap">
+                        <input
+                          key={`edit-dur-${editingLog.id}-${editDurationKey}`}
+                          data-testid="edit-log-duration-input"
+                          className="EditLogDurationInput"
+                          type="number"
+                          default-value={editDurationText}
+                          placeholder="30"
+                          bindinput={(e) => setEditDurationText(e.detail.value)}
+                        />
+                        <text className="EditLogDurationUnit">{STRINGS.history.ui.menit}</text>
+                      </view>
+                      <view
+                        className="EditLogStepBtn"
+                        bindtap={() => stepDuration(5)}
+                      >
+                        <text className="EditLogStepBtn__text">+5m</text>
+                      </view>
+                    </view>
+
+                    <view className="EditLogPresetBar">
+                      {QUICK_DURATION_PRESETS.map((preset) => {
+                        const active = previewMinutes === preset;
+                        return (
+                          <view
+                            key={preset}
+                            className={
+                              active
+                                ? 'EditLogPresetBar__item EditLogPresetBar__item--active'
+                                : 'EditLogPresetBar__item'
+                            }
+                            bindtap={() => {
+                              setEditDurationText(String(preset));
+                              setEditDurationKey((prev) => prev + 1);
+                            }}
+                          >
+                            <text
+                              className={
+                                active
+                                  ? 'EditLogPresetBar__text EditLogPresetBar__text--active'
+                                  : 'EditLogPresetBar__text'
+                              }
+                            >
+                              {formatDuration(preset)}
+                            </text>
+                          </view>
+                        );
+                      })}
+                    </view>
+                  </view>
+
+                  {/* Materi & Catatan */}
+                  <view className="EditLogCard">
+                    <view className="EditLogField">
+                      <view className="RowBetween">
+                        <text className="CardLabel">{STRINGS.history.ui.judulMateri}</text>
+                        <view className="EditLogMetaRight">
+                          {editTitle.length > 0 && (
+                            <view
+                              bindtap={() => {
+                                setEditTitle('');
+                                setEditTitleKey((prev) => prev + 1);
+                              }}
+                            >
+                              <text className="EditLogClearText">{STRINGS.history.ui.hapus}</text>
+                            </view>
+                          )}
+                          <text className="EditLogCounter">{`${editTitle.length}/80`}</text>
+                        </view>
+                      </view>
+                      <input
+                        key={`edit-title-${editingLog.id}-${editTitleKey}`}
+                        data-testid="edit-log-title-input"
+                        className="EditLogTitleField"
+                        default-value={editTitle}
+                        placeholder={STRINGS.history.ui.contohVinlandSagaEp}
+                        maxlength={80}
+                        bindinput={(e) => setEditTitle(e.detail.value)}
+                      />
+                    </view>
+
+                    <view className="EditLogField">
+                      <view className="RowBetween">
+                        <text className="CardLabel">{STRINGS.history.ui.pemahamanSesiOpsional}</text>
+                        <text className="MutedText">
+                          {editComprehension
+                            ? `${editComprehension * 20}%`
+                            : STRINGS.history.filters.notSelected}
+                        </text>
+                      </view>
+                      <view className="ComprehensionRow">
+                        {COMPREHENSION_LEVELS.map((lvl) => {
+                          const selected = editComprehension === lvl.score;
+                          return (
+                            <view
+                              key={lvl.score}
+                              data-testid={`edit-comprehension-${lvl.score}`}
+                              className={
+                                selected
+                                  ? 'ComprehensionPill ComprehensionPill--active'
+                                  : 'ComprehensionPill'
+                              }
+                              style={
+                                selected
+                                  ? {
+                                      borderColor: lvl.color,
+                                      backgroundColor: `${lvl.color}26`,
+                                    }
+                                  : undefined
+                              }
+                              bindtap={() => setEditComprehension(selected ? null : lvl.score)}
+                            >
+                              <text
+                                className="ComprehensionPill__text"
+                                style={selected ? { color: lvl.color } : undefined}
+                              >
+                                {`${lvl.percent}%`}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
+                    </view>
+
+                    <view className="EditLogField">
+                      <view className="RowBetween">
+                        <text className="CardLabel">{STRINGS.history.ui.catatanSesi}</text>
+                        <view className="EditLogMetaRight">
+                          {editNotes.length > 0 && (
+                            <view
+                              bindtap={() => {
+                                setEditNotes('');
+                                setEditNotesKey((prev) => prev + 1);
+                              }}
+                            >
+                              <text className="EditLogClearText">{STRINGS.history.ui.bersihkan}</text>
+                            </view>
+                          )}
+                          <text className="EditLogCounter">{`${editNotes.length}/320`}</text>
+                        </view>
+                      </view>
+                      <textarea
+                        key={`edit-notes-${editingLog.id}-${editNotesKey}`}
+                        data-testid="edit-log-notes-input"
+                        className="EditLogNotesArea"
+                        default-value={editNotes}
+                        placeholder={STRINGS.history.ui.tulisCatatanPemahamanKosakata}
+                        maxlength={320}
+                        maxlines={4}
+                        bindinput={(e) => setEditNotes(e.detail.value)}
+                      />
+                    </view>
+                  </view>
+
+                  {/* Klasifikasi Sesi (Dropdown Picker Rapih) */}
+                  <view className="EditLogCard EditLogPickerCard">
+                    {/* Picker 1: Kategori Refold (Settings-List Row khusus Edit Sesi) */}
+                    <view
+                      data-testid="edit-picker-category"
+                      className="EditSelectorRow"
+                      bindtap={() =>
+                        onOpenCategoryPicker?.(editCategory, (id) => setEditCategory(id))
+                      }
+                    >
+                      <view className="EditSelectorRow__left">
+                        <text className="EditSelectorRow__label">{STRINGS.history.ui.kategoriRefold}</text>
+                        <view className="EditSelectorRow__selected">
+                          <CategoryBadge
+                            category={editCategory}
+                            categories={store.refoldCategories}
+                            compact
+                          />
+                        </view>
+                        {editCatMeta.description ? (
+                          <text className="EditSelectorRow__desc">{editCatMeta.description}</text>
+                        ) : null}
+                      </view>
+                      <view className="EditSelectorRow__right">
+                        <text className="EditSelectorRow__chevron">›</text>
+                      </view>
+                    </view>
+
+                    <view className="EditLogDivider" />
+
+                    {/* Picker 2: Jenis Media (Settings-List Row khusus Edit Sesi) */}
+                    <view
+                      data-testid="edit-picker-media"
+                      className="EditSelectorRow"
+                      bindtap={() =>
+                        onOpenMediaPicker?.(editMedia, (id) => setEditMedia(id))
+                      }
+                    >
+                      <view className="EditSelectorRow__left">
+                        <text className="EditSelectorRow__label">{STRINGS.history.ui.jenisMedia}</text>
+                        <text className="EditSelectorRow__mediaValue">{editMediaLabel}</text>
+                        {editMediaMeta.description ? (
+                          <text className="EditSelectorRow__desc">{editMediaMeta.description}</text>
+                        ) : null}
+                      </view>
+                      <view className="EditSelectorRow__right">
+                        <text className="EditSelectorRow__chevron">›</text>
+                      </view>
+                    </view>
+
+                    <view className="EditLogDivider" />
+
+                    {/* Picker 3: Aktivitas */}
+                    <view
+                      data-testid="edit-picker-activity"
+                      className="EditLogPickerRow"
+                      bindtap={() =>
+                        setEditOpenPicker(editOpenPicker === 'activity' ? null : 'activity')
+                      }
+                    >
+                      <text className="EditLogPickerRow__label">{STRINGS.history.ui.aktivitas}</text>
+                      <view className="EditLogPickerRow__right">
+                        <text className="EditLogPickerRow__value">
+                          {editActivity || STRINGS.history.filters.unspecified}
+                        </text>
+                        <ExpandChevron
+                          expanded={editOpenPicker === 'activity'}
+                          size={14}
+                          theme={store.settings.theme}
+                        />
+                      </view>
+                    </view>
+
+                    {editOpenPicker === 'activity' && (
+                      <view className="EditLogPickerGrid">
+                        <view
+                          className={
+                            editActivity === ''
+                              ? 'EditLogPickerOption EditLogPickerOption--active'
+                              : 'EditLogPickerOption'
+                          }
+                          bindtap={() => {
+                            setEditActivity('');
+                            setEditOpenPicker(null);
+                          }}
+                        >
+                          <text
+                            className={
+                              editActivity === ''
+                                ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
+                                : 'EditLogPickerOption__text'
+                            }
+                          >{STRINGS.history.ui.tanpaAktivitas}</text>
+                        </view>
+                        {ACTIVITY_PRESETS.map((act) => {
+                          const active = editActivity === act;
+                          return (
+                            <view
+                              key={act}
+                              className={
+                                active
+                                  ? 'EditLogPickerOption EditLogPickerOption--active'
+                                  : 'EditLogPickerOption'
+                              }
+                              bindtap={() => {
+                                setEditActivity(active ? '' : act);
+                                setEditOpenPicker(null);
+                              }}
+                            >
+                              <text
+                                className={
+                                  active
+                                    ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
+                                    : 'EditLogPickerOption__text'
+                                }
+                              >
+                                {act}
+                              </text>
+                            </view>
+                          );
+                        })}
+                      </view>
+                    )}
+                  </view>
+                </view>
+          </BottomSheet>
+        );
+      })()}
+
+      <AnkiMiningSheet
+        log={ankiLog}
+        theme={store.settings.theme}
+        onClose={() => setAnkiLog(null)}
+        onSaveToPhrasebook={(entry) => store.addPhraseEntry(entry)}
+      />
+
+      <ConfirmDialog
+        visible={Boolean(pendingDelete)}
+        title={STRINGS.history.ui.hapusSesiImersi}
+        description={
+          pendingDelete
+            ? formatString(STRINGS.history.filters.deleteConfirmDesc, {
+                title: pendingDisplayTitle,
+                duration: formatDuration(pendingDelete.durationMinutes),
+                date: formatReadableDate(pendingDelete.dateKey, todayKey),
+              })
+            : ''
+        }
+        cancelLabel={STRINGS.history.ui.batal}
+        confirmLabel={STRINGS.history.ui.hapus}
+        destructive
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) {
+            store.deleteLog(pendingDelete.id);
+          }
+          setPendingDelete(null);
+        }}
+      />
+    </view>
+  );
+}

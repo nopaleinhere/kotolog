@@ -8,7 +8,7 @@ import {
   incrementLibraryItemUnit,
   sanitizeMediaLibrary,
   updateLibraryItemInList,
-} from '../features/library/mediaLibrary';
+} from '../features/library/logic/mediaLibrary';
 import type { ImmersionLog } from '../shared/types/immersion';
 
 describe('mediaLibrary', () => {

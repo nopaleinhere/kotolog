@@ -1,3 +1,3 @@
-export { HistoryScreen } from './HistoryScreen';
-export { AnkiMiningSheet } from './AnkiMiningSheet';
-export * from './ankiMining';
+export { HistoryScreen } from './views/HistoryScreen';
+export { AnkiMiningSheet } from './components/AnkiMiningSheet';
+export * from './logic/ankiMining';

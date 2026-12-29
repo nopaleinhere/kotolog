@@ -1,12 +1,16 @@
-### ✨ Update KotoLog v3.2.0!
+### ✨ Update KotoLog v3.3.0!
 
-Rilis fitur baru yang membuat latihan imersi makin terarah dengan **Mode Tantangan & Immersion Sprint**, **Kamus Cepat (Jisho / Wiktionary)** langsung di Bank Kalimat, serta **Perbandingan Bulan-ke-Bulan & Grafik Tren 6/12 Bulan** di Statistik.
+Rilis besar yang membawa **Impor Riwayat YouTube Takeout**, **Daily Review Mini-Flashcard**, **Jurnal Refleksi Mingguan & Milestone Timeline**, serta penyegaran UI/UX, animasi api streak berlapis, dan optimasi performa berbasis **Zustand**.
 
-**Yang baru di v3.2.0:**
+**Yang baru di v3.3.0:**
 
-* 🏆 **Mode Tantangan Bulanan & Immersion Sprint (KTL-038)** — Buat event tantangan personal lewat preset cepat (**`30-Day Listening Sprint`**, **`100-Hour Reading Challenge`**, **`14-Day Sprint`**, **`50-Hour Immersion`**) atau target kustom lengkap dengan progress bar, badge status (`Selesai`, `Sisa N hr`, `Berakhir`), aksen warna, dan ikon hapus yang rapi.
-* 📖 **Kamus Pop-Up & Lookup Cepat di Bank Kalimat (KTL-039)** — Tambahkan tombol **`Kamus`** di setiap kartu Bank Kalimat untuk lookup arti, cara baca (*reading/furigana*), kelas kata, dan contoh penggunaan langsung dari **Jisho** (Jepang), **Free Dictionary API** (Inggris), atau **Wiktionary** (bahasa lain), termasuk pilihan token kata dari kalimat tanpa perlu mengetik ulang.
-* 📊 **Perbandingan Bulan-ke-Bulan & Grafik Tren 6/12 Bulan (KTL-040)** — Pantau pertumbuhan imersimu lewat perbandingan bulan ini vs bulan lalu (**total jam**, **rata-rata harian**, **jumlah sesi**, dan **delta Comprehension Pulse**) serta grafik batang interaktif **`6 Bulan`** / **`12 Bulan`** yang bisa difilter per bahasa atau semua bahasa.
-* 🎨 **Peningkatan UI/UX** — BottomSheet dengan tombol **`Tutup`** / **`Batal`** kini tampil lebih bersih tanpa ikon `✕` ganda, input Kamus Cepat lebih besar dan sesuai tema (`dark`, `midnight`, `light`), serta form **Buat Tantangan Baru** dikelompokkan rapi dengan preset interaktif.
+* 📺 **Impor Riwayat YouTube Takeout (KTL-041)** — Impor file JSON *Watch History* dari Google Takeout langsung ke riwayat imersi, lengkap dengan filter channel/bahasa dan deteksi duplikat otomatis.
+* 🃏 **Daily Review Mini-Flashcard di Bank Kalimat (KTL-042)** — Ulangi kalimat langsung di dalam Bank Kalimat dengan mode kartu bolak-balik (*flip*), tombol putar **TTS**, serta rating *Ulangi / Lumayan / Hafal*.
+* 🧭 **Jurnal Refleksi Mingguan & Milestone Timeline (KTL-043)** — Catat progres mingguan (*apa yang makin mudah dipahami* & *target minggu depan*) dan pantau linimasa pencapaian perjalanan bahasa yang terisi otomatis.
+* 🔥 **Animasi Api Streak Berlapis** — Ikon api streak kini bergerak organik dengan 4 tingkatan visual (`Idle`, `Spark` 1–6 hr, `Blaze` 7–29 hr, dan `Inferno` 30+ hr) lengkap dengan lidah api ganda dan percikan naik.
+* 🎉 **Wrapped Recap Mingguan & Bulanan Kontekstual** — Kartu recap kini muncul otomatis pada jendela waktu mingguan (Senin/Minggu) dan bulanan (akhir/awal bulan) dengan tema visual yang dibedakan.
+* ⚙️ **Kontrol Auto-Detect Media di Profil** — Aktifkan atau matikan deteksi otomatis aplikasi media langsung dari halaman Pengaturan Profil.
+* 🎨 **Polish UI/UX & Stabilitas Overlay** — Ikon expand/collapse baru (`ExpandChevron`), penyeragaman komponen global (`AppButton`, `IconButton`, `ToggleSwitch`, `ConfirmDialog`), warna teks & placeholder FormField yang konsisten di 3 tema (`dark`, `midnight`, `light`), proteksi sentuhan & non-dismiss backdrop pada BottomSheet/Dialog, serta optimasi `PaceGoalsCard` dan auto-collapse item Riwayat.
+* ⚡ **Optimasi Performa State Management (Zustand)** — Detak timer 1 Hz terisolasi dari layar lain sehingga navigasi dan render tetap ringan.
 
 > **Cara pasang:** Download APK di bagian **Assets** di bawah, buka di HP Android kamu, dan lanjutkan sesi imersimu.

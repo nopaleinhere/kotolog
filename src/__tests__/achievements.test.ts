@@ -4,7 +4,7 @@ import {
   ACHIEVEMENT_DEFINITIONS,
   evaluateAchievements,
   getActiveTitle,
-} from '../features/profile/achievements';
+} from '../features/profile/logic/achievements';
 import type { ImmersionCategory, ImmersionLog, MediaType } from '../shared/types/immersion';
 
 function makeLog(

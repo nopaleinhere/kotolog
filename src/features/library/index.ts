@@ -1,2 +1,2 @@
-export { MediaLibraryScreen } from './MediaLibraryScreen';
-export * from './mediaLibrary';
+export { MediaLibraryScreen } from './views/MediaLibraryScreen';
+export * from './logic/mediaLibrary';

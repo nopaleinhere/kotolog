@@ -5,7 +5,7 @@ import {
   formatDetectedDeviceName,
   OEM_ROM_GUIDE_MAP,
   OEM_ROM_GUIDES,
-} from '../features/profile/oemGuide';
+} from '../features/profile/logic/oemGuide';
 
 describe('oemGuide', () => {
   test('detects Flyme, HyperOS/MIUI, ColorOS, Vivo, Samsung, and Generic devices', () => {

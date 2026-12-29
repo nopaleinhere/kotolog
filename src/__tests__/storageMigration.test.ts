@@ -4,12 +4,12 @@ import {
   CURRENT_STORAGE_SCHEMA_VERSION,
   migratePersistedState,
 } from '../shared/services/storageMigration';
-import { applyLogUpdate } from '../state/useLogsSlice';
+import { applyLogUpdate } from '../state/logHelpers';
 import {
   clampCountdownMinutes,
   computeCountdownRemainingSeconds,
   computeIncrementedTargetSeconds,
-} from '../state/useTimerSlice';
+} from '../state/timerHelpers';
 import type { ImmersionLog } from '../shared/types/immersion';
 
 describe('storageMigration (schema v2)', () => {

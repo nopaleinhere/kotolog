@@ -7,7 +7,7 @@ import {
   mergePersistedStates,
   parseBackupJson,
   replacePersistedState,
-} from '../features/profile/backup';
+} from '../features/profile/logic/backup';
 import { createDefaultPersistedState } from '../shared/services/storageMigration';
 import type { ImmersionLog, PersistedState } from '../shared/types/immersion';
 

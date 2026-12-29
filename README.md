@@ -8,13 +8,13 @@
 
 <p>
   <img src="https://img.shields.io/badge/Android-7.0%2B-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android 7.0+" />
-  <img src="https://img.shields.io/badge/Version-3.2.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 3.2.0" />
+  <img src="https://img.shields.io/badge/Version-3.3.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 3.3.0" />
   <img src="https://img.shields.io/badge/Offline-100%25%20Lokal-818CF8?style=for-the-badge" alt="Offline First" />
   <img src="https://img.shields.io/badge/License-MIT-A855F7?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
-  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v3.2.0/kotolog-v3.2.0-release.apk">
+  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v3.3.0/kotolog-v3.3.0-release.apk">
     <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20APK%20Terbaru-0EA5E9?style=for-the-badge" alt="Download KotoLog APK" />
   </a>
 </p>

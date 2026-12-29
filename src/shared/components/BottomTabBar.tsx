@@ -1,4 +1,5 @@
 import type { AppTheme, TabId } from '../types/immersion';
+import { STRINGS } from '../locales';
 import { Icon, type IconName } from './Icon';
 
 interface BottomTabBarProps {
@@ -9,10 +10,10 @@ interface BottomTabBarProps {
 }
 
 const TABS: readonly { id: TabId; label: string; icon: IconName }[] = [
-  { id: 'dashboard', label: 'Beranda', icon: 'home' },
-  { id: 'track', label: 'Catat', icon: 'timer' },
-  { id: 'history', label: 'Riwayat', icon: 'history' },
-  { id: 'stats', label: 'Statistik', icon: 'stats' },
+  { id: 'dashboard', label: STRINGS.navigation.tabs.dashboard, icon: 'home' },
+  { id: 'track', label: STRINGS.navigation.tabs.track, icon: 'timer' },
+  { id: 'history', label: STRINGS.navigation.tabs.history, icon: 'history' },
+  { id: 'stats', label: STRINGS.navigation.tabs.stats, icon: 'stats' },
 ] as const;
 
 export function BottomTabBar({

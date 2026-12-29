@@ -8,11 +8,12 @@ import {
   createDefaultRefoldCategories,
   sanitizeMediaTypes,
   sanitizeRefoldCategories,
-} from '../../features/catalogs/catalogManager';
-import { sanitizeMediaLibrary } from '../../features/library/mediaLibrary';
-import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../../features/stats/pacePredictor';
-import { sanitizePhrasebook } from '../../features/phrasebook/phrasebook';
-import { sanitizeChallenges } from '../../features/dashboard/challenges';
+} from '../../features/catalogs/logic/catalogManager';
+import { sanitizeMediaLibrary } from '../../features/library/logic/mediaLibrary';
+import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../../features/stats/logic/pacePredictor';
+import { sanitizePhrasebook } from '../../features/phrasebook/logic/phrasebook';
+import { sanitizeChallenges } from '../../features/dashboard/logic/challenges';
+import { sanitizeWeeklyReflections } from '../../features/stats/logic/reflectionTimeline';
 import type {
   AppSettings,
   AppTheme,
@@ -81,6 +82,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   endOfDayHour: 4,
   focusDndEnabled: true,
   timerSoundEnabled: true,
+  mediaAutoDetectEnabled: true,
 };
 
 const VALID_THEMES: readonly AppTheme[] = ['dark', 'midnight', 'light'];
@@ -115,6 +117,7 @@ export function createDefaultPersistedState(): PersistedState {
     mediaTypes: createDefaultMediaTypes(),
     streakProtection: { ...DEFAULT_STREAK_PROTECTION, restWeekdays: [], frozenDateKeys: [] },
     challenges: [],
+    weeklyReflections: [],
   };
 }
 
@@ -301,6 +304,10 @@ export function migratePersistedState(raw: unknown): PersistedState {
       typeof rawSettings.timerSoundEnabled === 'boolean'
         ? rawSettings.timerSoundEnabled
         : DEFAULT_SETTINGS.timerSoundEnabled,
+    mediaAutoDetectEnabled:
+      typeof rawSettings.mediaAutoDetectEnabled === 'boolean'
+        ? rawSettings.mediaAutoDetectEnabled
+        : DEFAULT_SETTINGS.mediaAutoDetectEnabled,
     ...(typeof rawSettings.lastCloudSyncAt === 'string' && rawSettings.lastCloudSyncAt.trim().length > 0
       ? { lastCloudSyncAt: rawSettings.lastCloudSyncAt.trim() }
       : {}),
@@ -322,6 +329,7 @@ export function migratePersistedState(raw: unknown): PersistedState {
   const phrasebook = sanitizePhrasebook(parsed.phrasebook);
   const streakProtection = sanitizeStreakProtection(parsed.streakProtection);
   const challenges = sanitizeChallenges(parsed.challenges);
+  const weeklyReflections = sanitizeWeeklyReflections(parsed.weeklyReflections);
 
   return {
     schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
@@ -343,5 +351,6 @@ export function migratePersistedState(raw: unknown): PersistedState {
     phrasebook,
     streakProtection,
     challenges,
+    weeklyReflections,
   };
 }
