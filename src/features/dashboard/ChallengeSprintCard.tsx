@@ -1,12 +1,18 @@
 import { useMemo, useState } from '@lynx-js/react';
 
-import { BottomSheet } from '../../shared/components/BottomSheet';
-import { EmptyStateCard } from '../../shared/components/EmptyStateCard';
-import { Icon } from '../../shared/components/Icon';
-import { ProgressBar } from '../../shared/components/ProgressBar';
+import {
+  AppButton,
+  AppCard,
+  BottomSheet,
+  EmptyStateCard,
+  FormField,
+  HorizontalIndicator,
+  IconButton,
+  OptionChips,
+} from '../../shared/components';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
-import { shiftDateKey } from '../../shared/services/analytics';
 import { formatString, STRINGS } from '../../shared/locales';
+import { shiftDateKey } from '../../shared/services/analytics';
 import {
   CHALLENGE_PRESETS,
   type ChallengePreset,
@@ -117,28 +123,27 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
   const activeCount = evaluations.filter((e) => e.status === 'active').length;
 
   return (
-    <view className="Card ChallengeCard" data-testid="challenge-sprint-card">
-      <view className="RowBetween">
-        <view className="ChallengeCard__headerText">
-          <text className="SectionTitle">{STRINGS.dashboard.challenges.title}</text>
-          <text className="MutedText">
-            {evaluations.length === 0
-              ? STRINGS.dashboard.challenges.emptySubtitle
-              : formatString(STRINGS.dashboard.challenges.countSubtitle, {
-                  active: activeCount,
-                  total: evaluations.length,
-                })}
-          </text>
-        </view>
-        <view
-          data-testid="open-challenge-sheet-btn"
-          className="CatalogAddBtn"
-          bindtap={openCreateSheet}
-        >
-          <text className="CatalogAddBtn__text">{STRINGS.common.actions.createPlus}</text>
-        </view>
-      </view>
-
+    <AppCard
+      className="ChallengeCard"
+      testId="challenge-sprint-card"
+      title={STRINGS.dashboard.challenges.title}
+      subtitle={
+        evaluations.length === 0
+          ? STRINGS.dashboard.challenges.emptySubtitle
+          : formatString(STRINGS.dashboard.challenges.countSubtitle, {
+              active: activeCount,
+              total: evaluations.length,
+            })
+      }
+      headerRight={
+        <AppButton
+          variant="add"
+          label={STRINGS.common.actions.createPlus}
+          testId="open-challenge-sheet-btn"
+          onPress={openCreateSheet}
+        />
+      }
+    >
       {evaluations.length === 0 ? (
         <EmptyStateCard description={STRINGS.dashboard.challenges.emptyHint} />
       ) : (
@@ -165,10 +170,7 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
 
             return (
               <view key={ev.challenge.id} className="ChallengeItem">
-                <view
-                  className="ChallengeItem__accent"
-                  style={{ backgroundColor: barColor }}
-                />
+                <view className="ChallengeItem__accent" style={{ backgroundColor: barColor }} />
                 <view className="ChallengeItem__content">
                   <view className="ChallengeItem__topRow">
                     <view className="ChallengeItem__info">
@@ -187,17 +189,18 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
                           {ev.badgeLabel}
                         </text>
                       </view>
-                      <view
-                        data-testid={`delete-challenge-${ev.challenge.id}`}
-                        className="CatalogIconBtn ChallengeDeleteBtn"
-                        bindtap={() => store.deleteChallenge(ev.challenge.id)}
-                      >
-                        <Icon name="trash" size={14} color={deleteIconColor} />
-                      </view>
+                      <IconButton
+                        variant="compact"
+                        icon="trash"
+                        iconSize={14}
+                        iconColor={deleteIconColor}
+                        testId={`delete-challenge-${ev.challenge.id}`}
+                        onPress={() => store.deleteChallenge(ev.challenge.id)}
+                      />
                     </view>
                   </view>
 
-                  <ProgressBar percentage={ev.percent} color={barColor} />
+                  <HorizontalIndicator percentage={ev.percent} color={barColor} />
 
                   <view className="RowBetween">
                     <text className="MutedText">
@@ -230,62 +233,44 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
         onClose={() => setSheetOpen(false)}
         footer={
           <view className="ButtonRow">
-            <view className="SecondaryButton" bindtap={() => setSheetOpen(false)}>
-              <text className="SecondaryButton__text">{STRINGS.common.actions.cancel}</text>
-            </view>
-            <view
-              data-testid="save-challenge-btn"
-              className="PrimaryButton"
-              bindtap={handleSave}
-            >
-              <text className="PrimaryButton__text">{STRINGS.dashboard.challenges.submitBtn}</text>
-            </view>
+            <AppButton
+              variant="secondary"
+              label={STRINGS.common.actions.cancel}
+              onPress={() => setSheetOpen(false)}
+            />
+            <AppButton
+              variant="primary"
+              label={STRINGS.dashboard.challenges.submitBtn}
+              testId="save-challenge-btn"
+              onPress={handleSave}
+            />
           </view>
         }
       >
         <view className="FilterBottomSheet__content">
-          <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">{STRINGS.dashboard.challenges.groupPresets}</text>
-            <view className="ChipGrid">
-              {CHALLENGE_PRESETS.map((preset) => (
-                <view
-                  key={preset.id}
-                  className={
-                    selectedPresetId === preset.id ? 'Chip Chip--active' : 'Chip'
-                  }
-                  bindtap={() => applyPreset(preset)}
-                >
-                  <text
-                    className={
-                      selectedPresetId === preset.id
-                        ? 'Chip__text Chip__text--active'
-                        : 'Chip__text'
-                    }
-                  >
-                    {preset.label}
-                  </text>
-                </view>
-              ))}
-            </view>
-          </view>
+          <AppCard variant="group" title={STRINGS.dashboard.challenges.groupPresets}>
+            <OptionChips
+              options={CHALLENGE_PRESETS.map((p) => ({ id: p.id, label: p.label }))}
+              value={selectedPresetId}
+              onChange={(presetId) => {
+                const found = CHALLENGE_PRESETS.find((p) => p.id === presetId);
+                if (found) applyPreset(found);
+              }}
+            />
+          </AppCard>
 
-          <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">{STRINGS.dashboard.challenges.groupDetails}</text>
-
-            <view className="ChallengeFormSection">
-              <text className="CardLabel">{STRINGS.dashboard.challenges.fieldTitle}</text>
-              <input
-                key={`chl-title-${formKey}`}
-                className="TextInput"
-                placeholder={STRINGS.dashboard.challenges.fieldTitlePlaceholder}
-                maxlength={60}
-                default-value={title}
-                bindinput={(e: { detail: { value: string } }) => {
-                  setTitle(e.detail.value);
-                  setSelectedPresetId(null);
-                }}
-              />
-            </view>
+          <AppCard variant="group" title={STRINGS.dashboard.challenges.groupDetails}>
+            <FormField
+              label={STRINGS.dashboard.challenges.fieldTitle}
+              inputKey={`chl-title-${formKey}`}
+              placeholder={STRINGS.dashboard.challenges.fieldTitlePlaceholder}
+              maxLength={60}
+              defaultValue={title}
+              onInput={(val) => {
+                setTitle(val);
+                setSelectedPresetId(null);
+              }}
+            />
 
             <view className="ChallengeFormSection">
               <text className="CardLabel">{STRINGS.dashboard.challenges.fieldType}</text>
@@ -319,41 +304,33 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
 
             <view className="ChallengeTwoCol">
               <view className="ChallengeTwoCol__item">
-                <text className="CardLabel">
-                  {type === 'hours'
-                    ? STRINGS.dashboard.challenges.fieldTargetHours
-                    : STRINGS.dashboard.challenges.fieldTargetDays}
-                </text>
-                <input
-                  key={`chl-target-${formKey}-${type}`}
-                  className="TextInput"
+                <FormField
+                  label={
+                    type === 'hours'
+                      ? STRINGS.dashboard.challenges.fieldTargetHours
+                      : STRINGS.dashboard.challenges.fieldTargetDays
+                  }
+                  inputKey={`chl-target-${formKey}-${type}`}
                   type="digit"
                   placeholder={type === 'hours' ? '50' : '30'}
-                  default-value={targetInput}
-                  bindinput={(e: { detail: { value: string } }) =>
-                    setTargetInput(e.detail.value)
-                  }
+                  defaultValue={targetInput}
+                  onInput={setTargetInput}
                 />
               </view>
               <view className="ChallengeTwoCol__item">
-                <text className="CardLabel">{STRINGS.dashboard.challenges.fieldDurationDays}</text>
-                <input
-                  key={`chl-days-${formKey}`}
-                  className="TextInput"
+                <FormField
+                  label={STRINGS.dashboard.challenges.fieldDurationDays}
+                  inputKey={`chl-days-${formKey}`}
                   type="digit"
                   placeholder="30"
-                  default-value={durationDaysInput}
-                  bindinput={(e: { detail: { value: string } }) =>
-                    setDurationDaysInput(e.detail.value)
-                  }
+                  defaultValue={durationDaysInput}
+                  onInput={setDurationDaysInput}
                 />
               </view>
             </view>
-          </view>
+          </AppCard>
 
-          <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">{STRINGS.dashboard.challenges.groupScope}</text>
-
+          <AppCard variant="group" title={STRINGS.dashboard.challenges.groupScope}>
             <view className="ChallengeFormSection">
               <text className="CardLabel">{STRINGS.dashboard.challenges.fieldLanguage}</text>
               <view className="FormStatusRow">
@@ -377,38 +354,26 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
                   }
                   bindtap={() => setLanguage('all')}
                 >
-                  <text className="FormStatusPill__text">{STRINGS.common.scope.allLanguages}</text>
+                  <text className="FormStatusPill__text">
+                    {STRINGS.common.scope.allLanguages}
+                  </text>
                 </view>
               </view>
             </view>
 
             <view className="ChallengeFormSection">
               <text className="CardLabel">{STRINGS.dashboard.challenges.fieldCategory}</text>
-              <view className="ChipGrid">
-                {CATEGORY_OPTIONS.map((opt) => (
-                  <view
-                    key={opt.id}
-                    className={category === opt.id ? 'Chip Chip--active' : 'Chip'}
-                    bindtap={() => setCategory(opt.id)}
-                  >
-                    <text
-                      className={
-                        category === opt.id
-                          ? 'Chip__text Chip__text--active'
-                          : 'Chip__text'
-                      }
-                    >
-                      {opt.label}
-                    </text>
-                  </view>
-                ))}
-              </view>
+              <OptionChips
+                options={CATEGORY_OPTIONS}
+                value={category}
+                onChange={(id) => setCategory(id)}
+              />
             </view>
-          </view>
+          </AppCard>
 
           {formError.length > 0 && <text className="FormErrorText">{formError}</text>}
         </view>
       </BottomSheet>
-    </view>
+    </AppCard>
   );
 }

@@ -77,6 +77,13 @@ ringkas, mudah dirawat, dan siap berkembang untuk multi-bahasa UI (`KTL-044`).
 
 ### Gunakan Komponen Global (`src/shared/components/`)
 Sebelum membuat UI baru, selalu cek dan pakai komponen global:
+- `AppButton` — Tombol fleksibel (`variant: 'primary' | 'secondary' | 'danger' | 'add'`, `size: 'sm' | 'md'`, `flex`, `disabled`, `prefix`).
+- `IconButton` — Tombol ikon (`variant: 'header' | 'catalog' | 'compact' | 'tts'`, `active`, `stopPropagation`).
+- `FormField` — Input standar dengan `label`, `hint`, `error`, `clearable`, dan `type: 'text' | 'digit' | 'password'`.
+- `AppCard` — Container/card standar (`variant: 'card' | 'metric' | 'group' | 'subtle'`, `accentColor`, `headerRight`).
+- `ToggleSwitch` — Toggle on/off dengan `label` & `description` opsional.
+- `OptionChips` — Pilihan chip single-select (`value`/`onChange`) maupun multi-select (`selectedValues`/`onToggle`).
+- `HorizontalIndicator` — Progress bar tunggal (`percentage`) maupun split bar multi-segmen (`segments`).
 - `BottomSheet` — Sheet standar (gunakan `hideCloseButton` jika footer sudah memiliki tombol **`Tutup`** / **`Batal`** agar ikon `✕` tidak ganda).
 - `ConfirmDialog` — Dialog konfirmasi dengan `useBackDismissable` bawaan.
 - `ToastBanner` — Notifikasi toast (`success` / `error`).

@@ -1,16 +1,21 @@
 import { useMemo, useState } from '@lynx-js/react';
 
-import { BottomSheet } from '../../shared/components/BottomSheet';
-import { EmptyStateCard } from '../../shared/components/EmptyStateCard';
-import { SegmentedControl } from '../../shared/components/SegmentedControl';
-import { Icon } from '../../shared/components/Icon';
+import {
+  AppButton,
+  AppCard,
+  BottomSheet,
+  EmptyStateCard,
+  FormField,
+  IconButton,
+  SegmentedControl,
+} from '../../shared/components';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
+import { formatString, STRINGS } from '../../shared/locales';
 import {
   buildJourneyTimeline,
   formatWeekLabel,
   getIsoWeekKey,
 } from './reflectionTimeline';
-import { formatString, STRINGS } from '../../shared/locales';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { WeeklyReflectionEntry } from '../../shared/types/immersion';
 
@@ -83,23 +88,22 @@ export function ReflectionTimelineCard({
   };
 
   return (
-    <view className="Card ReflectionCard" data-testid="reflection-timeline-card">
-      <view className="RowBetween">
-        <view className="ReflectionCard__headerText">
-          <text className="SectionTitle">{STRINGS.stats.reflection.title}</text>
-          <text className="MutedText">{formatWeekLabel(currentWeekKey)}</text>
-        </view>
-        {activeTab === 'reflection' && (
-          <view
-            data-testid="open-reflection-sheet-btn"
-            className="CatalogAddBtn"
-            bindtap={openCreateSheet}
-          >
-            <text className="CatalogAddBtn__text">{STRINGS.common.actions.writePlus}</text>
-          </view>
-        )}
-      </view>
-
+    <AppCard
+      className="ReflectionCard"
+      testId="reflection-timeline-card"
+      title={STRINGS.stats.reflection.title}
+      subtitle={formatWeekLabel(currentWeekKey)}
+      headerRight={
+        activeTab === 'reflection' ? (
+          <AppButton
+            variant="add"
+            label={STRINGS.common.actions.writePlus}
+            testId="open-reflection-sheet-btn"
+            onPress={openCreateSheet}
+          />
+        ) : undefined
+      }
+    >
       <SegmentedControl
         value={activeTab}
         onChange={setActiveTab}
@@ -136,18 +140,20 @@ export function ReflectionTimelineCard({
                     {`${formatWeekLabel(entry.weekKey)} • ${LANGUAGE_MAP[entry.language].label}`}
                   </text>
                   <view className="ChallengeItem__actions">
-                    <view
-                      className="CatalogIconBtn ChallengeDeleteBtn"
-                      bindtap={() => openEditSheet(entry)}
-                    >
-                      <Icon name="edit" size={14} color={editIconColor} />
-                    </view>
-                    <view
-                      className="CatalogIconBtn ChallengeDeleteBtn"
-                      bindtap={() => store.deleteWeeklyReflection(entry.id)}
-                    >
-                      <Icon name="trash" size={14} color={deleteIconColor} />
-                    </view>
+                    <IconButton
+                      variant="compact"
+                      icon="edit"
+                      iconSize={14}
+                      iconColor={editIconColor}
+                      onPress={() => openEditSheet(entry)}
+                    />
+                    <IconButton
+                      variant="compact"
+                      icon="trash"
+                      iconSize={14}
+                      iconColor={deleteIconColor}
+                      onPress={() => store.deleteWeeklyReflection(entry.id)}
+                    />
                   </view>
                 </view>
                 {entry.easierNow.length > 0 && (
@@ -209,45 +215,44 @@ export function ReflectionTimelineCard({
         onClose={() => setSheetOpen(false)}
         footer={
           <view className="ButtonRow">
-            <view className="SecondaryButton" bindtap={() => setSheetOpen(false)}>
-              <text className="SecondaryButton__text">{STRINGS.common.actions.cancel}</text>
-            </view>
-            <view
-              data-testid="save-reflection-btn"
-              className="PrimaryButton"
-              bindtap={handleSave}
-            >
-              <text className="PrimaryButton__text">{STRINGS.common.actions.save}</text>
-            </view>
+            <AppButton
+              variant="secondary"
+              label={STRINGS.common.actions.cancel}
+              onPress={() => setSheetOpen(false)}
+            />
+            <AppButton
+              variant="primary"
+              label={STRINGS.common.actions.save}
+              testId="save-reflection-btn"
+              onPress={handleSave}
+            />
           </view>
         }
       >
         <view className="FilterBottomSheet__content">
-          <view className="FilterSection FilterGroupCard">
-            <text className="CardLabel">{STRINGS.stats.reflection.fieldEasierNow}</text>
-            <input
-              key={`ref-easy-${formKey}`}
-              className="TextInput"
+          <AppCard variant="group">
+            <FormField
+              label={STRINGS.stats.reflection.fieldEasierNow}
+              inputKey={`ref-easy-${formKey}`}
               placeholder={STRINGS.stats.reflection.placeholderEasierNow}
-              maxlength={200}
-              default-value={easierNow}
-              bindinput={(e: { detail: { value: string } }) => setEasierNow(e.detail.value)}
+              maxLength={200}
+              defaultValue={easierNow}
+              onInput={setEasierNow}
             />
-          </view>
-          <view className="FilterSection FilterGroupCard">
-            <text className="CardLabel">{STRINGS.stats.reflection.fieldNextGoal}</text>
-            <input
-              key={`ref-next-${formKey}`}
-              className="TextInput"
+          </AppCard>
+          <AppCard variant="group">
+            <FormField
+              label={STRINGS.stats.reflection.fieldNextGoal}
+              inputKey={`ref-next-${formKey}`}
               placeholder={STRINGS.stats.reflection.placeholderNextGoal}
-              maxlength={200}
-              default-value={nextWeekGoal}
-              bindinput={(e: { detail: { value: string } }) => setNextWeekGoal(e.detail.value)}
+              maxLength={200}
+              defaultValue={nextWeekGoal}
+              onInput={setNextWeekGoal}
             />
-          </view>
+          </AppCard>
           {formError.length > 0 && <text className="FormErrorText">{formError}</text>}
         </view>
       </BottomSheet>
-    </view>
+    </AppCard>
   );
 }

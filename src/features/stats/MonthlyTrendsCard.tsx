@@ -1,6 +1,6 @@
 import { useMemo, useState } from '@lynx-js/react';
 
-import { SegmentedControl } from '../../shared/components/SegmentedControl';
+import { AppCard, SegmentedControl } from '../../shared/components';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import { formatDuration } from '../../shared/services/analytics';
 import { buildMonthlyComparison } from './monthlyTrends';
@@ -35,18 +35,15 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
         : 'TrendDelta';
 
   return (
-    <view className="Card TrendsCard" data-testid="monthly-trends-card">
-      <view className="RowBetween">
-        <view className="TrendsCard__headerText">
-          <text className="SectionTitle">{STRINGS.stats.trends.title}</text>
-          <text className="MutedText">
-            {formatString(STRINGS.stats.trends.compareLabel, {
-              current: summary.current.fullLabel,
-              previous: summary.previous.fullLabel,
-            })}
-          </text>
-        </view>
-      </view>
+    <AppCard
+      className="TrendsCard"
+      testId="monthly-trends-card"
+      title={STRINGS.stats.trends.title}
+      subtitle={formatString(STRINGS.stats.trends.compareLabel, {
+        current: summary.current.fullLabel,
+        previous: summary.previous.fullLabel,
+      })}
+    >
 
       <SegmentedControl
         value={scope}
@@ -181,6 +178,6 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
         })}
         </view>
       </view>
-    </view>
+    </AppCard>
   );
 }

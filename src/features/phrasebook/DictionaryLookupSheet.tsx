@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from '@lynx-js/react';
 
-import { BottomSheet } from '../../shared/components/BottomSheet';
+import {
+  AppButton,
+  BottomSheet,
+  FormField,
+  OptionChips,
+} from '../../shared/components';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import { fetchDictionaryLookupNative } from '../../shared/hooks/useAndroidBackHandler';
 import { formatString, STRINGS } from '../../shared/locales';
@@ -107,57 +112,46 @@ export function DictionaryLookupSheet({
       scrollable
       footer={
         <view className="ButtonRow">
-          <view className="SecondaryButton" bindtap={onClose}>
-            <text className="SecondaryButton__text">{STRINGS.common.actions.close}</text>
-          </view>
-          <view
-            data-testid="dictionary-search-btn"
-            className="PrimaryButton"
-            bindtap={() => {
+          <AppButton
+            variant="secondary"
+            label={STRINGS.common.actions.close}
+            onPress={onClose}
+          />
+          <AppButton
+            variant="primary"
+            label={
+              loading ? STRINGS.common.actions.searching : STRINGS.common.actions.searchMeaning
+            }
+            testId="dictionary-search-btn"
+            onPress={() => {
               void runLookup(query);
             }}
-          >
-            <text className="PrimaryButton__text">
-              {loading ? STRINGS.common.actions.searching : STRINGS.common.actions.searchMeaning}
-            </text>
-          </view>
+          />
         </view>
       }
     >
       <view className="DictSheetBody">
-        <input
-          key={`dict-input-${inputKey}`}
-          className="TextInput DictQueryInput"
+        <FormField
+          inputKey={`dict-input-${inputKey}`}
+          inputClassName="DictQueryInput"
           placeholder={STRINGS.phrasebook.dictionary.inputPlaceholder}
-          maxlength={120}
-          default-value={query}
-          bindinput={(e: { detail: { value: string } }) => setQuery(e.detail.value)}
+          maxLength={120}
+          defaultValue={query}
+          onInput={setQuery}
         />
 
         {tokens.length > 1 && (
           <view className="DictTokenSection">
             <text className="CardLabel">{STRINGS.phrasebook.dictionary.tokenHint}</text>
-            <view className="ChipGrid">
-              {tokens.map((tok) => (
-                <view
-                  key={tok}
-                  className={query.trim() === tok ? 'Chip Chip--active' : 'Chip'}
-                  bindtap={() => {
-                    setQuery(tok);
-                    setInputKey((k) => k + 1);
-                    void runLookup(tok);
-                  }}
-                >
-                  <text
-                    className={
-                      query.trim() === tok ? 'Chip__text Chip__text--active' : 'Chip__text'
-                    }
-                  >
-                    {tok}
-                  </text>
-                </view>
-              ))}
-            </view>
+            <OptionChips
+              options={tokens.map((tok) => ({ id: tok, label: tok }))}
+              value={query.trim()}
+              onChange={(tok) => {
+                setQuery(tok);
+                setInputKey((k) => k + 1);
+                void runLookup(tok);
+              }}
+            />
           </view>
         )}
 

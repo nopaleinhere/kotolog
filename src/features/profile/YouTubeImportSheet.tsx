@@ -1,6 +1,12 @@
 import { useMemo, useState } from '@lynx-js/react';
 
-import { BottomSheet } from '../../shared/components/BottomSheet';
+import {
+  AppButton,
+  AppCard,
+  BottomSheet,
+  FormField,
+  OptionChips,
+} from '../../shared/components';
 import { LANGUAGES } from '../../shared/constants/immersion';
 import { formatString, STRINGS } from '../../shared/locales';
 import {
@@ -88,125 +94,70 @@ export function YouTubeImportSheet({
       onClose={onClose}
       footer={
         <view className="ButtonRow">
-          <view className="SecondaryButton" bindtap={onClose}>
-            <text className="SecondaryButton__text">{STRINGS.common.actions.cancel}</text>
-          </view>
-          <view
-            data-testid="youtube-import-confirm-btn"
-            className="PrimaryButton"
-            bindtap={handleImport}
-          >
-            <text className="PrimaryButton__text">
-              {formatString(STRINGS.profile.youtubeImport.confirmBtn, {
-                count: filtered.length,
-              })}
-            </text>
-          </view>
+          <AppButton
+            variant="secondary"
+            label={STRINGS.common.actions.cancel}
+            onPress={onClose}
+          />
+          <AppButton
+            variant="primary"
+            label={formatString(STRINGS.profile.youtubeImport.confirmBtn, {
+              count: filtered.length,
+            })}
+            testId="youtube-import-confirm-btn"
+            onPress={handleImport}
+          />
         </view>
       }
     >
       <view className="FilterBottomSheet__content">
-        <view className="FilterSection FilterGroupCard">
-          <text className="FilterSection__title">
-            {STRINGS.profile.youtubeImport.groupScript}
-          </text>
-          <view className="ChipGrid">
-            {SCRIPT_FILTERS.map((opt) => (
-              <view
-                key={opt.id}
-                className={scriptFilter === opt.id ? 'Chip Chip--active' : 'Chip'}
-                bindtap={() => setScriptFilter(opt.id)}
-              >
-                <text
-                  className={
-                    scriptFilter === opt.id ? 'Chip__text Chip__text--active' : 'Chip__text'
-                  }
-                >
-                  {opt.label}
-                </text>
-              </view>
-            ))}
-          </view>
-        </view>
+        <AppCard variant="group" title={STRINGS.profile.youtubeImport.groupScript}>
+          <OptionChips
+            options={SCRIPT_FILTERS}
+            value={scriptFilter}
+            onChange={(id) => setScriptFilter(id)}
+          />
+        </AppCard>
 
-        <view className="FilterSection FilterGroupCard">
-          <text className="FilterSection__title">
-            {STRINGS.profile.youtubeImport.groupChannel}
-          </text>
-          <input
-            className="TextInput"
+        <AppCard variant="group" title={STRINGS.profile.youtubeImport.groupChannel}>
+          <FormField
             placeholder={STRINGS.profile.youtubeImport.channelPlaceholder}
-            maxlength={60}
-            default-value={channelQuery}
-            bindinput={(e: { detail: { value: string } }) => setChannelQuery(e.detail.value)}
+            maxLength={60}
+            defaultValue={channelQuery}
+            onInput={setChannelQuery}
           />
           {channels.length > 0 && (
-            <view className="ChipGrid">
-              {channels.slice(0, 10).map((ch) => {
-                const active = selectedChannels.includes(ch.channelName);
-                return (
-                  <view
-                    key={ch.channelName}
-                    className={active ? 'Chip Chip--active' : 'Chip'}
-                    bindtap={() => toggleChannel(ch.channelName)}
-                  >
-                    <text className={active ? 'Chip__text Chip__text--active' : 'Chip__text'}>
-                      {`${ch.channelName} (${ch.count})`}
-                    </text>
-                  </view>
-                );
-              })}
-            </view>
+            <OptionChips
+              options={channels.slice(0, 10).map((ch) => ({
+                id: ch.channelName,
+                label: `${ch.channelName} (${ch.count})`,
+              }))}
+              selectedValues={selectedChannels}
+              onToggle={toggleChannel}
+            />
           )}
-        </view>
+        </AppCard>
 
-        <view className="FilterSection FilterGroupCard">
-          <text className="FilterSection__title">
-            {STRINGS.profile.youtubeImport.groupSettings}
-          </text>
+        <AppCard variant="group" title={STRINGS.profile.youtubeImport.groupSettings}>
           <text className="CardLabel">{STRINGS.profile.youtubeImport.fieldLanguage}</text>
-          <view className="ChipGrid">
-            {LANGUAGES.map((lang) => (
-              <view
-                key={lang.id}
-                className={targetLanguage === lang.id ? 'Chip Chip--active' : 'Chip'}
-                bindtap={() => setTargetLanguage(lang.id)}
-              >
-                <text
-                  className={
-                    targetLanguage === lang.id ? 'Chip__text Chip__text--active' : 'Chip__text'
-                  }
-                >
-                  {lang.label}
-                </text>
-              </view>
-            ))}
-          </view>
+          <OptionChips
+            options={LANGUAGES.map((lang) => ({ id: lang.id, label: lang.label }))}
+            value={targetLanguage}
+            onChange={(id) => setTargetLanguage(id)}
+          />
           <text className="CardLabel">{STRINGS.profile.youtubeImport.fieldDuration}</text>
-          <view className="ChipGrid">
-            {DURATION_PRESETS.map((min) => (
-              <view
-                key={min}
-                className={minutesPerVideo === min ? 'Chip Chip--active' : 'Chip'}
-                bindtap={() => setMinutesPerVideo(min)}
-              >
-                <text
-                  className={
-                    minutesPerVideo === min ? 'Chip__text Chip__text--active' : 'Chip__text'
-                  }
-                >
-                  {`${min}m`}
-                </text>
-              </view>
-            ))}
-          </view>
+          <OptionChips
+            options={DURATION_PRESETS.map((min) => ({ id: String(min), label: `${min}m` }))}
+            value={String(minutesPerVideo)}
+            onChange={(id) => setMinutesPerVideo(Number(id))}
+          />
           <text className="MutedText">
             {formatString(STRINGS.profile.youtubeImport.totalEstimate, {
               hours: Math.round(((filtered.length * minutesPerVideo) / 60) * 10) / 10,
               count: filtered.length,
             })}
           </text>
-        </view>
+        </AppCard>
       </view>
     </BottomSheet>
   );
