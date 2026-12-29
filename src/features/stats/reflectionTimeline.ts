@@ -1,3 +1,4 @@
+import { formatString, STRINGS } from '../../shared/locales';
 import type {
   ImmersionLog,
   LanguageCode,
@@ -36,7 +37,10 @@ export function getIsoWeekKey(dateKey: string): string {
 export function formatWeekLabel(weekKey: string): string {
   const match = /^(\d{4})-W(\d{2})$/.exec(weekKey);
   if (!match) return weekKey;
-  return `Minggu ${Number(match[2])} • ${match[1]}`;
+  return formatString(STRINGS.stats.reflection.weekFormat, {
+    week: Number(match[2]),
+    year: match[1],
+  });
 }
 
 export function sanitizeWeeklyReflections(raw: unknown): WeeklyReflectionEntry[] {
@@ -123,12 +127,12 @@ export function deleteWeeklyReflectionInList(
 }
 
 const HOUR_MILESTONES: readonly { hours: number; title: string; color: string }[] = [
-  { hours: 10, title: '10 Jam Pertama', color: '#38BDF8' },
-  { hours: 50, title: '50 Jam Imersi', color: '#818CF8' },
-  { hours: 100, title: '100 Jam Imersi', color: '#34D399' },
-  { hours: 300, title: '300 Jam Imersi', color: '#F59E0B' },
-  { hours: 600, title: '600 Jam Imersi', color: '#EC4899' },
-  { hours: 1000, title: '1.000 Jam Imersi', color: '#A855F7' },
+  { hours: 10, title: STRINGS.stats.milestones.hoursTitle10, color: '#38BDF8' },
+  { hours: 50, title: STRINGS.stats.milestones.hoursTitle50, color: '#818CF8' },
+  { hours: 100, title: STRINGS.stats.milestones.hoursTitle100, color: '#34D399' },
+  { hours: 300, title: STRINGS.stats.milestones.hoursTitle300, color: '#F59E0B' },
+  { hours: 600, title: STRINGS.stats.milestones.hoursTitle600, color: '#EC4899' },
+  { hours: 1000, title: STRINGS.stats.milestones.hoursTitle1000, color: '#A855F7' },
 ];
 
 export function buildJourneyTimeline(
@@ -150,8 +154,8 @@ export function buildJourneyTimeline(
     milestones.push({
       id: 'ms_first_session',
       dateKey: first.dateKey,
-      title: 'Sesi Imersi Pertama',
-      description: 'Langkah awal perjalanan bahasamu dimulai.',
+      title: STRINGS.stats.milestones.firstSessionTitle,
+      description: STRINGS.stats.milestones.firstSessionDesc,
       accentColor: '#38BDF8',
     });
   }
@@ -169,7 +173,7 @@ export function buildJourneyTimeline(
         id: `ms_hours_${m.hours}`,
         dateKey: log.dateKey,
         title: m.title,
-        description: `Akumulasi ${m.hours} jam imersi tercapai.`,
+        description: formatString(STRINGS.stats.milestones.hoursDesc, { hours: m.hours }),
         accentColor: m.color,
       });
       nextIdx += 1;
@@ -185,8 +189,10 @@ export function buildJourneyTimeline(
     milestones.push({
       id: 'ms_first_series_done',
       dateKey: firstDone.updatedAt.slice(0, 10),
-      title: 'Seri Pertama Tamat',
-      description: `Menyelesaikan "${firstDone.title}" di Pustaka Konten.`,
+      title: STRINGS.stats.milestones.firstSeriesTitle,
+      description: formatString(STRINGS.stats.milestones.firstSeriesDesc, {
+        title: firstDone.title,
+      }),
       accentColor: '#34D399',
     });
   }
@@ -195,8 +201,8 @@ export function buildJourneyTimeline(
     milestones.push({
       id: 'ms_streak_7',
       dateKey: scopedLogs[scopedLogs.length - 1]?.dateKey ?? new Date().toISOString().slice(0, 10),
-      title: 'Streak 7 Hari',
-      description: 'Konsisten imersi seminggu penuh tanpa putus.',
+      title: STRINGS.stats.milestones.streak7Title,
+      description: STRINGS.stats.milestones.streak7Desc,
       accentColor: '#F59E0B',
     });
   }
@@ -204,8 +210,8 @@ export function buildJourneyTimeline(
     milestones.push({
       id: 'ms_streak_30',
       dateKey: scopedLogs[scopedLogs.length - 1]?.dateKey ?? new Date().toISOString().slice(0, 10),
-      title: 'Streak 30 Hari',
-      description: 'Luar biasa! Satu bulan konsisten membangun kebiasaan.',
+      title: STRINGS.stats.milestones.streak30Title,
+      description: STRINGS.stats.milestones.streak30Desc,
       accentColor: '#A855F7',
     });
   }

@@ -5,6 +5,7 @@ import { Icon } from '../../shared/components/Icon';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import { shiftDateKey } from '../../shared/services/analytics';
+import { formatString, STRINGS } from '../../shared/locales';
 import {
   CHALLENGE_PRESETS,
   type ChallengePreset,
@@ -23,11 +24,11 @@ interface ChallengeSprintCardProps {
 }
 
 const CATEGORY_OPTIONS: readonly { id: ImmersionCategory | 'all'; label: string }[] = [
-  { id: 'all', label: 'Semua' },
-  { id: 'listening_active', label: 'Listening' },
-  { id: 'reading', label: 'Reading' },
-  { id: 'shadowing', label: 'Shadowing' },
-  { id: 'anki', label: 'Anki' },
+  { id: 'all', label: STRINGS.dashboard.challenges.categories.all },
+  { id: 'listening_active', label: STRINGS.dashboard.challenges.categories.listening },
+  { id: 'reading', label: STRINGS.dashboard.challenges.categories.reading },
+  { id: 'shadowing', label: STRINGS.dashboard.challenges.categories.shadowing },
+  { id: 'anki', label: STRINGS.dashboard.challenges.categories.anki },
 ];
 
 export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProps) {
@@ -76,17 +77,21 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
   const handleSave = () => {
     const cleanTitle = title.trim();
     if (!cleanTitle) {
-      setFormError('Judul tantangan wajib diisi.');
+      setFormError(STRINGS.dashboard.challenges.errors.titleRequired);
       return;
     }
     const parsedTarget = Number(targetInput.replace(',', '.'));
     if (!Number.isFinite(parsedTarget) || parsedTarget <= 0) {
-      setFormError(type === 'hours' ? 'Target jam minimal 1.' : 'Target hari minimal 1.');
+      setFormError(
+        type === 'hours'
+          ? STRINGS.dashboard.challenges.errors.targetHoursMin
+          : STRINGS.dashboard.challenges.errors.targetDaysMin,
+      );
       return;
     }
     const parsedDays = Math.round(Number(durationDaysInput.replace(',', '.')));
     if (!Number.isFinite(parsedDays) || parsedDays < 1 || parsedDays > 365) {
-      setFormError('Durasi sprint antara 1 hingga 365 hari.');
+      setFormError(STRINGS.dashboard.challenges.errors.durationRange);
       return;
     }
 
@@ -114,11 +119,14 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
     <view className="Card ChallengeCard" data-testid="challenge-sprint-card">
       <view className="RowBetween">
         <view className="ChallengeCard__headerText">
-          <text className="SectionTitle">Tantangan &amp; Sprint</text>
+          <text className="SectionTitle">{STRINGS.dashboard.challenges.title}</text>
           <text className="MutedText">
             {evaluations.length === 0
-              ? 'Buat sprint bulanan agar imersi makin konsisten'
-              : `${activeCount} aktif • ${evaluations.length} total`}
+              ? STRINGS.dashboard.challenges.emptySubtitle
+              : formatString(STRINGS.dashboard.challenges.countSubtitle, {
+                  active: activeCount,
+                  total: evaluations.length,
+                })}
           </text>
         </view>
         <view
@@ -126,22 +134,20 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
           className="CatalogAddBtn"
           bindtap={openCreateSheet}
         >
-          <text className="CatalogAddBtn__text">+ Buat</text>
+          <text className="CatalogAddBtn__text">{STRINGS.common.actions.createPlus}</text>
         </view>
       </view>
 
       {evaluations.length === 0 ? (
         <view className="ChallengeEmpty">
-          <text className="MutedText">
-            Coba 30-Day Listening Sprint atau 100-Hour Reading Challenge.
-          </text>
+          <text className="MutedText">{STRINGS.dashboard.challenges.emptyHint}</text>
         </view>
       ) : (
         <view className="ChallengeList">
           {evaluations.slice(0, 4).map((ev) => {
             const langLabel =
               ev.challenge.language === 'all'
-                ? 'Semua bahasa'
+                ? STRINGS.common.scope.allLanguagesLower
                 : LANGUAGE_MAP[ev.challenge.language].label;
             const catOption = CATEGORY_OPTIONS.find((c) => c.id === ev.challenge.category);
             const catLabel = catOption && catOption.id !== 'all' ? ` • ${catOption.label}` : '';
@@ -217,8 +223,8 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
 
       <BottomSheet
         visible={sheetOpen}
-        title="Buat Tantangan Baru"
-        subtitle="Pilih preset atau atur target sprint personal"
+        title={STRINGS.dashboard.challenges.sheetTitle}
+        subtitle={STRINGS.dashboard.challenges.sheetSubtitle}
         hideCloseButton
         elevated
         scrollable
@@ -226,21 +232,21 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
         footer={
           <view className="ButtonRow">
             <view className="SecondaryButton" bindtap={() => setSheetOpen(false)}>
-              <text className="SecondaryButton__text">Batal</text>
+              <text className="SecondaryButton__text">{STRINGS.common.actions.cancel}</text>
             </view>
             <view
               data-testid="save-challenge-btn"
               className="PrimaryButton"
               bindtap={handleSave}
             >
-              <text className="PrimaryButton__text">Mulai Sprint</text>
+              <text className="PrimaryButton__text">{STRINGS.dashboard.challenges.submitBtn}</text>
             </view>
           </view>
         }
       >
         <view className="FilterBottomSheet__content">
           <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">Preset Cepat</text>
+            <text className="FilterSection__title">{STRINGS.dashboard.challenges.groupPresets}</text>
             <view className="ChipGrid">
               {CHALLENGE_PRESETS.map((preset) => (
                 <view
@@ -265,14 +271,14 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
           </view>
 
           <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">Detail Tantangan</text>
+            <text className="FilterSection__title">{STRINGS.dashboard.challenges.groupDetails}</text>
 
             <view className="ChallengeFormSection">
-              <text className="CardLabel">Judul Tantangan</text>
+              <text className="CardLabel">{STRINGS.dashboard.challenges.fieldTitle}</text>
               <input
                 key={`chl-title-${formKey}`}
                 className="TextInput"
-                placeholder="Contoh: 30-Day Listening Sprint"
+                placeholder={STRINGS.dashboard.challenges.fieldTitlePlaceholder}
                 maxlength={60}
                 default-value={title}
                 bindinput={(e: { detail: { value: string } }) => {
@@ -283,7 +289,7 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
             </view>
 
             <view className="ChallengeFormSection">
-              <text className="CardLabel">Jenis Target</text>
+              <text className="CardLabel">{STRINGS.dashboard.challenges.fieldType}</text>
               <view className="FormStatusRow">
                 <view
                   className={
@@ -293,7 +299,9 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
                   }
                   bindtap={() => setType('active_days')}
                 >
-                  <text className="FormStatusPill__text">Hari Aktif</text>
+                  <text className="FormStatusPill__text">
+                    {STRINGS.dashboard.challenges.typeActiveDays}
+                  </text>
                 </view>
                 <view
                   className={
@@ -303,14 +311,20 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
                   }
                   bindtap={() => setType('hours')}
                 >
-                  <text className="FormStatusPill__text">Total Jam</text>
+                  <text className="FormStatusPill__text">
+                    {STRINGS.dashboard.challenges.typeTotalHours}
+                  </text>
                 </view>
               </view>
             </view>
 
             <view className="ChallengeTwoCol">
               <view className="ChallengeTwoCol__item">
-                <text className="CardLabel">{type === 'hours' ? 'Target Jam' : 'Target Hari'}</text>
+                <text className="CardLabel">
+                  {type === 'hours'
+                    ? STRINGS.dashboard.challenges.fieldTargetHours
+                    : STRINGS.dashboard.challenges.fieldTargetDays}
+                </text>
                 <input
                   key={`chl-target-${formKey}-${type}`}
                   className="TextInput"
@@ -323,7 +337,7 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
                 />
               </view>
               <view className="ChallengeTwoCol__item">
-                <text className="CardLabel">Durasi (Hari)</text>
+                <text className="CardLabel">{STRINGS.dashboard.challenges.fieldDurationDays}</text>
                 <input
                   key={`chl-days-${formKey}`}
                   className="TextInput"
@@ -339,10 +353,10 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
           </view>
 
           <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">Cakupan &amp; Fokus</text>
+            <text className="FilterSection__title">{STRINGS.dashboard.challenges.groupScope}</text>
 
             <view className="ChallengeFormSection">
-              <text className="CardLabel">Bahasa</text>
+              <text className="CardLabel">{STRINGS.dashboard.challenges.fieldLanguage}</text>
               <view className="FormStatusRow">
                 <view
                   className={
@@ -364,13 +378,13 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
                   }
                   bindtap={() => setLanguage('all')}
                 >
-                  <text className="FormStatusPill__text">Semua Bahasa</text>
+                  <text className="FormStatusPill__text">{STRINGS.common.scope.allLanguages}</text>
                 </view>
               </view>
             </view>
 
             <view className="ChallengeFormSection">
-              <text className="CardLabel">Fokus Kategori</text>
+              <text className="CardLabel">{STRINGS.dashboard.challenges.fieldCategory}</text>
               <view className="ChipGrid">
                 {CATEGORY_OPTIONS.map((opt) => (
                   <view

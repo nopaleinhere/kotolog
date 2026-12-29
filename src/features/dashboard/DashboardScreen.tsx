@@ -5,6 +5,7 @@ import { MissionsAndShadowingModal } from './MissionsAndShadowingModal';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { resolveCategoryMeta, resolveMediaMeta } from '../catalogs/catalogManager';
 import { getDailyMissionProgress } from './missionsAndShadowing';
+import { formatString, STRINGS } from '../../shared/locales';
 import {
   filterLogsByLanguage,
   formatDuration,
@@ -52,7 +53,7 @@ export function DashboardScreen({
       <view className="ScreenContent">
         <view className="Card HeroCard">
           <view className="RowBetween">
-            <text className="CardLabel HeroCard__label">Progres Imersi Hari Ini</text>
+            <text className="CardLabel HeroCard__label">{STRINGS.dashboard.hero.label}</text>
             <text
               className={
                 dailyPercent >= 100 ? 'CardInfoMeta CardInfoMeta--done' : 'CardInfoMeta'
@@ -66,12 +67,16 @@ export function DashboardScreen({
 
           <view className="RowBetween">
             <text className="MutedText">
-              {`Target harian: ${formatDuration(store.dailyGoalMinutes)}`}
+              {formatString(STRINGS.dashboard.hero.dailyTarget, {
+                duration: formatDuration(store.dailyGoalMinutes),
+              })}
             </text>
             <text className="MutedText">
               {remainingMinutes === 0
-                ? 'Target tercapai!'
-                : `Sisa ${formatDuration(remainingMinutes)}`}
+                ? STRINGS.dashboard.hero.targetReached
+                : formatString(STRINGS.dashboard.hero.remaining, {
+                    duration: formatDuration(remainingMinutes),
+                  })}
             </text>
           </view>
 
@@ -85,7 +90,9 @@ export function DashboardScreen({
           {hasActiveTimer ? (
             <view className="PrimaryButton" bindtap={() => onNavigate('track', 'timer')}>
               <text className="PrimaryButton__text">
-                {store.isTimerRunning ? 'Lanjutkan Timer Aktif' : 'Lanjutkan Sesi Dijeda'}
+                {store.isTimerRunning
+                  ? STRINGS.dashboard.hero.resumeRunning
+                  : STRINGS.dashboard.hero.resumePaused}
               </text>
             </view>
           ) : (
@@ -94,13 +101,13 @@ export function DashboardScreen({
                 className="PrimaryButton ButtonFlex"
                 bindtap={() => onNavigate('track', 'timer')}
               >
-                <text className="PrimaryButton__text">+ Mulai Timer</text>
+                <text className="PrimaryButton__text">{STRINGS.dashboard.hero.startTimer}</text>
               </view>
               <view
                 className="SecondaryButton"
                 bindtap={() => onNavigate('track', 'quick')}
               >
-                <text className="SecondaryButton__text">Catat Cepat</text>
+                <text className="SecondaryButton__text">{STRINGS.dashboard.hero.quickLog}</text>
               </view>
             </view>
           )}
@@ -108,12 +115,14 @@ export function DashboardScreen({
 
         <view className="MetricGrid">
           <view className="Card MetricCard">
-            <text className="CardLabel">Total Waktu Imersi</text>
+            <text className="CardLabel">{STRINGS.dashboard.metrics.totalTimeLabel}</text>
             <text className="MetricValue">{formatDuration(totalMinutes)}</text>
-            <text className="MutedText">{`${langLogs.length} sesi selesai`}</text>
+            <text className="MutedText">
+              {formatString(STRINGS.dashboard.metrics.sessionsDone, { count: langLogs.length })}
+            </text>
           </view>
           <view className="Card MetricCard">
-            <text className="CardLabel">Tahap Refold</text>
+            <text className="CardLabel">{STRINGS.dashboard.metrics.refoldStageLabel}</text>
             <text className="MetricValue">{`${milestone.currentHours} / ${milestone.next.hours}j`}</text>
             <text className="MutedText">{milestone.next.stage}</text>
           </view>
@@ -121,20 +130,18 @@ export function DashboardScreen({
 
         <view className="Card">
           <view className="RowBetween">
-            <text className="SectionTitle">Sesi Terbaru</text>
+            <text className="SectionTitle">{STRINGS.dashboard.recent.title}</text>
             {langLogs.length > 0 && (
               <view bindtap={() => onNavigate('history')}>
-                <text className="LinkText">Lihat Semua</text>
+                <text className="LinkText">{STRINGS.common.actions.seeAll}</text>
               </view>
             )}
           </view>
 
           {recentLogs.length === 0 ? (
             <view className="EmptyState EmptyState--card">
-              <text className="EmptyTitle">Belum ada sesi imersi</text>
-              <text className="EmptyState__desc">
-                Mulai sesi pertamamu lewat tombol Mulai Timer atau Catat Cepat di atas.
-              </text>
+              <text className="EmptyTitle">{STRINGS.dashboard.recent.emptyTitle}</text>
+              <text className="EmptyState__desc">{STRINGS.dashboard.recent.emptyDesc}</text>
             </view>
           ) : (
             <view className="HistorySessionList">
@@ -191,13 +198,15 @@ export function DashboardScreen({
             bindtap={() => onOpenMediaLibrary?.()}
           >
             <view className="RowBetween">
-              <text className="CardLabel">Pustaka Konten</text>
+              <text className="CardLabel">{STRINGS.dashboard.hub.libraryTitle}</text>
               <text className="HubCard__arrow">›</text>
             </view>
             <text className="HubCard__value">
-              {`${store.mediaLibrary.filter((it) => it.status === 'ongoing').length} seri`}
+              {formatString(STRINGS.dashboard.hub.libraryCount, {
+                count: store.mediaLibrary.filter((it) => it.status === 'ongoing').length,
+              })}
             </text>
-            <text className="MutedText">Lacak seri &amp; 1-tap timer</text>
+            <text className="MutedText">{STRINGS.dashboard.hub.libraryDesc}</text>
           </view>
           <view
             className="Card HubCard"
@@ -205,11 +214,15 @@ export function DashboardScreen({
             bindtap={() => onOpenPhrasebook?.()}
           >
             <view className="RowBetween">
-              <text className="CardLabel">Bank Kalimat</text>
+              <text className="CardLabel">{STRINGS.dashboard.hub.phrasebookTitle}</text>
               <text className="HubCard__arrow">›</text>
             </view>
-            <text className="HubCard__value">{`${store.phrasebook.length} frasa`}</text>
-            <text className="MutedText">TTS &amp; batch Anki / CSV</text>
+            <text className="HubCard__value">
+              {formatString(STRINGS.dashboard.hub.phrasebookCount, {
+                count: store.phrasebook.length,
+              })}
+            </text>
+            <text className="MutedText">{STRINGS.dashboard.hub.phrasebookDesc}</text>
           </view>
         </view>
 
@@ -220,9 +233,12 @@ export function DashboardScreen({
         <view className="Card MissionsTriggerCard" data-testid="missions-trigger-card">
           <view className="RowBetween">
             <view className="MissionsTriggerCard__info">
-              <text className="CardLabel">Misi Dunia Nyata & Voice Lab</text>
+              <text className="CardLabel">{STRINGS.dashboard.missions.title}</text>
               <text className="MutedText">
-                {`${missionProgress.completedCount}/${missionProgress.totalCount} misi hari ini selesai • Rekam shadowing lokal`}
+                {formatString(STRINGS.dashboard.missions.progress, {
+                  done: missionProgress.completedCount,
+                  total: missionProgress.totalCount,
+                })}
               </text>
             </view>
             <text
@@ -242,7 +258,7 @@ export function DashboardScreen({
             className="SecondaryButton MissionsTriggerCard__btn"
             bindtap={() => setMissionsOpen(true)}
           >
-            <text className="SecondaryButton__text">Buka Misi & Lab</text>
+            <text className="SecondaryButton__text">{STRINGS.dashboard.missions.openBtn}</text>
           </view>
         </view>
       </view>

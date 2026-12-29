@@ -5,6 +5,7 @@ import { Icon } from '../../shared/components/Icon';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import { previewAnkiPronunciation } from '../../shared/hooks/useAndroidBackHandler';
+import { formatString, STRINGS } from '../../shared/locales';
 import {
   buildReviewQueue,
   type FlashcardRating,
@@ -81,13 +82,16 @@ export function FlashcardReviewSheet({
   return (
     <BottomSheet
       visible={visible}
-      title="Mini-Flashcard Review"
+      title={STRINGS.phrasebook.flashcard.sheetTitle}
       subtitle={
         totalInitial === 0
-          ? 'Tidak ada kalimat untuk di-review'
+          ? STRINGS.phrasebook.flashcard.emptySubtitle
           : currentCard
-            ? `Selesai ${completedCount} / ${totalInitial} kartu`
-            : 'Sesi review selesai!'
+            ? formatString(STRINGS.phrasebook.flashcard.progressSubtitle, {
+                done: completedCount,
+                total: totalInitial,
+              })
+            : STRINGS.phrasebook.flashcard.doneSubtitle
       }
       hideCloseButton
       elevated
@@ -96,7 +100,7 @@ export function FlashcardReviewSheet({
       footer={
         <view className="ButtonRow">
           <view className="SecondaryButton" bindtap={onClose}>
-            <text className="SecondaryButton__text">Tutup</text>
+            <text className="SecondaryButton__text">{STRINGS.common.actions.close}</text>
           </view>
           {currentCard && !revealed && (
             <view
@@ -104,7 +108,7 @@ export function FlashcardReviewSheet({
               className="PrimaryButton"
               bindtap={() => setRevealed(true)}
             >
-              <text className="PrimaryButton__text">Lihat Arti</text>
+              <text className="PrimaryButton__text">{STRINGS.phrasebook.flashcard.revealBtn}</text>
             </view>
           )}
         </view>
@@ -121,12 +125,16 @@ export function FlashcardReviewSheet({
         {!currentCard ? (
           <view className="FlashcardDoneBox">
             <text className="FlashcardDoneBox__title">
-              {totalInitial === 0 ? 'Bank Kalimat Kosong' : 'Mantap! Review Selesai'}
+              {totalInitial === 0
+                ? STRINGS.phrasebook.flashcard.emptyTitle
+                : STRINGS.phrasebook.flashcard.doneTitle}
             </text>
             <text className="MutedText">
               {totalInitial === 0
-                ? 'Tambahkan kalimat terlebih dahulu untuk memulai review cepat.'
-                : `Kamu berhasil meninjau ${completedCount} kalimat pada sesi ini.`}
+                ? STRINGS.phrasebook.flashcard.emptyDesc
+                : formatString(STRINGS.phrasebook.flashcard.doneDesc, {
+                    done: completedCount,
+                  })}
             </text>
           </view>
         ) : (
@@ -152,14 +160,18 @@ export function FlashcardReviewSheet({
               {revealed ? (
                 <view className="FlashcardCard__answer">
                   <text className="FlashcardCard__meaning">
-                    {currentCard.meaning || '(Belum ada arti)'}
+                    {currentCard.meaning || STRINGS.phrasebook.flashcard.noMeaning}
                   </text>
                   {currentCard.sourceTitle && (
-                    <text className="MutedText">{`Sumber: ${currentCard.sourceTitle}`}</text>
+                    <text className="MutedText">
+                      {formatString(STRINGS.phrasebook.flashcard.sourcePrefix, {
+                        source: currentCard.sourceTitle,
+                      })}
+                    </text>
                   )}
                 </view>
               ) : (
-                <text className="FlashcardCard__hint">Ketuk kartu untuk melihat arti</text>
+                <text className="FlashcardCard__hint">{STRINGS.phrasebook.flashcard.tapHint}</text>
               )}
             </view>
 
@@ -170,21 +182,27 @@ export function FlashcardReviewSheet({
                   className="FlashcardRateBtn FlashcardRateBtn--again"
                   bindtap={() => handleRate('again')}
                 >
-                  <text className="FlashcardRateBtn__text">Ulangi</text>
+                  <text className="FlashcardRateBtn__text">
+                    {STRINGS.phrasebook.flashcard.ratings.again}
+                  </text>
                 </view>
                 <view
                   data-testid="flashcard-rate-good"
                   className="FlashcardRateBtn FlashcardRateBtn--good"
                   bindtap={() => handleRate('good')}
                 >
-                  <text className="FlashcardRateBtn__text">Lumayan</text>
+                  <text className="FlashcardRateBtn__text">
+                    {STRINGS.phrasebook.flashcard.ratings.good}
+                  </text>
                 </view>
                 <view
                   data-testid="flashcard-rate-easy"
                   className="FlashcardRateBtn FlashcardRateBtn--easy"
                   bindtap={() => handleRate('easy')}
                 >
-                  <text className="FlashcardRateBtn__text">Hafal</text>
+                  <text className="FlashcardRateBtn__text">
+                    {STRINGS.phrasebook.flashcard.ratings.easy}
+                  </text>
                 </view>
               </view>
             )}

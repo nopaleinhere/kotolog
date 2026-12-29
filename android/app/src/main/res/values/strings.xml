@@ -11,4 +11,14 @@
     <string name="stopwatch">Stopwatch</string>
     <string name="hitung_mundur">Hitung Mundur</string>
     <string name="lang_ja">Jepang</string>
+    <string name="notif_channel_daily_name">Pengingat Imersi Harian</string>
+    <string name="notif_channel_daily_desc">Ringkasan harian terstruktur &amp; aksi cepat mulai timer.</string>
+    <string name="notif_channel_random_name">Sapaan Imersi Acak</string>
+    <string name="notif_channel_random_desc">Pengingat ringan adaptif sesuai pola aktif dan ritme belajar.</string>
+    <string name="notif_action_start_timer">Mulai Timer</string>
+    <string name="notif_default_user_name">Pejuang Imersi</string>
+    <string name="notif_title_streak">Waktunya Imersi • Streak %1$d Hari</string>
+    <string name="notif_title_welcome">Waktunya Imersi, %1$s</string>
+    <string name="notif_body_progress">Sudah %1$d/%2$d menit %3$s hari ini. %4$s</string>
+    <string name="notif_body_target">Target %1$s hari ini %2$d menit. %3$s</string>
 </resources>

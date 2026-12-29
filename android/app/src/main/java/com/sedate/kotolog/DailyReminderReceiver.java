@@ -42,14 +42,6 @@ public class DailyReminderReceiver extends BroadcastReceiver {
     private static final int REQUEST_CODE_START_TIMER = 1004;
     private static final String PREF_DAILY_CLOSING_IDX = "kotolog_daily_closing_idx";
 
-    private static final String[] DAILY_CLOSING_LINES = new String[] {
-        "Sedikit setiap hari membangun kefasihan jangka panjang.",
-        "Konsistensi hari ini adalah hadiah untuk dirimu bulan depan.",
-        "Nikmati prosesnya — pilih konten yang paling kamu suka.",
-        "Satu sesi singkat jauh lebih baik daripada hari yang kosong.",
-        "Momentum yang sudah kamu bangun layak untuk terus dijaga."
-    };
-
     @Override
     public void onReceive(Context context, Intent intent) {
         if (context == null || intent == null) {
@@ -135,11 +127,15 @@ public class DailyReminderReceiver extends BroadcastReceiver {
     }
 
     private static String pickDailyClosingLine(Context context) {
+        String[] lines = context.getResources().getStringArray(R.array.daily_closing_lines);
+        if (lines.length == 0) {
+            return "";
+        }
         SharedPreferences prefs = KotoLogStorage.prefs(context, KotoLogNavigationModule.PREFS_NAME);
         int prev = prefs.getInt(PREF_DAILY_CLOSING_IDX, -1);
-        int next = (prev + 1) % DAILY_CLOSING_LINES.length;
+        int next = (prev + 1) % lines.length;
         prefs.edit().putInt(PREF_DAILY_CLOSING_IDX, next).apply();
-        return DAILY_CLOSING_LINES[next];
+        return lines[next];
     }
 
     private static void scheduleAlarmAt(AlarmManager alarmManager, long triggerAtMs, PendingIntent pi) {
@@ -324,10 +320,10 @@ public class DailyReminderReceiver extends BroadcastReceiver {
             if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                 NotificationChannel daily = new NotificationChannel(
                     CHANNEL_ID,
-                    "Pengingat Imersi Harian",
+                    context.getString(R.string.notif_channel_daily_name),
                     NotificationManager.IMPORTANCE_HIGH
                 );
-                daily.setDescription("Ringkasan harian terstruktur & aksi cepat mulai timer.");
+                daily.setDescription(context.getString(R.string.notif_channel_daily_desc));
                 daily.enableVibration(true);
                 daily.setShowBadge(true);
                 nm.createNotificationChannel(daily);
@@ -335,10 +331,10 @@ public class DailyReminderReceiver extends BroadcastReceiver {
             if (nm.getNotificationChannel(CHANNEL_ID_RANDOM) == null) {
                 NotificationChannel random = new NotificationChannel(
                     CHANNEL_ID_RANDOM,
-                    "Sapaan Imersi Acak",
+                    context.getString(R.string.notif_channel_random_name),
                     NotificationManager.IMPORTANCE_DEFAULT
                 );
-                random.setDescription("Pengingat ringan adaptif sesuai pola aktif dan ritme belajar.");
+                random.setDescription(context.getString(R.string.notif_channel_random_desc));
                 random.enableVibration(false);
                 random.setShowBadge(false);
                 nm.createNotificationChannel(random);
@@ -370,7 +366,7 @@ public class DailyReminderReceiver extends BroadcastReceiver {
         ensureChannels(appContext);
 
         JSONObject state = readPersistedState(appContext);
-        String userName = "Pejuang Imersi";
+        String userName = appContext.getString(R.string.notif_default_user_name);
         String langCode = "ja";
         int dailyGoalMinutes = 30;
         if (state != null) {
@@ -391,16 +387,16 @@ public class DailyReminderReceiver extends BroadcastReceiver {
         String langLabel = getLanguageLabel(langCode);
 
         String title = streak > 0
-            ? "Waktunya Imersi • Streak " + streak + " Hari"
-            : "Waktunya Imersi, " + userName;
+            ? appContext.getString(R.string.notif_title_streak, streak)
+            : appContext.getString(R.string.notif_title_welcome, userName);
         if (isTest) {
             title = "[Tes] " + title;
         }
 
         String closing = pickDailyClosingLine(appContext);
         String body = todayMinutes > 0
-            ? "Sudah " + todayMinutes + "/" + dailyGoalMinutes + " menit " + langLabel + " hari ini. " + closing
-            : "Target " + langLabel + " hari ini " + dailyGoalMinutes + " menit. " + closing;
+            ? appContext.getString(R.string.notif_body_progress, todayMinutes, dailyGoalMinutes, langLabel, closing)
+            : appContext.getString(R.string.notif_body_target, langLabel, dailyGoalMinutes, closing);
 
         Intent launchIntent = new Intent(appContext, MainActivity.class);
         launchIntent.addFlags(
@@ -435,7 +431,7 @@ public class DailyReminderReceiver extends BroadcastReceiver {
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
-            .addAction(R.drawable.ic_stat_timer, "Mulai Timer", startTimerPi)
+            .addAction(R.drawable.ic_stat_timer, appContext.getString(R.string.notif_action_start_timer), startTimerPi)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

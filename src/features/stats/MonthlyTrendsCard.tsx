@@ -3,6 +3,7 @@ import { useMemo, useState } from '@lynx-js/react';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import { formatDuration } from '../../shared/services/analytics';
 import { buildMonthlyComparison } from './monthlyTrends';
+import { formatString, STRINGS } from '../../shared/locales';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 
 interface MonthlyTrendsCardProps {
@@ -36,9 +37,12 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
     <view className="Card TrendsCard" data-testid="monthly-trends-card">
       <view className="RowBetween">
         <view className="TrendsCard__headerText">
-          <text className="SectionTitle">Perbandingan &amp; Tren</text>
+          <text className="SectionTitle">{STRINGS.stats.trends.title}</text>
           <text className="MutedText">
-            {`${summary.current.fullLabel} vs ${summary.previous.fullLabel}`}
+            {formatString(STRINGS.stats.trends.compareLabel, {
+              current: summary.current.fullLabel,
+              previous: summary.previous.fullLabel,
+            })}
           </text>
         </view>
       </view>
@@ -69,7 +73,7 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
                 : 'CatalogFilterChip__text'
             }
           >
-            Semua Bahasa
+            {STRINGS.common.scope.allLanguages}
           </text>
         </view>
       </view>
@@ -78,40 +82,52 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
       <view className="TrendsKpiGrid">
         <view className="TrendsKpiBox">
           <view className="RowBetween">
-            <text className="TrendsKpiBox__label">Total</text>
+            <text className="TrendsKpiBox__label">{STRINGS.stats.trends.kpiTotal}</text>
             <text className={deltaClass(summary.totalMinutesDelta.direction)}>
               {summary.totalMinutesDelta.label}
             </text>
           </view>
           <text className="TrendsKpiBox__value">{formatDuration(summary.current.totalMinutes)}</text>
-          <text className="MutedText">{`Lalu: ${formatDuration(summary.previous.totalMinutes)}`}</text>
+          <text className="MutedText">
+            {formatString(STRINGS.stats.trends.prevPrefix, {
+              value: formatDuration(summary.previous.totalMinutes),
+            })}
+          </text>
         </view>
 
         <view className="TrendsKpiBox">
           <view className="RowBetween">
-            <text className="TrendsKpiBox__label">Rata-rata/hr</text>
+            <text className="TrendsKpiBox__label">{STRINGS.stats.trends.kpiAvgDaily}</text>
             <text className={deltaClass(summary.avgDailyDelta.direction)}>
               {summary.avgDailyDelta.label}
             </text>
           </view>
           <text className="TrendsKpiBox__value">{formatDuration(summary.current.avgDailyMinutes)}</text>
-          <text className="MutedText">{`Lalu: ${formatDuration(summary.previous.avgDailyMinutes)}`}</text>
+          <text className="MutedText">
+            {formatString(STRINGS.stats.trends.prevPrefix, {
+              value: formatDuration(summary.previous.avgDailyMinutes),
+            })}
+          </text>
         </view>
 
         <view className="TrendsKpiBox">
           <view className="RowBetween">
-            <text className="TrendsKpiBox__label">Sesi</text>
+            <text className="TrendsKpiBox__label">{STRINGS.stats.trends.kpiSessions}</text>
             <text className={deltaClass(summary.sessionCountDelta.direction)}>
               {summary.sessionCountDelta.label}
             </text>
           </view>
           <text className="TrendsKpiBox__value">{`${summary.current.sessionCount}`}</text>
-          <text className="MutedText">{`Lalu: ${summary.previous.sessionCount}`}</text>
+          <text className="MutedText">
+            {formatString(STRINGS.stats.trends.prevPrefix, {
+              value: summary.previous.sessionCount,
+            })}
+          </text>
         </view>
 
         <view className="TrendsKpiBox">
           <view className="RowBetween">
-            <text className="TrendsKpiBox__label">Pulse</text>
+            <text className="TrendsKpiBox__label">{STRINGS.stats.trends.kpiPulse}</text>
             <text className={deltaClass(summary.comprehensionDelta.direction)}>
               {summary.comprehensionDelta.label}
             </text>
@@ -122,9 +138,12 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
               : '—'}
           </text>
           <text className="MutedText">
-            {summary.previous.avgComprehension !== null
-              ? `Lalu: ${summary.previous.avgComprehension.toFixed(1)}/5`
-              : 'Lalu: —'}
+            {formatString(STRINGS.stats.trends.prevPrefix, {
+              value:
+                summary.previous.avgComprehension !== null
+                  ? `${summary.previous.avgComprehension.toFixed(1)}/5`
+                  : '—',
+            })}
           </text>
         </view>
       </view>
@@ -132,7 +151,9 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
       {/* 6 / 12-Month Bar Chart */}
       <view className="TrendsChartSection">
         <view className="RowBetween">
-          <text className="CardLabel">{`Tren ${monthsWindow} Bulan Terakhir`}</text>
+          <text className="CardLabel">
+            {formatString(STRINGS.stats.trends.chartTitle, { months: monthsWindow })}
+          </text>
           <view className="TrendsWindowToggle">
             <view
               className={monthsWindow === 6 ? 'TrendsWinBtn TrendsWinBtn--active' : 'TrendsWinBtn'}
@@ -145,7 +166,7 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
                     : 'TrendsWinBtn__text'
                 }
               >
-                6 Bulan
+                {STRINGS.stats.trends.window6}
               </text>
             </view>
             <view
@@ -159,7 +180,7 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
                     : 'TrendsWinBtn__text'
                 }
               >
-                12 Bulan
+                {STRINGS.stats.trends.window12}
               </text>
             </view>
           </view>

@@ -2,6 +2,7 @@ import { useMemo, useState } from '@lynx-js/react';
 
 import { BottomSheet } from '../../shared/components/BottomSheet';
 import { LANGUAGES } from '../../shared/constants/immersion';
+import { formatString, STRINGS } from '../../shared/locales';
 import {
   convertYouTubeEntriesToLogs,
   filterYouTubeEntries,
@@ -23,11 +24,11 @@ interface YouTubeImportSheetProps {
 }
 
 const SCRIPT_FILTERS: readonly { id: YouTubeScriptFilter; label: string }[] = [
-  { id: 'all', label: 'Semua' },
-  { id: 'ja', label: 'Jepang' },
-  { id: 'ko', label: 'Korea' },
-  { id: 'zh', label: 'Mandarin' },
-  { id: 'ar', label: 'Arab' },
+  { id: 'all', label: STRINGS.profile.youtubeImport.scripts.all },
+  { id: 'ja', label: STRINGS.profile.youtubeImport.scripts.ja },
+  { id: 'ko', label: STRINGS.profile.youtubeImport.scripts.ko },
+  { id: 'zh', label: STRINGS.profile.youtubeImport.scripts.zh },
+  { id: 'ar', label: STRINGS.profile.youtubeImport.scripts.ar },
 ];
 
 const DURATION_PRESETS = [5, 10, 15, 20, 30] as const;
@@ -75,8 +76,12 @@ export function YouTubeImportSheet({
   return (
     <BottomSheet
       visible={visible}
-      title="Impor YouTube Takeout"
-      subtitle={`${entries.length} video • ${channels.length} channel teratas (${fileName})`}
+      title={STRINGS.profile.youtubeImport.sheetTitle}
+      subtitle={formatString(STRINGS.profile.youtubeImport.sheetSubtitle, {
+        videos: entries.length,
+        channels: channels.length,
+        file: fileName,
+      })}
       hideCloseButton
       elevated
       scrollable
@@ -84,7 +89,7 @@ export function YouTubeImportSheet({
       footer={
         <view className="ButtonRow">
           <view className="SecondaryButton" bindtap={onClose}>
-            <text className="SecondaryButton__text">Batal</text>
+            <text className="SecondaryButton__text">{STRINGS.common.actions.cancel}</text>
           </view>
           <view
             data-testid="youtube-import-confirm-btn"
@@ -92,7 +97,9 @@ export function YouTubeImportSheet({
             bindtap={handleImport}
           >
             <text className="PrimaryButton__text">
-              {`Impor ${filtered.length} Sesi`}
+              {formatString(STRINGS.profile.youtubeImport.confirmBtn, {
+                count: filtered.length,
+              })}
             </text>
           </view>
         </view>
@@ -100,7 +107,9 @@ export function YouTubeImportSheet({
     >
       <view className="FilterBottomSheet__content">
         <view className="FilterSection FilterGroupCard">
-          <text className="FilterSection__title">Filter Aksara / Bahasa Judul</text>
+          <text className="FilterSection__title">
+            {STRINGS.profile.youtubeImport.groupScript}
+          </text>
           <view className="ChipGrid">
             {SCRIPT_FILTERS.map((opt) => (
               <view
@@ -121,10 +130,12 @@ export function YouTubeImportSheet({
         </view>
 
         <view className="FilterSection FilterGroupCard">
-          <text className="FilterSection__title">Filter Channel / Judul</text>
+          <text className="FilterSection__title">
+            {STRINGS.profile.youtubeImport.groupChannel}
+          </text>
           <input
             className="TextInput"
-            placeholder="Cari nama channel atau kata kunci..."
+            placeholder={STRINGS.profile.youtubeImport.channelPlaceholder}
             maxlength={60}
             default-value={channelQuery}
             bindinput={(e: { detail: { value: string } }) => setChannelQuery(e.detail.value)}
@@ -150,8 +161,10 @@ export function YouTubeImportSheet({
         </view>
 
         <view className="FilterSection FilterGroupCard">
-          <text className="FilterSection__title">Pengaturan Log Imersi</text>
-          <text className="CardLabel">Bahasa Target</text>
+          <text className="FilterSection__title">
+            {STRINGS.profile.youtubeImport.groupSettings}
+          </text>
+          <text className="CardLabel">{STRINGS.profile.youtubeImport.fieldLanguage}</text>
           <view className="ChipGrid">
             {LANGUAGES.map((lang) => (
               <view
@@ -169,7 +182,7 @@ export function YouTubeImportSheet({
               </view>
             ))}
           </view>
-          <text className="CardLabel">Estimasi Durasi per Video</text>
+          <text className="CardLabel">{STRINGS.profile.youtubeImport.fieldDuration}</text>
           <view className="ChipGrid">
             {DURATION_PRESETS.map((min) => (
               <view
@@ -188,7 +201,10 @@ export function YouTubeImportSheet({
             ))}
           </view>
           <text className="MutedText">
-            {`Total estimasi: ${Math.round(((filtered.length * minutesPerVideo) / 60) * 10) / 10} jam (${filtered.length} video terpilih)`}
+            {formatString(STRINGS.profile.youtubeImport.totalEstimate, {
+              hours: Math.round(((filtered.length * minutesPerVideo) / 60) * 10) / 10,
+              count: filtered.length,
+            })}
           </text>
         </view>
       </view>

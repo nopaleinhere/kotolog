@@ -1,4 +1,5 @@
 import { getLocalDateKey } from '../../shared/services/analytics';
+import { STRINGS } from '../../shared/locales';
 import type {
   ImmersionCategory,
   ImmersionLog,
@@ -79,18 +80,18 @@ export function parseYouTubeTakeoutJson(
   raw: string,
 ): YouTubeParseResult | YouTubeParseError {
   if (typeof raw !== 'string' || raw.trim().length === 0) {
-    return { ok: false, error: 'File YouTube Takeout kosong.' };
+    return { ok: false, error: STRINGS.profile.youtubeImport.errors.emptyFile };
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return { ok: false, error: 'Format JSON tidak valid atau file rusak.' };
+    return { ok: false, error: STRINGS.profile.youtubeImport.errors.invalidJson };
   }
   if (!Array.isArray(parsed)) {
     return {
       ok: false,
-      error: 'File harus berupa array watch-history.json dari Google Takeout.',
+      error: STRINGS.profile.youtubeImport.errors.notArray,
     };
   }
 
@@ -118,7 +119,7 @@ export function parseYouTubeTakeoutJson(
     const channelName =
       firstSub && typeof firstSub.name === 'string' && firstSub.name.trim().length > 0
         ? firstSub.name.trim()
-        : 'Channel Tidak Diketahui';
+        : STRINGS.profile.youtubeImport.unknownChannel;
 
     const watchedAt =
       typeof item.time === 'string' && item.time.trim().length > 0
@@ -142,7 +143,7 @@ export function parseYouTubeTakeoutJson(
   }
 
   if (entries.length === 0) {
-    return { ok: false, error: 'Tidak ada riwayat tontonan YouTube yang valid ditemukan.' };
+    return { ok: false, error: STRINGS.profile.youtubeImport.errors.noEntries };
   }
 
   const channels: YouTubeChannelSummary[] = Array.from(channelCounts.entries())

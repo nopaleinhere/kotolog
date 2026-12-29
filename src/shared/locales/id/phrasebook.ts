@@ -1,0 +1,35 @@
+export const phrasebookStrings = {
+  dictionary: {
+    sheetTitle: 'Kamus Cepat',
+    inputPlaceholder: 'Ketik kata atau kanjinya...',
+    tokenHint: 'Pilih kata dari kalimat:',
+    loadingText: 'Mengambil definisi dari kamus...',
+    commonTag: 'Umum',
+    errors: {
+      emptyQuery: 'Masukkan kata atau frasa yang ingin dicari.',
+      androidOnly: 'Lookup kamus online tersedia di aplikasi Android.',
+      notFound: 'Tidak ditemukan hasil untuk "{query}". Coba pilih kata yang lebih pendek.',
+      networkError: 'Gagal terhubung ke server kamus. Periksa koneksi internetmu.',
+      noDefinition: 'Belum ada definisi cocok untuk "{query}".',
+    },
+  },
+  flashcard: {
+    sheetTitle: 'Mini-Flashcard Review',
+    emptySubtitle: 'Tidak ada kalimat untuk di-review',
+    progressSubtitle: 'Selesai {done} / {total} kartu',
+    doneSubtitle: 'Sesi review selesai!',
+    revealBtn: 'Lihat Arti',
+    emptyTitle: 'Bank Kalimat Kosong',
+    emptyDesc: 'Tambahkan kalimat terlebih dahulu untuk memulai review cepat.',
+    doneTitle: 'Mantap! Review Selesai',
+    doneDesc: 'Kamu berhasil meninjau {done} kalimat pada sesi ini.',
+    noMeaning: '(Belum ada arti)',
+    sourcePrefix: 'Sumber: {source}',
+    tapHint: 'Ketuk kartu untuk melihat arti',
+    ratings: {
+      again: 'Ulangi',
+      good: 'Lumayan',
+      easy: 'Hafal',
+    },
+  },
+} as const;

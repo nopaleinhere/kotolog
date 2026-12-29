@@ -8,6 +8,7 @@ import {
   formatWeekLabel,
   getIsoWeekKey,
 } from './reflectionTimeline';
+import { formatString, STRINGS } from '../../shared/locales';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { WeeklyReflectionEntry } from '../../shared/types/immersion';
 
@@ -65,7 +66,7 @@ export function ReflectionTimelineCard({
 
   const handleSave = () => {
     if (!easierNow.trim() && !nextWeekGoal.trim()) {
-      setFormError('Isi minimal satu kolom refleksi.');
+      setFormError(STRINGS.stats.reflection.errorEmpty);
       return;
     }
     store.saveWeeklyReflection({
@@ -83,7 +84,7 @@ export function ReflectionTimelineCard({
     <view className="Card ReflectionCard" data-testid="reflection-timeline-card">
       <view className="RowBetween">
         <view className="ReflectionCard__headerText">
-          <text className="SectionTitle">Refleksi &amp; Timeline</text>
+          <text className="SectionTitle">{STRINGS.stats.reflection.title}</text>
           <text className="MutedText">{formatWeekLabel(currentWeekKey)}</text>
         </view>
         {activeTab === 'reflection' && (
@@ -92,7 +93,7 @@ export function ReflectionTimelineCard({
             className="CatalogAddBtn"
             bindtap={openCreateSheet}
           >
-            <text className="CatalogAddBtn__text">+ Tulis</text>
+            <text className="CatalogAddBtn__text">{STRINGS.common.actions.writePlus}</text>
           </view>
         )}
       </view>
@@ -108,7 +109,9 @@ export function ReflectionTimelineCard({
           bindtap={() => setActiveTab('reflection')}
         >
           <text className="FormStatusPill__text">
-            {`Refleksi (${store.weeklyReflections.length})`}
+            {formatString(STRINGS.stats.reflection.tabReflection, {
+              count: store.weeklyReflections.length,
+            })}
           </text>
         </view>
         <view
@@ -120,16 +123,16 @@ export function ReflectionTimelineCard({
           }
           bindtap={() => setActiveTab('timeline')}
         >
-          <text className="FormStatusPill__text">{`Timeline (${timeline.length})`}</text>
+          <text className="FormStatusPill__text">
+            {formatString(STRINGS.stats.reflection.tabTimeline, { count: timeline.length })}
+          </text>
         </view>
       </view>
 
       {activeTab === 'reflection' ? (
         store.weeklyReflections.length === 0 ? (
           <view className="ChallengeEmpty">
-            <text className="MutedText">
-              Catat perkembangan mingguanmu: apa yang makin mudah dipahami dan target minggu depan.
-            </text>
+            <text className="MutedText">{STRINGS.stats.reflection.emptyReflection}</text>
           </view>
         ) : (
           <view className="ReflectionList">
@@ -156,13 +159,17 @@ export function ReflectionTimelineCard({
                 </view>
                 {entry.easierNow.length > 0 && (
                   <view className="ReflectionField">
-                    <text className="ReflectionField__label">Makin mudah dipahami</text>
+                    <text className="ReflectionField__label">
+                      {STRINGS.stats.reflection.labelEasierNow}
+                    </text>
                     <text className="ReflectionField__text">{entry.easierNow}</text>
                   </view>
                 )}
                 {entry.nextWeekGoal.length > 0 && (
                   <view className="ReflectionField">
-                    <text className="ReflectionField__label">Target minggu depan</text>
+                    <text className="ReflectionField__label">
+                      {STRINGS.stats.reflection.labelNextGoal}
+                    </text>
                     <text className="ReflectionField__text">{entry.nextWeekGoal}</text>
                   </view>
                 )}
@@ -172,9 +179,7 @@ export function ReflectionTimelineCard({
         )
       ) : timeline.length === 0 ? (
         <view className="ChallengeEmpty">
-          <text className="MutedText">
-            Mulai sesi imersi pertamamu untuk mengisi timeline perjalanan bahasamu.
-          </text>
+          <text className="MutedText">{STRINGS.stats.reflection.emptyTimeline}</text>
         </view>
       ) : (
         <view className="TimelineList">
@@ -201,7 +206,11 @@ export function ReflectionTimelineCard({
 
       <BottomSheet
         visible={sheetOpen}
-        title={editingId ? 'Ubah Refleksi Mingguan' : 'Refleksi Mingguan Baru'}
+        title={
+          editingId
+            ? STRINGS.stats.reflection.sheetTitleEdit
+            : STRINGS.stats.reflection.sheetTitleCreate
+        }
         subtitle={`${formatWeekLabel(currentWeekKey)} • ${LANGUAGE_MAP[store.selectedLanguage].label}`}
         hideCloseButton
         elevated
@@ -210,36 +219,36 @@ export function ReflectionTimelineCard({
         footer={
           <view className="ButtonRow">
             <view className="SecondaryButton" bindtap={() => setSheetOpen(false)}>
-              <text className="SecondaryButton__text">Batal</text>
+              <text className="SecondaryButton__text">{STRINGS.common.actions.cancel}</text>
             </view>
             <view
               data-testid="save-reflection-btn"
               className="PrimaryButton"
               bindtap={handleSave}
             >
-              <text className="PrimaryButton__text">Simpan</text>
+              <text className="PrimaryButton__text">{STRINGS.common.actions.save}</text>
             </view>
           </view>
         }
       >
         <view className="FilterBottomSheet__content">
           <view className="FilterSection FilterGroupCard">
-            <text className="CardLabel">Apa yang makin mudah dipahami?</text>
+            <text className="CardLabel">{STRINGS.stats.reflection.fieldEasierNow}</text>
             <input
               key={`ref-easy-${formKey}`}
               className="TextInput"
-              placeholder="Contoh: Sudah mulai paham dialog santai tanpa subtitle"
+              placeholder={STRINGS.stats.reflection.placeholderEasierNow}
               maxlength={200}
               default-value={easierNow}
               bindinput={(e: { detail: { value: string } }) => setEasierNow(e.detail.value)}
             />
           </view>
           <view className="FilterSection FilterGroupCard">
-            <text className="CardLabel">Target fokus minggu depan</text>
+            <text className="CardLabel">{STRINGS.stats.reflection.fieldNextGoal}</text>
             <input
               key={`ref-next-${formKey}`}
               className="TextInput"
-              placeholder="Contoh: Tambah 15 menit reading sebelum tidur"
+              placeholder={STRINGS.stats.reflection.placeholderNextGoal}
               maxlength={200}
               default-value={nextWeekGoal}
               bindinput={(e: { detail: { value: string } }) => setNextWeekGoal(e.detail.value)}

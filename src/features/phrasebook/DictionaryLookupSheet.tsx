@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from '@lynx-js/react';
 import { BottomSheet } from '../../shared/components/BottomSheet';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import { fetchDictionaryLookupNative } from '../../shared/hooks/useAndroidBackHandler';
+import { formatString, STRINGS } from '../../shared/locales';
 import {
   buildDictionaryLookupUrl,
   type DictionaryDefinitionItem,
@@ -39,7 +40,7 @@ export function DictionaryLookupSheet({
   const runLookup = async (rawTerm: string) => {
     const clean = rawTerm.trim();
     if (!clean) {
-      setError('Masukkan kata atau frasa yang ingin dicari.');
+      setError(STRINGS.phrasebook.dictionary.errors.emptyQuery);
       return;
     }
     const { source, url } = buildDictionaryLookupUrl(clean, language);
@@ -58,21 +59,25 @@ export function DictionaryLookupSheet({
     setLoading(false);
 
     if (!response) {
-      setError('Lookup kamus online tersedia di aplikasi Android.');
+      setError(STRINGS.phrasebook.dictionary.errors.androidOnly);
       return;
     }
     if (response.status === 404) {
-      setError(`Tidak ditemukan hasil untuk "${clean}". Coba pilih kata yang lebih pendek.`);
+      setError(
+        formatString(STRINGS.phrasebook.dictionary.errors.notFound, { query: clean }),
+      );
       return;
     }
     if (response.status < 200 || response.status >= 300) {
-      setError('Gagal terhubung ke server kamus. Periksa koneksi internetmu.');
+      setError(STRINGS.phrasebook.dictionary.errors.networkError);
       return;
     }
 
     const parsed = parseDictionaryResponse(source, response.body, language, clean);
     if (parsed.length === 0) {
-      setError(`Belum ada definisi cocok untuk "${clean}".`);
+      setError(
+        formatString(STRINGS.phrasebook.dictionary.errors.noDefinition, { query: clean }),
+      );
       return;
     }
     setResults(parsed);
@@ -94,7 +99,7 @@ export function DictionaryLookupSheet({
     <BottomSheet
       visible={visible}
       onClose={onClose}
-      title="Kamus Cepat"
+      title={STRINGS.phrasebook.dictionary.sheetTitle}
       subtitle={`${LANGUAGE_MAP[language].label}${activeSourceLabel ? ` • ${activeSourceLabel}` : ''}`}
       testId="dictionary-lookup-sheet"
       hideCloseButton
@@ -103,7 +108,7 @@ export function DictionaryLookupSheet({
       footer={
         <view className="ButtonRow">
           <view className="SecondaryButton" bindtap={onClose}>
-            <text className="SecondaryButton__text">Tutup</text>
+            <text className="SecondaryButton__text">{STRINGS.common.actions.close}</text>
           </view>
           <view
             data-testid="dictionary-search-btn"
@@ -112,7 +117,9 @@ export function DictionaryLookupSheet({
               void runLookup(query);
             }}
           >
-            <text className="PrimaryButton__text">{loading ? 'Mencari...' : 'Cari Arti'}</text>
+            <text className="PrimaryButton__text">
+              {loading ? STRINGS.common.actions.searching : STRINGS.common.actions.searchMeaning}
+            </text>
           </view>
         </view>
       }
@@ -121,7 +128,7 @@ export function DictionaryLookupSheet({
         <input
           key={`dict-input-${inputKey}`}
           className="TextInput DictQueryInput"
-          placeholder="Ketik kata atau kanjinya..."
+          placeholder={STRINGS.phrasebook.dictionary.inputPlaceholder}
           maxlength={120}
           default-value={query}
           bindinput={(e: { detail: { value: string } }) => setQuery(e.detail.value)}
@@ -129,7 +136,7 @@ export function DictionaryLookupSheet({
 
         {tokens.length > 1 && (
           <view className="DictTokenSection">
-            <text className="CardLabel">Pilih kata dari kalimat:</text>
+            <text className="CardLabel">{STRINGS.phrasebook.dictionary.tokenHint}</text>
             <view className="ChipGrid">
               {tokens.map((tok) => (
                 <view
@@ -156,7 +163,7 @@ export function DictionaryLookupSheet({
 
         {loading && (
           <view className="DictStateBox">
-            <text className="MutedText">Mengambil definisi dari kamus...</text>
+            <text className="MutedText">{STRINGS.phrasebook.dictionary.loadingText}</text>
           </view>
         )}
 

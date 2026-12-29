@@ -1,4 +1,5 @@
 import { formatDuration, shiftDateKey } from '../../shared/services/analytics';
+import { formatString, STRINGS } from '../../shared/locales';
 import type {
   ChallengeSprintItem,
   ChallengeSprintType,
@@ -23,8 +24,8 @@ export interface ChallengePreset {
 export const CHALLENGE_PRESETS: readonly ChallengePreset[] = [
   {
     id: 'listening_30d',
-    label: '30h Listening',
-    title: '30-Day Listening Sprint',
+    label: STRINGS.dashboard.challenges.presets.listening30d.label,
+    title: STRINGS.dashboard.challenges.presets.listening30d.title,
     type: 'active_days',
     inputTarget: 30,
     durationDays: 30,
@@ -32,8 +33,8 @@ export const CHALLENGE_PRESETS: readonly ChallengePreset[] = [
   },
   {
     id: 'reading_100h',
-    label: '100j Reading',
-    title: '100-Hour Reading Challenge',
+    label: STRINGS.dashboard.challenges.presets.reading100h.label,
+    title: STRINGS.dashboard.challenges.presets.reading100h.title,
     type: 'hours',
     inputTarget: 100,
     durationDays: 90,
@@ -41,8 +42,8 @@ export const CHALLENGE_PRESETS: readonly ChallengePreset[] = [
   },
   {
     id: 'streak_14d',
-    label: '14h Sprint',
-    title: '14-Day Immersion Sprint',
+    label: STRINGS.dashboard.challenges.presets.streak14d.label,
+    title: STRINGS.dashboard.challenges.presets.streak14d.title,
     type: 'active_days',
     inputTarget: 14,
     durationDays: 14,
@@ -50,8 +51,8 @@ export const CHALLENGE_PRESETS: readonly ChallengePreset[] = [
   },
   {
     id: 'immersion_50h',
-    label: '50j Imersi',
-    title: '50-Hour Immersion Challenge',
+    label: STRINGS.dashboard.challenges.presets.immersion50h.label,
+    title: STRINGS.dashboard.challenges.presets.immersion50h.title,
     type: 'hours',
     inputTarget: 50,
     durationDays: 30,
@@ -230,18 +231,22 @@ export function evaluateChallenge(
   }
 
   const formattedCurrent =
-    challenge.type === 'hours' ? formatDuration(currentValue) : `${currentValue} hari`;
+    challenge.type === 'hours'
+      ? formatDuration(currentValue)
+      : `${currentValue} ${STRINGS.common.time.daysUnit}`;
   const formattedTarget =
-    challenge.type === 'hours' ? formatDuration(targetValue) : `${targetValue} hari`;
+    challenge.type === 'hours'
+      ? formatDuration(targetValue)
+      : `${targetValue} ${STRINGS.common.time.daysUnit}`;
 
   const badgeLabel =
     status === 'completed'
-      ? 'Selesai'
+      ? STRINGS.dashboard.challenges.statusCompleted
       : status === 'expired'
-        ? 'Berakhir'
+        ? STRINGS.dashboard.challenges.statusExpired
         : daysRemaining === 0
-          ? 'Hari terakhir'
-          : `Sisa ${daysRemaining} hr`;
+          ? STRINGS.common.time.lastDay
+          : formatString(STRINGS.common.time.daysRemaining, { days: daysRemaining });
 
   return {
     challenge,
