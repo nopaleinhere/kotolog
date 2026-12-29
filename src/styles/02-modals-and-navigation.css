@@ -1,4 +1,5 @@
-/* 02-modals-profile-nav.css — ModalBackdrop, ProfileCard, TabBar, SplashScreen, OnboardingDialog & SubScreen */
+/* 02-modals-and-navigation.css — ModalBackdrop, ProfileCard, TabBar, SplashScreen, OnboardingDialog & SubScreen */
+
 .ModalBackdrop {
   position: fixed;
   top: 0;

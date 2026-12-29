@@ -1,4 +1,336 @@
-/* 06-stats-and-wrapped.css — Comprehension Pulse, Annual Heatmap (365d), Weekly Wrapped share card & UI polish */
+/* stats.css — Streak Hero, Rule Info, Comprehension Pulse, Heatmaps, Weekly Wrapped, PaceGoalsCard, Insights, Trends & Reflection/Timeline */
+
+/* ===== Statistik Streak Hero & Flag Breakdown ===== */
+
+.StatsStreakHero {
+  gap: 14px;
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
+.StatsStreakHero--lit {
+  background-color: #1b1710;
+  background-image: linear-gradient(145deg, #1f1a12 0%, #131a26 100%);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.AppShell--midnight .StatsStreakHero--lit {
+  background-color: #16120c;
+  background-image: linear-gradient(145deg, #1a140c 0%, #0c1222 100%);
+}
+
+.AppShell--light .StatsStreakHero--lit {
+  background-color: #fffbeb;
+  background-image: linear-gradient(145deg, #ffffff 0%, #fef3c7 100%);
+  border-color: rgba(217, 119, 6, 0.3);
+}
+
+.StatsStreakHero__top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px;
+}
+
+.StatsStreakHero__left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.StatsStreakHero__flameBox {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.StatsStreakHero__flameBox--lit {
+  background-color: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.42);
+}
+
+.AppShell--light .StatsStreakHero__flameBox--lit {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+.StatsStreakHero__main {
+  display: flex;
+  flex-direction: column;
+}
+
+.StatsStreakHero__main .CardLabel {
+  margin-bottom: 2px;
+}
+
+.StatsStreakHero__value {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.AppShell--light .StatsStreakHero__value {
+  color: #0f172a;
+}
+
+.StatsStreakStatus {
+  background-color: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+
+.StatsStreakStatus--done {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.38);
+}
+
+.StatsStreakStatus__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.StatsStreakStatus__text--done {
+  color: #34d399;
+}
+
+.AppShell--light .StatsStreakStatus--done {
+  background-color: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.32);
+}
+
+.AppShell--light .StatsStreakStatus__text--done {
+  color: #059669;
+}
+
+.StatsStreakHero__pills {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 8px;
+}
+
+.StatsMiniStat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background-color: rgba(15, 23, 42, 0.36);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 11px;
+  padding: 8px 10px;
+}
+
+.AppShell--light .StatsMiniStat {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.StatsMiniStat__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.AppShell--light .StatsMiniStat__label {
+  color: #64748b;
+}
+
+.StatsMiniStat__value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .StatsMiniStat__value {
+  color: #0f172a;
+}
+
+.StatsEmptyNote {
+  margin-top: 8px;
+  line-height: 18px;
+}
+
+.LangBreakdownLeft {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+}
+
+.LangBreakdownFlag {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* Rule Info Button & Dialog (KTL-015) */
+.RuleLabelRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.RuleInfoBtn {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.42);
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.RuleInfoBtn__text {
+  font-size: 9px;
+  font-weight: 700;
+  color: #94a3b8;
+  line-height: 11px;
+}
+
+.AppShell--midnight .RuleInfoBtn {
+  background-color: transparent;
+  border-color: rgba(148, 163, 184, 0.36);
+}
+
+.AppShell--light .RuleInfoBtn {
+  background-color: transparent;
+  border-color: rgba(100, 116, 139, 0.45);
+}
+
+.AppShell--light .RuleInfoBtn__text {
+  color: #64748b;
+}
+
+.RuleInfoOverlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-color: rgba(2, 6, 23, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 95;
+}
+
+.RuleInfoCard {
+  width: 100%;
+  max-width: 340px;
+  background-color: #131a26;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.AppShell--midnight .RuleInfoCard {
+  background-color: #0c1222;
+  border-color: rgba(56, 189, 248, 0.22);
+}
+
+.AppShell--light .RuleInfoCard {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.RuleInfoCard__title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.AppShell--light .RuleInfoCard__title {
+  color: #0f172a;
+}
+
+.RuleInfoCard__body {
+  font-size: 13px;
+  line-height: 19px;
+  color: #94a3b8;
+}
+
+.AppShell--light .RuleInfoCard__body {
+  color: #475569;
+}
+
+.RuleInfoCard__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.RuleInfoCard__item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 9px;
+  background-color: rgba(15, 23, 42, 0.48);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+
+.AppShell--midnight .RuleInfoCard__item {
+  background-color: #141e33;
+}
+
+.AppShell--light .RuleInfoCard__item {
+  background-color: #f1f5f9;
+}
+
+.RuleInfoCard__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.RuleInfoCard__dot--live {
+  background-color: #34d399;
+}
+
+.RuleInfoCard__dot--quick {
+  background-color: #38bdf8;
+}
+
+.RuleInfoCard__dot--edit {
+  background-color: #fbbf24;
+}
+
+.RuleInfoCard__itemText {
+  flex: 1;
+  font-size: 12px;
+  line-height: 17px;
+  color: #e2e8f0;
+}
+
+.AppShell--light .RuleInfoCard__itemText {
+  color: #334155;
+}
+
+.RuleInfoCard__closeBtn {
+  margin-top: 6px;
+}
+
 /* ===== KTL-020: Comprehension Pulse ===== */
 
 .ComprehensionBlock {
@@ -1910,4 +2242,170 @@
   font-size: 13.5px;
   font-weight: 700;
   color: var(--text-primary);
+}
+
+/* KTL-028 Pace Goals Card */
+.PaceGoalsCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.PaceGoalsCard__headerText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.PacePeriodList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.PacePeriodBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .PacePeriodBox {
+  background-color: #10182b;
+}
+
+.AppShell--light .PacePeriodBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.PacePeriodBox__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PaceCustomSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.PaceCustomList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.PaceCustomItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .PaceCustomItem {
+  background-color: #10182b;
+}
+
+.AppShell--light .PaceCustomItem {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.PaceCustomItem__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.PaceCustomItem__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PaceStatusPill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+
+.PaceStatusPill--done {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.PaceStatusPill--track {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.PaceStatusPill--warn {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.PaceStatusPill__text {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PaceStatusPill--done .PaceStatusPill__text {
+  color: #34d399;
+}
+
+.AppShell--light .PaceStatusPill--done .PaceStatusPill__text {
+  color: #059669;
+}
+
+.PaceStatusPill--track .PaceStatusPill__text {
+  color: #38bdf8;
+}
+
+.AppShell--light .PaceStatusPill--track .PaceStatusPill__text {
+  color: #0284c7;
+}
+
+.PaceStatusPill--warn .PaceStatusPill__text {
+  color: #fbbf24;
+}
+
+.AppShell--light .PaceStatusPill--warn .PaceStatusPill__text {
+  color: #b45309;
+}
+
+.PaceDeleteLink {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f87171;
+}
+
+.AppShell--light .PaceDeleteLink {
+  color: #dc2626;
+}
+
+.PaceSheetScroll {
+  max-height: 420px;
+  width: 100%;
+}
+
+.PaceSheetDivider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--border-subtle);
 }
