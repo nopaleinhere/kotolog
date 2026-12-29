@@ -605,7 +605,12 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
       </PageTransitionLayer>
 
       <PageTransitionLayer visible={focusMode} zIndex={50}>
-        <FocusModeOverlay visible={focusMode} store={store} onExit={() => setFocusMode(false)} />
+        <FocusModeOverlay
+          visible={focusMode}
+          store={store}
+          isOnline={isNetworkOnline}
+          onExit={() => setFocusMode(false)}
+        />
       </PageTransitionLayer>
 
       <AchievementsModal

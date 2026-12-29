@@ -679,3 +679,232 @@
 .AppShell--light .FocusSkipBreakBtn__text {
   color: #047857;
 }
+
+/* ===== Upgraded Ambient Soundscape Panel (Claude FM + 2x2 Offline Grid) ===== */
+.FocusAmbientPanel {
+  gap: 11px;
+}
+
+.FocusAmbientHeader__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.FocusAmbientHeader__sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.FocusAmbientOffBtn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background-color: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  flex-shrink: 0;
+}
+
+.FocusAmbientOffBtn__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fca5a5;
+}
+
+.AppShell--light .FocusAmbientOffBtn__text {
+  color: #dc2626;
+}
+
+.FocusRadioCard {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background-color: rgba(129, 140, 248, 0.1);
+  border: 1px solid rgba(129, 140, 248, 0.28);
+}
+
+.FocusRadioCard--active {
+  background-color: rgba(129, 140, 248, 0.22);
+  border-color: #818cf8;
+}
+
+.AppShell--light .FocusRadioCard {
+  background-color: rgba(99, 102, 241, 0.08);
+  border-color: rgba(99, 102, 241, 0.26);
+}
+
+.AppShell--light .FocusRadioCard--active {
+  background-color: rgba(99, 102, 241, 0.16);
+  border-color: #4f46e5;
+}
+
+.FocusRadioCard__left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.FocusRadioCard__title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.FocusRadioCard__sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.FocusRadioBadge {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  flex-shrink: 0;
+}
+
+.FocusRadioBadge--live {
+  background-color: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.48);
+}
+
+.FocusRadioBadge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: #34d399;
+}
+
+.FocusRadioBadge__text {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.FocusRadioBadge__text--live {
+  color: #34d399;
+}
+
+.AppShell--light .FocusRadioBadge__text--live {
+  color: #059669;
+}
+
+.FocusAmbientGrid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.FocusAmbientTile {
+  width: 48%;
+  flex-grow: 1;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+}
+
+.FocusAmbientTile--active {
+  background-color: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+}
+
+.AppShell--light .FocusAmbientTile {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.AppShell--light .FocusAmbientTile--active {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: #0284c7;
+}
+
+.FocusAmbientTile__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.FocusAmbientTile__title--active {
+  color: #38bdf8;
+}
+
+.AppShell--light .FocusAmbientTile__title--active {
+  color: #0284c7;
+}
+
+.FocusAmbientTile__sub {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+.FocusVolumeBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.FocusVolumeBlock__label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.FocusVolumeBlock__val {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.FocusVolChip {
+  flex: 1;
+  padding: 6px 0;
+  border-radius: 9px;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.FocusVolChip--active {
+  background-color: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+}
+
+.FocusVolChip__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.FocusVolChip__text--active {
+  color: #38bdf8;
+}
+
+.AppShell--light .FocusVolChip {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.AppShell--light .FocusVolChip__text--active {
+  color: #0284c7;
+}

@@ -23,12 +23,20 @@ import {
   type PomodoroPhase,
 } from './pomodoro';
 
-const AMBIENT_OPTIONS: readonly { id: AmbientSoundType; label: string }[] = [
-  { id: 'off', label: 'Mati' },
-  { id: 'lofi', label: 'Lo-Fi' },
-  { id: 'rain', label: 'Hujan' },
-  { id: 'cafe', label: 'Kafe' },
-  { id: 'brown', label: 'Brown Noise' },
+const AMBIENT_OPTIONS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
+  { id: 'off', label: 'Mati', sub: 'Hening' },
+  { id: 'claude_fm', label: 'Claude FM', sub: 'Radio 24/7' },
+  { id: 'lofi', label: 'Lo-Fi Beats', sub: '3 track offline' },
+  { id: 'rain', label: 'Hujan', sub: 'Hujan ringan' },
+  { id: 'cafe', label: 'Kafe', sub: 'Kedai kopi' },
+  { id: 'brown', label: 'Brown Noise', sub: 'Fokus dalam' },
+];
+
+const LOCAL_AMBIENT_CARDS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
+  { id: 'lofi', label: 'Lo-Fi Beats', sub: '3 track offline' },
+  { id: 'rain', label: 'Hujan', sub: 'Hujan ringan' },
+  { id: 'cafe', label: 'Kafe', sub: 'Kedai kopi' },
+  { id: 'brown', label: 'Brown Noise', sub: 'Fokus dalam' },
 ];
 
 const POMODORO_PRESET_SUB: Record<string, string> = {
@@ -42,6 +50,7 @@ const VOLUME_OPTIONS: readonly number[] = [0.25, 0.5, 0.75, 1];
 interface FocusModeOverlayProps {
   visible: boolean;
   store: KotoLogStore;
+  isOnline?: boolean;
   onExit: () => void;
 }
 
@@ -53,7 +62,12 @@ interface ToastState {
   tone: ToastTone;
 }
 
-export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayProps) {
+export function FocusModeOverlay({
+  visible,
+  store,
+  isOnline = true,
+  onExit,
+}: FocusModeOverlayProps) {
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [activeToolPanel, setActiveToolPanel] = useState<'none' | 'pomodoro' | 'ambient'>('none');
   const [pomodoro, setPomodoro] = useState<PomodoroConfig>(DEFAULT_POMODORO_CONFIG);
@@ -548,68 +562,140 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
         )}
 
         {activeToolPanel === 'ambient' && (
-          <view className={`FocusToolPanel ${dimClass}`} data-testid="focus-ambient-panel">
-            <text className="FocusToolPanel__title">Suara Latar Fokus</text>
-            <view className="FocusPresetRow">
-              {AMBIENT_OPTIONS.map((opt) => {
+          <view className={`FocusToolPanel FocusAmbientPanel ${dimClass}`} data-testid="focus-ambient-panel">
+            <view className="RowBetween">
+              <view className="FocusAmbientHeader__titles">
+                <text className="FocusToolPanel__title">Suara Latar Fokus</text>
+                <text className="FocusAmbientHeader__sub">
+                  {ambientSound === 'claude_fm'
+                    ? isOnline
+                      ? 'Claude FM aktif • Live stream'
+                      : 'Offline • memutar Lo-Fi lokal'
+                    : ambientSound === 'off'
+                      ? 'Pilih suasana untuk menemani sesi'
+                      : `${AMBIENT_OPTIONS.find((o) => o.id === ambientSound)?.label ?? ambientSound} • ${AMBIENT_OPTIONS.find((o) => o.id === ambientSound)?.sub ?? ''}`}
+                </text>
+              </view>
+              {ambientSound !== 'off' && (
+                <view
+                  data-testid="ambient-option-off"
+                  className="FocusAmbientOffBtn"
+                  bindtap={() => {
+                    setAmbientSound('off');
+                    stopSystemAmbientSound();
+                  }}
+                >
+                  <text className="FocusAmbientOffBtn__text">Matikan</text>
+                </view>
+              )}
+            </view>
+
+            {/* Featured Claude FM Radio Card */}
+            <view
+              data-testid="ambient-option-claude_fm"
+              className={
+                ambientSound === 'claude_fm'
+                  ? 'FocusRadioCard FocusRadioCard--active'
+                  : 'FocusRadioCard'
+              }
+              bindtap={() => {
+                setAmbientSound('claude_fm');
+                setSystemAmbientSound('claude_fm', ambientVolume);
+                if (!isOnline) {
+                  showToast('Offline: memutar playlist Lo-Fi lokal.', 'success');
+                }
+              }}
+            >
+              <view className="FocusRadioCard__left">
+                <text className="FocusRadioCard__title">Claude FM</text>
+                <text className="FocusRadioCard__sub">
+                  {isOnline
+                    ? 'Radio Lo-Fi 24/7 • Live Stream'
+                    : 'Offline — putar 3 track Lo-Fi lokal'}
+                </text>
+              </view>
+              <view
+                className={
+                  isOnline ? 'FocusRadioBadge FocusRadioBadge--live' : 'FocusRadioBadge'
+                }
+              >
+                {isOnline && <view className="FocusRadioBadge__dot" />}
+                <text
+                  className={
+                    isOnline
+                      ? 'FocusRadioBadge__text FocusRadioBadge__text--live'
+                      : 'FocusRadioBadge__text'
+                  }
+                >
+                  {isOnline ? 'LIVE' : 'OFFLINE'}
+                </text>
+              </view>
+            </view>
+
+            {/* 2x2 Grid of Offline Ambient Soundscapes */}
+            <view className="FocusAmbientGrid">
+              {LOCAL_AMBIENT_CARDS.map((opt) => {
                 const active = ambientSound === opt.id;
                 return (
                   <view
                     key={opt.id}
                     data-testid={`ambient-option-${opt.id}`}
                     className={
-                      active ? 'FocusPresetChip FocusPresetChip--active' : 'FocusPresetChip'
+                      active ? 'FocusAmbientTile FocusAmbientTile--active' : 'FocusAmbientTile'
                     }
                     bindtap={() => {
                       setAmbientSound(opt.id);
-                      if (opt.id === 'off') {
-                        stopSystemAmbientSound();
-                      } else {
-                        setSystemAmbientSound(opt.id, ambientVolume);
-                      }
+                      setSystemAmbientSound(opt.id, ambientVolume);
                     }}
                   >
                     <text
                       className={
                         active
-                          ? 'FocusPresetChip__text FocusPresetChip__text--active'
-                          : 'FocusPresetChip__text'
+                          ? 'FocusAmbientTile__title FocusAmbientTile__title--active'
+                          : 'FocusAmbientTile__title'
                       }
                     >
                       {opt.label}
                     </text>
+                    <text className="FocusAmbientTile__sub">{opt.sub}</text>
                   </view>
                 );
               })}
             </view>
 
             {ambientSound !== 'off' && (
-              <view className="FocusPresetRow">
-                {VOLUME_OPTIONS.map((vol) => {
-                  const active = Math.abs(ambientVolume - vol) < 0.01;
-                  return (
-                    <view
-                      key={vol}
-                      className={
-                        active ? 'FocusPresetChip FocusPresetChip--active' : 'FocusPresetChip'
-                      }
-                      bindtap={() => {
-                        setAmbientVolume(vol);
-                        setSystemAmbientSound(ambientSound, vol);
-                      }}
-                    >
-                      <text
+              <view className="FocusVolumeBlock">
+                <view className="RowBetween">
+                  <text className="FocusVolumeBlock__label">Volume</text>
+                  <text className="FocusVolumeBlock__val">{`${Math.round(ambientVolume * 100)}%`}</text>
+                </view>
+                <view className="FocusPresetRow">
+                  {VOLUME_OPTIONS.map((vol) => {
+                    const active = Math.abs(ambientVolume - vol) < 0.01;
+                    return (
+                      <view
+                        key={vol}
                         className={
-                          active
-                            ? 'FocusPresetChip__text FocusPresetChip__text--active'
-                            : 'FocusPresetChip__text'
+                          active ? 'FocusVolChip FocusVolChip--active' : 'FocusVolChip'
                         }
+                        bindtap={() => {
+                          setAmbientVolume(vol);
+                          setSystemAmbientSound(ambientSound, vol);
+                        }}
                       >
-                        {`${Math.round(vol * 100)}%`}
-                      </text>
-                    </view>
-                  );
-                })}
+                        <text
+                          className={
+                            active
+                              ? 'FocusVolChip__text FocusVolChip__text--active'
+                              : 'FocusVolChip__text'
+                          }
+                        >
+                          {`${Math.round(vol * 100)}%`}
+                        </text>
+                      </view>
+                    );
+                  })}
+                </view>
               </view>
             )}
           </view>

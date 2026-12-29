@@ -486,7 +486,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onSetAmbientSound(String soundType, float volume) {
-        AmbientSoundPlayer.INSTANCE.start(getApplicationContext(), soundType, volume);
+        AmbientSoundPlayer.INSTANCE.start(this, soundType, volume);
     }
 
     @Override
