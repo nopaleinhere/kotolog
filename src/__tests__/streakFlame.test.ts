@@ -48,4 +48,15 @@ describe('getStreakFlameTier', () => {
     ];
     expect(new Set(colors).size).toBe(4);
   });
+
+  it('provides distinct innerColor for active flame tiers in dark and light themes', () => {
+    for (const streak of [1, 7, 30]) {
+      const dark = getStreakFlameTier(streak, 'dark');
+      const light = getStreakFlameTier(streak, 'light');
+      expect(dark.innerColor).toBeTruthy();
+      expect(dark.innerColor).not.toBe(dark.color);
+      expect(light.innerColor).toBeTruthy();
+      expect(light.innerColor).not.toBe(light.color);
+    }
+  });
 });
