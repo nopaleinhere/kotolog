@@ -407,6 +407,36 @@
   gap: 6px;
 }
 
+.ChallengeStatusText {
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ChallengeStatusText--active {
+  color: #38bdf8;
+}
+
+.AppShell--light .ChallengeStatusText--active {
+  color: #0284c7;
+}
+
+.ChallengeStatusText--done {
+  color: #34d399;
+}
+
+.AppShell--light .ChallengeStatusText--done {
+  color: #059669;
+}
+
+.ChallengeStatusText--expired {
+  color: #94a3b8;
+}
+
+.AppShell--light .ChallengeStatusText--expired {
+  color: #64748b;
+}
+
 .ChallengePillExpired {
   padding: 3px 8px;
   border-radius: 999px;

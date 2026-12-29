@@ -155,12 +155,12 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
                 : LANGUAGE_MAP[ev.challenge.language].label;
             const catOption = CATEGORY_OPTIONS.find((c) => c.id === ev.challenge.category);
             const catLabel = catOption && catOption.id !== 'all' ? ` • ${catOption.label}` : '';
-            const pillClass =
+            const statusTextClass =
               ev.status === 'completed'
-                ? 'PaceStatusPill PaceStatusPill--done'
+                ? 'ChallengeStatusText ChallengeStatusText--done'
                 : ev.status === 'expired'
-                  ? 'ChallengePillExpired'
-                  : 'PaceStatusPill PaceStatusPill--track';
+                  ? 'ChallengeStatusText ChallengeStatusText--expired'
+                  : 'ChallengeStatusText ChallengeStatusText--active';
             const barColor =
               ev.status === 'completed'
                 ? '#34D399'
@@ -178,17 +178,7 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
                       <text className="MutedText">{`${langLabel}${catLabel}`}</text>
                     </view>
                     <view className="ChallengeItem__actions">
-                      <view className={pillClass}>
-                        <text
-                          className={
-                            ev.status === 'expired'
-                              ? 'ChallengePillExpired__text'
-                              : 'PaceStatusPill__text'
-                          }
-                        >
-                          {ev.badgeLabel}
-                        </text>
-                      </view>
+                      <text className={statusTextClass}>{ev.badgeLabel}</text>
                       <IconButton
                         variant="compact"
                         icon="trash"
