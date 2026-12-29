@@ -1,5 +1,6 @@
 import { useState } from '@lynx-js/react';
 
+import { AppButton } from '../../../shared/components/AppButton';
 import { ChallengeSprintCard } from '../components/ChallengeSprintCard';
 import { MissionsAndShadowingModal } from '../components/MissionsAndShadowingModal';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
@@ -88,27 +89,28 @@ export function DashboardScreen({
           <view className="SpacerMd" />
 
           {hasActiveTimer ? (
-            <view className="PrimaryButton" bindtap={() => onNavigate('track', 'timer')}>
-              <text className="PrimaryButton__text">
-                {store.isTimerRunning
+            <AppButton
+              variant="primary"
+              label={
+                store.isTimerRunning
                   ? STRINGS.dashboard.hero.resumeRunning
-                  : STRINGS.dashboard.hero.resumePaused}
-              </text>
-            </view>
+                  : STRINGS.dashboard.hero.resumePaused
+              }
+              onPress={() => onNavigate('track', 'timer')}
+            />
           ) : (
             <view className="ButtonRow">
-              <view
-                className="PrimaryButton ButtonFlex"
-                bindtap={() => onNavigate('track', 'timer')}
-              >
-                <text className="PrimaryButton__text">{STRINGS.dashboard.hero.startTimer}</text>
-              </view>
-              <view
-                className="SecondaryButton"
-                bindtap={() => onNavigate('track', 'quick')}
-              >
-                <text className="SecondaryButton__text">{STRINGS.dashboard.hero.quickLog}</text>
-              </view>
+              <AppButton
+                variant="primary"
+                flex
+                label={STRINGS.dashboard.hero.startTimer}
+                onPress={() => onNavigate('track', 'timer')}
+              />
+              <AppButton
+                variant="secondary"
+                label={STRINGS.dashboard.hero.quickLog}
+                onPress={() => onNavigate('track', 'quick')}
+              />
             </view>
           )}
         </view>
@@ -253,13 +255,13 @@ export function DashboardScreen({
             percentage={missionProgress.percent}
             color={missionProgress.percent >= 100 ? '#34D399' : '#38BDF8'}
           />
-          <view
-            data-testid="open-missions-btn"
-            className="SecondaryButton MissionsTriggerCard__btn"
-            bindtap={() => setMissionsOpen(true)}
-          >
-            <text className="SecondaryButton__text">{STRINGS.dashboard.missions.openBtn}</text>
-          </view>
+          <AppButton
+            variant="secondary"
+            className="MissionsTriggerCard__btn"
+            testId="open-missions-btn"
+            label={STRINGS.dashboard.missions.openBtn}
+            onPress={() => setMissionsOpen(true)}
+          />
         </view>
       </view>
 

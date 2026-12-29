@@ -1,4 +1,5 @@
 import { useBackDismissable } from '../hooks/useBackNavigation';
+import { AppButton } from './AppButton';
 
 export interface ConfirmDialogProps {
   visible: boolean;
@@ -7,6 +8,7 @@ export interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   tone?: 'danger' | 'primary';
+  destructive?: boolean;
   showIcon?: boolean;
   iconText?: string;
   testId?: string;
@@ -23,6 +25,7 @@ export function ConfirmDialog({
   confirmLabel = 'Konfirmasi',
   cancelLabel = 'Batal',
   tone = 'danger',
+  destructive,
   showIcon = true,
   iconText = '!',
   testId,
@@ -34,6 +37,8 @@ export function ConfirmDialog({
   useBackDismissable(visible, onCancel);
 
   if (!visible) return null;
+
+  const resolvedTone = destructive === true ? 'danger' : destructive === false ? 'primary' : tone;
 
   return (
     <view
@@ -53,22 +58,20 @@ export function ConfirmDialog({
         <text className="CatalogDeleteDialog__title">{title}</text>
         <text className="CatalogDeleteDialog__desc">{description}</text>
         <view className="ButtonRow CatalogDeleteDialog__actions">
-          <view
-            data-testid={cancelTestId}
-            className="SecondaryButton ButtonFlex"
-            bindtap={onCancel}
-          >
-            <text className="SecondaryButton__text">{cancelLabel}</text>
-          </view>
-          <view
-            data-testid={confirmTestId}
-            className={tone === 'danger' ? 'DangerButton ButtonFlex' : 'PrimaryButton ButtonFlex'}
-            bindtap={onConfirm}
-          >
-            <text className={tone === 'danger' ? 'DangerButton__text' : 'PrimaryButton__text'}>
-              {confirmLabel}
-            </text>
-          </view>
+          <AppButton
+            variant="secondary"
+            flex
+            testId={cancelTestId}
+            label={cancelLabel}
+            onPress={onCancel}
+          />
+          <AppButton
+            variant={resolvedTone === 'danger' ? 'danger' : 'primary'}
+            flex
+            testId={confirmTestId}
+            label={confirmLabel}
+            onPress={onConfirm}
+          />
         </view>
       </view>
     </view>

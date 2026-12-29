@@ -1,3 +1,4 @@
+import { AppButton } from '../../../shared/components/AppButton';
 import { useBackDismissable } from '../../../shared/hooks/useAndroidBackHandler';
 import { STRINGS } from '../../../shared/locales';
 
@@ -53,13 +54,13 @@ export function RuleInfoDialog({ visible, onClose }: RuleInfoDialogProps) {
           </view>
         </view>
 
-        <view
-          className="PrimaryButton RuleInfoCard__closeBtn"
-          data-testid="rule-info-close-btn"
-          bindtap={onClose}
-        >
-          <text className="PrimaryButton__text">{STRINGS.stats.ruleInfo.confirmBtn}</text>
-        </view>
+        <AppButton
+          variant="primary"
+          className="RuleInfoCard__closeBtn"
+          testId="rule-info-close-btn"
+          label={STRINGS.stats.ruleInfo.confirmBtn}
+          onPress={onClose}
+        />
       </view>
     </view>
   );

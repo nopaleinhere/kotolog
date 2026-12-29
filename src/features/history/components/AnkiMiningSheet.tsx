@@ -1,5 +1,7 @@
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { Icon } from '../../../shared/components/Icon';
+import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
 import { ANKI_CARD_ACCENTS } from '../logic/ankiMining';
 import { useAnkiMiningController } from '../logic/useAnkiMiningController';
 import type { AppTheme, ImmersionLog } from '../../../shared/types/immersion';
@@ -75,37 +77,34 @@ export function AnkiMiningSheet({
       footer={
         sentResult ? (
           <>
-            <view
-              data-testid="anki-send-another-btn"
-              className="SecondaryButton"
-              bindtap={handleResetForAnother}
-            >
-              <text className="SecondaryButton__text">{STRINGS.history.ui.kirimKartuLain}</text>
-            </view>
-            <view
-              data-testid="anki-open-app-btn"
-              className="PrimaryButton"
-              bindtap={handleOpenAnkiApp}
-            >
-              <text className="PrimaryButton__text">{STRINGS.history.ui.bukaAnkidroid}</text>
-            </view>
+            <AppButton
+              variant="secondary"
+              testId="anki-send-another-btn"
+              label={STRINGS.history.ui.kirimKartuLain}
+              onPress={handleResetForAnother}
+            />
+            <AppButton
+              variant="primary"
+              testId="anki-open-app-btn"
+              label={STRINGS.history.ui.bukaAnkidroid}
+              onPress={handleOpenAnkiApp}
+            />
           </>
         ) : (
-          <view
-            data-testid="anki-submit-btn"
-            className="PrimaryButton"
-            bindtap={handleSubmit}
-          >
-            <text className="PrimaryButton__text">
-              {busy
+          <AppButton
+            variant="primary"
+            testId="anki-submit-btn"
+            label={
+              busy
                 ? includeAudio
                   ? STRINGS.history.anki.submit.sendingWithAudio
                   : STRINGS.history.anki.submit.sending
                 : needsPermission
                   ? STRINGS.history.anki.submit.allowAnki
-                  : STRINGS.history.anki.submit.sendToAnki}
-            </text>
-          </view>
+                  : STRINGS.history.anki.submit.sendToAnki
+            }
+            onPress={handleSubmit}
+          />
         )
       }
     >
@@ -324,9 +323,10 @@ export function AnkiMiningSheet({
                           <text className="AnkiAudioRow__title">{STRINGS.history.ui.autoGenerateSuaraPengucapan}</text>
                           <text className="MutedText">{STRINGS.history.ui.otomatisSertakanAudioTts}</text>
                         </view>
-                        <view className={includeAudio ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}>
-                          <view className={includeAudio ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
-                        </view>
+                        <ToggleSwitch
+                          checked={includeAudio}
+                          onChange={setIncludeAudio}
+                        />
                       </view>
                     </view>
                   )}

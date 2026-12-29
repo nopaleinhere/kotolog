@@ -1,7 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { Icon } from '../../../shared/components/Icon';
+import { IconButton } from '../../../shared/components/IconButton';
 import { useBackDismissable } from '../../../shared/hooks/useAndroidBackHandler';
 import {
   type CatalogFilter,
@@ -545,14 +548,13 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
           <text className="SubPageHeader__title">{STRINGS.catalogs.ui.jenisMedia}</text>
           <text className="MutedText">{`${items.length} media • ${totalActive} aktif`}</text>
         </view>
-        <view
-          data-testid="media-add-btn"
-          className="CatalogAddBtn"
-          bindtap={openAddForm}
-        >
-          <text className="CatalogAddBtn__plus">+</text>
-          <text className="CatalogAddBtn__text">{STRINGS.catalogs.ui.tambah}</text>
-        </view>
+        <AppButton
+          variant="add"
+          prefix="+"
+          testId="media-add-btn"
+          label={STRINGS.catalogs.ui.tambah}
+          onPress={openAddForm}
+        />
       </view>
 
       <view className="CatalogControls">
@@ -909,18 +911,17 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
         scrollable
         footer={
           <>
-            <view className="SecondaryButton" bindtap={() => setFormOpen(false)}>
-              <text className="SecondaryButton__text">{STRINGS.catalogs.ui.batal}</text>
-            </view>
-            <view
-              data-testid="media-form-save"
-              className="PrimaryButton"
-              bindtap={handleSaveForm}
-            >
-              <text className="PrimaryButton__text">
-                {editingItem ? STRINGS.catalogs.list.saveEdit : STRINGS.catalogs.list.saveAdd}
-              </text>
-            </view>
+            <AppButton
+              variant="secondary"
+              label={STRINGS.catalogs.ui.batal}
+              onPress={() => setFormOpen(false)}
+            />
+            <AppButton
+              variant="primary"
+              testId="media-form-save"
+              label={editingItem ? STRINGS.catalogs.list.saveEdit : STRINGS.catalogs.list.saveAdd}
+              onPress={handleSaveForm}
+            />
           </>
         }
       >
@@ -1003,39 +1004,23 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
             </view>
       </BottomSheet>
 
-      {pendingDelete && (
-        <view
-          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--catalog ModalBackdrop--enter"
-          bindtap={() => setPendingDelete(null)}
-        >
-          <view className="CatalogDeleteDialog ConfirmDialog--enter" catchtap={() => {}}>
-            <view className="CatalogDeleteDialog__iconWrap">
-              <text className="CatalogDeleteDialog__icon">!</text>
-            </view>
-            <text className="CatalogDeleteDialog__title">{STRINGS.catalogs.ui.hapusJenisMedia}</text>
-            <text className="CatalogDeleteDialog__desc">
-              {formatString(STRINGS.catalogs.list.media.deleteConfirmDesc, {
+      <ConfirmDialog
+        visible={Boolean(pendingDelete)}
+        title={STRINGS.catalogs.ui.hapusJenisMedia}
+        description={
+          pendingDelete
+            ? formatString(STRINGS.catalogs.list.media.deleteConfirmDesc, {
                 title: pendingDelete.title,
-              })}
-            </text>
-            <view className="ButtonRow CatalogDeleteDialog__actions">
-              <view
-                className="SecondaryButton ButtonFlex"
-                bindtap={() => setPendingDelete(null)}
-              >
-                <text className="SecondaryButton__text">{STRINGS.catalogs.ui.batal}</text>
-              </view>
-              <view
-                data-testid="media-confirm-delete"
-                className="DangerButton ButtonFlex"
-                bindtap={handleConfirmDelete}
-              >
-                <text className="DangerButton__text">{STRINGS.catalogs.ui.hapus}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      )}
+              })
+            : ''
+        }
+        cancelLabel={STRINGS.catalogs.ui.batal}
+        confirmLabel={STRINGS.catalogs.ui.hapus}
+        confirmTestId="media-confirm-delete"
+        destructive
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={handleConfirmDelete}
+      />
       {notice && (
         <view
           data-testid="media-notice"

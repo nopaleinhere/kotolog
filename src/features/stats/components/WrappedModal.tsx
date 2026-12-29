@@ -1,3 +1,4 @@
+import { AppButton } from '../../../shared/components/AppButton';
 import { useEffect, useState } from '@lynx-js/react';
 
 import {
@@ -222,20 +223,20 @@ export function WrappedModal({
         )}
 
         <view className="ButtonRow WrappedActions">
-          <view
-            data-testid="wrapped-close-btn"
-            className="SecondaryButton ButtonFlex"
-            bindtap={onClose}
-          >
-            <text className="SecondaryButton__text">{STRINGS.stats.ui.tutup}</text>
-          </view>
-          <view
-            data-testid="wrapped-share-btn"
-            className="PrimaryButton ButtonFlex"
-            bindtap={handleShare}
-          >
-            <text className="PrimaryButton__text">{STRINGS.stats.ui.bagikanPng}</text>
-          </view>
+          <AppButton
+            variant="secondary"
+            flex
+            testId="wrapped-close-btn"
+            label={STRINGS.stats.ui.tutup}
+            onPress={onClose}
+          />
+          <AppButton
+            variant="primary"
+            flex
+            testId="wrapped-share-btn"
+            label={STRINGS.stats.ui.bagikanPng}
+            onPress={handleShare}
+          />
         </view>
       </view>
     </view>

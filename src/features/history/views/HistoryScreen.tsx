@@ -1,9 +1,11 @@
 import emptyHistoryImg from '../../../assets/empty-history.png';
 import { AnkiMiningSheet } from '../components/AnkiMiningSheet';
 import { useHistoryController } from '../logic/useHistoryController';
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { CategoryBadge } from '../../../shared/components/CategoryBadge';
-import { Icon } from '../../../shared/components/Icon';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { IconButton } from '../../../shared/components/IconButton';
 import { VirtualizedList, type VirtualListEntry } from '../../../shared/components/VirtualizedList';
 import {
   ACTIVITY_PRESETS,
@@ -106,12 +108,12 @@ export function HistoryScreen({
         <text className="EmptyTitle">{STRINGS.history.ui.riwayatMasihKosong}</text>
         <text className="EmptyState__desc">{STRINGS.history.ui.belumAdaSesiImersi}</text>
         {onNavigate && (
-          <view
-            className="PrimaryButton EmptyState__cta"
-            bindtap={() => onNavigate('track', 'timer')}
-          >
-            <text className="PrimaryButton__text">{STRINGS.history.ui.mulaiCatatImersi}</text>
-          </view>
+          <AppButton
+            variant="primary"
+            className="EmptyState__cta"
+            label={STRINGS.history.ui.mulaiCatatImersi}
+            onPress={() => onNavigate('track', 'timer')}
+          />
         )}
       </view>
     );
@@ -191,9 +193,11 @@ export function HistoryScreen({
               <view className="Card EmptyState">
                 <text className="EmptyTitle">{STRINGS.history.ui.tidakAdaSesiYang}</text>
                 <text className="EmptyState__desc">{STRINGS.history.ui.tidakDitemukanRiwayatDengan}</text>
-                <view className="SecondaryButton" bindtap={resetAllFilters}>
-                  <text className="SecondaryButton__text">{STRINGS.history.ui.resetSemuaFilter}</text>
-                </view>
+                <AppButton
+                  variant="secondary"
+                  label={STRINGS.history.ui.resetSemuaFilter}
+                  onPress={resetAllFilters}
+                />
               </view>
             ),
           },
@@ -302,13 +306,14 @@ export function HistoryScreen({
                                   >
                                     {formatDuration(log.durationMinutes)}
                                   </text>
-                                  <view
-                                    data-testid="history-delete-btn"
-                                    className="DeleteIconButton"
-                                    bindtap={() => setPendingDelete(log)}
-                                  >
-                                    <Icon name="trash" size={15} color="#f87171" />
-                                  </view>
+                                  <IconButton
+                                    variant="delete"
+                                    icon="trash"
+                                    iconSize={15}
+                                    iconColor="#f87171"
+                                    testId="history-delete-btn"
+                                    onPress={() => setPendingDelete(log)}
+                                  />
                                 </view>
                               </view>
 
@@ -405,17 +410,14 @@ export function HistoryScreen({
           </view>
         }
         footer={
-          <view
-            data-testid="filter-sheet-apply-btn"
-            className="PrimaryButton"
-            bindtap={() => setFilterSheetOpen(false)}
-          >
-            <text className="PrimaryButton__text">
-              {formatString(STRINGS.history.filters.applyWithCount, {
-                count: filteredLogs.length,
-              })}
-            </text>
-          </view>
+          <AppButton
+            variant="primary"
+            testId="filter-sheet-apply-btn"
+            label={formatString(STRINGS.history.filters.applyWithCount, {
+              count: filteredLogs.length,
+            })}
+            onPress={() => setFilterSheetOpen(false)}
+          />
         }
       >
               <view className="FilterBottomSheet__content">
@@ -611,19 +613,17 @@ export function HistoryScreen({
             scrollable
             footer={
               <>
-                <view
-                  className="SecondaryButton"
-                  bindtap={() => setEditingLog(null)}
-                >
-                  <text className="SecondaryButton__text">{STRINGS.history.ui.batal}</text>
-                </view>
-                <view
-                  data-testid="edit-log-save-btn"
-                  className="PrimaryButton"
-                  bindtap={handleSaveEdit}
-                >
-                  <text className="PrimaryButton__text">{STRINGS.history.ui.simpanPerubahan}</text>
-                </view>
+                <AppButton
+                  variant="secondary"
+                  label={STRINGS.history.ui.batal}
+                  onPress={() => setEditingLog(null)}
+                />
+                <AppButton
+                  variant="primary"
+                  testId="edit-log-save-btn"
+                  label={STRINGS.history.ui.simpanPerubahan}
+                  onPress={handleSaveEdit}
+                />
               </>
             }
           >
@@ -934,40 +934,29 @@ export function HistoryScreen({
         onSaveToPhrasebook={(entry) => store.addPhraseEntry(entry)}
       />
 
-      {pendingDelete && (
-        <view
-          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
-          bindtap={() => setPendingDelete(null)}
-        >
-          <view className="PermissionDialog ConfirmDialog--enter" catchtap={() => {}}>
-            <text className="ConfirmDialog__title">{STRINGS.history.ui.hapusSesiImersi}</text>
-            <text className="ConfirmDialog__desc">
-              {formatString(STRINGS.history.filters.deleteConfirmDesc, {
+      <ConfirmDialog
+        visible={Boolean(pendingDelete)}
+        title={STRINGS.history.ui.hapusSesiImersi}
+        description={
+          pendingDelete
+            ? formatString(STRINGS.history.filters.deleteConfirmDesc, {
                 title: pendingDisplayTitle,
                 duration: formatDuration(pendingDelete.durationMinutes),
                 date: formatReadableDate(pendingDelete.dateKey, todayKey),
-              })}
-            </text>
-            <view className="ButtonRow">
-              <view
-                className="SecondaryButton ButtonFlex"
-                bindtap={() => setPendingDelete(null)}
-              >
-                <text className="SecondaryButton__text">{STRINGS.history.ui.batal}</text>
-              </view>
-              <view
-                className="DangerButton ButtonFlex"
-                bindtap={() => {
-                  store.deleteLog(pendingDelete.id);
-                  setPendingDelete(null);
-                }}
-              >
-                <text className="DangerButton__text">{STRINGS.history.ui.hapus}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      )}
+              })
+            : ''
+        }
+        cancelLabel={STRINGS.history.ui.batal}
+        confirmLabel={STRINGS.history.ui.hapus}
+        destructive
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) {
+            store.deleteLog(pendingDelete.id);
+          }
+          setPendingDelete(null);
+        }}
+      />
     </view>
   );
 }

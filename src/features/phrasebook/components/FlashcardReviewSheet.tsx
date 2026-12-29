@@ -1,5 +1,6 @@
 import { useEffect, useState } from '@lynx-js/react';
 
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { Icon } from '../../../shared/components/Icon';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
@@ -99,17 +100,18 @@ export function FlashcardReviewSheet({
       onClose={onClose}
       footer={
         <view className="ButtonRow">
-          <view className="SecondaryButton" bindtap={onClose}>
-            <text className="SecondaryButton__text">{STRINGS.common.actions.close}</text>
-          </view>
+          <AppButton
+            variant="secondary"
+            label={STRINGS.common.actions.close}
+            onPress={onClose}
+          />
           {currentCard && !revealed && (
-            <view
-              data-testid="flashcard-reveal-btn"
-              className="PrimaryButton"
-              bindtap={() => setRevealed(true)}
-            >
-              <text className="PrimaryButton__text">{STRINGS.phrasebook.flashcard.revealBtn}</text>
-            </view>
+            <AppButton
+              variant="primary"
+              testId="flashcard-reveal-btn"
+              label={STRINGS.phrasebook.flashcard.revealBtn}
+              onPress={() => setRevealed(true)}
+            />
           )}
         </view>
       }

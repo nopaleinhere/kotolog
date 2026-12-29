@@ -1,3 +1,4 @@
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { useState } from '@lynx-js/react';
 
@@ -50,20 +51,18 @@ export function OemGuideSheet({
       scrollable
       footer={
         <>
-          <view
-            data-testid="oem-open-app-details-btn"
-            className="SecondaryButton"
-            bindtap={() => openSystemOemBackgroundSettings(true)}
-          >
-            <text className="SecondaryButton__text">{STRINGS.profile.ui.infoAplikasi}</text>
-          </view>
-          <view
-            data-testid="oem-open-autostart-btn"
-            className="PrimaryButton"
-            bindtap={() => openSystemOemBackgroundSettings(false)}
-          >
-            <text className="PrimaryButton__text">{STRINGS.profile.ui.pengaturanRom}</text>
-          </view>
+          <AppButton
+            variant="secondary"
+            testId="oem-open-app-details-btn"
+            label={STRINGS.profile.ui.infoAplikasi}
+            onPress={() => openSystemOemBackgroundSettings(true)}
+          />
+          <AppButton
+            variant="primary"
+            testId="oem-open-autostart-btn"
+            label={STRINGS.profile.ui.pengaturanRom}
+            onPress={() => openSystemOemBackgroundSettings(false)}
+          />
         </>
       }
     >

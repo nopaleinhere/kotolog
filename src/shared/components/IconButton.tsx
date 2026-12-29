@@ -1,6 +1,6 @@
 import { Icon, type IconName } from './Icon';
 
-export type IconButtonVariant = 'header' | 'catalog' | 'compact' | 'tts';
+export type IconButtonVariant = 'header' | 'catalog' | 'compact' | 'tts' | 'delete';
 
 export interface IconButtonProps {
   icon?: IconName;
@@ -20,6 +20,7 @@ const VARIANT_CLASS: Record<IconButtonVariant, string> = {
   catalog: 'CatalogIconBtn',
   compact: 'CatalogIconBtn ChallengeDeleteBtn',
   tts: 'CatalogIconBtn PhraseTtsBtn',
+  delete: 'DeleteIconButton',
 };
 
 export function IconButton({

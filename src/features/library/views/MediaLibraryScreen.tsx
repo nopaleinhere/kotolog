@@ -1,5 +1,7 @@
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
-import { Icon } from '../../../shared/components/Icon';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { IconButton } from '../../../shared/components/IconButton';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { VirtualizedList, type VirtualListEntry } from '../../../shared/components/VirtualizedList';
 import { LANGUAGE_MAP } from '../../../shared/constants/immersion';
@@ -89,9 +91,14 @@ export function MediaLibraryScreen({
   return (
     <view className="SubScreen CatalogScreen" data-testid="media-library-screen">
       <view className="SubHeader CatalogHeader">
-        <view className="IconButton" data-testid="library-back-btn" bindtap={onBack}>
-          <Icon name="back" size={22} color={backIconColor} />
-        </view>
+        <IconButton
+          variant="header"
+          icon="back"
+          iconSize={22}
+          iconColor={backIconColor}
+          testId="library-back-btn"
+          onPress={onBack}
+        />
         <view className="SubPageHeader__titleWrap">
           <text className="SubPageHeader__title">{STRINGS.library.ui.pustakaKonten}</text>
           <text className="MutedText">
@@ -101,10 +108,13 @@ export function MediaLibraryScreen({
             })}
           </text>
         </view>
-        <view data-testid="library-add-btn" className="CatalogAddBtn" bindtap={openAddForm}>
-          <text className="CatalogAddBtn__plus">+</text>
-          <text className="CatalogAddBtn__text">{STRINGS.library.ui.tambah}</text>
-        </view>
+        <AppButton
+          variant="add"
+          prefix="+"
+          testId="library-add-btn"
+          label={STRINGS.library.ui.tambah}
+          onPress={openAddForm}
+        />
       </view>
 
       <view className="CatalogControls">
@@ -275,27 +285,29 @@ export function MediaLibraryScreen({
                       )}
 
                       <view className="LibraryActionsRow">
-                        <view
-                          data-testid={`library-start-${item.id}`}
-                          className="PrimaryButton LibraryStartBtn"
-                          bindtap={() => onStartTimerForItem(item)}
-                        >
-                          <text className="PrimaryButton__text">{STRINGS.library.ui.mulaiTimer}</text>
-                        </view>
-                        <view
-                          data-testid={`library-edit-${item.id}`}
-                          className="CatalogIconBtn"
-                          bindtap={() => openEditForm(item)}
-                        >
-                          <Icon name="edit" size={15} color={editIconColor} />
-                        </view>
-                        <view
-                          data-testid={`library-delete-${item.id}`}
-                          className="CatalogIconBtn"
-                          bindtap={() => setPendingDelete(item)}
-                        >
-                          <Icon name="trash" size={15} color={deleteIconColor} />
-                        </view>
+                        <AppButton
+                          variant="primary"
+                          className="LibraryStartBtn"
+                          testId={`library-start-${item.id}`}
+                          label={STRINGS.library.ui.mulaiTimer}
+                          onPress={() => onStartTimerForItem(item)}
+                        />
+                        <IconButton
+                          variant="catalog"
+                          icon="edit"
+                          iconSize={15}
+                          iconColor={editIconColor}
+                          testId={`library-edit-${item.id}`}
+                          onPress={() => openEditForm(item)}
+                        />
+                        <IconButton
+                          variant="catalog"
+                          icon="trash"
+                          iconSize={15}
+                          iconColor={deleteIconColor}
+                          testId={`library-delete-${item.id}`}
+                          onPress={() => setPendingDelete(item)}
+                        />
                       </view>
                     </view>
                   </view>
@@ -328,17 +340,14 @@ export function MediaLibraryScreen({
           </view>
         }
         footer={
-          <view
-            data-testid="library-filter-apply-btn"
-            className="PrimaryButton"
-            bindtap={() => setFilterSheetOpen(false)}
-          >
-            <text className="PrimaryButton__text">
-              {formatString(STRINGS.library.filters.applyWithCount, {
-                count: filtered.length,
-              })}
-            </text>
-          </view>
+          <AppButton
+            variant="primary"
+            testId="library-filter-apply-btn"
+            label={formatString(STRINGS.library.filters.applyWithCount, {
+              count: filtered.length,
+            })}
+            onPress={() => setFilterSheetOpen(false)}
+          />
         }
       >
         <view className="FilterBottomSheet__content">
@@ -432,18 +441,17 @@ export function MediaLibraryScreen({
         scrollable
         footer={
           <>
-            <view className="SecondaryButton" bindtap={() => setFormOpen(false)}>
-              <text className="SecondaryButton__text">{STRINGS.library.ui.batal}</text>
-            </view>
-            <view
-              data-testid="library-form-save"
-              className="PrimaryButton"
-              bindtap={handleSave}
-            >
-              <text className="PrimaryButton__text">
-                {editingItem ? STRINGS.library.form.saveEdit : STRINGS.library.form.saveAdd}
-              </text>
-            </view>
+            <AppButton
+              variant="secondary"
+              label={STRINGS.library.ui.batal}
+              onPress={() => setFormOpen(false)}
+            />
+            <AppButton
+              variant="primary"
+              testId="library-form-save"
+              label={editingItem ? STRINGS.library.form.saveEdit : STRINGS.library.form.saveAdd}
+              onPress={handleSave}
+            />
           </>
         }
       >
@@ -599,42 +607,28 @@ export function MediaLibraryScreen({
         </view>
       </BottomSheet>
 
-      {pendingDelete && (
-        <view
-          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--catalog ModalBackdrop--enter"
-          bindtap={() => setPendingDelete(null)}
-        >
-          <view className="CatalogDeleteDialog ConfirmDialog--enter" catchtap={() => {}}>
-            <view className="CatalogDeleteDialog__iconWrap">
-              <text className="CatalogDeleteDialog__icon">!</text>
-            </view>
-            <text className="CatalogDeleteDialog__title">{STRINGS.library.ui.hapusSeri}</text>
-            <text className="CatalogDeleteDialog__desc">
-              {formatString(STRINGS.library.delete.confirmDesc, {
+      <ConfirmDialog
+        visible={Boolean(pendingDelete)}
+        title={STRINGS.library.ui.hapusSeri}
+        description={
+          pendingDelete
+            ? formatString(STRINGS.library.delete.confirmDesc, {
                 title: pendingDelete.title,
-              })}
-            </text>
-            <view className="ButtonRow CatalogDeleteDialog__actions">
-              <view
-                className="SecondaryButton ButtonFlex"
-                bindtap={() => setPendingDelete(null)}
-              >
-                <text className="SecondaryButton__text">{STRINGS.library.ui.batal}</text>
-              </view>
-              <view
-                data-testid="library-confirm-delete"
-                className="DangerButton ButtonFlex"
-                bindtap={() => {
-                  store.deleteLibraryItem(pendingDelete.id);
-                  setPendingDelete(null);
-                }}
-              >
-                <text className="DangerButton__text">{STRINGS.library.ui.hapus}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      )}
+              })
+            : ''
+        }
+        cancelLabel={STRINGS.library.ui.batal}
+        confirmLabel={STRINGS.library.ui.hapus}
+        confirmTestId="library-confirm-delete"
+        destructive
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) {
+            store.deleteLibraryItem(pendingDelete.id);
+          }
+          setPendingDelete(null);
+        }}
+      />
     </view>
   );
 }

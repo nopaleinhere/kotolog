@@ -1,3 +1,4 @@
+import { AppButton } from '../../../shared/components/AppButton';
 import { CategoryBadge } from '../../../shared/components/CategoryBadge';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { mapDetectedMediaToImmersion } from '../logic/mediaAutoDetect';
@@ -468,35 +469,47 @@ export function TrackScreen({
 
             {mode === 'timer' ? (
               isTimerIdle ? (
-                <view className="PrimaryButton" bindtap={store.toggleTimer}>
-                  <text className="PrimaryButton__text">{STRINGS.track.ui.mulai}</text>
-                </view>
+                <AppButton
+                  variant="primary"
+                  label={STRINGS.track.ui.mulai}
+                  onPress={store.toggleTimer}
+                />
               ) : (
                 <>
                   <view className="ButtonRow">
-                    <view className="PrimaryButton ButtonFlex" bindtap={store.toggleTimer}>
-                      <text className="PrimaryButton__text">
-                        {store.isTimerRunning
+                    <AppButton
+                      variant="primary"
+                      flex
+                      label={
+                        store.isTimerRunning
                           ? STRINGS.track.labels.pause
                           : store.countdownCompleted
                             ? STRINGS.track.labels.restart
-                            : STRINGS.track.labels.resume}
-                      </text>
-                    </view>
-                    <view className="SecondaryButton TimerResetBtn" bindtap={store.resetTimer}>
-                      <text className="SecondaryButton__text">{STRINGS.track.ui.reset}</text>
-                    </view>
+                            : STRINGS.track.labels.resume
+                      }
+                      onPress={store.toggleTimer}
+                    />
+                    <AppButton
+                      variant="secondary"
+                      className="TimerResetBtn"
+                      label={STRINGS.track.ui.reset}
+                      onPress={store.resetTimer}
+                    />
                   </view>
                   <view className="SpacerMd" />
-                  <view className="SuccessButton" bindtap={handleSaveTimer}>
-                    <text className="SuccessButton__text">{STRINGS.track.ui.simpanSesi}</text>
-                  </view>
+                  <AppButton
+                    variant="success"
+                    label={STRINGS.track.ui.simpanSesi}
+                    onPress={handleSaveTimer}
+                  />
                 </>
               )
             ) : (
-              <view className="PrimaryButton" bindtap={handleQuickLog}>
-                <text className="PrimaryButton__text">{STRINGS.track.ui.catatImersi}</text>
-              </view>
+              <AppButton
+                variant="primary"
+                label={STRINGS.track.ui.catatImersi}
+                onPress={handleQuickLog}
+              />
             )}
           </view>
 

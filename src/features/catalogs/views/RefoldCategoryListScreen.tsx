@@ -1,7 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { Icon } from '../../../shared/components/Icon';
+import { IconButton } from '../../../shared/components/IconButton';
 import { useBackDismissable } from '../../../shared/hooks/useAndroidBackHandler';
 import {
   CATEGORY_COLOR_PALETTE,
@@ -553,14 +556,13 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
           <text className="SubPageHeader__title">{STRINGS.catalogs.ui.kategoriRefold}</text>
           <text className="MutedText">{`${items.length} kategori • ${totalActive} aktif`}</text>
         </view>
-        <view
-          data-testid="refold-add-btn"
-          className="CatalogAddBtn"
-          bindtap={openAddForm}
-        >
-          <text className="CatalogAddBtn__plus">+</text>
-          <text className="CatalogAddBtn__text">{STRINGS.catalogs.ui.tambah}</text>
-        </view>
+        <AppButton
+          variant="add"
+          prefix="+"
+          testId="refold-add-btn"
+          label={STRINGS.catalogs.ui.tambah}
+          onPress={openAddForm}
+        />
       </view>
 
       <view className="CatalogControls">
@@ -938,18 +940,17 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
         scrollable
         footer={
           <>
-            <view className="SecondaryButton" bindtap={() => setFormOpen(false)}>
-              <text className="SecondaryButton__text">{STRINGS.catalogs.ui.batal}</text>
-            </view>
-            <view
-              data-testid="refold-form-save"
-              className="PrimaryButton"
-              bindtap={handleSaveForm}
-            >
-              <text className="PrimaryButton__text">
-                {editingItem ? STRINGS.catalogs.list.saveEdit : STRINGS.catalogs.list.saveAdd}
-              </text>
-            </view>
+            <AppButton
+              variant="secondary"
+              label={STRINGS.catalogs.ui.batal}
+              onPress={() => setFormOpen(false)}
+            />
+            <AppButton
+              variant="primary"
+              testId="refold-form-save"
+              label={editingItem ? STRINGS.catalogs.list.saveEdit : STRINGS.catalogs.list.saveAdd}
+              onPress={handleSaveForm}
+            />
           </>
         }
       >
@@ -1056,39 +1057,23 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
             </view>
       </BottomSheet>
 
-      {pendingDelete && (
-        <view
-          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--catalog ModalBackdrop--enter"
-          bindtap={() => setPendingDelete(null)}
-        >
-          <view className="CatalogDeleteDialog ConfirmDialog--enter" catchtap={() => {}}>
-            <view className="CatalogDeleteDialog__iconWrap">
-              <text className="CatalogDeleteDialog__icon">!</text>
-            </view>
-            <text className="CatalogDeleteDialog__title">{STRINGS.catalogs.ui.hapusKategori}</text>
-            <text className="CatalogDeleteDialog__desc">
-              {formatString(STRINGS.catalogs.list.category.deleteConfirmDesc, {
+      <ConfirmDialog
+        visible={Boolean(pendingDelete)}
+        title={STRINGS.catalogs.ui.hapusKategori}
+        description={
+          pendingDelete
+            ? formatString(STRINGS.catalogs.list.category.deleteConfirmDesc, {
                 title: pendingDelete.title,
-              })}
-            </text>
-            <view className="ButtonRow CatalogDeleteDialog__actions">
-              <view
-                className="SecondaryButton ButtonFlex"
-                bindtap={() => setPendingDelete(null)}
-              >
-                <text className="SecondaryButton__text">{STRINGS.catalogs.ui.batal}</text>
-              </view>
-              <view
-                data-testid="refold-confirm-delete"
-                className="DangerButton ButtonFlex"
-                bindtap={handleConfirmDelete}
-              >
-                <text className="DangerButton__text">{STRINGS.catalogs.ui.hapus}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      )}
+              })
+            : ''
+        }
+        cancelLabel={STRINGS.catalogs.ui.batal}
+        confirmLabel={STRINGS.catalogs.ui.hapus}
+        confirmTestId="refold-confirm-delete"
+        destructive
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={handleConfirmDelete}
+      />
       {notice && (
         <view
           data-testid="refold-notice"

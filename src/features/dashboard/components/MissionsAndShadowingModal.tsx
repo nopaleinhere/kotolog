@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { resolveCategoryMeta } from '../../catalogs/logic/catalogManager';
 import {
@@ -280,19 +281,17 @@ export function MissionsAndShadowingModal({
                       <text className="MutedText">{mission.description}</text>
                     </view>
 
-                    <view
-                      data-testid={`mission-toggle-${mission.id}`}
-                      className={
-                        done ? 'SecondaryButton MissionCard__btn' : 'PrimaryButton MissionCard__btn'
-                      }
-                      bindtap={() => handleToggleMission(mission, done)}
-                    >
-                      <text className={done ? 'SecondaryButton__text' : 'PrimaryButton__text'}>
-                        {done
+                    <AppButton
+                      variant={done ? 'secondary' : 'primary'}
+                      className="MissionCard__btn"
+                      testId={`mission-toggle-${mission.id}`}
+                      label={
+                        done
                           ? STRINGS.dashboard.missions.cancelBtn
-                          : STRINGS.dashboard.missions.completeBtn}
-                      </text>
-                    </view>
+                          : STRINGS.dashboard.missions.completeBtn
+                      }
+                      onPress={() => handleToggleMission(mission, done)}
+                    />
                   </view>
                 );
               })}
@@ -319,43 +318,44 @@ export function MissionsAndShadowingModal({
                 </text>
 
                 <view className="ShadowingBtnStack">
-                  <view
-                    data-testid="shadowing-record-btn"
-                    className={isRecording ? 'DangerButton ShadowingBtn' : 'PrimaryButton ShadowingBtn'}
-                    bindtap={handleRecordTap}
-                  >
-                    <text className={isRecording ? 'DangerButton__text' : 'PrimaryButton__text'}>
-                      {isRecording
+                  <AppButton
+                    variant={isRecording ? 'danger' : 'primary'}
+                    className="ShadowingBtn"
+                    testId="shadowing-record-btn"
+                    label={
+                      isRecording
                         ? STRINGS.dashboard.missions.recordStop
                         : !hasMicPerm
                           ? STRINGS.dashboard.missions.recordAllowMic
                           : hasRecording
                             ? STRINGS.dashboard.missions.recordAgain
-                            : STRINGS.dashboard.missions.recordStart}
-                    </text>
-                  </view>
+                            : STRINGS.dashboard.missions.recordStart
+                    }
+                    onPress={handleRecordTap}
+                  />
 
                   {hasRecording && !isRecording && (
                     <>
                       <view className="ButtonRow">
-                        <view
-                          data-testid="shadowing-play-btn"
-                          className="SecondaryButton ButtonFlex ShadowingBtn"
-                          bindtap={() => (isPlaying ? stopShadowingPlay() : playShadowingTake())}
-                        >
-                          <text className="SecondaryButton__text">
-                            {isPlaying
+                        <AppButton
+                          variant="secondary"
+                          flex
+                          className="ShadowingBtn"
+                          testId="shadowing-play-btn"
+                          label={
+                            isPlaying
                               ? STRINGS.dashboard.missions.playStop
-                              : STRINGS.dashboard.missions.playReplay}
-                          </text>
-                        </view>
-                        <view
-                          data-testid="shadowing-delete-btn"
-                          className="DangerButton ShadowingDeleteBtn"
-                          bindtap={deleteShadowingTake}
-                        >
-                          <text className="DangerButton__text">{STRINGS.dashboard.ui.hapus}</text>
-                        </view>
+                              : STRINGS.dashboard.missions.playReplay
+                          }
+                          onPress={() => (isPlaying ? stopShadowingPlay() : playShadowingTake())}
+                        />
+                        <AppButton
+                          variant="danger"
+                          className="ShadowingDeleteBtn"
+                          testId="shadowing-delete-btn"
+                          label={STRINGS.dashboard.ui.hapus}
+                          onPress={deleteShadowingTake}
+                        />
                       </view>
 
                       <view

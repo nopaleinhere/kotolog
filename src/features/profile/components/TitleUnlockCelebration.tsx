@@ -1,3 +1,4 @@
+import { AppButton } from '../../../shared/components/AppButton';
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import { RARITY_META } from '../logic/achievements';
@@ -185,12 +186,18 @@ export function TitleUnlockCelebration({
         </view>
 
         <view className="ButtonRow TitleUnlockActions">
-          <view className="SecondaryButton ButtonFlex" bindtap={handleDismiss}>
-            <text className="SecondaryButton__text">{STRINGS.profile.ui.nanti}</text>
-          </view>
-          <view className="PrimaryButton ButtonFlex" bindtap={handleEquip}>
-            <text className="PrimaryButton__text">{STRINGS.profile.ui.pakaiSekarang}</text>
-          </view>
+          <AppButton
+            variant="secondary"
+            flex
+            label={STRINGS.profile.ui.nanti}
+            onPress={handleDismiss}
+          />
+          <AppButton
+            variant="primary"
+            flex
+            label={STRINGS.profile.ui.pakaiSekarang}
+            onPress={handleEquip}
+          />
         </view>
       </view>
     </view>

@@ -13,6 +13,7 @@ import {
 import { formatTimer } from '../../../shared/services/analytics';
 import { useTimerStore } from '../../../state/timerStore';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
+import { AppButton } from '../../../shared/components/AppButton';
 import { Icon } from '../../../shared/components/Icon';
 import {
   clampPomodoroBreakMinutes,
@@ -709,9 +710,13 @@ export function FocusModeOverlay({
       </view>
 
       <view className={`FocusBottomBar ${dimClass}`}>
-        <view className="SuccessButton FocusSaveBtn" bindtap={handleSave}>
-          <text className="SuccessButton__text FocusSaveBtn__text">{STRINGS.track.ui.simpanSesi}</text>
-        </view>
+        <AppButton
+          variant="success"
+          className="FocusSaveBtn"
+          textClassName="FocusSaveBtn__text"
+          label={STRINGS.track.ui.simpanSesi}
+          onPress={handleSave}
+        />
       </view>
 
       {categoryDropdownOpen && canChangeCategory && (

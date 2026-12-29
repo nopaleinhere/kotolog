@@ -1,8 +1,10 @@
 import { useState } from '@lynx-js/react';
 
 import avatarDefault from '../../../assets/avatar-default.png';
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { Icon } from '../../../shared/components/Icon';
+import { IconButton } from '../../../shared/components/IconButton';
 import { RARITY_META } from '../logic/achievements';
 import {
   pickSystemAvatar,
@@ -67,9 +69,14 @@ export function EditProfileScreen({
   return (
     <view className="SubScreen">
       <view className="SubHeader">
-        <view className="IconButton" data-testid="edit-profile-back-btn" bindtap={onBack}>
-          <Icon name="back" size={22} color={backIconColor} />
-        </view>
+        <IconButton
+          variant="header"
+          icon="back"
+          iconSize={22}
+          iconColor={backIconColor}
+          testId="edit-profile-back-btn"
+          onPress={onBack}
+        />
         <text className="SubHeader__title">{STRINGS.profile.ui.editProfile}</text>
         <view className="SubHeader__spacer" />
       </view>
@@ -203,9 +210,12 @@ export function EditProfileScreen({
       </scroll-view>
 
       <view className="SubFooter">
-        <view className="PrimaryButton SubFooter__btn" bindtap={handleSave}>
-          <text className="PrimaryButton__text">{STRINGS.profile.ui.simpanPerubahan}</text>
-        </view>
+        <AppButton
+          variant="primary"
+          className="SubFooter__btn"
+          label={STRINGS.profile.ui.simpanPerubahan}
+          onPress={handleSave}
+        />
       </view>
 
       <BottomSheet

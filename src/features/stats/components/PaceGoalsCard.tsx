@@ -11,6 +11,7 @@ import {
 } from '../logic/pacePredictor';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
 import type { LanguageCode } from '../../../shared/types/immersion';
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { formatString, STRINGS } from '../../../shared/locales';
@@ -130,13 +131,12 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
             })}
           </text>
         </view>
-        <view
-          data-testid="open-pace-goals-sheet-btn"
-          className="CatalogAddBtn"
-          bindtap={openSheet}
-        >
-          <text className="CatalogAddBtn__text">{STRINGS.stats.ui.atur}</text>
-        </view>
+        <AppButton
+          variant="add"
+          testId="open-pace-goals-sheet-btn"
+          label={STRINGS.stats.ui.atur}
+          onPress={openSheet}
+        />
       </view>
 
       <view className="CatalogFilterBar">
@@ -310,16 +310,17 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
         scrollable
         footer={
           <>
-            <view className="SecondaryButton" bindtap={() => setSheetOpen(false)}>
-              <text className="SecondaryButton__text">{STRINGS.stats.ui.batal}</text>
-            </view>
-            <view
-              data-testid="pace-goals-save-btn"
-              className="PrimaryButton"
-              bindtap={handleSaveTargets}
-            >
-              <text className="PrimaryButton__text">{STRINGS.stats.ui.simpan}</text>
-            </view>
+            <AppButton
+              variant="secondary"
+              label={STRINGS.stats.ui.batal}
+              onPress={() => setSheetOpen(false)}
+            />
+            <AppButton
+              variant="primary"
+              testId="pace-goals-save-btn"
+              label={STRINGS.stats.ui.simpan}
+              onPress={handleSaveTargets}
+            />
           </>
         }
       >

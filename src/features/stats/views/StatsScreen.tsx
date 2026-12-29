@@ -1,5 +1,6 @@
 import { useState } from '@lynx-js/react';
 
+import { AppButton } from '../../../shared/components/AppButton';
 import { Icon } from '../../../shared/components/Icon';
 import { getStreakFlameTier, StreakFlame } from '../../../shared/components/StreakFlame';
 import { MonthlyTrendsCard } from '../components/MonthlyTrendsCard';
@@ -281,17 +282,17 @@ export function StatsScreen({ store }: StatsScreenProps) {
                 )}
               </view>
 
-              <view
-                data-testid={isMonthly ? 'open-wrapped-monthly-btn' : 'open-wrapped-weekly-btn'}
-                className={isMonthly ? 'PrimaryButton WrappedMonthlyBtn' : 'PrimaryButton'}
-                bindtap={() => setActiveWrappedPeriod(recap.period)}
-              >
-                <text className="PrimaryButton__text">
-                  {isMonthly
+              <AppButton
+                variant="primary"
+                className={isMonthly ? 'WrappedMonthlyBtn' : undefined}
+                testId={isMonthly ? 'open-wrapped-monthly-btn' : 'open-wrapped-weekly-btn'}
+                label={
+                  isMonthly
                     ? STRINGS.stats.wrapped.monthlyCta
-                    : STRINGS.stats.wrapped.weeklyCta}
-                </text>
-              </view>
+                    : STRINGS.stats.wrapped.weeklyCta
+                }
+                onPress={() => setActiveWrappedPeriod(recap.period)}
+              />
             </view>
           );
         })}

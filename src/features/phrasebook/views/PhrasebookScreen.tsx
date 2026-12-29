@@ -1,6 +1,9 @@
+import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { IconButton } from '../../../shared/components/IconButton';
 import { ToastBanner } from '../../../shared/components/ToastBanner';
+import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
 import { formatString, STRINGS } from '../../../shared/locales';
 import { Icon } from '../../../shared/components/Icon';
 import { VirtualizedList, type VirtualListEntry } from '../../../shared/components/VirtualizedList';
@@ -90,9 +93,14 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
   return (
     <view className="SubScreen CatalogScreen" data-testid="phrasebook-screen">
       <view className="SubHeader CatalogHeader">
-        <view className="IconButton" data-testid="phrasebook-back-btn" bindtap={onBack}>
-          <Icon name="back" size={22} color={backIconColor} />
-        </view>
+        <IconButton
+          variant="header"
+          icon="back"
+          iconSize={22}
+          iconColor={backIconColor}
+          testId="phrasebook-back-btn"
+          onPress={onBack}
+        />
         <view className="SubPageHeader__titleWrap">
           <text className="SubPageHeader__title">{STRINGS.phrasebook.screen.title}</text>
           <text className="MutedText">
@@ -102,10 +110,13 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             })}
           </text>
         </view>
-        <view data-testid="phrasebook-add-btn" className="CatalogAddBtn" bindtap={openAddForm}>
-          <text className="CatalogAddBtn__plus">+</text>
-          <text className="CatalogAddBtn__text">{STRINGS.phrasebook.screen.addBtn}</text>
-        </view>
+        <AppButton
+          variant="add"
+          prefix="+"
+          testId="phrasebook-add-btn"
+          label={STRINGS.phrasebook.screen.addBtn}
+          onPress={openAddForm}
+        />
       </view>
 
       <view className="CatalogControls">
@@ -174,34 +185,34 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         )}
 
         <view className="PhraseBatchBar">
-          <view
-            data-testid="phrasebook-review-btn"
-            className="PrimaryButton PhraseBatchBtn PhraseBatchBtn--full"
-            bindtap={() => setReviewOpen(true)}
-          >
-            <text className="PrimaryButton__text PhraseBatchBtn__text">
-              {STRINGS.phrasebook.screen.reviewBtn}
-            </text>
-          </view>
+          <AppButton
+            variant="primary"
+            size="sm"
+            className="PhraseBatchBtn--full"
+            textClassName="PhraseBatchBtn__text"
+            testId="phrasebook-review-btn"
+            label={STRINGS.phrasebook.screen.reviewBtn}
+            onPress={() => setReviewOpen(true)}
+          />
           <view className="PhraseBatchBar__row">
-            <view
-              data-testid="phrasebook-export-csv-btn"
-              className="SecondaryButton ButtonFlex PhraseBatchBtn"
-              bindtap={handleExportCsv}
-            >
-              <text className="SecondaryButton__text PhraseBatchBtn__text">
-                {STRINGS.phrasebook.screen.exportCsvBtn}
-              </text>
-            </view>
-            <view
-              data-testid="phrasebook-batch-anki-btn"
-              className="SecondaryButton ButtonFlex PhraseBatchBtn"
-              bindtap={handleBatchAnki}
-            >
-              <text className="SecondaryButton__text PhraseBatchBtn__text">
-                {STRINGS.phrasebook.ui.batchAnki}
-              </text>
-            </view>
+            <AppButton
+              variant="secondary"
+              size="sm"
+              flex
+              textClassName="PhraseBatchBtn__text"
+              testId="phrasebook-export-csv-btn"
+              label={STRINGS.phrasebook.screen.exportCsvBtn}
+              onPress={handleExportCsv}
+            />
+            <AppButton
+              variant="secondary"
+              size="sm"
+              flex
+              textClassName="PhraseBatchBtn__text"
+              testId="phrasebook-batch-anki-btn"
+              label={STRINGS.phrasebook.ui.batchAnki}
+              onPress={handleBatchAnki}
+            />
           </view>
         </view>
       </view>
@@ -344,17 +355,14 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           </view>
         }
         footer={
-          <view
-            data-testid="phrasebook-filter-apply-btn"
-            className="PrimaryButton"
-            bindtap={() => setFilterSheetOpen(false)}
-          >
-            <text className="PrimaryButton__text">
-              {formatString(STRINGS.phrasebook.screen.applyFilterCount, {
-                count: filtered.length,
-              })}
-            </text>
-          </view>
+          <AppButton
+            variant="primary"
+            testId="phrasebook-filter-apply-btn"
+            label={formatString(STRINGS.phrasebook.screen.applyFilterCount, {
+              count: filtered.length,
+            })}
+            onPress={() => setFilterSheetOpen(false)}
+          />
         }
       >
         <view className="FilterBottomSheet__content">
@@ -448,18 +456,17 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         scrollable
         footer={
           <>
-            <view className="SecondaryButton" bindtap={() => setFormOpen(false)}>
-              <text className="SecondaryButton__text">{STRINGS.phrasebook.ui.batal}</text>
-            </view>
-            <view
-              data-testid="phrasebook-form-save"
-              className="PrimaryButton"
-              bindtap={handleSave}
-            >
-              <text className="PrimaryButton__text">
-                {editingEntry ? STRINGS.phrasebook.screen.saveEdit : STRINGS.phrasebook.screen.saveAdd}
-              </text>
-            </view>
+            <AppButton
+              variant="secondary"
+              label={STRINGS.phrasebook.ui.batal}
+              onPress={() => setFormOpen(false)}
+            />
+            <AppButton
+              variant="primary"
+              testId="phrasebook-form-save"
+              label={editingEntry ? STRINGS.phrasebook.screen.saveEdit : STRINGS.phrasebook.screen.saveAdd}
+              onPress={handleSave}
+            />
           </>
         }
       >
@@ -597,9 +604,10 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                 <text className="AnkiAudioRow__title">{STRINGS.phrasebook.ui.autoGenerateSuaraPengucapan}</text>
                 <text className="MutedText">{STRINGS.phrasebook.ui.otomatisSertakanAudioTts}</text>
               </view>
-              <view className={autoAudio ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}>
-                <view className={autoAudio ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
-              </view>
+              <ToggleSwitch
+                checked={autoAudio}
+                onChange={setAutoAudio}
+              />
             </view>
           </view>
 

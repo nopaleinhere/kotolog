@@ -2,7 +2,8 @@ import { useEffect, useState } from '@lynx-js/react';
 
 import githubIcon from '../../../assets/icons/github.png';
 import googleIcon from '../../../assets/icons/google.png';
-import { Icon } from '../../../shared/components/Icon';
+import { AppButton } from '../../../shared/components/AppButton';
+import { IconButton } from '../../../shared/components/IconButton';
 import { APP_NAME } from '../../../shared/constants/app';
 import { formatString, STRINGS } from '../../../shared/locales';
 import {
@@ -110,9 +111,14 @@ export function AuthScreen({
     <view className="SubScreen AuthScreen" data-testid="auth-screen">
       {hasBackHeader && onBack && (
         <view className="SubHeader">
-          <view className="IconButton" data-testid="auth-back-btn" bindtap={onBack}>
-            <Icon name="back" size={22} color={backIconColor} />
-          </view>
+          <IconButton
+            variant="header"
+            icon="back"
+            iconSize={22}
+            iconColor={backIconColor}
+            testId="auth-back-btn"
+            onPress={onBack}
+          />
           <text className="SubHeader__title">{STRINGS.profile.auth.headerTitle}</text>
           <view className="SubHeader__spacer" />
         </view>
@@ -235,19 +241,19 @@ export function AuthScreen({
               </text>
             )}
 
-            <view
-              data-testid="auth-submit-btn"
-              className="PrimaryButton AuthSubmitBtn"
-              bindtap={handleSubmit}
-            >
-              <text className="PrimaryButton__text">
-                {busy
+            <AppButton
+              variant="primary"
+              className="AuthSubmitBtn"
+              testId="auth-submit-btn"
+              label={
+                busy
                   ? STRINGS.profile.auth.submitting
                   : mode === 'signin'
                     ? STRINGS.profile.auth.submitSignIn
-                    : STRINGS.profile.auth.submitSignUp}
-              </text>
-            </view>
+                    : STRINGS.profile.auth.submitSignUp
+              }
+              onPress={handleSubmit}
+            />
 
             <view className="AuthDividerRow">
               <view className="AuthDividerLine" />
@@ -286,16 +292,16 @@ export function AuthScreen({
 
           {/* Offline Mode Entry */}
           <view className="AuthOfflineBox">
-            <view
-              data-testid="auth-offline-btn"
-              className="SecondaryButton AuthOfflineBtn"
-              bindtap={() => {
+            <AppButton
+              variant="secondary"
+              className="AuthOfflineBtn"
+              testId="auth-offline-btn"
+              label={STRINGS.profile.auth.offlineBtn}
+              onPress={() => {
                 store.setAuthMode('offline');
                 onContinueOffline();
               }}
-            >
-              <text className="SecondaryButton__text">{STRINGS.profile.auth.offlineBtn}</text>
-            </view>
+            />
             <text className="AuthOfflineHint">{STRINGS.profile.auth.offlineHint}</text>
           </view>
         </view>

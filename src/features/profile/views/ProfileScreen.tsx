@@ -1,6 +1,10 @@
 import avatarDefault from '../../../assets/avatar-default.png';
+import { AppButton } from '../../../shared/components/AppButton';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { ToastBanner } from '../../../shared/components/ToastBanner';
+import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
 import { Icon } from '../../../shared/components/Icon';
+import { IconButton } from '../../../shared/components/IconButton';
 import { OemGuideSheet } from '../components/OemGuideSheet';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { DAILY_GOAL_OPTIONS, LANGUAGES } from '../../../shared/constants/immersion';
@@ -128,9 +132,14 @@ export function ProfileScreen({
   return (
     <view className="SubScreen">
       <view className="SubHeader">
-        <view className="IconButton" data-testid="profile-back-btn" bindtap={onBack}>
-          <Icon name="back" size={22} color={backIconColor} />
-        </view>
+        <IconButton
+          variant="header"
+          icon="back"
+          iconSize={22}
+          iconColor={backIconColor}
+          testId="profile-back-btn"
+          onPress={onBack}
+        />
         <text className="SubHeader__title">{STRINGS.profile.ui.profil}</text>
         <view className="SubHeader__spacer" />
       </view>
@@ -174,14 +183,18 @@ export function ProfileScreen({
             </view>
 
             <view className="ProfileActionsCol">
-              <view className="SecondaryButton ProfileActionBtn" bindtap={onOpenEditProfile}>
-                <text className="SecondaryButton__text">{STRINGS.profile.ui.editProfile}</text>
-              </view>
-              <view className="PrimaryButton ProfileActionBtn" bindtap={onOpenAchievements}>
-                <text className="PrimaryButton__text">
-                  {`Achievement (${unlockedCount}/${totalAchievements})`}
-                </text>
-              </view>
+              <AppButton
+                variant="secondary"
+                className="ProfileActionBtn"
+                label={STRINGS.profile.ui.editProfile}
+                onPress={onOpenEditProfile}
+              />
+              <AppButton
+                variant="primary"
+                className="ProfileActionBtn"
+                label={`Achievement (${unlockedCount}/${totalAchievements})`}
+                onPress={onOpenAchievements}
+              />
             </view>
           </view>
 
@@ -267,17 +280,12 @@ export function ProfileScreen({
                       : 'Aktifkan izin untuk timer latar belakang & pengingat'}
                   </text>
                 </view>
-                <view
-                  data-testid="notification-permission-switch"
-                  className={
-                    permissionGranted
-                      ? 'SwitchTrack SwitchTrack--on SwitchTrack--locked'
-                      : 'SwitchTrack'
-                  }
-                  bindtap={handleNotificationSwitchTap}
-                >
-                  <view className={permissionGranted ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
-                </view>
+                <ToggleSwitch
+                  testId="notification-permission-switch"
+                  checked={permissionGranted}
+                  locked={permissionGranted}
+                  onChange={handleNotificationSwitchTap}
+                />
               </view>
 
               {permissionNotice && (
@@ -291,25 +299,11 @@ export function ProfileScreen({
                       <text className="SettingSubRow__label">{STRINGS.profile.ui.pengingatHarian}</text>
                       <text className="MutedText">{STRINGS.profile.ui.kirimPengingatJikaBelum}</text>
                     </view>
-                    <view
-                      data-testid="daily-reminder-switch"
-                      className={
-                        settings.dailyReminderEnabled
-                          ? 'SwitchTrack SwitchTrack--on'
-                          : 'SwitchTrack'
-                      }
-                      bindtap={() =>
-                        updateSettings({ dailyReminderEnabled: !settings.dailyReminderEnabled })
-                      }
-                    >
-                      <view
-                        className={
-                          settings.dailyReminderEnabled
-                            ? 'SwitchThumb SwitchThumb--on'
-                            : 'SwitchThumb'
-                        }
-                      />
-                    </view>
+                    <ToggleSwitch
+                      testId="daily-reminder-switch"
+                      checked={settings.dailyReminderEnabled}
+                      onChange={(next) => updateSettings({ dailyReminderEnabled: next })}
+                    />
                   </view>
 
                   {settings.dailyReminderEnabled && (
@@ -339,10 +333,11 @@ export function ProfileScreen({
                         })}
                       </view>
                       <view className="SpacerSm" />
-                      <view
-                        data-testid="test-daily-reminder-btn"
-                        className="SecondaryButton"
-                        bindtap={() => {
+                      <AppButton
+                        variant="secondary"
+                        testId="test-daily-reminder-btn"
+                        label={STRINGS.profile.ui.kirimTesPengingat}
+                        onPress={() => {
                           if (sendTestDailyReminder()) {
                             setPermissionNotice('Notifikasi tes pengingat dikirim!');
                           } else {
@@ -351,9 +346,7 @@ export function ProfileScreen({
                             );
                           }
                         }}
-                      >
-                        <text className="SecondaryButton__text">{STRINGS.profile.ui.kirimTesPengingat}</text>
-                      </view>
+                      />
                     </>
                   )}
                 </>
@@ -371,15 +364,12 @@ export function ProfileScreen({
                       : 'Tampilkan pil timer mengambang saat aplikasi diminimize'}
                   </text>
                 </view>
-                <view
-                  data-testid="overlay-permission-switch"
-                  className={
-                    overlayGranted ? 'SwitchTrack SwitchTrack--on SwitchTrack--locked' : 'SwitchTrack'
-                  }
-                  bindtap={handleOverlaySwitchTap}
-                >
-                  <view className={overlayGranted ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
-                </view>
+                <ToggleSwitch
+                  testId="overlay-permission-switch"
+                  checked={overlayGranted}
+                  locked={overlayGranted}
+                  onChange={handleOverlaySwitchTap}
+                />
               </view>
 
               {overlayNotice && <text className="PermissionNotice">{overlayNotice}</text>}
@@ -396,15 +386,12 @@ export function ProfileScreen({
                       : 'Bebaskan pembatasan baterai agar timer tetap hidup saat ditutup dari Recent Apps'}
                   </text>
                 </view>
-                <view
-                  data-testid="battery-exemption-switch"
-                  className={
-                    batteryExempt ? 'SwitchTrack SwitchTrack--on SwitchTrack--locked' : 'SwitchTrack'
-                  }
-                  bindtap={handleBatterySwitchTap}
-                >
-                  <view className={batteryExempt ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />
-                </view>
+                <ToggleSwitch
+                  testId="battery-exemption-switch"
+                  checked={batteryExempt}
+                  locked={batteryExempt}
+                  onChange={handleBatterySwitchTap}
+                />
               </view>
 
               {batteryNotice && <text className="PermissionNotice">{batteryNotice}</text>}
@@ -435,17 +422,11 @@ export function ProfileScreen({
                       : 'Nonaktif • Notifikasi tetap berbunyi saat Mode Fokus'}
                   </text>
                 </view>
-                <view
-                  data-testid="focus-dnd-switch"
-                  className={settings.focusDndEnabled ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}
-                  bindtap={handleFocusDndSwitchTap}
-                >
-                  <view
-                    className={
-                      settings.focusDndEnabled ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'
-                    }
-                  />
-                </view>
+                <ToggleSwitch
+                  testId="focus-dnd-switch"
+                  checked={settings.focusDndEnabled}
+                  onChange={handleFocusDndSwitchTap}
+                />
               </view>
 
               {dndNotice && <text className="PermissionNotice">{dndNotice}</text>}
@@ -458,21 +439,11 @@ export function ProfileScreen({
                   <text className="SettingBlock__label">{STRINGS.profile.ui.bunyiTimer}</text>
                   <text className="MutedText">{STRINGS.profile.ui.bunyiSingkatSaatHitung}</text>
                 </view>
-                <view
-                  data-testid="timer-sound-switch"
-                  className={
-                    settings.timerSoundEnabled ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'
-                  }
-                  bindtap={() =>
-                    updateSettings({ timerSoundEnabled: !settings.timerSoundEnabled })
-                  }
-                >
-                  <view
-                    className={
-                      settings.timerSoundEnabled ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'
-                    }
-                  />
-                </view>
+                <ToggleSwitch
+                  testId="timer-sound-switch"
+                  checked={settings.timerSoundEnabled}
+                  onChange={(next) => updateSettings({ timerSoundEnabled: next })}
+                />
               </view>
             </view>
 
@@ -489,27 +460,11 @@ export function ProfileScreen({
                       : STRINGS.profile.mediaAutoDetect.descOff}
                   </text>
                 </view>
-                <view
-                  data-testid="media-auto-detect-switch"
-                  className={
-                    settings.mediaAutoDetectEnabled !== false
-                      ? 'SwitchTrack SwitchTrack--on'
-                      : 'SwitchTrack'
-                  }
-                  bindtap={() =>
-                    updateSettings({
-                      mediaAutoDetectEnabled: settings.mediaAutoDetectEnabled === false,
-                    })
-                  }
-                >
-                  <view
-                    className={
-                      settings.mediaAutoDetectEnabled !== false
-                        ? 'SwitchThumb SwitchThumb--on'
-                        : 'SwitchThumb'
-                    }
-                  />
-                </view>
+                <ToggleSwitch
+                  testId="media-auto-detect-switch"
+                  checked={settings.mediaAutoDetectEnabled !== false}
+                  onChange={(next) => updateSettings({ mediaAutoDetectEnabled: next })}
+                />
               </view>
             </view>
 
@@ -632,16 +587,16 @@ export function ProfileScreen({
                 <view className="OfflineWarningCard" data-testid="profile-offline-warning">
                   <text className="OfflineWarningCard__title">{STRINGS.profile.ui.modeOfflineAktif}</text>
                   <text className="OfflineWarningCard__desc">{STRINGS.profile.ui.dataImersiKamuSaat}</text>
-                  <view
-                    data-testid="profile-open-auth-btn"
-                    className="PrimaryButton OfflineWarningCard__btn"
-                    bindtap={() => {
+                  <AppButton
+                    variant="primary"
+                    className="OfflineWarningCard__btn"
+                    testId="profile-open-auth-btn"
+                    label={STRINGS.profile.ui.masukDaftarAkun}
+                    onPress={() => {
                       setCloudNotice(null);
                       onOpenAuth();
                     }}
-                  >
-                    <text className="PrimaryButton__text">{STRINGS.profile.ui.masukDaftarAkun}</text>
-                  </view>
+                  />
                 </view>
               ) : (
                 <>
@@ -651,15 +606,13 @@ export function ProfileScreen({
                       {`Terhubung: ${cloudEmail} • ${formatSyncTimestamp(settings.lastCloudSyncAt)}`}
                     </text>
                   </view>
-                  <view
-                    data-testid="cloud-sync-btn"
-                    className="PrimaryButton CloudSyncSingleBtn"
-                    bindtap={handleCloudSyncNow}
-                  >
-                    <text className="PrimaryButton__text">
-                      {cloudBusy ? 'Menyinkron...' : 'Sync Sekarang'}
-                    </text>
-                  </view>
+                  <AppButton
+                    variant="primary"
+                    className="CloudSyncSingleBtn"
+                    testId="cloud-sync-btn"
+                    label={cloudBusy ? 'Menyinkron...' : 'Sync Sekarang'}
+                    onPress={handleCloudSyncNow}
+                  />
                 </>
               )}
 
@@ -686,35 +639,35 @@ export function ProfileScreen({
                 </text>
               </view>
               <view className="BackupActionRow">
-                <view
-                  data-testid="backup-export-json-btn"
-                  className="SecondaryButton ButtonFlex"
-                  bindtap={handleExportJson}
-                >
-                  <text className="SecondaryButton__text">{STRINGS.profile.ui.exportJson}</text>
-                </view>
-                <view
-                  data-testid="backup-export-csv-btn"
-                  className="SecondaryButton ButtonFlex"
-                  bindtap={handleExportCsv}
-                >
-                  <text className="SecondaryButton__text">{STRINGS.profile.ui.exportCsv}</text>
-                </view>
+                <AppButton
+                  variant="secondary"
+                  flex
+                  testId="backup-export-json-btn"
+                  label={STRINGS.profile.ui.exportJson}
+                  onPress={handleExportJson}
+                />
+                <AppButton
+                  variant="secondary"
+                  flex
+                  testId="backup-export-csv-btn"
+                  label={STRINGS.profile.ui.exportCsv}
+                  onPress={handleExportCsv}
+                />
               </view>
-              <view
-                data-testid="backup-import-btn"
-                className="SecondaryButton BackupImportBtn"
-                bindtap={handleImportPick}
-              >
-                <text className="SecondaryButton__text">{STRINGS.profile.ui.importBackupJson}</text>
-              </view>
-              <view
-                data-testid="profile-import-youtube-btn"
-                className="SecondaryButton BackupImportBtn"
-                bindtap={handleYouTubeImportPick}
-              >
-                <text className="SecondaryButton__text">{STRINGS.profile.ui.imporYoutubeTakeoutJson}</text>
-              </view>
+              <AppButton
+                variant="secondary"
+                className="BackupImportBtn"
+                testId="backup-import-btn"
+                label={STRINGS.profile.ui.importBackupJson}
+                onPress={handleImportPick}
+              />
+              <AppButton
+                variant="secondary"
+                className="BackupImportBtn"
+                testId="profile-import-youtube-btn"
+                label={STRINGS.profile.ui.imporYoutubeTakeoutJson}
+                onPress={handleYouTubeImportPick}
+              />
               {backupNotice && (
                 <text
                   data-testid="backup-status-notice"
@@ -736,15 +689,13 @@ export function ProfileScreen({
                   <text className="SettingBlock__label">{STRINGS.profile.ui.pembaruanAplikasi}</text>
                   <text className="MutedText">{`Versi terpasang: v${installedAppVersion}`}</text>
                 </view>
-                <view
-                  data-testid="check-update-btn"
-                  className="SecondaryButton UpdateCheckBtn"
-                  bindtap={handleCheckUpdate}
-                >
-                  <text className="SecondaryButton__text">
-                    {updateStatus === 'checking' ? 'Memeriksa...' : 'Cek Update'}
-                  </text>
-                </view>
+                <AppButton
+                  variant="secondary"
+                  className="UpdateCheckBtn"
+                  testId="check-update-btn"
+                  label={updateStatus === 'checking' ? 'Memeriksa...' : 'Cek Update'}
+                  onPress={handleCheckUpdate}
+                />
               </view>
 
               {updateResult && (
@@ -767,26 +718,26 @@ export function ProfileScreen({
                     <ProgressBar percentage={apkDownload.progress} color="#38BDF8" />
                   )}
                   {updateResult.status === 'update_available' && (
-                    <view
-                      data-testid="download-update-btn"
-                      className="PrimaryButton UpdateDownloadBtn"
-                      bindtap={handleOpenDownload}
-                    >
-                      <text className="PrimaryButton__text">
-                        {apkDownload?.status === 'downloading'
+                    <AppButton
+                      variant="primary"
+                      className="UpdateDownloadBtn"
+                      testId="download-update-btn"
+                      label={
+                        apkDownload?.status === 'downloading'
                           ? `Mengunduh... ${apkDownload.progress}%`
-                          : 'Unduh & Pasang'}
-                      </text>
-                    </view>
+                          : 'Unduh & Pasang'
+                      }
+                      onPress={handleOpenDownload}
+                    />
                   )}
                   {updateResult.status === 'error' && (
-                    <view
-                      data-testid="open-releases-fallback-btn"
-                      className="SecondaryButton UpdateDownloadBtn"
-                      bindtap={handleOpenDownload}
-                    >
-                      <text className="SecondaryButton__text">{STRINGS.profile.ui.bukaHalamanRilis}</text>
-                    </view>
+                    <AppButton
+                      variant="secondary"
+                      className="UpdateDownloadBtn"
+                      testId="open-releases-fallback-btn"
+                      label={STRINGS.profile.ui.bukaHalamanRilis}
+                      onPress={handleOpenDownload}
+                    />
                   )}
                 </view>
               )}
@@ -795,13 +746,13 @@ export function ProfileScreen({
 
           {cloudSignedIn && (
             <view className="ProfileLogoutWrap">
-              <view
-                data-testid="cloud-signout-btn"
-                className="DangerButton ProfileLogoutBtn"
-                bindtap={handleCloudSignOut}
-              >
-                <text className="DangerButton__text">{STRINGS.profile.ui.logout}</text>
-              </view>
+              <AppButton
+                variant="danger"
+                className="ProfileLogoutBtn"
+                testId="cloud-signout-btn"
+                label={STRINGS.profile.ui.logout}
+                onPress={handleCloudSignOut}
+              />
             </view>
           )}
 
@@ -823,15 +774,18 @@ export function ProfileScreen({
             <text className="SectionTitle">{STRINGS.profile.ui.izinkanNotifikasiKotolog}</text>
             <text className="MutedText">{STRINGS.profile.ui.diperlukanUntukMenampilkanNotifikasi}</text>
             <view className="ButtonRow">
-              <view
-                className="SecondaryButton ButtonFlex"
-                bindtap={() => setShowPermissionPrompt(false)}
-              >
-                <text className="SecondaryButton__text">{STRINGS.profile.ui.tolak}</text>
-              </view>
-              <view className="PrimaryButton ButtonFlex" bindtap={handleAllowPermission}>
-                <text className="PrimaryButton__text">{STRINGS.profile.ui.izinkan}</text>
-              </view>
+              <AppButton
+                variant="secondary"
+                flex
+                label={STRINGS.profile.ui.tolak}
+                onPress={() => setShowPermissionPrompt(false)}
+              />
+              <AppButton
+                variant="primary"
+                flex
+                label={STRINGS.profile.ui.izinkan}
+                onPress={handleAllowPermission}
+              />
             </view>
           </view>
         </view>
@@ -850,63 +804,47 @@ export function ProfileScreen({
             </text>
             <text className="MutedText">{STRINGS.profile.ui.pilihGabungkanUntukMenambah}</text>
             <view className="ButtonRow">
-              <view
-                data-testid="backup-import-merge-btn"
-                className="PrimaryButton ButtonFlex"
-                bindtap={() => handleConfirmImport('merge')}
-              >
-                <text className="PrimaryButton__text">{STRINGS.profile.ui.gabungkan}</text>
-              </view>
-              <view
-                data-testid="backup-import-replace-btn"
-                className="SecondaryButton ButtonFlex BackupReplaceBtn"
-                bindtap={() => handleConfirmImport('replace')}
-              >
-                <text className="BackupReplaceBtn__text">{STRINGS.profile.ui.gantiSemua}</text>
-              </view>
+              <AppButton
+                variant="primary"
+                flex
+                testId="backup-import-merge-btn"
+                label={STRINGS.profile.ui.gabungkan}
+                onPress={() => handleConfirmImport('merge')}
+              />
+              <AppButton
+                variant="secondary"
+                flex
+                className="BackupReplaceBtn"
+                textClassName="BackupReplaceBtn__text"
+                testId="backup-import-replace-btn"
+                label={STRINGS.profile.ui.gantiSemua}
+                onPress={() => handleConfirmImport('replace')}
+              />
             </view>
-            <view
-              data-testid="backup-import-cancel-btn"
-              className="SecondaryButton BackupCancelBtn"
-              bindtap={() => setPendingImport(null)}
-            >
-              <text className="SecondaryButton__text">{STRINGS.profile.ui.batal}</text>
-            </view>
+            <AppButton
+              variant="secondary"
+              className="BackupCancelBtn"
+              testId="backup-import-cancel-btn"
+              label={STRINGS.profile.ui.batal}
+              onPress={() => setPendingImport(null)}
+            />
           </view>
         </view>
       )}
 
-      {showLogoutConfirm && (
-        <view
-          className="ModalBackdrop ModalBackdrop--center"
-          bindtap={() => setShowLogoutConfirm(false)}
-        >
-          <view
-            className="PermissionDialog ConfirmDialog--enter"
-            data-testid="logout-confirm-dialog"
-            catchtap={() => {}}
-          >
-            <text className="SectionTitle">{STRINGS.profile.ui.keluarDariAkun}</text>
-            <text className="MutedText">{STRINGS.profile.ui.dataLokalDiPerangkat}</text>
-            <view className="ButtonRow">
-              <view
-                data-testid="logout-cancel-btn"
-                className="SecondaryButton ButtonFlex"
-                bindtap={() => setShowLogoutConfirm(false)}
-              >
-                <text className="SecondaryButton__text">{STRINGS.profile.ui.batal}</text>
-              </view>
-              <view
-                data-testid="logout-confirm-btn"
-                className="DangerButton ButtonFlex"
-                bindtap={handleConfirmCloudSignOut}
-              >
-                <text className="DangerButton__text">{STRINGS.profile.ui.logout}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      )}
+      <ConfirmDialog
+        visible={showLogoutConfirm}
+        title={STRINGS.profile.ui.keluarDariAkun}
+        description={STRINGS.profile.ui.dataLokalDiPerangkat}
+        cancelLabel={STRINGS.profile.ui.batal}
+        confirmLabel={STRINGS.profile.ui.logout}
+        destructive
+        testId="logout-confirm-dialog"
+        cancelTestId="logout-cancel-btn"
+        confirmTestId="logout-confirm-btn"
+        onCancel={() => setShowLogoutConfirm(false)}
+        onConfirm={handleConfirmCloudSignOut}
+      />
 
       <OemGuideSheet
         open={showOemGuide}
