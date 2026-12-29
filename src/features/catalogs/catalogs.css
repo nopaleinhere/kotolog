@@ -374,14 +374,6 @@
   color: #0284c7;
 }
 
-.InputWithSuffix__input::placeholder {
-  color: #94a3b8;
-}
-
-.AppShell--light .InputWithSuffix__input::placeholder {
-  color: #64748b;
-}
-
 .CatalogTipStrip {
   display: flex;
   flex-direction: row;

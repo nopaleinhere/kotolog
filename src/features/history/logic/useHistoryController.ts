@@ -17,6 +17,27 @@ import type { ImmersionCategory, ImmersionLog, MediaType } from '../../../shared
 export type DateFilterValue = 'all' | 'today' | '7d' | '30d' | string;
 export type ActivityFilterValue = 'all' | '__none__' | string;
 
+export function collapseExpandedItemsForDate(
+  expandedItems: Record<string, boolean>,
+  logs: readonly ImmersionLog[],
+  dateKey: string,
+): Record<string, boolean> {
+  const idsToCollapse = new Set(
+    logs.filter((log) => log.dateKey === dateKey).map((log) => log.id),
+  );
+  if (idsToCollapse.size === 0) return expandedItems;
+  let changed = false;
+  const next: Record<string, boolean> = {};
+  for (const [id, isExpanded] of Object.entries(expandedItems)) {
+    if (isExpanded && idsToCollapse.has(id)) {
+      changed = true;
+      continue;
+    }
+    next[id] = isExpanded;
+  }
+  return changed ? next : expandedItems;
+}
+
 export function useHistoryController(store: KotoLogStore) {
   const [pendingDelete, setPendingDelete] = useState<ImmersionLog | null>(null);
   useBackDismissable(Boolean(pendingDelete), () => setPendingDelete(null));
@@ -197,6 +218,9 @@ export function useHistoryController(store: KotoLogStore) {
       ...prev,
       [dateKey]: !currentlyExpanded,
     }));
+    if (currentlyExpanded) {
+      setExpandedItems((prev) => collapseExpandedItemsForDate(prev, langLogs, dateKey));
+    }
   };
 
   const toggleItemExpanded = (logId: string) => {

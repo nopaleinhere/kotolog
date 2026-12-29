@@ -13,6 +13,7 @@ import type { KotoLogStore } from '../../../state/useKotoLogStore';
 import type { LanguageCode } from '../../../shared/types/immersion';
 import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
+import { IconButton } from '../../../shared/components/IconButton';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { formatString, STRINGS } from '../../../shared/locales';
 
@@ -38,6 +39,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
 
   const effectiveLang: LanguageCode | 'all' = scope === 'active' ? store.selectedLanguage : 'all';
   const activeLangMeta = LANGUAGE_MAP[store.selectedLanguage];
+  const deleteIconColor = store.settings.theme === 'light' ? '#dc2626' : '#f87171';
 
   const weekly = useMemo(
     () =>
@@ -239,13 +241,13 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
             {evaluatedCustomGoals.map(({ goal, currentMinutes, percent, prediction }) => {
               const langLabel =
                 goal.language === 'all' ? 'Semua' : LANGUAGE_MAP[goal.language].label;
-              const pillClass =
+              const statusTextClass =
                 prediction.status === 'completed'
-                  ? 'PaceStatusPill PaceStatusPill--done'
+                  ? 'PaceStatusText PaceStatusText--done'
                   : prediction.status === 'behind'
-                    ? 'PaceStatusPill PaceStatusPill--warn'
-                    : 'PaceStatusPill PaceStatusPill--track';
-              const pillText =
+                    ? 'PaceStatusText PaceStatusText--warn'
+                    : 'PaceStatusText PaceStatusText--track';
+              const statusText =
                 prediction.status === 'completed'
                   ? 'Tercapai'
                   : prediction.status === 'no_pace'
@@ -265,8 +267,16 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                         {`${langLabel}${goal.deadlineDateKey ? ` • Target ${formatShortDateId(goal.deadlineDateKey)}` : ''}`}
                       </text>
                     </view>
-                    <view className={pillClass}>
-                      <text className="PaceStatusPill__text">{pillText}</text>
+                    <view className="PaceCustomItem__actions">
+                      <text className={statusTextClass}>{statusText}</text>
+                      <IconButton
+                        variant="compact"
+                        icon="trash"
+                        iconSize={14}
+                        iconColor={deleteIconColor}
+                        testId={`delete-goal-${goal.id}`}
+                        onPress={() => store.deleteCustomGoal(goal.id)}
+                      />
                     </view>
                   </view>
 
@@ -285,12 +295,6 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                     <text className="MutedText">
                       {`${formatDuration(currentMinutes)} / ${formatDuration(goal.targetMinutes)} (${percent}%)`}
                     </text>
-                    <view
-                      data-testid={`delete-goal-${goal.id}`}
-                      bindtap={() => store.deleteCustomGoal(goal.id)}
-                    >
-                      <text className="PaceDeleteLink">{STRINGS.stats.ui.hapus}</text>
-                    </view>
                   </view>
                 </view>
               );

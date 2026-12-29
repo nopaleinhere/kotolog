@@ -1352,31 +1352,6 @@
   padding: 0 18px;
 }
 
-/* 2. Theme-aware placeholder contrast */
-.InlineTitleInput::placeholder,
-.InlineNoteArea::placeholder,
-.TextInput::placeholder,
-.EditLogTitleInput::placeholder,
-.EditLogNotesArea::placeholder {
-  color: rgba(148, 163, 184, 0.78);
-}
-
-.AppShell--midnight .InlineTitleInput::placeholder,
-.AppShell--midnight .InlineNoteArea::placeholder,
-.AppShell--midnight .TextInput::placeholder,
-.AppShell--midnight .EditLogTitleInput::placeholder,
-.AppShell--midnight .EditLogNotesArea::placeholder {
-  color: rgba(148, 163, 184, 0.72);
-}
-
-.AppShell--light .InlineTitleInput::placeholder,
-.AppShell--light .InlineNoteArea::placeholder,
-.AppShell--light .TextInput::placeholder,
-.AppShell--light .EditLogTitleInput::placeholder,
-.AppShell--light .EditLogNotesArea::placeholder {
-  color: #64748b;
-}
-
 /* 3. Timer & Quick Log grouped session details & spacing */
 .SessionMetaBox {
   display: flex;
@@ -2943,66 +2918,43 @@
   color: var(--text-primary);
 }
 
-.PaceStatusPill {
-  padding: 3px 8px;
-  border-radius: 999px;
-  border: 1px solid transparent;
+.PaceCustomItem__actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
 }
 
-.PaceStatusPill--done {
-  background-color: rgba(52, 211, 153, 0.14);
-  border-color: rgba(52, 211, 153, 0.4);
-}
-
-.PaceStatusPill--track {
-  background-color: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.38);
-}
-
-.PaceStatusPill--warn {
-  background-color: rgba(245, 158, 11, 0.14);
-  border-color: rgba(245, 158, 11, 0.4);
-}
-
-.PaceStatusPill__text {
-  font-size: 10.5px;
+.PaceStatusText {
+  font-size: 11px;
   font-weight: 700;
+  flex-shrink: 0;
   color: var(--text-primary);
 }
 
-.PaceStatusPill--done .PaceStatusPill__text {
+.PaceStatusText--done {
   color: #34d399;
 }
 
-.AppShell--light .PaceStatusPill--done .PaceStatusPill__text {
+.AppShell--light .PaceStatusText--done {
   color: #059669;
 }
 
-.PaceStatusPill--track .PaceStatusPill__text {
+.PaceStatusText--track {
   color: #38bdf8;
 }
 
-.AppShell--light .PaceStatusPill--track .PaceStatusPill__text {
+.AppShell--light .PaceStatusText--track {
   color: #0284c7;
 }
 
-.PaceStatusPill--warn .PaceStatusPill__text {
+.PaceStatusText--warn {
   color: #fbbf24;
 }
 
-.AppShell--light .PaceStatusPill--warn .PaceStatusPill__text {
+.AppShell--light .PaceStatusText--warn {
   color: #b45309;
-}
-
-.PaceDeleteLink {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #f87171;
-}
-
-.AppShell--light .PaceDeleteLink {
-  color: #dc2626;
 }
 
 .PaceSheetScroll {
