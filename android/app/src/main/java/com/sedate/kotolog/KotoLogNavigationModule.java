@@ -25,6 +25,7 @@ public class KotoLogNavigationModule extends LynxModule {
         void onHideKeyboard();
         void onSetAppIcon(String iconKey);
         void onFetchGitHubReleases(String url);
+        void onFetchDictionaryLookup(String url);
         void onDownloadAndInstallApk(String url, String fileName);
         void onTestDailyReminder();
         void onExportBackupFile(String fileName, String mimeType, String content);
@@ -195,6 +196,14 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null && url != null && !url.trim().isEmpty()) {
             listener.onFetchGitHubReleases(url.trim());
+        }
+    }
+
+    @LynxMethod
+    public void fetchDictionaryLookup(String url) {
+        Listener listener = listenerRef.get();
+        if (listener != null && url != null && !url.trim().isEmpty()) {
+            listener.onFetchDictionaryLookup(url.trim());
         }
     }
 

@@ -1,5 +1,6 @@
 import { useState } from '@lynx-js/react';
 
+import { ChallengeSprintCard } from './ChallengeSprintCard';
 import { MissionsAndShadowingModal } from './MissionsAndShadowingModal';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { resolveCategoryMeta, resolveMediaMeta } from '../catalogs/catalogManager';
@@ -211,6 +212,9 @@ export function DashboardScreen({
             <text className="MutedText">TTS &amp; batch Anki / CSV</text>
           </view>
         </view>
+
+        {/* Tantangan Bulanan & Immersion Sprint (KTL-038) */}
+        <ChallengeSprintCard store={store} todayKey={todayKey} />
 
         {/* Misi Dunia Nyata & Shadowing Voice Lab (KTL-025) */}
         <view className="Card MissionsTriggerCard" data-testid="missions-trigger-card">

@@ -708,6 +708,70 @@ public class MainActivity extends AppCompatActivity
         thread.start();
     }
 
+    private void sendDictionaryLookupResult(int statusCode, String body) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushInt(statusCode);
+                args.pushString(body != null ? body : "");
+                lynxView.sendGlobalEvent("onDictionaryLookupResult", args);
+            }
+        });
+    }
+
+    private boolean isAllowedDictionaryUrl(String url) {
+        return url != null && (
+            url.startsWith("https://jisho.org/api/v1/search/words")
+                || url.startsWith("https://en.wiktionary.org/api/rest_v1/page/definition/")
+                || url.startsWith("https://api.dictionaryapi.dev/api/v2/entries/")
+        );
+    }
+
+    @Override
+    public void onFetchDictionaryLookup(String urlString) {
+        if (!isAllowedDictionaryUrl(urlString)) {
+            sendDictionaryLookupResult(0, "Invalid dictionary URL");
+            return;
+        }
+        Thread thread = new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(urlString);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+                conn.setRequestProperty("Accept", "application/json");
+                conn.setRequestProperty("User-Agent", "KotoLog-Android");
+
+                int code = conn.getResponseCode();
+                InputStream stream = (code >= 200 && code < 300)
+                    ? conn.getInputStream()
+                    : conn.getErrorStream();
+                StringBuilder sb = new StringBuilder();
+                if (stream != null) {
+                    try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(stream, StandardCharsets.UTF_8)
+                    )) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            sb.append(line).append('\n');
+                        }
+                    }
+                }
+                sendDictionaryLookupResult(code, sb.toString());
+            } catch (Exception e) {
+                sendDictionaryLookupResult(0, e.getMessage() != null ? e.getMessage() : "Network error");
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
+            }
+        }, "kotolog-dictionary-lookup");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     private void sendApkDownloadProgress(String status, int progress, String message) {
         runOnUiThread(() -> {
             if (lynxView != null) {

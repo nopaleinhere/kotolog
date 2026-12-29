@@ -12,6 +12,7 @@ import {
 import { sanitizeMediaLibrary } from '../../features/library/mediaLibrary';
 import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../../features/stats/pacePredictor';
 import { sanitizePhrasebook } from '../../features/phrasebook/phrasebook';
+import { sanitizeChallenges } from '../../features/dashboard/challenges';
 import type {
   AppSettings,
   AppTheme,
@@ -113,6 +114,7 @@ export function createDefaultPersistedState(): PersistedState {
     refoldCategories: createDefaultRefoldCategories(),
     mediaTypes: createDefaultMediaTypes(),
     streakProtection: { ...DEFAULT_STREAK_PROTECTION, restWeekdays: [], frozenDateKeys: [] },
+    challenges: [],
   };
 }
 
@@ -319,6 +321,7 @@ export function migratePersistedState(raw: unknown): PersistedState {
   const mediaLibrary = sanitizeMediaLibrary(parsed.mediaLibrary);
   const phrasebook = sanitizePhrasebook(parsed.phrasebook);
   const streakProtection = sanitizeStreakProtection(parsed.streakProtection);
+  const challenges = sanitizeChallenges(parsed.challenges);
 
   return {
     schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
@@ -339,5 +342,6 @@ export function migratePersistedState(raw: unknown): PersistedState {
     mediaLibrary,
     phrasebook,
     streakProtection,
+    challenges,
   };
 }
