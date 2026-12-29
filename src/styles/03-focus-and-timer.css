@@ -26,12 +26,10 @@
 }
 
 .FocusOverlay {
-  position: fixed;
-  top: 0;
-  left: 0;
+  position: relative;
+  flex: 1;
   width: 100%;
   height: 100%;
-  z-index: 40;
   background-color: #070b12;
   display: flex;
   flex-direction: column;
@@ -79,11 +77,11 @@
 }
 
 .FocusOverlay--enter {
-  animation: focusFadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 1;
 }
 
 .FocusOverlay--exit {
-  animation: focusFadeOut 0.21s ease-in forwards;
+  opacity: 1;
 }
 
 .FocusTopBar {

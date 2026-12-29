@@ -559,7 +559,8 @@
 }
 
 .AppBottomSheet__scroll {
-  max-height: 460px;
+  flex-shrink: 1;
+  max-height: 480px;
   width: 100%;
 }
 

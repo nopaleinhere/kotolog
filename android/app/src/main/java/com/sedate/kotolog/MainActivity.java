@@ -31,7 +31,9 @@ import android.provider.Settings;
 import android.util.Base64;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -492,9 +494,49 @@ public class MainActivity extends AppCompatActivity
         AmbientSoundPlayer.INSTANCE.stop();
     }
 
+    private float touchDownX = 0f;
+    private float touchDownY = 0f;
+    private EditText touchDownEditText = null;
+
+    private EditText findEditTextAt(View root, int rawX, int rawY) {
+        if (root == null || root.getVisibility() != View.VISIBLE) {
+            return null;
+        }
+        int[] loc = new int[2];
+        root.getLocationOnScreen(loc);
+        int left = loc[0];
+        int top = loc[1];
+        int right = left + root.getWidth();
+        int bottom = top + root.getHeight();
+        if (rawX < left || rawX > right || rawY < top || rawY > bottom) {
+            return null;
+        }
+        if (root instanceof EditText) {
+            return (EditText) root;
+        }
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = group.getChildCount() - 1; i >= 0; i--) {
+                EditText found = findEditTextAt(group.getChildAt(i), rawX, rawY);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            touchDownX = ev.getRawX();
+            touchDownY = ev.getRawY();
+            touchDownEditText = findEditTextAt(
+                getWindow().getDecorView(),
+                (int) touchDownX,
+                (int) touchDownY
+            );
             View current = getCurrentFocus();
             if (current instanceof EditText) {
                 Rect outRect = new Rect();
@@ -512,6 +554,22 @@ public class MainActivity extends AppCompatActivity
                     }
                 }
             }
+        } else if (action == MotionEvent.ACTION_MOVE && touchDownEditText != null) {
+            float dx = Math.abs(ev.getRawX() - touchDownX);
+            float dy = ev.getRawY() - touchDownY;
+            int touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+            if (Math.abs(dy) > touchSlop && Math.abs(dy) > dx) {
+                int direction = dy < 0 ? 1 : -1;
+                if (!touchDownEditText.canScrollVertically(direction)) {
+                    ViewParent parent = touchDownEditText.getParent();
+                    while (parent != null) {
+                        parent.requestDisallowInterceptTouchEvent(false);
+                        parent = parent.getParent();
+                    }
+                }
+            }
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            touchDownEditText = null;
         }
         return super.dispatchTouchEvent(ev);
     }

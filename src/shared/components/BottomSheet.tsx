@@ -87,7 +87,11 @@ export function BottomSheet({
         )}
 
         {scrollable ? (
-          <scroll-view scroll-orientation="vertical" className="AppBottomSheet__scroll">
+          <scroll-view
+            scroll-orientation="vertical"
+            enable-scroll={true}
+            className="AppBottomSheet__scroll"
+          >
             <view className="AppBottomSheet__body">{children}</view>
           </scroll-view>
         ) : (

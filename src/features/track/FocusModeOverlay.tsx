@@ -39,8 +39,6 @@ const POMODORO_PRESET_SUB: Record<string, string> = {
 
 const VOLUME_OPTIONS: readonly number[] = [0.25, 0.5, 0.75, 1];
 
-const EXIT_MS = 220;
-
 interface FocusModeOverlayProps {
   visible: boolean;
   store: KotoLogStore;
@@ -56,10 +54,6 @@ interface ToastState {
 }
 
 export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayProps) {
-  const [mounted, setMounted] = useState(visible);
-  const [closing, setClosing] = useState(false);
-  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [activeToolPanel, setActiveToolPanel] = useState<'none' | 'pomodoro' | 'ambient'>('none');
   const [pomodoro, setPomodoro] = useState<PomodoroConfig>(DEFAULT_POMODORO_CONFIG);
@@ -126,17 +120,9 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   };
 
   useEffect(() => {
-    if (closeTimerRef.current !== null) {
-      clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-
     if (visible) {
-      setClosing(false);
-      setMounted(true);
       hideSystemKeyboard();
-    } else if (mounted) {
-      setClosing(true);
+    } else {
       setCategoryDropdownOpen(false);
       setActiveToolPanel('none');
       stopSystemAmbientSound();
@@ -144,20 +130,8 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
       clearDimTimer();
       setIsDimmed(false);
       dismissToast();
-      closeTimerRef.current = setTimeout(() => {
-        setMounted(false);
-        setClosing(false);
-        closeTimerRef.current = null;
-      }, EXIT_MS);
     }
-
-    return () => {
-      if (closeTimerRef.current !== null) {
-        clearTimeout(closeTimerRef.current);
-        closeTimerRef.current = null;
-      }
-    };
-  }, [visible, mounted]);
+  }, [visible]);
 
   useEffect(() => {
     if (visible && store.isTimerRunning) {
@@ -227,7 +201,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
     };
   }, []);
 
-  if (!mounted) {
+  if (!visible) {
     return null;
   }
 
@@ -243,9 +217,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
 
   const handleExit = () => {
     hideSystemKeyboard();
-    if (!closing) {
-      onExit();
-    }
+    onExit();
   };
 
   const handleToggleTimer = () => {
@@ -269,7 +241,6 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   const overlayClass = [
     'SubScreen',
     'FocusOverlay',
-    closing ? 'FocusOverlay--exit' : 'FocusOverlay--enter',
     isDimmed ? 'FocusOverlay--dimmed' : '',
   ]
     .filter(Boolean)
