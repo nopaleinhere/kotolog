@@ -1,6 +1,7 @@
 package com.sedate.kotolog;
 
 import android.Manifest;
+import com.sedate.kotolog.audio.AmbientSoundPlayer;
 import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -479,6 +480,16 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onPlayTimerSound(String kind) {
         BellSoundPlayer.play(this, "complete".equals(kind));
+    }
+
+    @Override
+    public void onSetAmbientSound(String soundType, float volume) {
+        AmbientSoundPlayer.INSTANCE.start(soundType, volume);
+    }
+
+    @Override
+    public void onStopAmbientSound() {
+        AmbientSoundPlayer.INSTANCE.stop();
     }
 
     @Override
@@ -1654,6 +1665,7 @@ public class MainActivity extends AppCompatActivity
             }
             networkCallback = null;
         }
+        AmbientSoundPlayer.INSTANCE.stop();
         ShadowingAudioManager.release();
         restoreFocusDndIfNeeded();
         TimerForegroundService.clearActionListener(this);

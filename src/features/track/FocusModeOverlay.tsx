@@ -2,10 +2,35 @@ import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import { COUNTDOWN_INCREMENT_OPTIONS } from '../../shared/constants/immersion';
 import { resolveCategoryMeta, resolveMediaMeta } from '../catalogs/catalogManager';
-import { hideSystemKeyboard, setSystemFocusDnd } from '../../shared/hooks/useAndroidBackHandler';
+import {
+  type AmbientSoundType,
+  hideSystemKeyboard,
+  playSystemTimerSound,
+  setSystemAmbientSound,
+  setSystemFocusDnd,
+  stopSystemAmbientSound,
+} from '../../shared/hooks/useAndroidBackHandler';
 import { formatTimer } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import { Icon } from '../../shared/components/Icon';
+import {
+  clampPomodoroBreakMinutes,
+  clampPomodoroFocusMinutes,
+  DEFAULT_POMODORO_CONFIG,
+  getNextPomodoroState,
+  POMODORO_PRESETS,
+  type PomodoroConfig,
+  type PomodoroPhase,
+} from './pomodoro';
+
+const AMBIENT_OPTIONS: readonly { id: AmbientSoundType; label: string }[] = [
+  { id: 'off', label: 'Mati' },
+  { id: 'rain', label: 'Hujan' },
+  { id: 'cafe', label: 'Kafe' },
+  { id: 'brown', label: 'Brown Noise' },
+];
+
+const VOLUME_OPTIONS: readonly number[] = [0.25, 0.5, 0.75, 1];
 
 const EXIT_MS = 220;
 
@@ -29,6 +54,15 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const [activeToolPanel, setActiveToolPanel] = useState<'none' | 'pomodoro' | 'ambient'>('none');
+  const [pomodoro, setPomodoro] = useState<PomodoroConfig>(DEFAULT_POMODORO_CONFIG);
+  const [pomodoroPhase, setPomodoroPhase] = useState<PomodoroPhase>('focus');
+  const [pomodoroCycle, setPomodoroCycle] = useState(1);
+  const [pomodoroRemaining, setPomodoroRemaining] = useState(
+    DEFAULT_POMODORO_CONFIG.focusMinutes * 60,
+  );
+  const [ambientSound, setAmbientSound] = useState<AmbientSoundType>('off');
+  const [ambientVolume, setAmbientVolume] = useState(0.5);
   const [isDimmed, setIsDimmed] = useState(false);
   const dimTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -97,6 +131,9 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
     } else if (mounted) {
       setClosing(true);
       setCategoryDropdownOpen(false);
+      setActiveToolPanel('none');
+      stopSystemAmbientSound();
+      setAmbientSound('off');
       clearDimTimer();
       setIsDimmed(false);
       dismissToast();
@@ -146,7 +183,38 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   }, [visible, store.settings.focusDndEnabled]);
 
   useEffect(() => {
+    if (!visible || !pomodoro.enabled || !store.isTimerRunning) return;
+    const id = setInterval(() => {
+      setPomodoroRemaining((prev) => {
+        if (prev > 1) return prev - 1;
+        const next = getNextPomodoroState(pomodoroPhase, pomodoroCycle, pomodoro);
+        setPomodoroPhase(next.phase);
+        setPomodoroCycle(next.cycle);
+        if (store.settings.timerSoundEnabled) {
+          playSystemTimerSound('complete');
+        }
+        showToast(
+          next.phase === 'break'
+            ? `Sesi fokus selesai! Istirahat ${pomodoro.breakMinutes} menit.`
+            : `Istirahat selesai! Mulai fokus siklus #${next.cycle}.`,
+          'success',
+        );
+        return next.remainingSeconds;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [
+    visible,
+    pomodoro,
+    pomodoroPhase,
+    pomodoroCycle,
+    store.isTimerRunning,
+    store.settings.timerSoundEnabled,
+  ]);
+
+  useEffect(() => {
     return () => {
+      stopSystemAmbientSound();
       clearToastTimers();
       clearDimTimer();
     };
@@ -244,8 +312,30 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
         </view>
 
         <text className={isDimmed ? 'FocusTimerDigits FocusTimerDigits--dimmed' : 'FocusTimerDigits'}>
-          {formatTimer(isCountdown ? store.countdownRemainingSeconds : store.timerSeconds)}
+          {formatTimer(
+            pomodoro.enabled
+              ? pomodoroRemaining
+              : isCountdown
+                ? store.countdownRemainingSeconds
+                : store.timerSeconds,
+          )}
         </text>
+
+        {pomodoro.enabled && (
+          <view className={`FocusPomodoroBadge ${dimClass}`} data-testid="pomodoro-phase-badge">
+            <text
+              className={
+                pomodoroPhase === 'break'
+                  ? 'FocusPomodoroBadge__text FocusPomodoroBadge__text--break'
+                  : 'FocusPomodoroBadge__text'
+              }
+            >
+              {pomodoroPhase === 'break'
+                ? `Istirahat • Siklus #${pomodoroCycle}`
+                : `Fokus • Siklus #${pomodoroCycle}`}
+            </text>
+          </view>
+        )}
 
         <text className={`FocusHint ${dimClass}`}>
           {store.countdownCompleted
@@ -280,6 +370,257 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
                 <text className="IncrementPill__text">{`+${inc}m`}</text>
               </view>
             ))}
+          </view>
+        )}
+
+        {/* Pomodoro & Ambient Soundscape Tool Strip (KTL-032) */}
+        <view className={`FocusToolStrip ${dimClass}`}>
+          <view
+            data-testid="focus-pomodoro-toggle"
+            className={
+              activeToolPanel === 'pomodoro' || pomodoro.enabled
+                ? 'FocusToolChip FocusToolChip--active'
+                : 'FocusToolChip'
+            }
+            bindtap={() => {
+              setActiveToolPanel((prev) => (prev === 'pomodoro' ? 'none' : 'pomodoro'));
+              if (store.isTimerRunning) scheduleDim(8000);
+            }}
+          >
+            <text
+              className={
+                activeToolPanel === 'pomodoro' || pomodoro.enabled
+                  ? 'FocusToolChip__text FocusToolChip__text--active'
+                  : 'FocusToolChip__text'
+              }
+            >
+              {pomodoro.enabled
+                ? `Pomodoro ${pomodoro.focusMinutes}/${pomodoro.breakMinutes}`
+                : 'Pomodoro'}
+            </text>
+          </view>
+
+          <view
+            data-testid="focus-ambient-toggle"
+            className={
+              activeToolPanel === 'ambient' || ambientSound !== 'off'
+                ? 'FocusToolChip FocusToolChip--active'
+                : 'FocusToolChip'
+            }
+            bindtap={() => {
+              setActiveToolPanel((prev) => (prev === 'ambient' ? 'none' : 'ambient'));
+              if (store.isTimerRunning) scheduleDim(8000);
+            }}
+          >
+            <text
+              className={
+                activeToolPanel === 'ambient' || ambientSound !== 'off'
+                  ? 'FocusToolChip__text FocusToolChip__text--active'
+                  : 'FocusToolChip__text'
+              }
+            >
+              {ambientSound === 'off'
+                ? 'Suara Latar'
+                : `Suara: ${AMBIENT_OPTIONS.find((o) => o.id === ambientSound)?.label ?? ambientSound}`}
+            </text>
+          </view>
+        </view>
+
+        {activeToolPanel === 'pomodoro' && (
+          <view className={`FocusToolPanel ${dimClass}`} data-testid="focus-pomodoro-panel">
+            <view className="RowBetween">
+              <text className="FocusToolPanel__title">Pomodoro Immersion</text>
+              <view
+                data-testid="pomodoro-enable-btn"
+                className={
+                  pomodoro.enabled ? 'FocusMiniToggle FocusMiniToggle--on' : 'FocusMiniToggle'
+                }
+                bindtap={() => {
+                  const nextEnabled = !pomodoro.enabled;
+                  setPomodoro((prev) => ({ ...prev, enabled: nextEnabled }));
+                  setPomodoroPhase('focus');
+                  setPomodoroCycle(1);
+                  setPomodoroRemaining(pomodoro.focusMinutes * 60);
+                }}
+              >
+                <text className="FocusMiniToggle__text">
+                  {pomodoro.enabled ? 'Aktif' : 'Nonaktif'}
+                </text>
+              </view>
+            </view>
+
+            <view className="FocusPresetRow">
+              {POMODORO_PRESETS.map((preset) => {
+                const active =
+                  pomodoro.focusMinutes === preset.focusMinutes &&
+                  pomodoro.breakMinutes === preset.breakMinutes;
+                return (
+                  <view
+                    key={preset.id}
+                    className={
+                      active ? 'FocusPresetChip FocusPresetChip--active' : 'FocusPresetChip'
+                    }
+                    bindtap={() => {
+                      setPomodoro((prev) => ({
+                        ...prev,
+                        enabled: true,
+                        focusMinutes: preset.focusMinutes,
+                        breakMinutes: preset.breakMinutes,
+                      }));
+                      setPomodoroPhase('focus');
+                      setPomodoroCycle(1);
+                      setPomodoroRemaining(preset.focusMinutes * 60);
+                    }}
+                  >
+                    <text
+                      className={
+                        active
+                          ? 'FocusPresetChip__text FocusPresetChip__text--active'
+                          : 'FocusPresetChip__text'
+                      }
+                    >
+                      {preset.label}
+                    </text>
+                  </view>
+                );
+              })}
+            </view>
+
+            <view className="FocusAdjustRow">
+              <view className="FocusAdjustItem">
+                <text className="FocusAdjustItem__label">{`Fokus: ${pomodoro.focusMinutes}m`}</text>
+                <view className="FocusAdjustBtns">
+                  <view
+                    className="FocusStepBtn"
+                    bindtap={() => {
+                      const next = clampPomodoroFocusMinutes(pomodoro.focusMinutes - 5);
+                      setPomodoro((prev) => ({ ...prev, focusMinutes: next }));
+                      if (pomodoroPhase === 'focus') setPomodoroRemaining(next * 60);
+                    }}
+                  >
+                    <text className="FocusStepBtn__text">-5</text>
+                  </view>
+                  <view
+                    className="FocusStepBtn"
+                    bindtap={() => {
+                      const next = clampPomodoroFocusMinutes(pomodoro.focusMinutes + 5);
+                      setPomodoro((prev) => ({ ...prev, focusMinutes: next }));
+                      if (pomodoroPhase === 'focus') setPomodoroRemaining(next * 60);
+                    }}
+                  >
+                    <text className="FocusStepBtn__text">+5</text>
+                  </view>
+                </view>
+              </view>
+
+              <view className="FocusAdjustItem">
+                <text className="FocusAdjustItem__label">{`Istirahat: ${pomodoro.breakMinutes}m`}</text>
+                <view className="FocusAdjustBtns">
+                  <view
+                    className="FocusStepBtn"
+                    bindtap={() => {
+                      const next = clampPomodoroBreakMinutes(pomodoro.breakMinutes - 1);
+                      setPomodoro((prev) => ({ ...prev, breakMinutes: next }));
+                      if (pomodoroPhase === 'break') setPomodoroRemaining(next * 60);
+                    }}
+                  >
+                    <text className="FocusStepBtn__text">-1</text>
+                  </view>
+                  <view
+                    className="FocusStepBtn"
+                    bindtap={() => {
+                      const next = clampPomodoroBreakMinutes(pomodoro.breakMinutes + 1);
+                      setPomodoro((prev) => ({ ...prev, breakMinutes: next }));
+                      if (pomodoroPhase === 'break') setPomodoroRemaining(next * 60);
+                    }}
+                  >
+                    <text className="FocusStepBtn__text">+1</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            {pomodoro.enabled && pomodoroPhase === 'break' && (
+              <view
+                className="FocusSkipBreakBtn"
+                bindtap={() => {
+                  const next = getNextPomodoroState('break', pomodoroCycle, pomodoro);
+                  setPomodoroPhase(next.phase);
+                  setPomodoroCycle(next.cycle);
+                  setPomodoroRemaining(next.remainingSeconds);
+                }}
+              >
+                <text className="FocusSkipBreakBtn__text">Lewati Istirahat → Mulai Fokus</text>
+              </view>
+            )}
+          </view>
+        )}
+
+        {activeToolPanel === 'ambient' && (
+          <view className={`FocusToolPanel ${dimClass}`} data-testid="focus-ambient-panel">
+            <text className="FocusToolPanel__title">Suara Latar Fokus</text>
+            <view className="FocusPresetRow">
+              {AMBIENT_OPTIONS.map((opt) => {
+                const active = ambientSound === opt.id;
+                return (
+                  <view
+                    key={opt.id}
+                    data-testid={`ambient-option-${opt.id}`}
+                    className={
+                      active ? 'FocusPresetChip FocusPresetChip--active' : 'FocusPresetChip'
+                    }
+                    bindtap={() => {
+                      setAmbientSound(opt.id);
+                      if (opt.id === 'off') {
+                        stopSystemAmbientSound();
+                      } else {
+                        setSystemAmbientSound(opt.id, ambientVolume);
+                      }
+                    }}
+                  >
+                    <text
+                      className={
+                        active
+                          ? 'FocusPresetChip__text FocusPresetChip__text--active'
+                          : 'FocusPresetChip__text'
+                      }
+                    >
+                      {opt.label}
+                    </text>
+                  </view>
+                );
+              })}
+            </view>
+
+            {ambientSound !== 'off' && (
+              <view className="FocusPresetRow">
+                {VOLUME_OPTIONS.map((vol) => {
+                  const active = Math.abs(ambientVolume - vol) < 0.01;
+                  return (
+                    <view
+                      key={vol}
+                      className={
+                        active ? 'FocusPresetChip FocusPresetChip--active' : 'FocusPresetChip'
+                      }
+                      bindtap={() => {
+                        setAmbientVolume(vol);
+                        setSystemAmbientSound(ambientSound, vol);
+                      }}
+                    >
+                      <text
+                        className={
+                          active
+                            ? 'FocusPresetChip__text FocusPresetChip__text--active'
+                            : 'FocusPresetChip__text'
+                        }
+                      >
+                        {`${Math.round(vol * 100)}%`}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            )}
           </view>
         )}
 

@@ -20,6 +20,8 @@ public class KotoLogNavigationModule extends LynxModule {
         void onRequestDndPermission();
         void onSetFocusModeDnd(boolean active);
         void onPlayTimerSound(String kind);
+        void onSetAmbientSound(String soundType, float volume);
+        void onStopAmbientSound();
         void onHideKeyboard();
         void onSetAppIcon(String iconKey);
         void onFetchGitHubReleases(String url);
@@ -455,6 +457,24 @@ public class KotoLogNavigationModule extends LynxModule {
     public void deleteShadowingTake() {
         Listener listener = listenerRef.get();
         if (listener != null) listener.onDeleteShadowingTake();
+    }
+
+    @LynxMethod
+    public void setAmbientSound(String soundType, double volume) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            String safeType = soundType != null ? soundType.trim() : "off";
+            float safeVol = (float) Math.max(0.0, Math.min(1.0, volume));
+            listener.onSetAmbientSound(safeType, safeVol);
+        }
+    }
+
+    @LynxMethod
+    public void stopAmbientSound() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onStopAmbientSound();
+        }
     }
 
     @LynxMethod

@@ -396,3 +396,223 @@
 .SubFooter__btn {
   height: 44px;
 }
+
+/* ===== KTL-032: Pomodoro Immersion & Ambient Soundscape ===== */
+.FocusPomodoroBadge {
+  margin-top: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.FocusPomodoroBadge__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.FocusPomodoroBadge__text--break {
+  color: #34d399;
+}
+
+.AppShell--light .FocusPomodoroBadge__text {
+  color: #0284c7;
+}
+
+.AppShell--light .FocusPomodoroBadge__text--break {
+  color: #059669;
+}
+
+.FocusToolStrip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.FocusToolChip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.FocusToolChip--active {
+  background-color: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.FocusToolChip__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.FocusToolChip__text--active {
+  color: #38bdf8;
+}
+
+.AppShell--light .FocusToolChip {
+  background-color: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.AppShell--light .FocusToolChip__text--active {
+  color: #0284c7;
+}
+
+.FocusToolPanel {
+  width: 100%;
+  max-width: 340px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background-color: rgba(19, 26, 38, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .FocusToolPanel {
+  background-color: rgba(12, 18, 34, 0.96);
+}
+
+.AppShell--light .FocusToolPanel {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.FocusToolPanel__title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.FocusMiniToggle {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.FocusMiniToggle--on {
+  background-color: rgba(52, 211, 153, 0.18);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+.FocusMiniToggle__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.FocusPresetRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.FocusPresetChip {
+  flex: 1;
+  min-width: 58px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.FocusPresetChip--active {
+  background-color: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+}
+
+.FocusPresetChip__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.FocusPresetChip__text--active {
+  color: #38bdf8;
+}
+
+.AppShell--light .FocusPresetChip {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.AppShell--light .FocusPresetChip__text--active {
+  color: #0284c7;
+}
+
+.FocusAdjustRow {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}
+
+.FocusAdjustItem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.FocusAdjustItem__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.FocusAdjustBtns {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+}
+
+.FocusStepBtn {
+  flex: 1;
+  padding: 6px 0;
+  border-radius: 8px;
+  background-color: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.FocusStepBtn__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.FocusSkipBreakBtn {
+  padding: 7px 10px;
+  border-radius: 10px;
+  background-color: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.FocusSkipBreakBtn__text {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #34d399;
+}
+
+.AppShell--light .FocusSkipBreakBtn__text {
+  color: #047857;
+}
