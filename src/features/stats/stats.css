@@ -2501,7 +2501,7 @@
 .ReflectionCard {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .ReflectionCard__headerText {
@@ -2515,15 +2515,16 @@
 .ReflectionList {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  padding-top: 2px;
 }
 
 .ReflectionItem {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  border-radius: 12px;
+  gap: 10px;
+  padding: 14px 15px;
+  border-radius: 14px;
   background-color: rgba(148, 163, 184, 0.08);
   border: 1px solid var(--border-subtle);
 }
@@ -2550,7 +2551,7 @@
 .ReflectionField {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .ReflectionField__label {
@@ -2562,33 +2563,46 @@
 .ReflectionField__text {
   font-size: 13px;
   color: var(--text-primary);
-  line-height: 18px;
+  line-height: 20px;
 }
 
 .TimelineList {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
+  padding-top: 4px;
 }
 
 .TimelineItem {
   display: flex;
   flex-direction: row;
   align-items: stretch;
-  gap: 10px;
+  gap: 12px;
 }
 
 .TimelineItem__rail {
-  width: 14px;
+  width: 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 4px;
+  padding-top: 15px;
+  flex-shrink: 0;
+}
+
+.TimelineItem__dotRing {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .TimelineItem__dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 999px;
   flex-shrink: 0;
 }
@@ -2597,7 +2611,8 @@
   width: 2px;
   flex: 1;
   margin-top: 4px;
-  background-color: rgba(148, 163, 184, 0.25);
+  margin-bottom: -15px;
+  background-color: rgba(148, 163, 184, 0.28);
 }
 
 .AppShell--light .TimelineItem__line {
@@ -2609,11 +2624,16 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 12px;
-  border-radius: 12px;
+  gap: 6px;
+  padding: 13px 14px;
+  margin-bottom: 12px;
+  border-radius: 14px;
   background-color: rgba(148, 163, 184, 0.08);
   border: 1px solid var(--border-subtle);
+}
+
+.TimelineItem--last .TimelineItem__body {
+  margin-bottom: 0;
 }
 
 .AppShell--midnight .TimelineItem__body {
@@ -2625,10 +2645,35 @@
   border-color: rgba(15, 23, 42, 0.08);
 }
 
+.TimelineItem__header {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .TimelineItem__title {
+  flex: 1;
+  min-width: 0;
   font-size: 13.5px;
   font-weight: 700;
+  line-height: 19px;
   color: var(--text-primary);
+}
+
+.TimelineItem__date {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding-top: 2px;
+}
+
+.TimelineItem__desc {
+  font-size: 12.5px;
+  line-height: 19px;
+  color: var(--text-secondary);
 }
 
 /* KTL-028 Pace Goals Card */

@@ -180,24 +180,38 @@ export function ReflectionTimelineCard({
         <EmptyStateCard description={STRINGS.stats.reflection.emptyTimeline} />
       ) : (
         <view className="TimelineList">
-          {timeline.map((item) => (
-            <view key={item.id} className="TimelineItem">
-              <view className="TimelineItem__rail">
-                <view
-                  className="TimelineItem__dot"
-                  style={{ backgroundColor: item.accentColor }}
-                />
-                <view className="TimelineItem__line" />
-              </view>
-              <view className="TimelineItem__body">
-                <view className="RowBetween">
-                  <text className="TimelineItem__title">{item.title}</text>
-                  <text className="MutedText">{item.dateKey}</text>
+          {timeline.map((item, idx) => {
+            const isLast = idx === timeline.length - 1;
+            return (
+              <view
+                key={item.id}
+                className={isLast ? 'TimelineItem TimelineItem--last' : 'TimelineItem'}
+              >
+                <view className="TimelineItem__rail">
+                  <view
+                    className="TimelineItem__dotRing"
+                    style={{
+                      backgroundColor: `${item.accentColor}22`,
+                      borderColor: `${item.accentColor}55`,
+                    }}
+                  >
+                    <view
+                      className="TimelineItem__dot"
+                      style={{ backgroundColor: item.accentColor }}
+                    />
+                  </view>
+                  {!isLast && <view className="TimelineItem__line" />}
                 </view>
-                <text className="MutedText">{item.description}</text>
+                <view className="TimelineItem__body">
+                  <view className="TimelineItem__header">
+                    <text className="TimelineItem__title">{item.title}</text>
+                    <text className="TimelineItem__date">{item.dateKey}</text>
+                  </view>
+                  <text className="TimelineItem__desc">{item.description}</text>
+                </view>
               </view>
-            </view>
-          ))}
+            );
+          })}
         </view>
       )}
 
