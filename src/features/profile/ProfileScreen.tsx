@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import avatarDefault from '../../assets/avatar-default.png';
+import { ToastBanner } from '../../shared/components/ToastBanner';
 import { Icon } from '../../shared/components/Icon';
 import { OemGuideSheet } from './OemGuideSheet';
 import { ProgressBar } from '../../shared/components/ProgressBar';
@@ -1335,18 +1336,7 @@ export function ProfileScreen({
         onConfirmImport={handleConfirmYouTubeImport}
       />
 
-      {cloudToast && (
-        <view
-          data-testid="cloud-sync-toast"
-          className={
-            cloudToast.tone === 'error'
-              ? 'AppToast AppToast--danger'
-              : 'AppToast AppToast--success'
-          }
-        >
-          <text className="AppToast__text">{cloudToast.text}</text>
-        </view>
-      )}
+      <ToastBanner toast={cloudToast} testId="cloud-sync-toast" />
     </view>
   );
 }

@@ -1,5 +1,6 @@
 import { useMemo, useState } from '@lynx-js/react';
 
+import { SegmentedControl } from '../../shared/components/SegmentedControl';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import { formatDuration } from '../../shared/services/analytics';
 import { buildMonthlyComparison } from './monthlyTrends';
@@ -47,36 +48,15 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
         </view>
       </view>
 
-      <view className="CatalogFilterBar">
-        <view
-          className={scope === 'active' ? 'CatalogFilterChip CatalogFilterChip--active' : 'CatalogFilterChip'}
-          bindtap={() => setScope('active')}
-        >
-          <text
-            className={
-              scope === 'active'
-                ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                : 'CatalogFilterChip__text'
-            }
-          >
-            {LANGUAGE_MAP[store.selectedLanguage].label}
-          </text>
-        </view>
-        <view
-          className={scope === 'all' ? 'CatalogFilterChip CatalogFilterChip--active' : 'CatalogFilterChip'}
-          bindtap={() => setScope('all')}
-        >
-          <text
-            className={
-              scope === 'all'
-                ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
-                : 'CatalogFilterChip__text'
-            }
-          >
-            {STRINGS.common.scope.allLanguages}
-          </text>
-        </view>
-      </view>
+      <SegmentedControl
+        value={scope}
+        onChange={setScope}
+        variant="chip"
+        options={[
+          { id: 'active', label: LANGUAGE_MAP[store.selectedLanguage].label },
+          { id: 'all', label: STRINGS.common.scope.allLanguages },
+        ]}
+      />
 
       {/* MoM KPI Grid */}
       <view className="TrendsKpiGrid">
@@ -154,36 +134,15 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
           <text className="CardLabel">
             {formatString(STRINGS.stats.trends.chartTitle, { months: monthsWindow })}
           </text>
-          <view className="TrendsWindowToggle">
-            <view
-              className={monthsWindow === 6 ? 'TrendsWinBtn TrendsWinBtn--active' : 'TrendsWinBtn'}
-              bindtap={() => setMonthsWindow(6)}
-            >
-              <text
-                className={
-                  monthsWindow === 6
-                    ? 'TrendsWinBtn__text TrendsWinBtn__text--active'
-                    : 'TrendsWinBtn__text'
-                }
-              >
-                {STRINGS.stats.trends.window6}
-              </text>
-            </view>
-            <view
-              className={monthsWindow === 12 ? 'TrendsWinBtn TrendsWinBtn--active' : 'TrendsWinBtn'}
-              bindtap={() => setMonthsWindow(12)}
-            >
-              <text
-                className={
-                  monthsWindow === 12
-                    ? 'TrendsWinBtn__text TrendsWinBtn__text--active'
-                    : 'TrendsWinBtn__text'
-                }
-              >
-                {STRINGS.stats.trends.window12}
-              </text>
-            </view>
-          </view>
+          <SegmentedControl
+            value={String(monthsWindow) as '6' | '12'}
+            onChange={(val) => setMonthsWindow(val === '12' ? 12 : 6)}
+            variant="window"
+            options={[
+              { id: '6', label: STRINGS.stats.trends.window6 },
+              { id: '12', label: STRINGS.stats.trends.window12 },
+            ]}
+          />
         </view>
         <view className="TrendsChart">
         {summary.series.map((m, idx) => {

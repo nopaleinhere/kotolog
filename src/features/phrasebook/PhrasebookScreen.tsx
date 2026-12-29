@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
 import { BottomSheet } from '../../shared/components/BottomSheet';
+import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
+import { ToastBanner } from '../../shared/components/ToastBanner';
 import { Icon } from '../../shared/components/Icon';
 import { VirtualizedList, type VirtualListEntry } from '../../shared/components/VirtualizedList';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
@@ -785,40 +787,26 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         </view>
       </BottomSheet>
 
-      {pendingDelete && (
-        <view
-          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--catalog ModalBackdrop--enter"
-          bindtap={() => setPendingDelete(null)}
-        >
-          <view className="CatalogDeleteDialog ConfirmDialog--enter" catchtap={() => {}}>
-            <view className="CatalogDeleteDialog__iconWrap">
-              <text className="CatalogDeleteDialog__icon">!</text>
-            </view>
-            <text className="CatalogDeleteDialog__title">Hapus Kalimat?</text>
-            <text className="CatalogDeleteDialog__desc">
-              {`"${pendingDelete.sentence}" akan dihapus dari Bank Kalimat.`}
-            </text>
-            <view className="ButtonRow CatalogDeleteDialog__actions">
-              <view
-                className="SecondaryButton ButtonFlex"
-                bindtap={() => setPendingDelete(null)}
-              >
-                <text className="SecondaryButton__text">Batal</text>
-              </view>
-              <view
-                data-testid="phrasebook-confirm-delete"
-                className="DangerButton ButtonFlex"
-                bindtap={() => {
-                  store.deletePhraseEntry(pendingDelete.id);
-                  setPendingDelete(null);
-                }}
-              >
-                <text className="DangerButton__text">Hapus</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      )}
+      <ConfirmDialog
+        visible={Boolean(pendingDelete)}
+        title="Hapus Kalimat?"
+        description={
+          pendingDelete
+            ? `"${pendingDelete.sentence}" akan dihapus dari Bank Kalimat.`
+            : ''
+        }
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        tone="danger"
+        confirmTestId="phrasebook-confirm-delete"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) {
+            store.deletePhraseEntry(pendingDelete.id);
+          }
+          setPendingDelete(null);
+        }}
+      />
 
       <FlashcardReviewSheet
         visible={reviewOpen}
@@ -836,15 +824,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         onClose={() => setLookupTarget(null)}
       />
 
-      {notice && (
-        <view
-          className={
-            notice.tone === 'error' ? 'AppToast AppToast--danger' : 'AppToast AppToast--success'
-          }
-        >
-          <text className="AppToast__text">{notice.text}</text>
-        </view>
-      )}
+      <ToastBanner toast={notice} />
     </view>
   );
 }

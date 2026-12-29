@@ -1,6 +1,8 @@
 import { describe, expect, test } from '@rstest/core';
 
+import pkg from '../../package.json';
 import {
+  APP_VERSION,
   checkForAppUpdate,
   compareVersions,
   getInstalledAppVersion,
@@ -9,6 +11,10 @@ import {
 } from '../features/profile/updateChecker';
 
 describe('updateChecker', () => {
+  test('reads fallback APP_VERSION dynamically from package.json', () => {
+    expect(APP_VERSION).toBe(pkg.version);
+  });
+
   test('reads the installed version from Android host global props', () => {
     const previousDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'lynx');
     Object.defineProperty(globalThis, 'lynx', {

@@ -1,6 +1,7 @@
 import { useMemo, useState } from '@lynx-js/react';
 
 import { BottomSheet } from '../../shared/components/BottomSheet';
+import { EmptyStateCard } from '../../shared/components/EmptyStateCard';
 import { Icon } from '../../shared/components/Icon';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
@@ -139,9 +140,7 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
       </view>
 
       {evaluations.length === 0 ? (
-        <view className="ChallengeEmpty">
-          <text className="MutedText">{STRINGS.dashboard.challenges.emptyHint}</text>
-        </view>
+        <EmptyStateCard description={STRINGS.dashboard.challenges.emptyHint} />
       ) : (
         <view className="ChallengeList">
           {evaluations.slice(0, 4).map((ev) => {

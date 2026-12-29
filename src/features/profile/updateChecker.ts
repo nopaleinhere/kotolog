@@ -1,6 +1,7 @@
 import { fetchGitHubReleasesNative } from '../../shared/hooks/useAndroidBackHandler';
+import { APP_VERSION } from '../../shared/constants/app';
 
-export const APP_VERSION = '1.7.0';
+export { APP_VERSION };
 export const GITHUB_RELEASES_API = 'https://api.github.com/repos/nopaleinhere/kotolog/releases?per_page=10';
 export const GITHUB_RELEASES_PAGE = 'https://github.com/nopaleinhere/kotolog/releases';
 

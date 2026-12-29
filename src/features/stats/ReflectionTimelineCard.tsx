@@ -1,6 +1,8 @@
 import { useMemo, useState } from '@lynx-js/react';
 
 import { BottomSheet } from '../../shared/components/BottomSheet';
+import { EmptyStateCard } from '../../shared/components/EmptyStateCard';
+import { SegmentedControl } from '../../shared/components/SegmentedControl';
 import { Icon } from '../../shared/components/Icon';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
 import {
@@ -98,42 +100,33 @@ export function ReflectionTimelineCard({
         )}
       </view>
 
-      <view className="FormStatusRow">
-        <view
-          data-testid="reflection-tab-btn"
-          className={
-            activeTab === 'reflection'
-              ? 'FormStatusPill FormStatusPill--sky'
-              : 'FormStatusPill'
-          }
-          bindtap={() => setActiveTab('reflection')}
-        >
-          <text className="FormStatusPill__text">
-            {formatString(STRINGS.stats.reflection.tabReflection, {
+      <SegmentedControl
+        value={activeTab}
+        onChange={setActiveTab}
+        variant="status"
+        options={[
+          {
+            id: 'reflection',
+            label: formatString(STRINGS.stats.reflection.tabReflection, {
               count: store.weeklyReflections.length,
-            })}
-          </text>
-        </view>
-        <view
-          data-testid="timeline-tab-btn"
-          className={
-            activeTab === 'timeline'
-              ? 'FormStatusPill FormStatusPill--emerald'
-              : 'FormStatusPill'
-          }
-          bindtap={() => setActiveTab('timeline')}
-        >
-          <text className="FormStatusPill__text">
-            {formatString(STRINGS.stats.reflection.tabTimeline, { count: timeline.length })}
-          </text>
-        </view>
-      </view>
+            }),
+            tone: 'sky',
+            testId: 'reflection-tab-btn',
+          },
+          {
+            id: 'timeline',
+            label: formatString(STRINGS.stats.reflection.tabTimeline, {
+              count: timeline.length,
+            }),
+            tone: 'emerald',
+            testId: 'timeline-tab-btn',
+          },
+        ]}
+      />
 
       {activeTab === 'reflection' ? (
         store.weeklyReflections.length === 0 ? (
-          <view className="ChallengeEmpty">
-            <text className="MutedText">{STRINGS.stats.reflection.emptyReflection}</text>
-          </view>
+          <EmptyStateCard description={STRINGS.stats.reflection.emptyReflection} />
         ) : (
           <view className="ReflectionList">
             {store.weeklyReflections.slice(0, 6).map((entry) => (
@@ -178,9 +171,7 @@ export function ReflectionTimelineCard({
           </view>
         )
       ) : timeline.length === 0 ? (
-        <view className="ChallengeEmpty">
-          <text className="MutedText">{STRINGS.stats.reflection.emptyTimeline}</text>
-        </view>
+        <EmptyStateCard description={STRINGS.stats.reflection.emptyTimeline} />
       ) : (
         <view className="TimelineList">
           {timeline.map((item) => (
