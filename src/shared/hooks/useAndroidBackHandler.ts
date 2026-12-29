@@ -72,6 +72,8 @@ interface KotoLogNavigationNativeModule {
   requestDndPermission?: () => void;
   setFocusModeDnd?: (active: boolean) => void;
   playTimerSound?: (kind: 'complete' | 'save') => void;
+  setAmbientSound?: (soundType: string, volume: number) => void;
+  stopAmbientSound?: () => void;
   hideKeyboard?: () => void;
   setAppIcon?: (iconKey: AppIconKey) => void;
   fetchGitHubReleases?: (url: string) => void;
@@ -189,6 +191,34 @@ export function useAndroidBackHandler(canGoBack: boolean, onBackPress: () => boo
       emitter.removeListener('onBackPress', listener);
     };
   }, []);
+}
+
+export type AmbientSoundType = 'off' | 'claude_fm' | 'lofi' | 'rain' | 'cafe' | 'brown';
+
+export function setSystemAmbientSound(sound: AmbientSoundType, volume: number): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.setAmbientSound === 'function') {
+      mod.setAmbientSound(sound, Math.max(0, Math.min(1, volume)));
+      return true;
+    }
+  } catch {
+    // No-op outside Android native host
+  }
+  return false;
+}
+
+export function stopSystemAmbientSound(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.stopAmbientSound === 'function') {
+      mod.stopAmbientSound();
+      return true;
+    }
+  } catch {
+    // No-op outside Android native host
+  }
+  return false;
 }
 
 /**

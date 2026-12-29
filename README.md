@@ -8,13 +8,13 @@
 
 <p>
   <img src="https://img.shields.io/badge/Android-7.0%2B-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android 7.0+" />
-  <img src="https://img.shields.io/badge/Version-3.0.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 3.0.0" />
+  <img src="https://img.shields.io/badge/Version-3.1.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 3.1.0" />
   <img src="https://img.shields.io/badge/Offline-100%25%20Lokal-818CF8?style=for-the-badge" alt="Offline First" />
   <img src="https://img.shields.io/badge/License-MIT-A855F7?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
-  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v3.0.0/kotolog-v3.0.0-release.apk">
+  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v3.1.0/kotolog-v3.1.0-release.apk">
     <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20APK%20Terbaru-0EA5E9?style=for-the-badge" alt="Download KotoLog APK" />
   </a>
 </p>
@@ -47,8 +47,8 @@ Belajar bahasa itu maraton, bukan sprint. Kadang lo udah capek nonton anime, mar
       <p>Bebas pilih <b>Stopwatch</b>, <b>Hitung Mundur</b> (menit bisa diatur dan ditambah langsung <code>+1m</code>–<code>+15m</code> pas jalan), atau <b>Quick Log</b>. Sesi dari timer Live ikut dihitung ke streak dan gelar, dengan aturan progres yang dijelaskan langsung di aplikasi.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>🌙 Mode Fokus Anti Distraksi</h3>
-      <p>Lagi pengen *locked in*? Gas masuk <b>Mode Fokus</b> dengan layar redup otomatis setelah <b>5 detik</b>, opsi senyapkan notifikasi lewat izin DND, dan suara timer yang bisa disesuaikan. Judul dan catatan tetap aman saat timer berjalan.</p>
+      <h3>🌙 Mode Fokus, Pomodoro &amp; Suara Latar</h3>
+      <p>Lagi pengen *locked in*? Masuk ke layar <b>Mode Fokus</b> dengan layar redup otomatis, izin DND, <b>Pomodoro Immersion</b> (<code>25/5</code>, <code>45/10</code>, <code>50/10</code>), serta <b>Suara Latar Fokus</b> asli: <b>Claude FM</b> live 24/7, playlist <b>Lo-Fi Beats</b> offline, Hujan, Kafe, dan Brown Noise.</p>
     </td>
   </tr>
   <tr>
@@ -73,8 +73,8 @@ Belajar bahasa itu maraton, bukan sprint. Kadang lo udah capek nonton anime, mar
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🔥 Statistik Lebih Dalam &amp; Wrapped</h3>
-      <p>Pantau <b>Streak Harian</b>, rekor terbaik, distribusi bahasa, grafik 7 hari terakhir, dan <b>Heatmap 365 Hari</b>. Nilai pemahaman tiap sesi lewat <b>Comprehension Pulse</b>, lalu lihat ringkasan Mingguan atau Bulanan dengan kartu <b>KotoLog Wrapped</b> yang siap dibagikan.</p>
+      <h3>🔥 Statistik, Proteksi Streak &amp; Smart Insights</h3>
+      <p>Pantau <b>Streak Harian</b> (dilindungi <b>Streak Freeze</b> &amp; <b>Hari Istirahat</b>), grafik 7 hari, <b>Heatmap 365 Hari</b>, <b>Comprehension Pulse</b>, serta <b>Smart Insights</b> yang menganalisis jam produktif, media terbaik, dan rekomendasi Refold. Bagikan progres lewat kartu <b>KotoLog Wrapped</b>.</p>
     </td>
     <td width="50%" valign="top">
       <h3>🎨 3 Tema Aesthetic</h3>
@@ -130,7 +130,7 @@ Makin rajin ngumpulin jam belajar, makin banyak **11 gelar keren** (lengkap sama
 
 ## Cara Pasang
 
-1. Download [**kotolog-v3.0.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v3.0.0) untuk versi 3.0.0.
+1. Download [**kotolog-v3.1.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v3.1.0) untuk versi 3.1.0.
 2. Buka file APK-nya di HP Android lo, terus izinkan instalasi kalau diminta.
 3. Buka **KotoLog**, isi nama panggilan sama target harianmu, pilih bahasanya, dan langsung gas sesi pertama!
 

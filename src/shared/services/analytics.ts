@@ -13,6 +13,8 @@ import type {
   LanguageCode,
   MediaType,
   Milestone,
+  StreakProtectionConfig,
+  StreakProtectionKind,
 } from '../types/immersion';
 
 export function getLogLanguage(log: ImmersionLog): LanguageCode {
@@ -134,23 +136,62 @@ export function getTodayMinutes(logs: readonly ImmersionLog[], todayKey: string)
     .reduce((acc, log) => acc + log.durationMinutes, 0);
 }
 
-export function getCurrentStreak(logs: readonly ImmersionLog[], todayKey: string): number {
-  if (logs.length === 0) return 0;
+export function getDateProtection(
+  dateKey: string,
+  protection?: StreakProtectionConfig,
+): StreakProtectionKind | null {
+  if (!protection) return null;
+  if (protection.frozenDateKeys.includes(dateKey)) return 'freeze';
+  const [y, m, d] = dateKey.split('-').map(Number);
+  if (Number.isNaN(y) || Number.isNaN(m) || Number.isNaN(d)) return null;
+  const weekday = new Date(y, m - 1, d).getDay();
+  if (protection.restWeekdays.includes(weekday)) return 'rest';
+  return null;
+}
 
+export function getMonthlyFreezeUsage(
+  todayKey: string,
+  protection?: StreakProtectionConfig,
+): { used: number; quota: number; remaining: number } {
+  const quota = Math.max(1, protection?.monthlyFreezeQuota ?? 2);
+  const monthPrefix = todayKey.slice(0, 7);
+  const used = (protection?.frozenDateKeys ?? []).filter((k) => k.startsWith(monthPrefix)).length;
+  return {
+    used,
+    quota,
+    remaining: Math.max(0, quota - used),
+  };
+}
+
+export function getCurrentStreak(
+  logs: readonly ImmersionLog[],
+  todayKey: string,
+  protection?: StreakProtectionConfig,
+): number {
   const activeDays = new Set<string>();
   for (const log of logs) {
     if (getVerifiedLiveMinutes(log) > 0) {
       activeDays.add(log.dateKey);
     }
   }
+  if (activeDays.size === 0) return 0;
 
   let cursor = activeDays.has(todayKey) ? todayKey : shiftDateKey(todayKey, -1);
-  if (!activeDays.has(cursor)) return 0;
+  if (!activeDays.has(cursor) && !getDateProtection(cursor, protection)) return 0;
 
   let streak = 0;
-  while (activeDays.has(cursor)) {
-    streak += 1;
-    cursor = shiftDateKey(cursor, -1);
+  let guard = 0;
+  while (guard < 3650) {
+    guard += 1;
+    if (activeDays.has(cursor)) {
+      streak += 1;
+      cursor = shiftDateKey(cursor, -1);
+    } else if (getDateProtection(cursor, protection)) {
+      // Protected day bridges the streak without resetting it
+      cursor = shiftDateKey(cursor, -1);
+    } else {
+      break;
+    }
   }
   return streak;
 }
@@ -363,12 +404,16 @@ export interface HabitHeatmapCell {
   /** 0 = inactive, 1 = <50% goal, 2 = 50-99% goal, 3 = >=100% goal */
   level: 0 | 1 | 2 | 3;
   isToday: boolean;
+  protection?: StreakProtectionKind | null;
 }
 
 export interface HabitStats {
   currentStreak: number;
   longestStreak: number;
   loggedToday: boolean;
+  todayProtection: StreakProtectionKind | null;
+  freezesUsedThisMonth: number;
+  freezesRemainingThisMonth: number;
   totalActiveDays: number;
   activeDays7d: number;
   goalHitDays7d: number;
@@ -389,7 +434,10 @@ export interface HabitStats {
 
 const FULL_WEEKDAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
 
-export function getLongestStreak(logs: readonly ImmersionLog[]): number {
+export function getLongestStreak(
+  logs: readonly ImmersionLog[],
+  protection?: StreakProtectionConfig,
+): number {
   const activeDays = new Set<string>();
   for (const log of logs) {
     if (getVerifiedLiveMinutes(log) > 0) {
@@ -402,7 +450,16 @@ export function getLongestStreak(logs: readonly ImmersionLog[]): number {
   let best = 1;
   let current = 1;
   for (let i = 1; i < sorted.length; i += 1) {
-    if (shiftDateKey(sorted[i - 1], 1) === sorted[i]) {
+    let cursor = shiftDateKey(sorted[i - 1], 1);
+    let bridged = true;
+    while (cursor < sorted[i]) {
+      if (!getDateProtection(cursor, protection)) {
+        bridged = false;
+        break;
+      }
+      cursor = shiftDateKey(cursor, 1);
+    }
+    if (bridged) {
       current += 1;
       if (current > best) best = current;
     } else {
@@ -416,6 +473,7 @@ export function getHabitStats(
   logs: readonly ImmersionLog[],
   todayKey: string,
   dailyGoalMinutes: number,
+  protection?: StreakProtectionConfig,
 ): HabitStats {
   const dayTotals = new Map<string, number>();
   let totalVerified = 0;
@@ -429,9 +487,11 @@ export function getHabitStats(
     }
   }
 
-  const currentStreak = getCurrentStreak(logs, todayKey);
-  const longestStreak = getLongestStreak(logs);
+  const currentStreak = getCurrentStreak(logs, todayKey, protection);
+  const longestStreak = getLongestStreak(logs, protection);
   const loggedToday = (dayTotals.get(todayKey) ?? 0) > 0;
+  const todayProtection = getDateProtection(todayKey, protection);
+  const freezeUsage = getMonthlyFreezeUsage(todayKey, protection);
   const totalActiveDays = dayTotals.size;
 
   let activeDays7d = 0;
@@ -475,6 +535,7 @@ export function getHabitStats(
       minutes: mins,
       level,
       isToday: offset === 0,
+      protection: getDateProtection(dateKey, protection),
     });
   }
 
@@ -513,6 +574,9 @@ export function getHabitStats(
     currentStreak,
     longestStreak,
     loggedToday,
+    todayProtection,
+    freezesUsedThisMonth: freezeUsage.used,
+    freezesRemainingThisMonth: freezeUsage.remaining,
     totalActiveDays,
     activeDays7d,
     goalHitDays7d,
@@ -667,12 +731,14 @@ export interface AnnualHeatmapCell {
   level: 0 | 1 | 2 | 3 | 4;
   isToday: boolean;
   readableDate: string;
+  protection?: StreakProtectionKind | null;
 }
 
 export interface AnnualHeatmapSummary {
   weeks: (AnnualHeatmapCell | null)[][];
   activeDays: number;
   goalHitDays: number;
+  protectedDays: number;
   totalMinutes: number;
   totalDays: number;
 }
@@ -682,6 +748,7 @@ export function getAnnualHeatmap(
   todayKey: string,
   dailyGoalMinutes: number,
   language?: LanguageCode,
+  streakProtection?: StreakProtectionConfig,
 ): AnnualHeatmapSummary {
   const safeGoal = Math.max(1, dailyGoalMinutes);
   const filtered = language ? filterLogsByLanguage(logs, language) : logs;
@@ -698,6 +765,7 @@ export function getAnnualHeatmap(
   const days: AnnualHeatmapCell[] = [];
   let activeDays = 0;
   let goalHitDays = 0;
+  let protectedDays = 0;
   let totalMinutes = 0;
 
   for (let offset = -(totalDays - 1); offset <= 0; offset += 1) {
@@ -705,6 +773,7 @@ export function getAnnualHeatmap(
     const agg = totals.get(dateKey);
     const minutes = agg?.minutes ?? 0;
     const sessions = agg?.sessions ?? 0;
+    const protection = getDateProtection(dateKey, streakProtection);
     let level: 0 | 1 | 2 | 3 | 4 = 0;
     if (minutes > 0) {
       activeDays += 1;
@@ -720,6 +789,8 @@ export function getAnnualHeatmap(
       } else {
         level = 1;
       }
+    } else if (protection) {
+      protectedDays += 1;
     }
 
     days.push({
@@ -729,6 +800,7 @@ export function getAnnualHeatmap(
       level,
       isToday: dateKey === todayKey,
       readableDate: formatReadableDate(dateKey, todayKey),
+      protection,
     });
   }
 
@@ -759,6 +831,7 @@ export function getAnnualHeatmap(
     weeks,
     activeDays,
     goalHitDays,
+    protectedDays,
     totalMinutes,
     totalDays,
   };

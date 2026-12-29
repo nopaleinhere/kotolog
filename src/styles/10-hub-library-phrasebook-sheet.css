@@ -195,7 +195,7 @@
 /* KTL-027 Media Library & KTL-029 Phrasebook Shared Wrapper */
 .LibraryCardWrap {
   width: 100%;
-  padding: 0 16px;
+  padding: 0;
   box-sizing: border-box;
 }
 
@@ -559,7 +559,8 @@
 }
 
 .AppBottomSheet__scroll {
-  max-height: 460px;
+  flex-shrink: 1;
+  max-height: 480px;
   width: 100%;
 }
 
@@ -835,7 +836,7 @@
 }
 
 .VirtualListItem--catalogFirst {
-  padding-top: 4px;
+  padding-top: 14px;
 }
 
 .VirtualListSpacer {

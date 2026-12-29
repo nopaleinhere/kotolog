@@ -24,7 +24,49 @@ import type {
   MediaType,
   NotificationPermissionState,
   PersistedState,
+  StreakProtectionConfig,
 } from '../types/immersion';
+
+export const DEFAULT_STREAK_PROTECTION: StreakProtectionConfig = {
+  restWeekdays: [],
+  frozenDateKeys: [],
+  monthlyFreezeQuota: 2,
+};
+
+export function sanitizeStreakProtection(raw: unknown): StreakProtectionConfig {
+  if (!raw || typeof raw !== 'object') {
+    return {
+      restWeekdays: [],
+      frozenDateKeys: [],
+      monthlyFreezeQuota: DEFAULT_STREAK_PROTECTION.monthlyFreezeQuota,
+    };
+  }
+  const obj = raw as Partial<StreakProtectionConfig>;
+  const restWeekdays = Array.isArray(obj.restWeekdays)
+    ? Array.from(
+        new Set(
+          obj.restWeekdays
+            .filter((d): d is number => typeof d === 'number' && Number.isInteger(d) && d >= 0 && d <= 6),
+        ),
+      )
+        .slice(0, 2)
+        .sort((a, b) => a - b)
+    : [];
+  const frozenDateKeys = Array.isArray(obj.frozenDateKeys)
+    ? Array.from(
+        new Set(
+          obj.frozenDateKeys.filter((k): k is string => typeof k === 'string' && DATE_KEY_PATTERN.test(k)),
+        ),
+      ).sort()
+    : [];
+  const monthlyFreezeQuota =
+    typeof obj.monthlyFreezeQuota === 'number' &&
+    Number.isFinite(obj.monthlyFreezeQuota) &&
+    obj.monthlyFreezeQuota >= 1
+      ? Math.min(10, Math.round(obj.monthlyFreezeQuota))
+      : DEFAULT_STREAK_PROTECTION.monthlyFreezeQuota;
+  return { restWeekdays, frozenDateKeys, monthlyFreezeQuota };
+}
 
 export const CURRENT_STORAGE_SCHEMA_VERSION = 2;
 export const DEFAULT_USER_NAME = 'Naufal';
@@ -70,6 +112,7 @@ export function createDefaultPersistedState(): PersistedState {
     completedMissionsByDate: {},
     refoldCategories: createDefaultRefoldCategories(),
     mediaTypes: createDefaultMediaTypes(),
+    streakProtection: { ...DEFAULT_STREAK_PROTECTION, restWeekdays: [], frozenDateKeys: [] },
   };
 }
 
@@ -275,6 +318,7 @@ export function migratePersistedState(raw: unknown): PersistedState {
   const paceGoals = sanitizePaceGoals(parsed.paceGoals ?? DEFAULT_PACE_GOALS);
   const mediaLibrary = sanitizeMediaLibrary(parsed.mediaLibrary);
   const phrasebook = sanitizePhrasebook(parsed.phrasebook);
+  const streakProtection = sanitizeStreakProtection(parsed.streakProtection);
 
   return {
     schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
@@ -294,5 +338,6 @@ export function migratePersistedState(raw: unknown): PersistedState {
     paceGoals,
     mediaLibrary,
     phrasebook,
+    streakProtection,
   };
 }
