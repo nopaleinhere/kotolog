@@ -9,7 +9,9 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.ViewGroup
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -28,12 +30,14 @@ import kotlin.math.roundToInt
 /**
  * Ambient soundscape player for Focus Mode (KTL-032):
  * - Offline 3-track Lo-Fi playlist, rain, cafe, and brown noise via [MediaPlayer]
- * - Online **Claude FM** (`https://clau.de/radio`) 24/7 stream via a hidden 1x1 [WebView]
- *   with automatic fallback to the offline Lo-Fi playlist when disconnected.
+ * - Online **Claude FM** (`https://clau.de/radio`) 24/7 stream via a 320x240 off-screen [WebView]
+ *   using YouTube IFrame API with automatic fallback to the offline Lo-Fi playlist on error/timeout.
  */
 object AmbientSoundPlayer {
+    private const val TAG = "AmbientSoundPlayer"
     private const val CLAUDE_FM_REDIRECT_URL = "https://clau.de/radio"
     private const val DEFAULT_CLAUDE_FM_VIDEO_ID = "tRsQsTMvPNg"
+    private const val CLAUDE_WATCHDOG_MS = 10_000L
 
     private val LOFI_PLAYLIST = intArrayOf(
         R.raw.ambient_lofi,
@@ -48,6 +52,8 @@ object AmbientSoundPlayer {
     private var lofiTrackIndex = 0
     private var claudeWebView: WebView? = null
     private var claudeWebViewParent: WeakReference<ViewGroup>? = null
+    private var watchdogRunnable: Runnable? = null
+    private var claudeConfirmedPlaying = false
     private var currentType: String = "off"
     private var currentVolume: Float = 0.5f
     private var streamGeneration = 0
@@ -91,7 +97,7 @@ object AmbientSoundPlayer {
                 startClaudeFm(activity, clampedVol)
                 return
             }
-            // Automatic fallback to offline 3-track Lo-Fi playlist when offline
+            Log.d(TAG, "Offline -> falling back to local Lo-Fi playlist")
             startLocalMedia(activity.applicationContext, "lofi", clampedVol, 0)
             return
         }
@@ -139,7 +145,9 @@ object AmbientSoundPlayer {
             player.start()
             mediaPlayer = player
             currentType = mode
-        } catch (_: Throwable) {
+            Log.d(TAG, "Local media playing: mode=$mode idx=$playlistIdx vol=$volume")
+        } catch (t: Throwable) {
+            Log.w(TAG, "Failed to start local media mode=$mode: ${t.message}")
             stop()
         }
     }
@@ -147,17 +155,20 @@ object AmbientSoundPlayer {
     private fun startClaudeFm(activity: Activity, volume: Float) {
         stop()
         currentType = "claude_fm"
+        claudeConfirmedPlaying = false
         val gen = ++streamGeneration
         val activityRef = WeakReference(activity)
+        Log.d(TAG, "Starting Claude FM (gen=$gen vol=$volume)")
 
         thread(start = true, isDaemon = true, name = "kotolog-claude-fm-resolve") {
             val videoId = resolveClaudeFmVideoId()
+            Log.d(TAG, "Resolved Claude FM videoId=$videoId")
             mainHandler.post {
                 synchronized(this@AmbientSoundPlayer) {
                     if (gen != streamGeneration || currentType != "claude_fm") return@post
                     val act = activityRef.get() ?: return@post
                     if (act.isFinishing || act.isDestroyed) return@post
-                    attachClaudeWebView(act, videoId, currentVolume)
+                    attachClaudeWebView(act, videoId, currentVolume, gen)
                 }
             }
         }
@@ -181,19 +192,62 @@ object AmbientSoundPlayer {
                 }
             }
             DEFAULT_CLAUDE_FM_VIDEO_ID
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            Log.w(TAG, "Redirect resolve failed, using default id: ${t.message}")
             DEFAULT_CLAUDE_FM_VIDEO_ID
         } finally {
             conn?.disconnect()
         }
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
-    private fun attachClaudeWebView(activity: Activity, videoId: String, volume: Float) {
+    private class ClaudeBridge(
+        private val gen: Int,
+        private val appContext: Context,
+    ) {
+        @JavascriptInterface
+        fun onPlaying() {
+            mainHandler.post {
+                synchronized(this@AmbientSoundPlayer) {
+                    if (gen != streamGeneration || currentType != "claude_fm") return@post
+                    claudeConfirmedPlaying = true
+                    cancelWatchdog()
+                    Log.d(TAG, "Claude FM PLAYING (gen=$gen vol=$currentVolume)")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun onStateChange(state: Int) {
+            Log.d(TAG, "Claude FM YT state=$state (gen=$gen)")
+        }
+
+        @JavascriptInterface
+        fun onError(code: Int) {
+            mainHandler.post {
+                synchronized(this@AmbientSoundPlayer) {
+                    if (gen != streamGeneration || currentType != "claude_fm") return@post
+                    Log.w(TAG, "Claude FM YT onError code=$code -> falling back to local Lo-Fi")
+                    startLocalMedia(appContext, "lofi", currentVolume, 0)
+                }
+            }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
+    private fun attachClaudeWebView(
+        activity: Activity,
+        videoId: String,
+        volume: Float,
+        gen: Int,
+    ) {
         try {
             val contentRoot = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
+            val appContext = activity.applicationContext
             val webView = WebView(activity)
-            webView.alpha = 0f
+            webView.translationX = -4000f
+            webView.alpha = 0.05f
+            webView.isFocusable = false
+            webView.isClickable = false
             webView.settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
@@ -204,20 +258,26 @@ object AmbientSoundPlayer {
             }
             webView.webChromeClient = WebChromeClient()
             webView.webViewClient = WebViewClient()
+            webView.addJavascriptInterface(ClaudeBridge(gen, appContext), "ClaudeBridge")
 
+            val appOrigin = "https://${activity.packageName}"
             val initialVolPct = (volume * 100f).roundToInt().coerceIn(0, 100)
             val html = """
                 <!DOCTYPE html>
                 <html>
-                <head><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+                <head>
+                  <meta name="viewport" content="width=device-width,initial-scale=1">
+                  <meta name="referrer" content="strict-origin-when-cross-origin">
+                </head>
                 <body style="margin:0;padding:0;background:#000;">
-                  <div id="player"></div>
+                  <div id="player" style="width:320px;height:240px;"></div>
                   <script>
                     var player = null;
                     var targetVol = $initialVolPct;
                     window.__setVol = function(v) {
                       targetVol = v;
                       if (player && typeof player.setVolume === 'function') {
+                        player.unMute();
                         player.setVolume(v);
                       }
                     };
@@ -226,15 +286,37 @@ object AmbientSoundPlayer {
                     document.head.appendChild(tag);
                     function onYouTubeIframeAPIReady() {
                       player = new YT.Player('player', {
-                        height: '1',
-                        width: '1',
+                        height: '240',
+                        width: '320',
                         videoId: '$videoId',
-                        playerVars: { autoplay: 1, playsinline: 1, controls: 0, rel: 0 },
+                        playerVars: {
+                          autoplay: 1,
+                          mute: 1,
+                          playsinline: 1,
+                          controls: 0,
+                          rel: 0,
+                          origin: '$appOrigin'
+                        },
                         events: {
                           onReady: function(e) {
-                            e.target.setVolume(targetVol);
-                            e.target.unMute();
                             e.target.playVideo();
+                          },
+                          onStateChange: function(e) {
+                            if (window.ClaudeBridge && window.ClaudeBridge.onStateChange) {
+                              window.ClaudeBridge.onStateChange(e.data);
+                            }
+                            if (e.data === 1) {
+                              e.target.unMute();
+                              e.target.setVolume(targetVol);
+                              if (window.ClaudeBridge && window.ClaudeBridge.onPlaying) {
+                                window.ClaudeBridge.onPlaying();
+                              }
+                            }
+                          },
+                          onError: function(e) {
+                            if (window.ClaudeBridge && window.ClaudeBridge.onError) {
+                              window.ClaudeBridge.onError(e.data);
+                            }
                           }
                         }
                       });
@@ -244,13 +326,36 @@ object AmbientSoundPlayer {
                 </html>
             """.trimIndent()
 
-            contentRoot.addView(webView, FrameLayout.LayoutParams(1, 1))
-            webView.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null)
+            contentRoot.addView(webView, FrameLayout.LayoutParams(320, 240))
+            webView.loadDataWithBaseURL(appOrigin, html, "text/html", "UTF-8", null)
+            webView.onResume()
+            webView.resumeTimers()
             claudeWebView = webView
             claudeWebViewParent = WeakReference(contentRoot)
-        } catch (_: Throwable) {
-            // Fall back cleanly to offline Lo-Fi if WebView fails
+
+            cancelWatchdog()
+            val timeoutTask = Runnable {
+                synchronized(this@AmbientSoundPlayer) {
+                    if (gen != streamGeneration || currentType != "claude_fm") return@Runnable
+                    if (!claudeConfirmedPlaying) {
+                        Log.w(TAG, "Claude FM watchdog timeout (10s) -> falling back to local Lo-Fi")
+                        startLocalMedia(appContext, "lofi", currentVolume, 0)
+                    }
+                }
+            }
+            watchdogRunnable = timeoutTask
+            mainHandler.postDelayed(timeoutTask, CLAUDE_WATCHDOG_MS)
+        } catch (t: Throwable) {
+            Log.w(TAG, "Failed to attach Claude FM WebView: ${t.message}")
             startLocalMedia(activity.applicationContext, "lofi", volume, 0)
+        }
+    }
+
+    private fun cancelWatchdog() {
+        val r = watchdogRunnable
+        watchdogRunnable = null
+        if (r != null) {
+            mainHandler.removeCallbacks(r)
         }
     }
 
@@ -282,6 +387,8 @@ object AmbientSoundPlayer {
     @Synchronized
     fun stop() {
         streamGeneration++
+        cancelWatchdog()
+        claudeConfirmedPlaying = false
         currentType = "off"
 
         val player = mediaPlayer
