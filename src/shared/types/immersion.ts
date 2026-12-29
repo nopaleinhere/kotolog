@@ -225,6 +225,17 @@ export interface ChallengeSprintItem {
   createdAt: string;
 }
 
+export interface WeeklyReflectionEntry {
+  id: string;
+  /** ISO week key in YYYY-Www format (e.g. 2026-W53). */
+  weekKey: string;
+  language: LanguageCode;
+  easierNow: string;
+  nextWeekGoal: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type StreakProtectionKind = 'freeze' | 'rest';
 
 export interface StreakProtectionConfig {
@@ -270,4 +281,5 @@ export interface PersistedState {
   phrasebook?: PhrasebookEntry[];
   streakProtection?: StreakProtectionConfig;
   challenges?: ChallengeSprintItem[];
+  weeklyReflections?: WeeklyReflectionEntry[];
 }

@@ -46,6 +46,12 @@ import {
   parseBackupJson,
 } from './backup';
 import {
+  parseYouTubeTakeoutJson,
+  type YouTubeChannelSummary,
+  type YouTubeWatchEntry,
+} from './youtubeTakeout';
+import { YouTubeImportSheet } from './YouTubeImportSheet';
+import {
   formatSyncTimestamp,
   resolveCloudSyncMerge,
   validateCloudAuthInput,
@@ -130,6 +136,12 @@ export function ProfileScreen({
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [apkDownload, setApkDownload] = useState<ApkDownloadProgress | null>(null);
   const [backupNotice, setBackupNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const pickIntentRef = useRef<'backup' | 'youtube'>('backup');
+  const [pendingYouTube, setPendingYouTube] = useState<{
+    fileName: string;
+    entries: YouTubeWatchEntry[];
+    channels: YouTubeChannelSummary[];
+  } | null>(null);
   const [cloudEmail, setCloudEmail] = useState<string>('');
   const [cloudSignedIn, setCloudSignedIn] = useState<boolean>(false);
   const [cloudDraftEmail, setCloudDraftEmail] = useState<string>('');
@@ -310,7 +322,21 @@ export function ProfileScreen({
     },
     onFilePicked: (ok, fileName, contentOrError) => {
       if (!ok) {
-        setBackupNotice({ text: contentOrError || 'Gagal membaca file backup.', tone: 'error' });
+        setBackupNotice({ text: contentOrError || 'Gagal membaca file.', tone: 'error' });
+        return;
+      }
+      if (pickIntentRef.current === 'youtube') {
+        const parsedYt = parseYouTubeTakeoutJson(contentOrError);
+        if (!parsedYt.ok) {
+          setBackupNotice({ text: parsedYt.error, tone: 'error' });
+          return;
+        }
+        setBackupNotice(null);
+        setPendingYouTube({
+          fileName: fileName || 'watch-history.json',
+          entries: parsedYt.entries,
+          channels: parsedYt.channels,
+        });
         return;
       }
       const parsed = parseBackupJson(contentOrError);
@@ -352,6 +378,7 @@ export function ProfileScreen({
   };
 
   const handleImportPick = () => {
+    pickIntentRef.current = 'backup';
     const launched = pickSystemBackupFile();
     if (!launched) {
       setBackupNotice({
@@ -359,6 +386,29 @@ export function ProfileScreen({
         tone: 'error',
       });
     }
+  };
+
+  const handleYouTubeImportPick = () => {
+    pickIntentRef.current = 'youtube';
+    const launched = pickSystemBackupFile();
+    if (!launched) {
+      setBackupNotice({
+        text: 'Fitur impor YouTube Takeout hanya tersedia pada aplikasi Android.',
+        tone: 'error',
+      });
+    }
+  };
+
+  const handleConfirmYouTubeImport = (logs: typeof store.logs) => {
+    const snapshot = store.getPersistedStateSnapshot();
+    const summary = store.importBackupState({ ...snapshot, logs }, 'merge');
+    setPendingYouTube(null);
+    const skippedNote =
+      summary.skippedDuplicates > 0 ? ` (${summary.skippedDuplicates} duplikat dilewati)` : '';
+    setBackupNotice({
+      text: `YouTube Takeout: ${summary.addedLogs} sesi ditambahkan${skippedNote}.`,
+      tone: 'success',
+    });
   };
 
   const handleConfirmImport = (mode: 'merge' | 'replace') => {
@@ -1060,6 +1110,13 @@ export function ProfileScreen({
               >
                 <text className="SecondaryButton__text">Import Backup (.json)</text>
               </view>
+              <view
+                data-testid="profile-import-youtube-btn"
+                className="SecondaryButton BackupImportBtn"
+                bindtap={handleYouTubeImportPick}
+              >
+                <text className="SecondaryButton__text">Impor YouTube Takeout (.json)</text>
+              </view>
               {backupNotice && (
                 <text
                   data-testid="backup-status-notice"
@@ -1265,6 +1322,17 @@ export function ProfileScreen({
         batteryExempt={batteryExempt}
         overlayGranted={overlayGranted}
         onClose={() => setShowOemGuide(false)}
+      />
+
+      <YouTubeImportSheet
+        visible={Boolean(pendingYouTube)}
+        fileName={pendingYouTube?.fileName ?? 'watch-history.json'}
+        entries={pendingYouTube?.entries ?? []}
+        channels={pendingYouTube?.channels ?? []}
+        defaultLanguage={store.selectedLanguage}
+        endOfDayHour={store.settings.endOfDayHour}
+        onClose={() => setPendingYouTube(null)}
+        onConfirmImport={handleConfirmYouTubeImport}
       />
 
       {cloudToast && (

@@ -2,6 +2,7 @@ import { useState } from '@lynx-js/react';
 
 import { Icon } from '../../shared/components/Icon';
 import { MonthlyTrendsCard } from './MonthlyTrendsCard';
+import { ReflectionTimelineCard } from './ReflectionTimelineCard';
 import { PaceGoalsCard } from './PaceGoalsCard';
 import { SmartInsightsCard } from './SmartInsightsCard';
 import { StreakProtectionSheet } from './StreakProtectionSheet';
@@ -226,6 +227,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
         {/* Smart Immersion Insights & Rekomendasi Refold (KTL-031) */}
         <SmartInsightsCard store={store} />
         <MonthlyTrendsCard store={store} todayKey={todayKey} />
+        <ReflectionTimelineCard
+          store={store}
+          todayKey={todayKey}
+          longestStreak={habit.longestStreak}
+        />
 
         {/* Distribusi Bahasa (Global dengan Bendera) */}
         <view className="Card">

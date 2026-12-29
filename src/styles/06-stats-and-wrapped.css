@@ -1774,3 +1774,140 @@
 .AppShell--light .TrendsBarCol__label--current {
   color: #0284c7;
 }
+
+/* =====================================================================
+ * v3.3.0 — KTL-043 Weekly Reflection & Milestone Timeline Card
+ * ===================================================================== */
+
+.ReflectionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ReflectionCard__headerText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ReflectionList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ReflectionItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .ReflectionItem {
+  background-color: #10182b;
+}
+
+.AppShell--light .ReflectionItem {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.ReflectionItem__week {
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .ReflectionItem__week {
+  color: #0284c7;
+}
+
+.ReflectionField {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ReflectionField__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ReflectionField__text {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 18px;
+}
+
+.TimelineList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.TimelineItem {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.TimelineItem__rail {
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.TimelineItem__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.TimelineItem__line {
+  width: 2px;
+  flex: 1;
+  margin-top: 4px;
+  background-color: rgba(148, 163, 184, 0.25);
+}
+
+.AppShell--light .TimelineItem__line {
+  background-color: rgba(15, 23, 42, 0.14);
+}
+
+.TimelineItem__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .TimelineItem__body {
+  background-color: #10182b;
+}
+
+.AppShell--light .TimelineItem__body {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.TimelineItem__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}

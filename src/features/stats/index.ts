@@ -1,10 +1,12 @@
 export { StatsScreen } from './StatsScreen';
 export { MonthlyTrendsCard } from './MonthlyTrendsCard';
+export { ReflectionTimelineCard } from './ReflectionTimelineCard';
 export { PaceGoalsCard } from './PaceGoalsCard';
 export { SmartInsightsCard } from './SmartInsightsCard';
 export { StreakProtectionSheet } from './StreakProtectionSheet';
 export { WrappedModal } from './WrappedModal';
 export { RuleInfoDialog } from './RuleInfoDialog';
 export * from './monthlyTrends';
+export * from './reflectionTimeline';
 export * from './pacePredictor';
 export * from './smartInsights';

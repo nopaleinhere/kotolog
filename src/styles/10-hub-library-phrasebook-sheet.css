@@ -1167,3 +1167,158 @@
   color: var(--text-secondary);
   line-height: 17px;
 }
+
+/* =====================================================================
+ * v3.3.0 — KTL-042 Mini-Flashcard Review Sheet
+ * ===================================================================== */
+
+.FlashcardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.FlashcardDoneBox {
+  padding: 20px 16px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+.AppShell--light .FlashcardDoneBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.FlashcardDoneBox__title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.FlashcardContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.FlashcardCard {
+  min-height: 170px;
+  padding: 16px;
+  border-radius: 16px;
+  background-color: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .FlashcardCard {
+  background-color: #10182b;
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+.AppShell--light .FlashcardCard {
+  background-color: #f0f9ff;
+  border-color: rgba(2, 132, 199, 0.28);
+}
+
+.FlashcardCard__sentence {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 30px;
+}
+
+.FlashcardCard__answer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.FlashcardCard__meaning {
+  font-size: 15px;
+  font-weight: 700;
+  color: #34d399;
+}
+
+.AppShell--light .FlashcardCard__meaning {
+  color: #059669;
+}
+
+.FlashcardCard__hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.FlashcardRatingRow {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: 100%;
+}
+
+.FlashcardRateBtn {
+  flex: 1;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.FlashcardRateBtn--again {
+  background-color: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.FlashcardRateBtn--good {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.FlashcardRateBtn--easy {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.FlashcardRateBtn__text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.FlashcardRateBtn--again .FlashcardRateBtn__text {
+  color: #f87171;
+}
+
+.AppShell--light .FlashcardRateBtn--again .FlashcardRateBtn__text {
+  color: #dc2626;
+}
+
+.FlashcardRateBtn--good .FlashcardRateBtn__text {
+  color: #fbbf24;
+}
+
+.AppShell--light .FlashcardRateBtn--good .FlashcardRateBtn__text {
+  color: #b45309;
+}
+
+.FlashcardRateBtn--easy .FlashcardRateBtn__text {
+  color: #34d399;
+}
+
+.AppShell--light .FlashcardRateBtn--easy .FlashcardRateBtn__text {
+  color: #059669;
+}

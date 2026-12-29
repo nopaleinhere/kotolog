@@ -19,6 +19,12 @@ import {
   deleteChallengeSprint,
   sanitizeChallenges,
 } from '../features/dashboard/challenges';
+import {
+  deleteWeeklyReflectionInList,
+  sanitizeWeeklyReflections,
+  type SaveWeeklyReflectionInput,
+  upsertWeeklyReflection,
+} from '../features/stats/reflectionTimeline';
 import { trackDatadogAction } from '../shared/services/datadogRum';
 import {
   addMediaType,
@@ -76,6 +82,7 @@ import type {
   SessionMetaInput,
   StreakProtectionConfig,
   TimerMode,
+  WeeklyReflectionEntry,
 } from '../shared/types/immersion';
 import { type UpdateLogInput, useLogsSlice } from './useLogsSlice';
 import { useTimerSlice } from './useTimerSlice';
@@ -101,6 +108,7 @@ export interface KotoLogStore {
   phrasebook: PhrasebookEntry[];
   streakProtection: StreakProtectionConfig;
   challenges: ChallengeSprintItem[];
+  weeklyReflections: WeeklyReflectionEntry[];
   selectedCategory: ImmersionCategory;
   selectedMedia: MediaType;
   sessionTitle: string;
@@ -201,6 +209,8 @@ export interface KotoLogStore {
   activateStreakFreeze: (dateKey: string) => { ok: boolean; error?: string };
   addChallenge: (input: CreateChallengeInput) => void;
   deleteChallenge: (id: string) => void;
+  saveWeeklyReflection: (input: SaveWeeklyReflectionInput) => void;
+  deleteWeeklyReflection: (id: string) => void;
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -257,6 +267,9 @@ export function useKotoLogStore(): KotoLogStore {
   );
   const [challenges, setChallenges] = useState<ChallengeSprintItem[]>(() =>
     sanitizeChallenges(initial.challenges),
+  );
+  const [weeklyReflections, setWeeklyReflections] = useState<WeeklyReflectionEntry[]>(() =>
+    sanitizeWeeklyReflections(initial.weeklyReflections),
   );
 
   const onCommitSessionRef = useRef<
@@ -323,6 +336,7 @@ export function useKotoLogStore(): KotoLogStore {
       phrasebook,
       streakProtection,
       challenges,
+      weeklyReflections,
     });
   }, [
     logs,
@@ -343,6 +357,7 @@ export function useKotoLogStore(): KotoLogStore {
     phrasebook,
     streakProtection,
     challenges,
+    weeklyReflections,
   ]);
 
   const setSelectedLanguage = useCallback((language: LanguageCode) => {
@@ -433,6 +448,7 @@ export function useKotoLogStore(): KotoLogStore {
       phrasebook,
       streakProtection,
       challenges,
+      weeklyReflections,
     };
   }, [
     logs,
@@ -453,6 +469,7 @@ export function useKotoLogStore(): KotoLogStore {
     phrasebook,
     streakProtection,
     challenges,
+    weeklyReflections,
   ]);
 
   const importBackupState = useCallback(
@@ -487,6 +504,7 @@ export function useKotoLogStore(): KotoLogStore {
       setPhrasebook(sanitizePhrasebook(replaced.phrasebook));
       setStreakProtection(sanitizeStreakProtection(replaced.streakProtection));
       setChallenges(sanitizeChallenges(replaced.challenges));
+      setWeeklyReflections(sanitizeWeeklyReflections(replaced.weeklyReflections));
       setOnboardingCompleted(true);
       savePersistedState(replaced);
       return {
@@ -517,6 +535,7 @@ export function useKotoLogStore(): KotoLogStore {
     phrasebook,
     streakProtection,
     challenges,
+    weeklyReflections,
     selectedCategory: timer.selectedCategory,
     selectedMedia: timer.selectedMedia,
     sessionTitle: timer.sessionTitle,
@@ -733,6 +752,12 @@ export function useKotoLogStore(): KotoLogStore {
     },
     deleteChallenge: (id) => {
       setChallenges((prev) => deleteChallengeSprint(prev, id));
+    },
+    saveWeeklyReflection: (input) => {
+      setWeeklyReflections((prev) => upsertWeeklyReflection(prev, input));
+    },
+    deleteWeeklyReflection: (id) => {
+      setWeeklyReflections((prev) => deleteWeeklyReflectionInList(prev, id));
     },
     getPersistedStateSnapshot,
     importBackupState,

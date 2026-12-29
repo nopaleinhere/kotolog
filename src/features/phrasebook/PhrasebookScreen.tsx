@@ -16,6 +16,7 @@ import {
 } from '../history/ankiMining';
 import { resolveMediaMeta } from '../catalogs/catalogManager';
 import { DictionaryLookupSheet } from './DictionaryLookupSheet';
+import { FlashcardReviewSheet } from './FlashcardReviewSheet';
 import {
   exportPhrasebookToCsv,
   filterPhraseEntries,
@@ -66,6 +67,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
 
   const [pendingDelete, setPendingDelete] = useState<PhrasebookEntry | null>(null);
   const [lookupTarget, setLookupTarget] = useState<PhrasebookEntry | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
   useBackDismissable(Boolean(pendingDelete), () => setPendingDelete(null));
 
   const backIconColor = store.settings.theme === 'light' ? '#0f172a' : '#f8fafc';
@@ -353,6 +355,13 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         )}
 
         <view className="ButtonRow PhraseBatchBar">
+          <view
+            data-testid="phrasebook-review-btn"
+            className="SecondaryButton ButtonFlex PhraseBatchBtn"
+            bindtap={() => setReviewOpen(true)}
+          >
+            <text className="SecondaryButton__text">Review</text>
+          </view>
           <view
             data-testid="phrasebook-export-csv-btn"
             className="SecondaryButton ButtonFlex PhraseBatchBtn"
@@ -810,6 +819,15 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           </view>
         </view>
       )}
+
+      <FlashcardReviewSheet
+        visible={reviewOpen}
+        entries={store.phrasebook}
+        language={scope === 'active' ? store.selectedLanguage : undefined}
+        theme={store.settings.theme}
+        onRateEntry={(id, nextStatus) => store.updatePhraseEntry(id, { status: nextStatus })}
+        onClose={() => setReviewOpen(false)}
+      />
 
       <DictionaryLookupSheet
         visible={Boolean(lookupTarget)}
