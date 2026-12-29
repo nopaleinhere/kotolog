@@ -361,7 +361,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
               ))}
             </view>
             <view data-testid="phrasebook-filter-reset" bindtap={resetAllFilters}>
-              <text className="LinkText">Reset</text>
+              <text className="LinkText">{STRINGS.phrasebook.ui.reset}</text>
             </view>
           </view>
         )}
@@ -386,7 +386,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             className="PrimaryButton ButtonFlex PhraseBatchBtn"
             bindtap={handleBatchAnki}
           >
-            <text className="PrimaryButton__text">Batch Anki</text>
+            <text className="PrimaryButton__text">{STRINGS.phrasebook.ui.batchAnki}</text>
           </view>
         </view>
       </view>
@@ -396,14 +396,12 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           <view className="CatalogList">
             <view className="CatalogEmptyCard">
               <view className="CatalogEmptyIcon">
-                <text className="CatalogEmptyIcon__text">Aa</text>
+                <text className="CatalogEmptyIcon__text">{STRINGS.phrasebook.ui.aa}</text>
               </view>
-              <text className="CatalogEmptyTitle">Bank kalimat masih kosong</text>
-              <text className="CatalogEmptyDesc">
-                Simpan kosakata atau kalimat i+1 hasil mining langsung di KotoLog, dengarkan pelafalan TTS, dan ekspor massal ke AnkiDroid atau CSV.
-              </text>
+              <text className="CatalogEmptyTitle">{STRINGS.phrasebook.ui.bankKalimatMasihKosong}</text>
+              <text className="CatalogEmptyDesc">{STRINGS.phrasebook.ui.simpanKosakataAtauKalimat}</text>
               <view className="CatalogEmptyBtn" bindtap={openAddForm}>
-                <text className="CatalogEmptyBtn__text">+ Tambah Kalimat</text>
+                <text className="CatalogEmptyBtn__text">{STRINGS.phrasebook.ui.tambahKalimat}</text>
               </view>
             </view>
           </view>
@@ -470,7 +468,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                           </view>
                           {entry.exportedToAnki && (
                             <view className="PhraseAnkiBadge">
-                              <text className="PhraseAnkiBadge__text">Anki ✓</text>
+                              <text className="PhraseAnkiBadge__text">{STRINGS.phrasebook.ui.anki}</text>
                             </view>
                           )}
                         </view>
@@ -514,7 +512,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
       <BottomSheet
         visible={filterSheetOpen}
         onClose={() => setFilterSheetOpen(false)}
-        title="Filter Bank Kalimat"
+        title={STRINGS.phrasebook.ui.filterBankKalimat}
         testId="phrasebook-filter-sheet"
         elevated
         scrollable
@@ -522,7 +520,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           <view className="FilterBottomSheet__headerRight">
             {hasActiveFilter && (
               <view className="FilterResetPill" bindtap={resetAllFilters}>
-                <text className="FilterResetPill__text">Reset</text>
+                <text className="FilterResetPill__text">{STRINGS.phrasebook.ui.reset}</text>
               </view>
             )}
             <view className="FilterCloseIconBtn" bindtap={() => setFilterSheetOpen(false)}>
@@ -544,7 +542,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
       >
         <view className="FilterBottomSheet__content">
           <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">Status Hafalan</text>
+            <text className="FilterSection__title">{STRINGS.phrasebook.ui.statusHafalan}</text>
             <view className="ChipGrid">
               {STATUS_FILTERS.map((opt) => (
                 <view
@@ -566,7 +564,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           </view>
 
           <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">Cakupan Bahasa</text>
+            <text className="FilterSection__title">{STRINGS.phrasebook.ui.cakupanBahasa}</text>
             <view className="ChipGrid">
               <view
                 className={scope === 'active' ? 'Chip Chip--active' : 'Chip'}
@@ -584,15 +582,13 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
               >
                 <text
                   className={scope === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'}
-                >
-                  Semua Bahasa
-                </text>
+                >{STRINGS.phrasebook.ui.semuaBahasa}</text>
               </view>
             </view>
           </view>
 
           <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">Jenis Media</text>
+            <text className="FilterSection__title">{STRINGS.phrasebook.ui.jenisMedia}</text>
             <view className="ChipGrid">
               <view
                 className={mediaFilter === 'all' ? 'Chip Chip--active' : 'Chip'}
@@ -602,9 +598,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                   className={
                     mediaFilter === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'
                   }
-                >
-                  Semua
-                </text>
+                >{STRINGS.phrasebook.ui.semua}</text>
               </view>
               {activeMediaOptions.map((m) => (
                 <view
@@ -630,14 +624,14 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         visible={formOpen}
         onClose={() => setFormOpen(false)}
         title={editingEntry ? 'Ubah Kalimat' : 'Tambah Kalimat'}
-        subtitle="Simpan frasa & putar pelafalan audio TTS"
+        subtitle={STRINGS.phrasebook.ui.simpanFrasaPutarPelafalan}
         testId="phrasebook-form-sheet"
         elevated
         scrollable
         footer={
           <>
             <view className="SecondaryButton" bindtap={() => setFormOpen(false)}>
-              <text className="SecondaryButton__text">Batal</text>
+              <text className="SecondaryButton__text">{STRINGS.phrasebook.ui.batal}</text>
             </view>
             <view
               data-testid="phrasebook-form-save"
@@ -655,14 +649,14 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           {/* Card 1: Kalimat & Arti */}
           <view className="EditLogCard">
             <view className="EditLogField">
-              <text className="CardLabel">Kalimat / Kosakata</text>
+              <text className="CardLabel">{STRINGS.phrasebook.ui.kalimatKosakata}</text>
               <view className="InputWithSuffix">
                 <input
                   key={`phr-sentence-${formKey}`}
                   data-testid="phrasebook-form-sentence"
                   className="InputWithSuffix__input"
                   default-value={sentence}
-                  placeholder="Contoh: 一石二鳥"
+                  placeholder={STRINGS.phrasebook.ui.contoh}
                   maxlength={180}
                   bindinput={(e) => {
                     setSentence(e.detail.value);
@@ -696,13 +690,13 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             <view className="EditLogDivider" />
 
             <view className="EditLogField">
-              <text className="CardLabel">Arti / Catatan</text>
+              <text className="CardLabel">{STRINGS.phrasebook.ui.artiCatatan}</text>
               <textarea
                 key={`phr-meaning-${formKey}`}
                 data-testid="phrasebook-form-meaning"
                 className="InlineNoteArea CatalogFormDescArea"
                 default-value={meaning}
-                placeholder="Tulis arti, nuansa, atau bacaan..."
+                placeholder={STRINGS.phrasebook.ui.tulisArtiNuansaAtau}
                 maxlength={220}
                 maxlines={3}
                 bindinput={(e) => setMeaning(e.detail.value)}
@@ -713,7 +707,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           {/* Card 2: Status Hafalan */}
           <view className="EditLogCard">
             <view className="EditLogField">
-              <text className="CardLabel">Status Hafalan</text>
+              <text className="CardLabel">{STRINGS.phrasebook.ui.statusHafalan}</text>
               <view className="FormStatusRow">
                 {([
                   { id: 'new', tone: 'slate' },
@@ -741,12 +735,12 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           {/* Card 3: Sumber & Jenis Media */}
           <view className="EditLogCard">
             <view className="EditLogField">
-              <text className="CardLabel">Sumber (Opsional)</text>
+              <text className="CardLabel">{STRINGS.phrasebook.ui.sumberOpsional}</text>
               <input
                 key={`phr-source-${formKey}`}
                 className="TextInput"
                 default-value={sourceTitle}
-                placeholder="Contoh: Frieren Ep 3"
+                placeholder={STRINGS.phrasebook.ui.contohFrierenEp3}
                 maxlength={60}
                 bindinput={(e) => setSourceTitle(e.detail.value)}
               />
@@ -755,7 +749,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             <view className="EditLogDivider" />
 
             <view className="EditLogField">
-              <text className="CardLabel">Jenis Media</text>
+              <text className="CardLabel">{STRINGS.phrasebook.ui.jenisMedia}</text>
               <view className="ChipGrid">
                 {activeMediaOptions.map((m) => (
                   <view
@@ -782,10 +776,8 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
               bindtap={() => setAutoAudio((v) => !v)}
             >
               <view className="AnkiAudioRow__info">
-                <text className="AnkiAudioRow__title">Auto-Generate Suara Pengucapan</text>
-                <text className="MutedText">
-                  Otomatis sertakan audio TTS saat kirim ke AnkiDroid
-                </text>
+                <text className="AnkiAudioRow__title">{STRINGS.phrasebook.ui.autoGenerateSuaraPengucapan}</text>
+                <text className="MutedText">{STRINGS.phrasebook.ui.otomatisSertakanAudioTts}</text>
               </view>
               <view className={autoAudio ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}>
                 <view className={autoAudio ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />

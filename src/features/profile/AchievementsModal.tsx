@@ -5,6 +5,7 @@ import type { AchievementProgress, AppTheme } from '../../shared/types/immersion
 import { Icon } from '../../shared/components/Icon';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { RuleInfoButton, RuleInfoDialog } from '../stats/RuleInfoDialog';
+import { STRINGS } from '../../shared/locales';
 
 const EXIT_ANIMATION_MS = 220;
 
@@ -84,7 +85,7 @@ export function AchievementsModal({
         <view className="ModalHeader">
           <view className="ModalHeader__titleWrap">
             <view className="RuleLabelRow">
-              <text className="SectionTitle">Gelar & Achievement</text>
+              <text className="SectionTitle">{STRINGS.profile.ui.gelarAchievement}</text>
               <RuleInfoButton
                 testId="achievements-rule-info-btn"
                 onPress={() => setShowRuleInfo(true)}
@@ -93,7 +94,7 @@ export function AchievementsModal({
             <text className="MutedText">{`${userName} • ${unlockedCount}/${achievements.length} terbuka`}</text>
           </view>
           <view className="ModalCloseBtn" bindtap={handleClose}>
-            <text className="ModalCloseBtn__text">Tutup</text>
+            <text className="ModalCloseBtn__text">{STRINGS.profile.ui.tutup}</text>
           </view>
         </view>
 
@@ -187,24 +188,18 @@ export function AchievementsModal({
                         <text
                           className="EquipPill__text"
                           style={{ color: isLight ? '#0284c7' : '#38bdf8' }}
-                        >
-                          Dipakai
-                        </text>
+                        >{STRINGS.profile.ui.dipakai}</text>
                       </view>
                     ) : item.unlocked ? (
                       <view className="EquipPill" bindtap={() => onSelectTitle(item.id)}>
                         <text
                           className="EquipPill__text"
                           style={{ color: isLight ? '#0f172a' : '#f8fafc' }}
-                        >
-                          Pakai
-                        </text>
+                        >{STRINGS.profile.ui.pakai}</text>
                       </view>
                     ) : (
                       <view className="EquipPill EquipPill--locked">
-                        <text className="EquipPill__text" style={{ color: '#64748b' }}>
-                          Terkunci
-                        </text>
+                        <text className="EquipPill__text" style={{ color: '#64748b' }}>{STRINGS.profile.ui.terkunci}</text>
                       </view>
                     )}
                   </view>

@@ -13,6 +13,7 @@ import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { LanguageCode } from '../../shared/types/immersion';
 import { BottomSheet } from '../../shared/components/BottomSheet';
 import { ProgressBar } from '../../shared/components/ProgressBar';
+import { STRINGS } from '../../shared/locales';
 
 interface PaceGoalsCardProps {
   store: KotoLogStore;
@@ -122,7 +123,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
     <view className="Card PaceGoalsCard" data-testid="pace-goals-card">
       <view className="RowBetween">
         <view className="PaceGoalsCard__headerText">
-          <text className="SectionTitle">Target & Pace Predictor</text>
+          <text className="SectionTitle">{STRINGS.stats.ui.targetPacePredictor}</text>
           <text className="MutedText">
             {`Rata-rata 14 hari: ${formatDuration(avgDaily14d)}/hari`}
           </text>
@@ -132,7 +133,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
           className="CatalogAddBtn"
           bindtap={openSheet}
         >
-          <text className="CatalogAddBtn__text">Atur</text>
+          <text className="CatalogAddBtn__text">{STRINGS.stats.ui.atur}</text>
         </view>
       </view>
 
@@ -163,16 +164,14 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                 ? 'CatalogFilterChip__text CatalogFilterChip__text--active'
                 : 'CatalogFilterChip__text'
             }
-          >
-            Semua Bahasa
-          </text>
+          >{STRINGS.stats.ui.semuaBahasa}</text>
         </view>
       </view>
 
       <view className="PacePeriodList">
         <view className="PacePeriodBox">
           <view className="RowBetween">
-            <text className="PacePeriodBox__title">Target Mingguan</text>
+            <text className="PacePeriodBox__title">{STRINGS.stats.ui.targetMingguan}</text>
             <text
               className={
                 weekly.percent >= 100 ? 'CardInfoMeta CardInfoMeta--done' : 'CardInfoMeta'
@@ -199,7 +198,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
 
         <view className="PacePeriodBox">
           <view className="RowBetween">
-            <text className="PacePeriodBox__title">Target Bulanan</text>
+            <text className="PacePeriodBox__title">{STRINGS.stats.ui.targetBulanan}</text>
             <text
               className={
                 monthly.percent >= 100 ? 'CardInfoMeta CardInfoMeta--done' : 'CardInfoMeta'
@@ -227,14 +226,12 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
 
       <view className="PaceCustomSection">
         <view className="RowBetween">
-          <text className="CardLabel">Target Kustom & Prediksi</text>
+          <text className="CardLabel">{STRINGS.stats.ui.targetKustomPrediksi}</text>
           <text className="MutedText">{`${evaluatedCustomGoals.length} target`}</text>
         </view>
 
         {evaluatedCustomGoals.length === 0 ? (
-          <text className="MutedText">
-            Tambahkan target seperti "100 jam sebelum JLPT" lewat tombol Atur untuk melihat estimasi tanggal tercapai.
-          </text>
+          <text className="MutedText">{STRINGS.stats.ui.tambahkanTargetSeperti100}</text>
         ) : (
           <view className="PaceCustomList">
             {evaluatedCustomGoals.map(({ goal, currentMinutes, percent, prediction }) => {
@@ -290,7 +287,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                       data-testid={`delete-goal-${goal.id}`}
                       bindtap={() => store.deleteCustomGoal(goal.id)}
                     >
-                      <text className="PaceDeleteLink">Hapus</text>
+                      <text className="PaceDeleteLink">{STRINGS.stats.ui.hapus}</text>
                     </view>
                   </view>
                 </view>
@@ -303,22 +300,22 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
       <BottomSheet
         visible={sheetOpen}
         onClose={() => setSheetOpen(false)}
-        title="Atur Target & Prediksi"
-        subtitle="Sesuaikan target mingguan, bulanan, atau kustom"
+        title={STRINGS.stats.ui.aturTargetPrediksi}
+        subtitle={STRINGS.stats.ui.sesuaikanTargetMingguanBulanan}
         testId="pace-goals-sheet"
         elevated
         scrollable
         footer={
           <>
             <view className="SecondaryButton" bindtap={() => setSheetOpen(false)}>
-              <text className="SecondaryButton__text">Batal</text>
+              <text className="SecondaryButton__text">{STRINGS.stats.ui.batal}</text>
             </view>
             <view
               data-testid="pace-goals-save-btn"
               className="PrimaryButton"
               bindtap={handleSaveTargets}
             >
-              <text className="PrimaryButton__text">Simpan</text>
+              <text className="PrimaryButton__text">{STRINGS.stats.ui.simpan}</text>
             </view>
           </>
         }
@@ -327,7 +324,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
           {/* Card 1: Target Rutin (Mingguan & Bulanan) */}
           <view className="EditLogCard">
             <view className="EditLogField">
-              <text className="CardLabel">Target Mingguan (Jam)</text>
+              <text className="CardLabel">{STRINGS.stats.ui.targetMingguanJam}</text>
               <view className="ChipGrid">
                 {WEEKLY_PRESETS_HOURS.map((h) => (
                   <view
@@ -353,7 +350,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                 className="TextInput"
                 type="digit"
                 default-value={weeklyHoursInput}
-                placeholder="Contoh: 7"
+                placeholder={STRINGS.stats.ui.contoh7}
                 bindinput={(e) => {
                   setWeeklyHoursInput(e.detail.value);
                   if (formError) setFormError('');
@@ -364,7 +361,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
             <view className="EditLogDivider" />
 
             <view className="EditLogField">
-              <text className="CardLabel">Target Bulanan (Jam)</text>
+              <text className="CardLabel">{STRINGS.stats.ui.targetBulananJam}</text>
               <view className="ChipGrid">
                 {MONTHLY_PRESETS_HOURS.map((h) => (
                   <view
@@ -390,7 +387,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                 className="TextInput"
                 type="digit"
                 default-value={monthlyHoursInput}
-                placeholder="Contoh: 30"
+                placeholder={STRINGS.stats.ui.contoh30}
                 bindinput={(e) => {
                   setMonthlyHoursInput(e.detail.value);
                   if (formError) setFormError('');
@@ -402,13 +399,13 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
           {/* Card 2: Tambah Target Kustom (Opsional) */}
           <view className="EditLogCard">
             <view className="EditLogField">
-              <text className="CardLabel">Tambah Target Kustom (Opsional)</text>
+              <text className="CardLabel">{STRINGS.stats.ui.tambahTargetKustomOpsional}</text>
               <input
                 key={`goal-title-${sheetKey}`}
                 data-testid="pace-goal-title-input"
                 className="TextInput"
                 default-value={goalTitle}
-                placeholder="Contoh: 100 jam sebelum JLPT N3"
+                placeholder={STRINGS.stats.ui.contoh100JamSebelum}
                 maxlength={50}
                 bindinput={(e) => {
                   setGoalTitle(e.detail.value);
@@ -419,7 +416,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
 
             <view className="ButtonRow">
               <view className="EditLogField ButtonFlex">
-                <text className="CardLabel">Target (Jam)</text>
+                <text className="CardLabel">{STRINGS.stats.ui.targetJam}</text>
                 <input
                   key={`goal-hours-${sheetKey}`}
                   className="TextInput"
@@ -430,7 +427,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                 />
               </view>
               <view className="EditLogField ButtonFlex">
-                <text className="CardLabel">Deadline (YYYY-MM-DD)</text>
+                <text className="CardLabel">{STRINGS.stats.ui.deadlineYyyyMmDd}</text>
                 <input
                   key={`goal-deadline-${sheetKey}`}
                   className="TextInput"
@@ -445,7 +442,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
             <view className="EditLogDivider" />
 
             <view className="EditLogField">
-              <text className="CardLabel">Cakupan Bahasa</text>
+              <text className="CardLabel">{STRINGS.stats.ui.cakupanBahasa}</text>
               <view className="FormStatusRow">
                 <view
                   className={
@@ -465,7 +462,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                   }
                   bindtap={() => setGoalLang('all')}
                 >
-                  <text className="FormStatusPill__text">Semua Bahasa</text>
+                  <text className="FormStatusPill__text">{STRINGS.stats.ui.semuaBahasa}</text>
                 </view>
               </view>
             </view>

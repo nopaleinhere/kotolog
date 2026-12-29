@@ -26,6 +26,7 @@ import {
 } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { ImmersionCategory, ImmersionLog, MediaType, TabId } from '../../shared/types/immersion';
+import { STRINGS } from '../../shared/locales';
 
 interface HistoryScreenProps {
   store: KotoLogStore;
@@ -123,16 +124,14 @@ export function HistoryScreen({
     return (
       <view className="EmptyStateScreen">
         <image src={emptyHistoryImg} mode="aspectFit" className="EmptyState__image" />
-        <text className="EmptyTitle">Riwayat Masih Kosong</text>
-        <text className="EmptyState__desc">
-          Belum ada sesi imersi yang tersimpan. Mulai timer atau catat sesi manual lewat tab Catat.
-        </text>
+        <text className="EmptyTitle">{STRINGS.history.ui.riwayatMasihKosong}</text>
+        <text className="EmptyState__desc">{STRINGS.history.ui.belumAdaSesiImersi}</text>
         {onNavigate && (
           <view
             className="PrimaryButton EmptyState__cta"
             bindtap={() => onNavigate('track', 'timer')}
           >
-            <text className="PrimaryButton__text">+ Mulai Catat Imersi</text>
+            <text className="PrimaryButton__text">{STRINGS.history.ui.mulaiCatatImersi}</text>
           </view>
         )}
       </view>
@@ -308,7 +307,7 @@ export function HistoryScreen({
                   ))}
                 </view>
                 <view data-testid="history-filter-reset" bindtap={resetAllFilters}>
-                  <text className="LinkText">Reset</text>
+                  <text className="LinkText">{STRINGS.history.ui.reset}</text>
                 </view>
               </view>
             )}
@@ -322,12 +321,10 @@ export function HistoryScreen({
             className: 'VirtualListItem--historyGroup',
             node: (
               <view className="Card EmptyState">
-                <text className="EmptyTitle">Tidak Ada Sesi yang Cocok</text>
-                <text className="EmptyState__desc">
-                  Tidak ditemukan riwayat dengan kombinasi filter yang dipilih.
-                </text>
+                <text className="EmptyTitle">{STRINGS.history.ui.tidakAdaSesiYang}</text>
+                <text className="EmptyState__desc">{STRINGS.history.ui.tidakDitemukanRiwayatDengan}</text>
                 <view className="SecondaryButton" bindtap={resetAllFilters}>
-                  <text className="SecondaryButton__text">Reset Semua Filter</text>
+                  <text className="SecondaryButton__text">{STRINGS.history.ui.resetSemuaFilter}</text>
                 </view>
               </view>
             ),
@@ -446,15 +443,15 @@ export function HistoryScreen({
                               {itemExpanded && (
                                 <view className="HistorySessionItem__details">
                                   <view className="HistoryDetailRow">
-                                    <text className="HistoryDetailRow__label">Kategori</text>
+                                    <text className="HistoryDetailRow__label">{STRINGS.history.ui.kategori}</text>
                                     <CategoryBadge category={log.category} compact />
                                   </view>
                                   <view className="HistoryDetailRow">
-                                    <text className="HistoryDetailRow__label">Jenis Media</text>
+                                    <text className="HistoryDetailRow__label">{STRINGS.history.ui.jenisMedia}</text>
                                     <text className="HistoryDetailRow__value">{mediaLabel}</text>
                                   </view>
                                   <view className="HistoryDetailRow">
-                                    <text className="HistoryDetailRow__label">Aktivitas</text>
+                                    <text className="HistoryDetailRow__label">{STRINGS.history.ui.aktivitas}</text>
                                     <text className="HistoryDetailRow__value">
                                       {hasActivity ? log.activity : 'Tidak ditentukan'}
                                     </text>
@@ -464,7 +461,7 @@ export function HistoryScreen({
                                     if (!compMeta) return null;
                                     return (
                                       <view className="HistoryDetailRow">
-                                        <text className="HistoryDetailRow__label">Pemahaman</text>
+                                        <text className="HistoryDetailRow__label">{STRINGS.history.ui.pemahaman}</text>
                                         <text
                                           className="HistoryDetailRow__value"
                                           style={{ color: compMeta.color }}
@@ -476,7 +473,7 @@ export function HistoryScreen({
                                   })()}
                                   {hasNotes && (
                                     <view className="HistoryDetailNotes">
-                                      <text className="HistoryDetailRow__label">Catatan Sesi</text>
+                                      <text className="HistoryDetailRow__label">{STRINGS.history.ui.catatanSesi}</text>
                                       <text className="HistoryDetailNotes__text">{log.notes}</text>
                                     </view>
                                   )}
@@ -486,14 +483,14 @@ export function HistoryScreen({
                                       className="AnkiMineBtn"
                                       bindtap={() => setAnkiLog(log)}
                                     >
-                                      <text className="AnkiMineBtn__text">Kirim ke Anki</text>
+                                      <text className="AnkiMineBtn__text">{STRINGS.history.ui.kirimKeAnki}</text>
                                     </view>
                                     <view
                                       data-testid="history-edit-btn"
                                       className="HistoryDetailEditBtn"
                                       bindtap={() => openEditModal(log)}
                                     >
-                                      <text className="HistoryDetailEditBtn__text">Edit Sesi</text>
+                                      <text className="HistoryDetailEditBtn__text">{STRINGS.history.ui.editSesi}</text>
                                     </view>
                                   </view>
                                 </view>
@@ -519,13 +516,13 @@ export function HistoryScreen({
       <BottomSheet
         visible={filterSheetOpen}
         onClose={() => setFilterSheetOpen(false)}
-        title="Filter Riwayat"
+        title={STRINGS.history.ui.filterRiwayat}
         scrollable
         headerRight={
           <view className="FilterBottomSheet__headerRight">
             {hasActiveFilter && (
               <view className="FilterResetPill" bindtap={resetAllFilters}>
-                <text className="FilterResetPill__text">Reset</text>
+                <text className="FilterResetPill__text">{STRINGS.history.ui.reset}</text>
               </view>
             )}
             <view className="FilterCloseIconBtn" bindtap={() => setFilterSheetOpen(false)}>
@@ -548,7 +545,7 @@ export function HistoryScreen({
               <view className="FilterBottomSheet__content">
                 {/* 1. Tanggal */}
                 <view className="FilterSection FilterGroupCard">
-                  <text className="FilterSection__title">Tanggal</text>
+                  <text className="FilterSection__title">{STRINGS.history.ui.tanggal}</text>
                   <view className="ChipGrid">
                     {[
                       { id: 'all', label: 'Semua' },
@@ -579,7 +576,7 @@ export function HistoryScreen({
 
                 {/* 2. Kategori */}
                 <view className="FilterSection FilterGroupCard">
-                  <text className="FilterSection__title">Kategori Refold</text>
+                  <text className="FilterSection__title">{STRINGS.history.ui.kategoriRefold}</text>
                   <view className="ChipGrid">
                     <view
                       data-testid="filter-cat-all"
@@ -590,9 +587,7 @@ export function HistoryScreen({
                         className={
                           categoryFilter === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'
                         }
-                      >
-                        Semua
-                      </text>
+                      >{STRINGS.history.ui.semua}</text>
                     </view>
                     {availableCategories.map((cat) => {
                       const active = categoryFilter === cat.id;
@@ -623,7 +618,7 @@ export function HistoryScreen({
 
                 {/* 3. Jenis Media */}
                 <view className="FilterSection FilterGroupCard">
-                  <text className="FilterSection__title">Jenis Media</text>
+                  <text className="FilterSection__title">{STRINGS.history.ui.jenisMedia}</text>
                   <view className="ChipGrid">
                     <view
                       data-testid="filter-media-all"
@@ -634,9 +629,7 @@ export function HistoryScreen({
                         className={
                           mediaFilter === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'
                         }
-                      >
-                        Semua
-                      </text>
+                      >{STRINGS.history.ui.semua}</text>
                     </view>
                     {availableMedia.map((media) => {
                       const active = mediaFilter === media.id;
@@ -660,7 +653,7 @@ export function HistoryScreen({
 
                 {/* 4. Aktivitas */}
                 <view className="FilterSection FilterGroupCard">
-                  <text className="FilterSection__title">Aktivitas</text>
+                  <text className="FilterSection__title">{STRINGS.history.ui.aktivitas}</text>
                   <view className="ChipGrid">
                     <view
                       data-testid="filter-activity-all"
@@ -673,9 +666,7 @@ export function HistoryScreen({
                             ? 'Chip__text Chip__text--active'
                             : 'Chip__text'
                         }
-                      >
-                        Semua
-                      </text>
+                      >{STRINGS.history.ui.semua}</text>
                     </view>
                     {availableActivities.map((act) => {
                       const active = activityFilter === act;
@@ -708,9 +699,7 @@ export function HistoryScreen({
                               ? 'Chip__text Chip__text--active'
                               : 'Chip__text'
                           }
-                        >
-                          Tanpa Aktivitas
-                        </text>
+                        >{STRINGS.history.ui.tanpaAktivitas}</text>
                       </view>
                     )}
                   </view>
@@ -739,7 +728,7 @@ export function HistoryScreen({
             visible
             hidden={catalogPickerOpen}
             onClose={() => setEditingLog(null)}
-            title="Edit Sesi Imersi"
+            title={STRINGS.history.ui.editSesiImersi}
             subtitle={`${formatReadableDate(editingLog.dateKey, todayKey)} • ${formatLogClockTime(editingLog.createdAt)}`}
             headerAccentColor={editCatMeta.color}
             scrollable
@@ -749,14 +738,14 @@ export function HistoryScreen({
                   className="SecondaryButton"
                   bindtap={() => setEditingLog(null)}
                 >
-                  <text className="SecondaryButton__text">Batal</text>
+                  <text className="SecondaryButton__text">{STRINGS.history.ui.batal}</text>
                 </view>
                 <view
                   data-testid="edit-log-save-btn"
                   className="PrimaryButton"
                   bindtap={handleSaveEdit}
                 >
-                  <text className="PrimaryButton__text">Simpan Perubahan</text>
+                  <text className="PrimaryButton__text">{STRINGS.history.ui.simpanPerubahan}</text>
                 </view>
               </>
             }
@@ -765,7 +754,7 @@ export function HistoryScreen({
                   {/* Hero Durasi */}
                   <view className="EditLogCard EditLogDurationCard">
                     <view className="RowBetween">
-                      <text className="CardLabel">Durasi Sesi</text>
+                      <text className="CardLabel">{STRINGS.history.ui.durasiSesi}</text>
                       <view className="EditLogDurationPill">
                         <text className="EditLogDurationPill__text">
                           {formatDuration(previewMinutes)}
@@ -790,7 +779,7 @@ export function HistoryScreen({
                           placeholder="30"
                           bindinput={(e) => setEditDurationText(e.detail.value)}
                         />
-                        <text className="EditLogDurationUnit">menit</text>
+                        <text className="EditLogDurationUnit">{STRINGS.history.ui.menit}</text>
                       </view>
                       <view
                         className="EditLogStepBtn"
@@ -835,7 +824,7 @@ export function HistoryScreen({
                   <view className="EditLogCard">
                     <view className="EditLogField">
                       <view className="RowBetween">
-                        <text className="CardLabel">Judul Materi</text>
+                        <text className="CardLabel">{STRINGS.history.ui.judulMateri}</text>
                         <view className="EditLogMetaRight">
                           {editTitle.length > 0 && (
                             <view
@@ -844,7 +833,7 @@ export function HistoryScreen({
                                 setEditTitleKey((prev) => prev + 1);
                               }}
                             >
-                              <text className="EditLogClearText">Hapus</text>
+                              <text className="EditLogClearText">{STRINGS.history.ui.hapus}</text>
                             </view>
                           )}
                           <text className="EditLogCounter">{`${editTitle.length}/80`}</text>
@@ -855,7 +844,7 @@ export function HistoryScreen({
                         data-testid="edit-log-title-input"
                         className="EditLogTitleField"
                         default-value={editTitle}
-                        placeholder="Contoh: Vinland Saga Ep 12, Podcast NHK..."
+                        placeholder={STRINGS.history.ui.contohVinlandSagaEp}
                         maxlength={80}
                         bindinput={(e) => setEditTitle(e.detail.value)}
                       />
@@ -863,7 +852,7 @@ export function HistoryScreen({
 
                     <view className="EditLogField">
                       <view className="RowBetween">
-                        <text className="CardLabel">Pemahaman Sesi (Opsional)</text>
+                        <text className="CardLabel">{STRINGS.history.ui.pemahamanSesiOpsional}</text>
                         <text className="MutedText">
                           {editComprehension ? `${editComprehension * 20}%` : 'Belum dipilih'}
                         </text>
@@ -904,7 +893,7 @@ export function HistoryScreen({
 
                     <view className="EditLogField">
                       <view className="RowBetween">
-                        <text className="CardLabel">Catatan Sesi</text>
+                        <text className="CardLabel">{STRINGS.history.ui.catatanSesi}</text>
                         <view className="EditLogMetaRight">
                           {editNotes.length > 0 && (
                             <view
@@ -913,7 +902,7 @@ export function HistoryScreen({
                                 setEditNotesKey((prev) => prev + 1);
                               }}
                             >
-                              <text className="EditLogClearText">Bersihkan</text>
+                              <text className="EditLogClearText">{STRINGS.history.ui.bersihkan}</text>
                             </view>
                           )}
                           <text className="EditLogCounter">{`${editNotes.length}/320`}</text>
@@ -924,7 +913,7 @@ export function HistoryScreen({
                         data-testid="edit-log-notes-input"
                         className="EditLogNotesArea"
                         default-value={editNotes}
-                        placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi di sini..."
+                        placeholder={STRINGS.history.ui.tulisCatatanPemahamanKosakata}
                         maxlength={320}
                         maxlines={4}
                         bindinput={(e) => setEditNotes(e.detail.value)}
@@ -943,7 +932,7 @@ export function HistoryScreen({
                       }
                     >
                       <view className="EditSelectorRow__left">
-                        <text className="EditSelectorRow__label">Kategori Refold</text>
+                        <text className="EditSelectorRow__label">{STRINGS.history.ui.kategoriRefold}</text>
                         <view className="EditSelectorRow__selected">
                           <CategoryBadge
                             category={editCategory}
@@ -971,7 +960,7 @@ export function HistoryScreen({
                       }
                     >
                       <view className="EditSelectorRow__left">
-                        <text className="EditSelectorRow__label">Jenis Media</text>
+                        <text className="EditSelectorRow__label">{STRINGS.history.ui.jenisMedia}</text>
                         <text className="EditSelectorRow__mediaValue">{editMediaLabel}</text>
                         {editMediaMeta.description ? (
                           <text className="EditSelectorRow__desc">{editMediaMeta.description}</text>
@@ -992,7 +981,7 @@ export function HistoryScreen({
                         setEditOpenPicker(editOpenPicker === 'activity' ? null : 'activity')
                       }
                     >
-                      <text className="EditLogPickerRow__label">Aktivitas</text>
+                      <text className="EditLogPickerRow__label">{STRINGS.history.ui.aktivitas}</text>
                       <view className="EditLogPickerRow__right">
                         <text className="EditLogPickerRow__value">
                           {editActivity || 'Tidak ditentukan'}
@@ -1022,9 +1011,7 @@ export function HistoryScreen({
                                 ? 'EditLogPickerOption__text EditLogPickerOption__text--active'
                                 : 'EditLogPickerOption__text'
                             }
-                          >
-                            Tanpa Aktivitas
-                          </text>
+                          >{STRINGS.history.ui.tanpaAktivitas}</text>
                         </view>
                         {ACTIVITY_PRESETS.map((act) => {
                           const active = editActivity === act;
@@ -1074,7 +1061,7 @@ export function HistoryScreen({
           bindtap={() => setPendingDelete(null)}
         >
           <view className="PermissionDialog ConfirmDialog--enter" catchtap={() => {}}>
-            <text className="ConfirmDialog__title">Hapus Sesi Imersi?</text>
+            <text className="ConfirmDialog__title">{STRINGS.history.ui.hapusSesiImersi}</text>
             <text className="ConfirmDialog__desc">
               {`Sesi "${pendingDisplayTitle}" (${formatDuration(pendingDelete.durationMinutes)}) pada ${formatReadableDate(pendingDelete.dateKey, todayKey)} akan dihapus permanen dari riwayat.`}
             </text>
@@ -1083,7 +1070,7 @@ export function HistoryScreen({
                 className="SecondaryButton ButtonFlex"
                 bindtap={() => setPendingDelete(null)}
               >
-                <text className="SecondaryButton__text">Batal</text>
+                <text className="SecondaryButton__text">{STRINGS.history.ui.batal}</text>
               </view>
               <view
                 className="DangerButton ButtonFlex"
@@ -1092,7 +1079,7 @@ export function HistoryScreen({
                   setPendingDelete(null);
                 }}
               >
-                <text className="DangerButton__text">Hapus</text>
+                <text className="DangerButton__text">{STRINGS.history.ui.hapus}</text>
               </view>
             </view>
           </view>

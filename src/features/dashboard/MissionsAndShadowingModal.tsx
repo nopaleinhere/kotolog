@@ -20,6 +20,7 @@ import {
 } from './missionsAndShadowing';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import { ProgressBar } from '../../shared/components/ProgressBar';
+import { STRINGS } from '../../shared/locales';
 
 interface MissionsAndShadowingModalProps {
   visible: boolean;
@@ -170,8 +171,8 @@ export function MissionsAndShadowingModal({
     <BottomSheet
       visible
       onClose={onClose}
-      title="Misi Dunia Nyata & Voice Lab"
-      subtitle="Latih imersi nyata & rekam pelafalanmu"
+      title={STRINGS.dashboard.ui.misiDuniaNyataVoice}
+      subtitle={STRINGS.dashboard.ui.latihImersiNyataRekam}
       testId="missions-shadowing-modal"
       scrollable
     >
@@ -191,9 +192,7 @@ export function MissionsAndShadowingModal({
                   ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
                   : 'StatsSegmentBar__text'
               }
-            >
-              Misi Harian
-            </text>
+            >{STRINGS.dashboard.ui.misiHarian}</text>
           </view>
           <view
             data-testid="missions-tab-shadowing"
@@ -210,9 +209,7 @@ export function MissionsAndShadowingModal({
                   ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
                   : 'StatsSegmentBar__text'
               }
-            >
-              Shadowing Lab
-            </text>
+            >{STRINGS.dashboard.ui.shadowingLab}</text>
           </view>
         </view>
 
@@ -221,7 +218,7 @@ export function MissionsAndShadowingModal({
               <view className="MissionProgressBox">
                 <view className="RowBetween">
                   <view className="MissionProgressBox__left">
-                    <text className="CardLabel">Progres Hari Ini</text>
+                    <text className="CardLabel">{STRINGS.dashboard.ui.progresHariIni}</text>
                     <text className="MissionProgressBox__sub">
                       {`${progress.completedCount} dari ${progress.totalCount} misi selesai`}
                     </text>
@@ -231,7 +228,7 @@ export function MissionsAndShadowingModal({
                     className="MissionRerollBtn"
                     bindtap={() => setRerollSeed((s) => s + 1)}
                   >
-                    <text className="MissionRerollBtn__text">↻ Acak Misi</text>
+                    <text className="MissionRerollBtn__text">{STRINGS.dashboard.ui.acakMisi}</text>
                   </view>
                 </view>
                 <ProgressBar
@@ -273,7 +270,7 @@ export function MissionsAndShadowingModal({
                       </view>
                       {done && (
                         <view className="MissionDoneBadge">
-                          <text className="MissionDoneBadge__text">✓ Selesai</text>
+                          <text className="MissionDoneBadge__text">{STRINGS.dashboard.ui.selesai}</text>
                         </view>
                       )}
                     </view>
@@ -353,7 +350,7 @@ export function MissionsAndShadowingModal({
                           className="DangerButton ShadowingDeleteBtn"
                           bindtap={deleteShadowingTake}
                         >
-                          <text className="DangerButton__text">Hapus</text>
+                          <text className="DangerButton__text">{STRINGS.dashboard.ui.hapus}</text>
                         </view>
                       </view>
 
@@ -373,12 +370,10 @@ export function MissionsAndShadowingModal({
 
                       {showTranscript && (
                         <view className="ShadowingTranscriptBox">
-                          <text className="CardLabel">Hasil Transkrip</text>
+                          <text className="CardLabel">{STRINGS.dashboard.ui.hasilTranskrip}</text>
                           {isTranscribing ? (
                             <view className="ShadowingTranscriptResult">
-                              <text className="ShadowingTranscriptLoading">
-                                Sedang memproses transkrip suara...
-                              </text>
+                              <text className="ShadowingTranscriptLoading">{STRINGS.dashboard.ui.sedangMemprosesTranskripSuara}</text>
                             </view>
                           ) : transcript.trim().length > 0 ? (
                             <view
@@ -394,10 +389,7 @@ export function MissionsAndShadowingModal({
                               className="ShadowingTranscriptError"
                               data-testid="shadowing-transcript-error"
                             >
-                              <text className="ShadowingTranscriptError__text">
-                                Transkrip tidak terdeteksi. Pastikan suara jelas dan layanan
-                                pengenalan suara aktif di perangkat, lalu coba rekam ulang.
-                              </text>
+                              <text className="ShadowingTranscriptError__text">{STRINGS.dashboard.ui.transkripTidakTerdeteksiPastikan}</text>
                             </view>
                           )}
                         </view>
@@ -408,30 +400,24 @@ export function MissionsAndShadowingModal({
               </view>
 
               <view className="ShadowingGuideBox">
-                <text className="CardLabel">Panduan Shadowing 3 Langkah</text>
+                <text className="CardLabel">{STRINGS.dashboard.ui.panduanShadowing3Langkah}</text>
                 <view className="ShadowingStepRow">
                   <view className="ShadowingStepNum">
                     <text className="ShadowingStepNum__text">1</text>
                   </view>
-                  <text className="ShadowingStepText">
-                    Dengar 1 kalimat pendek dari audio native.
-                  </text>
+                  <text className="ShadowingStepText">{STRINGS.dashboard.ui.dengar1KalimatPendek}</text>
                 </view>
                 <view className="ShadowingStepRow">
                   <view className="ShadowingStepNum">
                     <text className="ShadowingStepNum__text">2</text>
                   </view>
-                  <text className="ShadowingStepText">
-                    Rekam ulang intonasi, jeda, dan tempo kamu di sini.
-                  </text>
+                  <text className="ShadowingStepText">{STRINGS.dashboard.ui.rekamUlangIntonasiJeda}</text>
                 </view>
                 <view className="ShadowingStepRow">
                   <view className="ShadowingStepNum">
                     <text className="ShadowingStepNum__text">3</text>
                   </view>
-                  <text className="ShadowingStepText">
-                    Putar ulang dan bandingkan langsung dengan audio asli.
-                  </text>
+                  <text className="ShadowingStepText">{STRINGS.dashboard.ui.putarUlangDanBandingkan}</text>
                 </view>
               </view>
             </view>

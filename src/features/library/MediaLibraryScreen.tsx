@@ -20,6 +20,7 @@ import type {
   MediaLibraryItem,
   MediaType,
 } from '../../shared/types/immersion';
+import { STRINGS } from '../../shared/locales';
 
 interface MediaLibraryScreenProps {
   store: KotoLogStore;
@@ -183,12 +184,12 @@ export function MediaLibraryScreen({
           <Icon name="back" size={22} color={backIconColor} />
         </view>
         <view className="SubPageHeader__titleWrap">
-          <text className="SubPageHeader__title">Pustaka Konten</text>
+          <text className="SubPageHeader__title">{STRINGS.library.ui.pustakaKonten}</text>
           <text className="MutedText">{`${store.mediaLibrary.length} seri • ${ongoingCount} berjalan`}</text>
         </view>
         <view data-testid="library-add-btn" className="CatalogAddBtn" bindtap={openAddForm}>
           <text className="CatalogAddBtn__plus">+</text>
-          <text className="CatalogAddBtn__text">Tambah</text>
+          <text className="CatalogAddBtn__text">{STRINGS.library.ui.tambah}</text>
         </view>
       </view>
 
@@ -200,7 +201,7 @@ export function MediaLibraryScreen({
               data-testid="library-search-input"
               className="InputWithSuffix__input"
               default-value={query}
-              placeholder="Cari judul anime, buku, podcast..."
+              placeholder={STRINGS.library.ui.cariJudulAnimeBuku}
               maxlength={60}
               bindinput={(e) => setQuery(e.detail.value)}
             />
@@ -248,7 +249,7 @@ export function MediaLibraryScreen({
               ))}
             </view>
             <view data-testid="library-filter-reset" bindtap={resetAllFilters}>
-              <text className="LinkText">Reset</text>
+              <text className="LinkText">{STRINGS.library.ui.reset}</text>
             </view>
           </view>
         )}
@@ -261,12 +262,10 @@ export function MediaLibraryScreen({
               <view className="CatalogEmptyIcon">
                 <text className="CatalogEmptyIcon__text">▤</text>
               </view>
-              <text className="CatalogEmptyTitle">Pustaka masih kosong</text>
-              <text className="CatalogEmptyDesc">
-                Simpan seri anime, podcast, drama, atau buku yang sedang kamu ikuti agar durasi sesi terakumulasi otomatis dan bisa mulai timer dengan 1 tap.
-              </text>
+              <text className="CatalogEmptyTitle">{STRINGS.library.ui.pustakaMasihKosong}</text>
+              <text className="CatalogEmptyDesc">{STRINGS.library.ui.simpanSeriAnimePodcast}</text>
               <view className="CatalogEmptyBtn" bindtap={openAddForm}>
-                <text className="CatalogEmptyBtn__text">+ Tambah Seri</text>
+                <text className="CatalogEmptyBtn__text">{STRINGS.library.ui.tambahSeri}</text>
               </view>
             </view>
           </view>
@@ -359,7 +358,7 @@ export function MediaLibraryScreen({
                           className="PrimaryButton LibraryStartBtn"
                           bindtap={() => onStartTimerForItem(item)}
                         >
-                          <text className="PrimaryButton__text">▶ Mulai Timer</text>
+                          <text className="PrimaryButton__text">{STRINGS.library.ui.mulaiTimer}</text>
                         </view>
                         <view
                           data-testid={`library-edit-${item.id}`}
@@ -390,7 +389,7 @@ export function MediaLibraryScreen({
       <BottomSheet
         visible={filterSheetOpen}
         onClose={() => setFilterSheetOpen(false)}
-        title="Filter Pustaka"
+        title={STRINGS.library.ui.filterPustaka}
         testId="library-filter-sheet"
         elevated
         scrollable
@@ -398,7 +397,7 @@ export function MediaLibraryScreen({
           <view className="FilterBottomSheet__headerRight">
             {hasActiveFilter && (
               <view className="FilterResetPill" bindtap={resetAllFilters}>
-                <text className="FilterResetPill__text">Reset</text>
+                <text className="FilterResetPill__text">{STRINGS.library.ui.reset}</text>
               </view>
             )}
             <view className="FilterCloseIconBtn" bindtap={() => setFilterSheetOpen(false)}>
@@ -420,7 +419,7 @@ export function MediaLibraryScreen({
       >
         <view className="FilterBottomSheet__content">
           <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">Status Seri</text>
+            <text className="FilterSection__title">{STRINGS.library.ui.statusSeri}</text>
             <view className="ChipGrid">
               {STATUS_FILTERS.map((opt) => (
                 <view
@@ -442,7 +441,7 @@ export function MediaLibraryScreen({
           </view>
 
           <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">Cakupan Bahasa</text>
+            <text className="FilterSection__title">{STRINGS.library.ui.cakupanBahasa}</text>
             <view className="ChipGrid">
               <view
                 className={scope === 'active' ? 'Chip Chip--active' : 'Chip'}
@@ -460,15 +459,13 @@ export function MediaLibraryScreen({
               >
                 <text
                   className={scope === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'}
-                >
-                  Semua Bahasa
-                </text>
+                >{STRINGS.library.ui.semuaBahasa}</text>
               </view>
             </view>
           </view>
 
           <view className="FilterSection FilterGroupCard">
-            <text className="FilterSection__title">Jenis Media</text>
+            <text className="FilterSection__title">{STRINGS.library.ui.jenisMedia}</text>
             <view className="ChipGrid">
               <view
                 className={mediaFilter === 'all' ? 'Chip Chip--active' : 'Chip'}
@@ -478,9 +475,7 @@ export function MediaLibraryScreen({
                   className={
                     mediaFilter === 'all' ? 'Chip__text Chip__text--active' : 'Chip__text'
                   }
-                >
-                  Semua
-                </text>
+                >{STRINGS.library.ui.semua}</text>
               </view>
               {activeMediaOptions.map((m) => (
                 <view
@@ -506,14 +501,14 @@ export function MediaLibraryScreen({
         visible={formOpen}
         onClose={() => setFormOpen(false)}
         title={editingItem ? 'Ubah Seri Konten' : 'Tambah Seri Konten'}
-        subtitle="Judul dicocokkan otomatis dengan riwayat sesi"
+        subtitle={STRINGS.library.ui.judulDicocokkanOtomatisDengan}
         testId="library-form-sheet"
         elevated
         scrollable
         footer={
           <>
             <view className="SecondaryButton" bindtap={() => setFormOpen(false)}>
-              <text className="SecondaryButton__text">Batal</text>
+              <text className="SecondaryButton__text">{STRINGS.library.ui.batal}</text>
             </view>
             <view
               data-testid="library-form-save"
@@ -531,13 +526,13 @@ export function MediaLibraryScreen({
           {/* Card 1: Identitas & Status */}
           <view className="EditLogCard">
             <view className="EditLogField">
-              <text className="CardLabel">Judul Seri / Konten</text>
+              <text className="CardLabel">{STRINGS.library.ui.judulSeriKonten}</text>
               <input
                 key={`lib-title-${formKey}`}
                 data-testid="library-form-title"
                 className="TextInput"
                 default-value={title}
-                placeholder="Contoh: Frieren, Yotsuba, Podcast NHK"
+                placeholder={STRINGS.library.ui.contohFrierenYotsubaPodcast}
                 maxlength={60}
                 bindinput={(e) => {
                   setTitle(e.detail.value);
@@ -549,7 +544,7 @@ export function MediaLibraryScreen({
             <view className="EditLogDivider" />
 
             <view className="EditLogField">
-              <text className="CardLabel">Status</text>
+              <text className="CardLabel">{STRINGS.library.ui.status}</text>
               <view className="FormStatusRow">
                 {([
                   { id: 'ongoing', tone: 'sky' },
@@ -577,7 +572,7 @@ export function MediaLibraryScreen({
           {/* Card 2: Jenis Media & Kategori Refold */}
           <view className="EditLogCard">
             <view className="EditLogField">
-              <text className="CardLabel">Jenis Media</text>
+              <text className="CardLabel">{STRINGS.library.ui.jenisMedia}</text>
               <view className="ChipGrid">
                 {activeMediaOptions.map((m) => (
                   <view
@@ -598,7 +593,7 @@ export function MediaLibraryScreen({
             <view className="EditLogDivider" />
 
             <view className="EditLogField">
-              <text className="CardLabel">Kategori Refold</text>
+              <text className="CardLabel">{STRINGS.library.ui.kategoriRefold}</text>
               <view className="ChipGrid">
                 {activeCategoryOptions.map((c) => (
                   <view
@@ -623,18 +618,18 @@ export function MediaLibraryScreen({
           <view className="EditLogCard">
             <view className="ButtonRow">
               <view className="EditLogField ButtonFlex">
-                <text className="CardLabel">Label (Ep/Bab)</text>
+                <text className="CardLabel">{STRINGS.library.ui.labelEpBab}</text>
                 <input
                   key={`lib-unitlabel-${formKey}`}
                   className="TextInput"
                   default-value={unitLabel}
-                  placeholder="Ep"
+                  placeholder={STRINGS.library.ui.ep}
                   maxlength={12}
                   bindinput={(e) => setUnitLabel(e.detail.value)}
                 />
               </view>
               <view className="EditLogField ButtonFlex">
-                <text className="CardLabel">Selesai</text>
+                <text className="CardLabel">{STRINGS.library.ui.selesai}</text>
                 <input
                   key={`lib-done-${formKey}`}
                   className="TextInput"
@@ -645,7 +640,7 @@ export function MediaLibraryScreen({
                 />
               </view>
               <view className="EditLogField ButtonFlex">
-                <text className="CardLabel">Total</text>
+                <text className="CardLabel">{STRINGS.library.ui.total}</text>
                 <input
                   key={`lib-total-${formKey}`}
                   className="TextInput"
@@ -660,12 +655,12 @@ export function MediaLibraryScreen({
             <view className="EditLogDivider" />
 
             <view className="EditLogField">
-              <text className="CardLabel">Catatan (Opsional)</text>
+              <text className="CardLabel">{STRINGS.library.ui.catatanOpsional}</text>
               <textarea
                 key={`lib-notes-${formKey}`}
                 className="InlineNoteArea CatalogFormDescArea"
                 default-value={notes}
-                placeholder="Kesan singkat, link, atau catatan episode..."
+                placeholder={STRINGS.library.ui.kesanSingkatLinkAtau}
                 maxlength={160}
                 maxlines={2}
                 bindinput={(e) => setNotes(e.detail.value)}
@@ -688,7 +683,7 @@ export function MediaLibraryScreen({
             <view className="CatalogDeleteDialog__iconWrap">
               <text className="CatalogDeleteDialog__icon">!</text>
             </view>
-            <text className="CatalogDeleteDialog__title">Hapus Seri?</text>
+            <text className="CatalogDeleteDialog__title">{STRINGS.library.ui.hapusSeri}</text>
             <text className="CatalogDeleteDialog__desc">
               {`"${pendingDelete.title}" akan dihapus dari pustaka. Riwayat sesi lama tetap tersimpan aman.`}
             </text>
@@ -697,7 +692,7 @@ export function MediaLibraryScreen({
                 className="SecondaryButton ButtonFlex"
                 bindtap={() => setPendingDelete(null)}
               >
-                <text className="SecondaryButton__text">Batal</text>
+                <text className="SecondaryButton__text">{STRINGS.library.ui.batal}</text>
               </view>
               <view
                 data-testid="library-confirm-delete"
@@ -707,7 +702,7 @@ export function MediaLibraryScreen({
                   setPendingDelete(null);
                 }}
               >
-                <text className="DangerButton__text">Hapus</text>
+                <text className="DangerButton__text">{STRINGS.library.ui.hapus}</text>
               </view>
             </view>
           </view>

@@ -1,19 +1,31 @@
 import { catalogsStrings } from './id/catalogs';
+import { catalogsUiStrings } from './id/catalogs.ui';
 import { commonStrings } from './id/common';
 import { dashboardStrings } from './id/dashboard';
+import { dashboardUiStrings } from './id/dashboard.ui';
+import { historyUiStrings } from './id/history.ui';
+import { libraryUiStrings } from './id/library.ui';
 import { navigationStrings } from './id/navigation';
+import { navigationUiStrings } from './id/navigation.ui';
 import { phrasebookStrings } from './id/phrasebook';
+import { phrasebookUiStrings } from './id/phrasebook.ui';
 import { profileStrings } from './id/profile';
+import { profileUiStrings } from './id/profile.ui';
 import { statsStrings } from './id/stats';
+import { statsUiStrings } from './id/stats.ui';
+import { trackUiStrings } from './id/track.ui';
 
 export const STRINGS = {
-  catalogs: catalogsStrings,
+  catalogs: { ...catalogsStrings, ui: catalogsUiStrings },
   common: commonStrings,
-  navigation: navigationStrings,
-  dashboard: dashboardStrings,
-  phrasebook: phrasebookStrings,
-  stats: statsStrings,
-  profile: profileStrings,
+  navigation: { ...navigationStrings, ui: navigationUiStrings },
+  dashboard: { ...dashboardStrings, ui: dashboardUiStrings },
+  track: { ui: trackUiStrings },
+  history: { ui: historyUiStrings },
+  library: { ui: libraryUiStrings },
+  phrasebook: { ...phrasebookStrings, ui: phrasebookUiStrings },
+  stats: { ...statsStrings, ui: statsUiStrings },
+  profile: { ...profileStrings, ui: profileUiStrings },
 } as const;
 
 export type AppStrings = typeof STRINGS;

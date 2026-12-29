@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from '@lynx-js/react';
 import { RARITY_META } from './achievements';
 import type { AchievementProgress, AchievementRarity, AppTheme } from '../../shared/types/immersion';
 import { Icon } from '../../shared/components/Icon';
+import { STRINGS } from '../../shared/locales';
 
 const EXIT_MS = 220;
 
@@ -105,8 +106,8 @@ export function TitleUnlockCelebration({
         </view>
 
         <view className="TitleUnlockHeader">
-          <text className="TitleUnlockHeading">Gelar Baru Terbuka!</text>
-          <text className="TitleUnlockCongrats">Selamat! Pencapaian barumu berhasil diraih.</text>
+          <text className="TitleUnlockHeading">{STRINGS.profile.ui.gelarBaruTerbuka}</text>
+          <text className="TitleUnlockCongrats">{STRINGS.profile.ui.selamatPencapaianBarumuBerhasil}</text>
         </view>
 
         <view className="TitleUnlockEmblemWrap">
@@ -185,10 +186,10 @@ export function TitleUnlockCelebration({
 
         <view className="ButtonRow TitleUnlockActions">
           <view className="SecondaryButton ButtonFlex" bindtap={handleDismiss}>
-            <text className="SecondaryButton__text">Nanti</text>
+            <text className="SecondaryButton__text">{STRINGS.profile.ui.nanti}</text>
           </view>
           <view className="PrimaryButton ButtonFlex" bindtap={handleEquip}>
-            <text className="PrimaryButton__text">Pakai Sekarang</text>
+            <text className="PrimaryButton__text">{STRINGS.profile.ui.pakaiSekarang}</text>
           </view>
         </view>
       </view>

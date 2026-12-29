@@ -9,6 +9,7 @@ import { RARITY_META } from '../profile/achievements';
 import { formatDuration, getWrappedSummary, type WrappedPeriod } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { AchievementProgress } from '../../shared/types/immersion';
+import { STRINGS } from '../../shared/locales';
 
 interface WrappedModalProps {
   open: boolean;
@@ -71,7 +72,7 @@ export function WrappedModal({
     <view className="ModalBackdrop">
       <view className="WrappedModalCard" data-testid="wrapped-modal">
         <view className="RowBetween">
-          <text className="SectionTitle">KotoLog Wrapped</text>
+          <text className="SectionTitle">{STRINGS.stats.ui.kotologWrapped}</text>
           <view className="WrappedPeriodToggle">
             <view
               data-testid="wrapped-period-weekly"
@@ -91,9 +92,7 @@ export function WrappedModal({
                     ? 'WrappedPeriodToggle__text WrappedPeriodToggle__text--active'
                     : 'WrappedPeriodToggle__text'
                 }
-              >
-                Mingguan
-              </text>
+              >{STRINGS.stats.ui.mingguan}</text>
             </view>
             <view
               data-testid="wrapped-period-monthly"
@@ -113,9 +112,7 @@ export function WrappedModal({
                     ? 'WrappedPeriodToggle__text WrappedPeriodToggle__text--active'
                     : 'WrappedPeriodToggle__text'
                 }
-              >
-                Bulanan
-              </text>
+              >{STRINGS.stats.ui.bulanan}</text>
             </view>
           </view>
         </view>
@@ -127,7 +124,7 @@ export function WrappedModal({
               <view className="WrappedPreview__logo">
                 <text className="WrappedPreview__logoText">K</text>
               </view>
-              <text className="WrappedPreview__brand">KotoLog</text>
+              <text className="WrappedPreview__brand">{STRINGS.stats.ui.kotolog}</text>
             </view>
             <view
               className="WrappedPreview__pillBox"
@@ -151,7 +148,7 @@ export function WrappedModal({
           <view className="WrappedPreview__divider" />
 
           <view className="WrappedPreview__hero">
-            <text className="WrappedPreview__heroLabel">TOTAL IMERSI</text>
+            <text className="WrappedPreview__heroLabel">{STRINGS.stats.ui.totalImersi}</text>
             <text className="WrappedPreview__heroValue">{formatDuration(summary.totalMinutes)}</text>
             <text className="WrappedPreview__sessions" style={{ color: summary.topLanguageColor }}>
               {`${summary.totalSessions} sesi tercatat`}
@@ -160,13 +157,13 @@ export function WrappedModal({
 
           <view className="WrappedPreview__grid">
             <view className="WrappedPreview__tile">
-              <text className="WrappedPreview__tileLabel">STREAK</text>
+              <text className="WrappedPreview__tileLabel">{STRINGS.stats.ui.streak2}</text>
               <text className="WrappedPreview__tileVal" style={{ color: '#FBBF24' }}>
                 {`${summary.currentStreak} hari`}
               </text>
             </view>
             <view className="WrappedPreview__tile">
-              <text className="WrappedPreview__tileLabel">HARI AKTIF</text>
+              <text className="WrappedPreview__tileLabel">{STRINGS.stats.ui.hariAktif2}</text>
               <text className="WrappedPreview__tileVal" style={{ color: '#34D399' }}>
                 {`${summary.activeDays} hari`}
               </text>
@@ -174,13 +171,13 @@ export function WrappedModal({
           </view>
           <view className="WrappedPreview__grid">
             <view className="WrappedPreview__tile">
-              <text className="WrappedPreview__tileLabel">BAHASA</text>
+              <text className="WrappedPreview__tileLabel">{STRINGS.stats.ui.bahasa}</text>
               <text className="WrappedPreview__tileVal" style={{ color: summary.topLanguageColor }}>
                 {summary.topLanguageLabel}
               </text>
             </view>
             <view className="WrappedPreview__tile">
-              <text className="WrappedPreview__tileLabel">MEDIA</text>
+              <text className="WrappedPreview__tileLabel">{STRINGS.stats.ui.media}</text>
               <text className="WrappedPreview__tileVal">{summary.topMediaLabel}</text>
             </view>
           </view>
@@ -188,7 +185,7 @@ export function WrappedModal({
           <view className="WrappedPreview__footer">
             <text className="WrappedPreview__watermark">
               {"It's "}
-              <text className="WrappedPreview__watermarkBold">Sedate</text>
+              <text className="WrappedPreview__watermarkBold">{STRINGS.stats.ui.sedate}</text>
               {" Time"}
             </text>
           </view>
@@ -212,14 +209,14 @@ export function WrappedModal({
             className="SecondaryButton ButtonFlex"
             bindtap={onClose}
           >
-            <text className="SecondaryButton__text">Tutup</text>
+            <text className="SecondaryButton__text">{STRINGS.stats.ui.tutup}</text>
           </view>
           <view
             data-testid="wrapped-share-btn"
             className="PrimaryButton ButtonFlex"
             bindtap={handleShare}
           >
-            <text className="PrimaryButton__text">Bagikan PNG</text>
+            <text className="PrimaryButton__text">{STRINGS.stats.ui.bagikanPng}</text>
           </view>
         </view>
       </view>

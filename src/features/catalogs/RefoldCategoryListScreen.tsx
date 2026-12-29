@@ -14,6 +14,7 @@ import type {
   ImmersionCategory,
   RefoldCategoryItem,
 } from '../../shared/types/immersion';
+import { STRINGS } from '../../shared/locales';
 
 interface RefoldCategoryListScreenProps {
   items: RefoldCategoryItem[];
@@ -549,7 +550,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
           <Icon name="back" size={22} color={backIconColor} />
         </view>
         <view className="SubPageHeader__titleWrap">
-          <text className="SubPageHeader__title">Kategori Refold</text>
+          <text className="SubPageHeader__title">{STRINGS.catalogs.ui.kategoriRefold}</text>
           <text className="MutedText">{`${items.length} kategori • ${totalActive} aktif`}</text>
         </view>
         <view
@@ -558,7 +559,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
           bindtap={openAddForm}
         >
           <text className="CatalogAddBtn__plus">+</text>
-          <text className="CatalogAddBtn__text">Tambah</text>
+          <text className="CatalogAddBtn__text">{STRINGS.catalogs.ui.tambah}</text>
         </view>
       </view>
 
@@ -569,7 +570,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
             data-testid="refold-search-input"
             className="InputWithSuffix__input"
             default-value={query}
-            placeholder="Cari kategori Refold..."
+            placeholder={STRINGS.catalogs.ui.cariKategoriRefold}
             maxlength={60}
             bindinput={(e) => {
               setQuery(e.detail.value);
@@ -619,9 +620,9 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
         </view>
 
         <view className="CatalogTipStrip">
-          <text className="CatalogTipStrip__item">☰ Tahan &amp; geser untuk urutkan</text>
+          <text className="CatalogTipStrip__item">{STRINGS.catalogs.ui.tahanGeserUntukUrutkan}</text>
           <text className="CatalogTipStrip__sep">•</text>
-          <text className="CatalogTipStrip__item">← Geser kiri untuk hapus</text>
+          <text className="CatalogTipStrip__item">{STRINGS.catalogs.ui.geserKiriUntukHapus}</text>
         </view>
       </view>
 
@@ -730,7 +731,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                       catchtap={() => setPendingDelete(item)}
                     >
                       <text className="CatalogSwipeDeleteAction__icon">✕</text>
-                      <text className="CatalogSwipeDeleteAction__text">Hapus</text>
+                      <text className="CatalogSwipeDeleteAction__text">{STRINGS.catalogs.ui.hapus}</text>
                     </view>
                   )}
 
@@ -840,9 +841,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                   </view>
                   {isDragging && (
                     <view className="CatalogDropPlaceholder CatalogDropPlaceholder--inSlot">
-                      <text className="CatalogDropPlaceholder__text">
-                        Posisi baru — lepas di sini
-                      </text>
+                      <text className="CatalogDropPlaceholder__text">{STRINGS.catalogs.ui.posisiBaruLepasDi}</text>
                     </view>
                   )}
                 </view>
@@ -926,14 +925,14 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
         visible={formOpen}
         onClose={() => setFormOpen(false)}
         title={editingItem ? 'Ubah Kategori Refold' : 'Tambah Kategori Refold'}
-        subtitle="Atur judul, deskripsi, warna, dan status item"
+        subtitle={STRINGS.catalogs.ui.aturJudulDeskripsiWarna}
         testId="refold-form-sheet"
         elevated
         scrollable
         footer={
           <>
             <view className="SecondaryButton" bindtap={() => setFormOpen(false)}>
-              <text className="SecondaryButton__text">Batal</text>
+              <text className="SecondaryButton__text">{STRINGS.catalogs.ui.batal}</text>
             </view>
             <view
               data-testid="refold-form-save"
@@ -949,13 +948,13 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
       >
         <view className="CatalogFormFields">
               <view className="EditLogField">
-                <text className="CardLabel">Title</text>
+                <text className="CardLabel">{STRINGS.catalogs.ui.title}</text>
                 <input
                   key={`refold-title-${formKey}`}
                   data-testid="refold-form-title"
                   className="TextInput"
                   default-value={title}
-                  placeholder="Contoh: Active Listening"
+                  placeholder={STRINGS.catalogs.ui.contohActiveListening}
                   maxlength={40}
                   bindinput={(e) => {
                     setTitle(e.detail.value);
@@ -965,13 +964,13 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
               </view>
 
               <view className="EditLogField">
-                <text className="CardLabel">Deskripsi</text>
+                <text className="CardLabel">{STRINGS.catalogs.ui.deskripsi}</text>
                 <textarea
                   key={`refold-desc-${formKey}`}
                   data-testid="refold-form-desc"
                   className="InlineNoteArea CatalogFormDescArea"
                   default-value={description}
-                  placeholder="Jelaskan singkat kapan kategori ini dipakai..."
+                  placeholder={STRINGS.catalogs.ui.jelaskanSingkatKapanKategori}
                   maxlength={160}
                   maxlines={3}
                   bindinput={(e) => setDescription(e.detail.value)}
@@ -979,7 +978,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
               </view>
 
               <view className="EditLogField">
-                <text className="CardLabel">Warna</text>
+                <text className="CardLabel">{STRINGS.catalogs.ui.warna}</text>
                 <view className="CatalogColorGrid">
                   {CATEGORY_COLOR_PALETTE.map((swatch) => {
                     const active = color.toUpperCase() === swatch.toUpperCase();
@@ -1003,7 +1002,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
               </view>
 
               <view className="EditLogField">
-                <text className="CardLabel">Status</text>
+                <text className="CardLabel">{STRINGS.catalogs.ui.status}</text>
                 <view className="CatalogStatusToggle">
                   <view
                     data-testid="refold-status-active"
@@ -1020,9 +1019,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                           ? 'CatalogStatusOption__text CatalogStatusOption__text--active'
                           : 'CatalogStatusOption__text'
                       }
-                    >
-                      Aktif
-                    </text>
+                    >{STRINGS.catalogs.ui.aktif}</text>
                   </view>
                   <view
                     data-testid="refold-status-maintenance"
@@ -1039,9 +1036,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                           ? 'CatalogStatusOption__text CatalogStatusOption__text--maint'
                           : 'CatalogStatusOption__text'
                       }
-                    >
-                      Inaktif
-                    </text>
+                    >{STRINGS.catalogs.ui.inaktif}</text>
                   </view>
                 </view>
               </view>
@@ -1063,7 +1058,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
             <view className="CatalogDeleteDialog__iconWrap">
               <text className="CatalogDeleteDialog__icon">!</text>
             </view>
-            <text className="CatalogDeleteDialog__title">Hapus Kategori?</text>
+            <text className="CatalogDeleteDialog__title">{STRINGS.catalogs.ui.hapusKategori}</text>
             <text className="CatalogDeleteDialog__desc">
               {`Kategori "${pendingDelete.title}" akan dihapus dari daftar. Riwayat sesi lama tetap tersimpan aman.`}
             </text>
@@ -1072,14 +1067,14 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                 className="SecondaryButton ButtonFlex"
                 bindtap={() => setPendingDelete(null)}
               >
-                <text className="SecondaryButton__text">Batal</text>
+                <text className="SecondaryButton__text">{STRINGS.catalogs.ui.batal}</text>
               </view>
               <view
                 data-testid="refold-confirm-delete"
                 className="DangerButton ButtonFlex"
                 bindtap={handleConfirmDelete}
               >
-                <text className="DangerButton__text">Hapus</text>
+                <text className="DangerButton__text">{STRINGS.catalogs.ui.hapus}</text>
               </view>
             </view>
           </view>

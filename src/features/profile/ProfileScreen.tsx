@@ -67,6 +67,7 @@ import {
 } from './updateChecker';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { AchievementProgress, AppTheme, LanguageCode, PersistedState } from '../../shared/types/immersion';
+import { STRINGS } from '../../shared/locales';
 
 interface ProfileScreenProps {
   store: KotoLogStore;
@@ -559,7 +560,7 @@ export function ProfileScreen({
         <view className="IconButton" data-testid="profile-back-btn" bindtap={onBack}>
           <Icon name="back" size={22} color={backIconColor} />
         </view>
-        <text className="SubHeader__title">Profil</text>
+        <text className="SubHeader__title">{STRINGS.profile.ui.profil}</text>
         <view className="SubHeader__spacer" />
       </view>
 
@@ -603,7 +604,7 @@ export function ProfileScreen({
 
             <view className="ProfileActionsCol">
               <view className="SecondaryButton ProfileActionBtn" bindtap={onOpenEditProfile}>
-                <text className="SecondaryButton__text">Edit Profile</text>
+                <text className="SecondaryButton__text">{STRINGS.profile.ui.editProfile}</text>
               </view>
               <view className="PrimaryButton ProfileActionBtn" bindtap={onOpenAchievements}>
                 <text className="PrimaryButton__text">
@@ -615,10 +616,8 @@ export function ProfileScreen({
 
           {/* Card Target Harian per Bahasa */}
           <view className="Card">
-            <text className="SectionTitle">Target Harian per Bahasa</text>
-            <text className="MutedText">
-              Atur target durasi imersi harian khusus untuk setiap bahasa
-            </text>
+            <text className="SectionTitle">{STRINGS.profile.ui.targetHarianPerBahasa}</text>
+            <text className="MutedText">{STRINGS.profile.ui.aturTargetDurasiImersi}</text>
             <view className="SpacerSm" />
             <view className="GoalLangGrid">
               {LANGUAGES.map((lang) => {
@@ -684,13 +683,13 @@ export function ProfileScreen({
 
           {/* List App Settings (Simple & Minimalist) */}
           <view className="Card">
-            <text className="SectionTitle">Pengaturan Aplikasi</text>
+            <text className="SectionTitle">{STRINGS.profile.ui.pengaturanAplikasi}</text>
 
             {/* Notifikasi (Background Timer + Pengingat) */}
             <view className="SettingBlock">
               <view className="RowBetween">
                 <view className="SettingBlock__info">
-                  <text className="SettingBlock__label">Notifikasi</text>
+                  <text className="SettingBlock__label">{STRINGS.profile.ui.notifikasi}</text>
                   <text className="MutedText">
                     {permissionGranted
                       ? 'Timer latar belakang & pengingat aktif'
@@ -718,8 +717,8 @@ export function ProfileScreen({
                 <>
                   <view className="SettingSubRow">
                     <view className="SettingBlock__info">
-                      <text className="SettingSubRow__label">Pengingat Harian</text>
-                      <text className="MutedText">Kirim pengingat jika belum imersi</text>
+                      <text className="SettingSubRow__label">{STRINGS.profile.ui.pengingatHarian}</text>
+                      <text className="MutedText">{STRINGS.profile.ui.kirimPengingatJikaBelum}</text>
                     </view>
                     <view
                       data-testid="daily-reminder-switch"
@@ -782,7 +781,7 @@ export function ProfileScreen({
                           }
                         }}
                       >
-                        <text className="SecondaryButton__text">Kirim Tes Pengingat</text>
+                        <text className="SecondaryButton__text">{STRINGS.profile.ui.kirimTesPengingat}</text>
                       </view>
                     </>
                   )}
@@ -794,7 +793,7 @@ export function ProfileScreen({
             <view className="SettingBlock">
               <view className="RowBetween">
                 <view className="SettingBlock__info">
-                  <text className="SettingBlock__label">Kapsul Timer Mengambang</text>
+                  <text className="SettingBlock__label">{STRINGS.profile.ui.kapsulTimerMengambang}</text>
                   <text className="MutedText">
                     {overlayGranted
                       ? 'Aktif • Tampilkan pil timer mengambang saat aplikasi diminimize'
@@ -819,7 +818,7 @@ export function ProfileScreen({
             <view className="SettingBlock">
               <view className="RowBetween">
                 <view className="SettingBlock__info">
-                  <text className="SettingBlock__label">Jalankan di Latar Belakang</text>
+                  <text className="SettingBlock__label">{STRINGS.profile.ui.jalankanDiLatarBelakang}</text>
                   <text className="MutedText">
                     {batteryExempt
                       ? 'Aktif • Notifikasi timer tetap berjalan meski ditutup dari Recent Apps'
@@ -845,14 +844,10 @@ export function ProfileScreen({
                 bindtap={() => setShowOemGuide(true)}
               >
                 <view className="OemTriggerRow__info">
-                  <text className="OemTriggerRow__title">
-                    Diagnostik & Panduan ROM (Flyme / MIUI / ColorOS)
-                  </text>
-                  <text className="MutedText">
-                    Cegah notifikasi timer mati saat aplikasi di-swipe dari Recent Apps
-                  </text>
+                  <text className="OemTriggerRow__title">{STRINGS.profile.ui.diagnostikPanduanRomFlyme}</text>
+                  <text className="MutedText">{STRINGS.profile.ui.cegahNotifikasiTimerMati}</text>
                 </view>
-                <text className="OemTriggerRow__cta">Panduan ▸</text>
+                <text className="OemTriggerRow__cta">{STRINGS.profile.ui.panduan}</text>
               </view>
             </view>
 
@@ -860,7 +855,7 @@ export function ProfileScreen({
             <view className="SettingBlock">
               <view className="RowBetween">
                 <view className="SettingBlock__info">
-                  <text className="SettingBlock__label">Senyapkan saat Mode Fokus (DND)</text>
+                  <text className="SettingBlock__label">{STRINGS.profile.ui.senyapkanSaatModeFokus}</text>
                   <text className="MutedText">
                     {settings.focusDndEnabled
                       ? dndGranted
@@ -889,10 +884,8 @@ export function ProfileScreen({
             <view className="SettingBlock">
               <view className="RowBetween">
                 <view className="SettingBlock__info">
-                  <text className="SettingBlock__label">Bunyi Timer</text>
-                  <text className="MutedText">
-                    Bunyi singkat saat hitung mundur selesai atau sesi Live Timer disimpan
-                  </text>
+                  <text className="SettingBlock__label">{STRINGS.profile.ui.bunyiTimer}</text>
+                  <text className="MutedText">{STRINGS.profile.ui.bunyiSingkatSaatHitung}</text>
                 </view>
                 <view
                   data-testid="timer-sound-switch"
@@ -915,8 +908,8 @@ export function ProfileScreen({
             {/* Tema */}
             <view className="SettingBlock">
               <view className="SettingBlock__info">
-                <text className="SettingBlock__label">Tema</text>
-                <text className="MutedText">Nuansa warna tampilan aplikasi</text>
+                <text className="SettingBlock__label">{STRINGS.profile.ui.tema}</text>
+                <text className="MutedText">{STRINGS.profile.ui.nuansaWarnaTampilanAplikasi}</text>
               </view>
               <view className="SoftSegment">
                 {THEME_OPTIONS.map((opt) => {
@@ -947,10 +940,8 @@ export function ProfileScreen({
             {/* Ikon Aplikasi (Alternative & Themed) */}
             <view className="SettingBlock">
               <view className="SettingBlock__info">
-                <text className="SettingBlock__label">Ikon Aplikasi</text>
-                <text className="MutedText">
-                  Pilih ikon launcher alternatif • Mendukung Themed Icon Android 13+
-                </text>
+                <text className="SettingBlock__label">{STRINGS.profile.ui.ikonAplikasi}</text>
+                <text className="MutedText">{STRINGS.profile.ui.pilihIkonLauncherAlternatif}</text>
               </view>
               <view className="AppIconGrid">
                 {APP_ICON_OPTIONS.map((opt) => {
@@ -989,8 +980,8 @@ export function ProfileScreen({
             {/* End of Day */}
             <view className="SettingBlock">
               <view className="SettingBlock__info">
-                <text className="SettingBlock__label">Akhir Hari (End of Day)</text>
-                <text className="MutedText">Batas pergantian hari untuk streak & log</text>
+                <text className="SettingBlock__label">{STRINGS.profile.ui.akhirHariEndOf}</text>
+                <text className="MutedText">{STRINGS.profile.ui.batasPergantianHariUntuk}</text>
               </view>
               <view className="SoftSegment">
                 {END_OF_DAY_OPTIONS.map((opt) => {
@@ -1021,7 +1012,7 @@ export function ProfileScreen({
             {/* Akun & Sinkronisasi Cloud */}
             <view className="SettingBlock" data-testid="cloud-sync-card">
               <view className="SettingBlock__info">
-                <text className="SettingBlock__label">Akun & Sinkronisasi Cloud</text>
+                <text className="SettingBlock__label">{STRINGS.profile.ui.akunSinkronisasiCloud}</text>
                 <text className="MutedText">
                   {cloudSignedIn
                     ? 'Cadangkan dan sinkronkan progres imersi kamu antar perangkat.'
@@ -1031,10 +1022,8 @@ export function ProfileScreen({
 
               {!cloudSignedIn ? (
                 <view className="OfflineWarningCard" data-testid="profile-offline-warning">
-                  <text className="OfflineWarningCard__title">Mode Offline Aktif</text>
-                  <text className="OfflineWarningCard__desc">
-                    Data imersi kamu saat ini hanya disimpan di perangkat ini. Masuk atau daftar akun agar data aman dan tidak hilang saat ganti HP atau uninstall aplikasi.
-                  </text>
+                  <text className="OfflineWarningCard__title">{STRINGS.profile.ui.modeOfflineAktif}</text>
+                  <text className="OfflineWarningCard__desc">{STRINGS.profile.ui.dataImersiKamuSaat}</text>
                   <view
                     data-testid="profile-open-auth-btn"
                     className="PrimaryButton OfflineWarningCard__btn"
@@ -1043,7 +1032,7 @@ export function ProfileScreen({
                       onOpenAuth();
                     }}
                   >
-                    <text className="PrimaryButton__text">Masuk / Daftar Akun</text>
+                    <text className="PrimaryButton__text">{STRINGS.profile.ui.masukDaftarAkun}</text>
                   </view>
                 </view>
               ) : (
@@ -1083,7 +1072,7 @@ export function ProfileScreen({
             {/* Backup & Restore Data (Lokal JSON / CSV) */}
             <view className="SettingBlock">
               <view className="SettingBlock__info">
-                <text className="SettingBlock__label">Backup & Restore Data</text>
+                <text className="SettingBlock__label">{STRINGS.profile.ui.backupRestoreData}</text>
                 <text className="MutedText">
                   {`${store.logs.length} sesi tersimpan • Ekspor JSON/CSV atau pulihkan cadangan lokal`}
                 </text>
@@ -1094,14 +1083,14 @@ export function ProfileScreen({
                   className="SecondaryButton ButtonFlex"
                   bindtap={handleExportJson}
                 >
-                  <text className="SecondaryButton__text">Export JSON</text>
+                  <text className="SecondaryButton__text">{STRINGS.profile.ui.exportJson}</text>
                 </view>
                 <view
                   data-testid="backup-export-csv-btn"
                   className="SecondaryButton ButtonFlex"
                   bindtap={handleExportCsv}
                 >
-                  <text className="SecondaryButton__text">Export CSV</text>
+                  <text className="SecondaryButton__text">{STRINGS.profile.ui.exportCsv}</text>
                 </view>
               </view>
               <view
@@ -1109,14 +1098,14 @@ export function ProfileScreen({
                 className="SecondaryButton BackupImportBtn"
                 bindtap={handleImportPick}
               >
-                <text className="SecondaryButton__text">Import Backup (.json)</text>
+                <text className="SecondaryButton__text">{STRINGS.profile.ui.importBackupJson}</text>
               </view>
               <view
                 data-testid="profile-import-youtube-btn"
                 className="SecondaryButton BackupImportBtn"
                 bindtap={handleYouTubeImportPick}
               >
-                <text className="SecondaryButton__text">Impor YouTube Takeout (.json)</text>
+                <text className="SecondaryButton__text">{STRINGS.profile.ui.imporYoutubeTakeoutJson}</text>
               </view>
               {backupNotice && (
                 <text
@@ -1136,7 +1125,7 @@ export function ProfileScreen({
             <view className="SettingBlock">
               <view className="RowBetween">
                 <view className="SettingBlock__info">
-                  <text className="SettingBlock__label">Pembaruan Aplikasi</text>
+                  <text className="SettingBlock__label">{STRINGS.profile.ui.pembaruanAplikasi}</text>
                   <text className="MutedText">{`Versi terpasang: v${installedAppVersion}`}</text>
                 </view>
                 <view
@@ -1188,7 +1177,7 @@ export function ProfileScreen({
                       className="SecondaryButton UpdateDownloadBtn"
                       bindtap={handleOpenDownload}
                     >
-                      <text className="SecondaryButton__text">Buka Halaman Rilis</text>
+                      <text className="SecondaryButton__text">{STRINGS.profile.ui.bukaHalamanRilis}</text>
                     </view>
                   )}
                 </view>
@@ -1203,14 +1192,14 @@ export function ProfileScreen({
                 className="DangerButton ProfileLogoutBtn"
                 bindtap={handleCloudSignOut}
               >
-                <text className="DangerButton__text">Logout</text>
+                <text className="DangerButton__text">{STRINGS.profile.ui.logout}</text>
               </view>
             </view>
           )}
 
           <view className="ProfileFooter">
-            <text className="ProfileFooter__brand">KotoLog</text>
-            <text className="ProfileFooter__tagline">Language Immersion Tracker</text>
+            <text className="ProfileFooter__brand">{STRINGS.profile.ui.kotolog}</text>
+            <text className="ProfileFooter__tagline">{STRINGS.profile.ui.languageImmersionTracker}</text>
             <text className="ProfileFooter__version">
               {appEnv === 'production'
                 ? `Versi ${installedAppVersion}`
@@ -1223,19 +1212,17 @@ export function ProfileScreen({
       {showPermissionPrompt && (
         <view className="ModalBackdrop">
           <view className="PermissionDialog">
-            <text className="SectionTitle">Izinkan Notifikasi KotoLog?</text>
-            <text className="MutedText">
-              Diperlukan untuk menampilkan notifikasi timer imersi yang sedang berjalan di latar belakang serta pengingat harian.
-            </text>
+            <text className="SectionTitle">{STRINGS.profile.ui.izinkanNotifikasiKotolog}</text>
+            <text className="MutedText">{STRINGS.profile.ui.diperlukanUntukMenampilkanNotifikasi}</text>
             <view className="ButtonRow">
               <view
                 className="SecondaryButton ButtonFlex"
                 bindtap={() => setShowPermissionPrompt(false)}
               >
-                <text className="SecondaryButton__text">Tolak</text>
+                <text className="SecondaryButton__text">{STRINGS.profile.ui.tolak}</text>
               </view>
               <view className="PrimaryButton ButtonFlex" bindtap={handleAllowPermission}>
-                <text className="PrimaryButton__text">Izinkan</text>
+                <text className="PrimaryButton__text">{STRINGS.profile.ui.izinkan}</text>
               </view>
             </view>
           </view>
@@ -1245,7 +1232,7 @@ export function ProfileScreen({
       {pendingImport && (
         <view className="ModalBackdrop">
           <view className="PermissionDialog" data-testid="backup-import-dialog">
-            <text className="SectionTitle">Pulihkan Backup Data?</text>
+            <text className="SectionTitle">{STRINGS.profile.ui.pulihkanBackupData}</text>
             <text className="MutedText">
               {`File: ${pendingImport.fileName} • ${pendingImport.state.logs.length} sesi${
                 pendingImport.exportedAt
@@ -1253,23 +1240,21 @@ export function ProfileScreen({
                   : ''
               }`}
             </text>
-            <text className="MutedText">
-              Pilih Gabungkan untuk menambah sesi baru tanpa menghapus data saat ini, atau Ganti Semua untuk memulihkan penuh.
-            </text>
+            <text className="MutedText">{STRINGS.profile.ui.pilihGabungkanUntukMenambah}</text>
             <view className="ButtonRow">
               <view
                 data-testid="backup-import-merge-btn"
                 className="PrimaryButton ButtonFlex"
                 bindtap={() => handleConfirmImport('merge')}
               >
-                <text className="PrimaryButton__text">Gabungkan</text>
+                <text className="PrimaryButton__text">{STRINGS.profile.ui.gabungkan}</text>
               </view>
               <view
                 data-testid="backup-import-replace-btn"
                 className="SecondaryButton ButtonFlex BackupReplaceBtn"
                 bindtap={() => handleConfirmImport('replace')}
               >
-                <text className="BackupReplaceBtn__text">Ganti Semua</text>
+                <text className="BackupReplaceBtn__text">{STRINGS.profile.ui.gantiSemua}</text>
               </view>
             </view>
             <view
@@ -1277,7 +1262,7 @@ export function ProfileScreen({
               className="SecondaryButton BackupCancelBtn"
               bindtap={() => setPendingImport(null)}
             >
-              <text className="SecondaryButton__text">Batal</text>
+              <text className="SecondaryButton__text">{STRINGS.profile.ui.batal}</text>
             </view>
           </view>
         </view>
@@ -1293,24 +1278,22 @@ export function ProfileScreen({
             data-testid="logout-confirm-dialog"
             catchtap={() => {}}
           >
-            <text className="SectionTitle">Keluar dari Akun?</text>
-            <text className="MutedText">
-              Data lokal di perangkat ini tetap aman, namun sinkronisasi cloud akan berhenti sampai kamu masuk kembali.
-            </text>
+            <text className="SectionTitle">{STRINGS.profile.ui.keluarDariAkun}</text>
+            <text className="MutedText">{STRINGS.profile.ui.dataLokalDiPerangkat}</text>
             <view className="ButtonRow">
               <view
                 data-testid="logout-cancel-btn"
                 className="SecondaryButton ButtonFlex"
                 bindtap={() => setShowLogoutConfirm(false)}
               >
-                <text className="SecondaryButton__text">Batal</text>
+                <text className="SecondaryButton__text">{STRINGS.profile.ui.batal}</text>
               </view>
               <view
                 data-testid="logout-confirm-btn"
                 className="DangerButton ButtonFlex"
                 bindtap={handleConfirmCloudSignOut}
               >
-                <text className="DangerButton__text">Logout</text>
+                <text className="DangerButton__text">{STRINGS.profile.ui.logout}</text>
               </view>
             </view>
           </view>

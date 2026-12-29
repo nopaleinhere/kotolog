@@ -22,6 +22,7 @@ import {
   type PomodoroConfig,
   type PomodoroPhase,
 } from './pomodoro';
+import { STRINGS } from '../../shared/locales';
 
 const AMBIENT_OPTIONS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
   { id: 'off', label: 'Mati', sub: 'Hening' },
@@ -429,7 +430,7 @@ export function FocusModeOverlay({
         {activeToolPanel === 'pomodoro' && (
           <view className={`FocusToolPanel ${dimClass}`} data-testid="focus-pomodoro-panel">
             <view className="RowBetween">
-              <text className="FocusToolPanel__title">Pomodoro Immersion</text>
+              <text className="FocusToolPanel__title">{STRINGS.track.ui.pomodoroImmersion}</text>
               <view
                 data-testid="pomodoro-enable-btn"
                 className={
@@ -491,7 +492,7 @@ export function FocusModeOverlay({
 
             <view className="FocusAdjustRow">
               <view className="FocusStepperCard">
-                <text className="FocusStepperCard__label">Durasi Fokus</text>
+                <text className="FocusStepperCard__label">{STRINGS.track.ui.durasiFokus}</text>
                 <view className="FocusStepperCard__row">
                   <view
                     className="FocusStepBtn"
@@ -518,7 +519,7 @@ export function FocusModeOverlay({
               </view>
 
               <view className="FocusStepperCard">
-                <text className="FocusStepperCard__label">Istirahat</text>
+                <text className="FocusStepperCard__label">{STRINGS.track.ui.istirahat}</text>
                 <view className="FocusStepperCard__row">
                   <view
                     className="FocusStepBtn"
@@ -555,7 +556,7 @@ export function FocusModeOverlay({
                   setPomodoroRemaining(next.remainingSeconds);
                 }}
               >
-                <text className="FocusSkipBreakBtn__text">Lewati Istirahat → Mulai Fokus</text>
+                <text className="FocusSkipBreakBtn__text">{STRINGS.track.ui.lewatiIstirahatMulaiFokus}</text>
               </view>
             )}
           </view>
@@ -565,7 +566,7 @@ export function FocusModeOverlay({
           <view className={`FocusToolPanel FocusAmbientPanel ${dimClass}`} data-testid="focus-ambient-panel">
             <view className="RowBetween">
               <view className="FocusAmbientHeader__titles">
-                <text className="FocusToolPanel__title">Suara Latar Fokus</text>
+                <text className="FocusToolPanel__title">{STRINGS.track.ui.suaraLatarFokus}</text>
                 <text className="FocusAmbientHeader__sub">
                   {ambientSound === 'claude_fm'
                     ? isOnline
@@ -585,7 +586,7 @@ export function FocusModeOverlay({
                     stopSystemAmbientSound();
                   }}
                 >
-                  <text className="FocusAmbientOffBtn__text">Matikan</text>
+                  <text className="FocusAmbientOffBtn__text">{STRINGS.track.ui.matikan}</text>
                 </view>
               )}
             </view>
@@ -607,7 +608,7 @@ export function FocusModeOverlay({
               }}
             >
               <view className="FocusRadioCard__left">
-                <text className="FocusRadioCard__title">Claude FM</text>
+                <text className="FocusRadioCard__title">{STRINGS.track.ui.claudeFm}</text>
                 <text className="FocusRadioCard__sub">
                   {isOnline
                     ? 'Radio Lo-Fi 24/7 • Live Stream'
@@ -666,7 +667,7 @@ export function FocusModeOverlay({
             {ambientSound !== 'off' && (
               <view className="FocusVolumeBlock">
                 <view className="RowBetween">
-                  <text className="FocusVolumeBlock__label">Volume</text>
+                  <text className="FocusVolumeBlock__label">{STRINGS.track.ui.volume}</text>
                   <text className="FocusVolumeBlock__val">{`${Math.round(ambientVolume * 100)}%`}</text>
                 </view>
                 <view className="FocusPresetRow">
@@ -720,14 +721,14 @@ export function FocusModeOverlay({
 
       <view className={`FocusBottomBar ${dimClass}`}>
         <view className="SuccessButton FocusSaveBtn" bindtap={handleSave}>
-          <text className="SuccessButton__text FocusSaveBtn__text">Simpan Sesi</text>
+          <text className="SuccessButton__text FocusSaveBtn__text">{STRINGS.track.ui.simpanSesi}</text>
         </view>
       </view>
 
       {categoryDropdownOpen && canChangeCategory && (
         <view className="FocusDropdownBackdrop" bindtap={() => setCategoryDropdownOpen(false)}>
           <view className="FocusDropdownSheet ConfirmDialog--enter" catchtap={() => {}}>
-            <text className="FocusDropdownSheet__title">Pilih Kategori</text>
+            <text className="FocusDropdownSheet__title">{STRINGS.track.ui.pilihKategori}</text>
             <scroll-view scroll-orientation="vertical" className="FocusDropdownSheet__scroll">
               <view className="FocusDropdownSheet__list">
                 {store.refoldCategories

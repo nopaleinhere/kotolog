@@ -18,6 +18,7 @@ import {
   extractMiningCandidates,
 } from './ankiMining';
 import type { AppTheme, ImmersionLog } from '../../shared/types/immersion';
+import { STRINGS } from '../../shared/locales';
 
 interface AnkiMiningSheetProps {
   log: ImmersionLog | null;
@@ -231,8 +232,8 @@ export function AnkiMiningSheet({
     <BottomSheet
       visible
       onClose={onClose}
-      title="Kirim ke AnkiDroid"
-      subtitle="Simpan kalimat atau kosakata dari sesi ini"
+      title={STRINGS.history.ui.kirimKeAnkidroid}
+      subtitle={STRINGS.history.ui.simpanKalimatAtauKosakata}
       testId="anki-mining-sheet"
       closeTestId="anki-sheet-close-btn"
       scrollable={!sentResult}
@@ -244,7 +245,7 @@ export function AnkiMiningSheet({
               className="SecondaryButton"
               bindtap={handleResetForAnother}
             >
-              <text className="SecondaryButton__text">Kirim Kartu Lain</text>
+              <text className="SecondaryButton__text">{STRINGS.history.ui.kirimKartuLain}</text>
             </view>
             <view
               data-testid="anki-open-app-btn"
@@ -259,7 +260,7 @@ export function AnkiMiningSheet({
                 }
               }}
             >
-              <text className="PrimaryButton__text">Buka AnkiDroid</text>
+              <text className="PrimaryButton__text">{STRINGS.history.ui.bukaAnkidroid}</text>
             </view>
           </>
         ) : (
@@ -286,7 +287,7 @@ export function AnkiMiningSheet({
             <view className="AnkiSuccessIcon">
               <text className="AnkiSuccessIcon__text">✓</text>
             </view>
-            <text className="AnkiSuccessTitle">Berhasil Dikirim ke Anki!</text>
+            <text className="AnkiSuccessTitle">{STRINGS.history.ui.berhasilDikirimKeAnki}</text>
             <view className="AnkiSuccessWordBox">
               <text className="AnkiSuccessWord">{sentResult.front}</text>
             </view>
@@ -296,9 +297,7 @@ export function AnkiMiningSheet({
               </view>
               {sentResult.withAudio && (
                 <view className="AnkiSuccessBadge AnkiSuccessBadge--audio">
-                  <text className="AnkiSuccessBadge__text AnkiSuccessBadge__text--audio">
-                    Audio TTS Aktif
-                  </text>
+                  <text className="AnkiSuccessBadge__text AnkiSuccessBadge__text--audio">{STRINGS.history.ui.audioTtsAktif}</text>
                 </view>
               )}
             </view>
@@ -338,7 +337,7 @@ export function AnkiMiningSheet({
             <view className="AnkiSheet__content">
                 {candidates.length > 0 && (
                   <view className="AnkiCardSection">
-                    <text className="CardLabel">Pilih Cepat dari Sesi</text>
+                    <text className="CardLabel">{STRINGS.history.ui.pilihCepatDariSesi}</text>
                     <view className="ChipGrid">
                       {candidates.map((cand) => {
                         const active = front.trim() === cand;
@@ -364,14 +363,14 @@ export function AnkiMiningSheet({
 
                 <view className="AnkiCardSection">
                   <view className="AnkiField">
-                    <text className="CardLabel">Depan (Kalimat / Kosakata)</text>
+                    <text className="CardLabel">{STRINGS.history.ui.depanKalimatKosakata}</text>
                     <view className="InputWithSuffix">
                       <input
                         key={`anki-front-${log.id}-${frontKey}`}
                         data-testid="anki-front-input"
                         className="InputWithSuffix__input"
                         default-value={front}
-                        placeholder="Contoh: 諦めないで"
+                        placeholder={STRINGS.history.ui.contoh}
                         maxlength={240}
                         bindinput={(e) => setFront(e.detail.value)}
                       />
@@ -402,13 +401,13 @@ export function AnkiMiningSheet({
                   </view>
 
                   <view className="AnkiField">
-                    <text className="CardLabel">Belakang (Arti / Catatan)</text>
+                    <text className="CardLabel">{STRINGS.history.ui.belakangArtiCatatan}</text>
                     <textarea
                       key={`anki-back-${log.id}-${backKey}`}
                       data-testid="anki-back-input"
                       className="InlineNoteArea AnkiBackArea"
                       default-value={back}
-                      placeholder="Tulis arti, cara baca, atau konteks kalimat..."
+                      placeholder={STRINGS.history.ui.tulisArtiCaraBaca}
                       maxlength={400}
                       maxlines={4}
                       bindinput={(e) => setBack(e.detail.value)}
@@ -428,33 +427,33 @@ export function AnkiMiningSheet({
                   {showAdvanced && (
                     <view className="AnkiAdvancedBox">
                       <view className="AnkiField">
-                        <text className="CardLabel">Deck AnkiDroid</text>
+                        <text className="CardLabel">{STRINGS.history.ui.deckAnkidroid}</text>
                         <input
                           key={`anki-deck-${log.id}-${deckKey}`}
                           data-testid="anki-deck-input"
                           className="TextInput"
                           default-value={deckName}
-                          placeholder="KotoLog::Jepang"
+                          placeholder={STRINGS.history.ui.kotologJepang}
                           maxlength={80}
                           bindinput={(e) => setDeckName(e.detail.value)}
                         />
                       </view>
 
                       <view className="AnkiField">
-                        <text className="CardLabel">Tag Tambahan (Opsional)</text>
+                        <text className="CardLabel">{STRINGS.history.ui.tagTambahanOpsional}</text>
                         <input
                           key={`anki-tags-${log.id}-${tagsKey}`}
                           data-testid="anki-tags-input"
                           className="TextInput"
                           default-value={customTags}
-                          placeholder="Contoh: favorit, dialog, n3"
+                          placeholder={STRINGS.history.ui.contohFavoritDialogN3}
                           maxlength={80}
                           bindinput={(e) => setCustomTags(e.detail.value)}
                         />
                       </view>
 
                       <view className="AnkiField">
-                        <text className="CardLabel">Warna Kartu di Anki</text>
+                        <text className="CardLabel">{STRINGS.history.ui.warnaKartuDiAnki}</text>
                         <view className="AnkiAccentRow">
                           {ANKI_CARD_ACCENTS.map((item) => {
                             const active = cardAccent === item.id;
@@ -489,10 +488,8 @@ export function AnkiMiningSheet({
                         bindtap={() => setIncludeAudio((v) => !v)}
                       >
                         <view className="AnkiAudioRow__info">
-                          <text className="AnkiAudioRow__title">Auto-Generate Suara Pengucapan</text>
-                          <text className="MutedText">
-                            Otomatis sertakan audio TTS lokal ke dalam kartu Anki
-                          </text>
+                          <text className="AnkiAudioRow__title">{STRINGS.history.ui.autoGenerateSuaraPengucapan}</text>
+                          <text className="MutedText">{STRINGS.history.ui.otomatisSertakanAudioTts}</text>
                         </view>
                         <view className={includeAudio ? 'SwitchTrack SwitchTrack--on' : 'SwitchTrack'}>
                           <view className={includeAudio ? 'SwitchThumb SwitchThumb--on' : 'SwitchThumb'} />

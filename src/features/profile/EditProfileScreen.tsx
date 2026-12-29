@@ -10,6 +10,7 @@ import {
 } from '../../shared/hooks/useAndroidBackHandler';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { AchievementProgress } from '../../shared/types/immersion';
+import { STRINGS } from '../../shared/locales';
 
 interface EditProfileScreenProps {
   store: KotoLogStore;
@@ -69,7 +70,7 @@ export function EditProfileScreen({
         <view className="IconButton" data-testid="edit-profile-back-btn" bindtap={onBack}>
           <Icon name="back" size={22} color={backIconColor} />
         </view>
-        <text className="SubHeader__title">Edit Profile</text>
+        <text className="SubHeader__title">{STRINGS.profile.ui.editProfile}</text>
         <view className="SubHeader__spacer" />
       </view>
 
@@ -102,7 +103,7 @@ export function EditProfileScreen({
                 size={15}
                 color={store.settings.theme === 'light' ? '#0284c7' : '#38bdf8'}
               />
-              <text className="AvatarChangeLink__text">Ganti Foto</text>
+              <text className="AvatarChangeLink__text">{STRINGS.profile.ui.gantiFoto}</text>
             </view>
             {avatarNotice && <text className="BackupNotice BackupNotice--error">{avatarNotice}</text>}
 
@@ -130,11 +131,11 @@ export function EditProfileScreen({
 
           {/* Nama Profil */}
           <view className="Card">
-            <text className="CardLabel">Nama Profil</text>
+            <text className="CardLabel">{STRINGS.profile.ui.namaProfil}</text>
             <input
               className="TextInput"
               default-value={draftName}
-              placeholder="Masukkan nama kamu"
+              placeholder={STRINGS.profile.ui.masukkanNamaKamu}
               maxlength={24}
               bindinput={(e) => setDraftName(e.detail.value)}
             />
@@ -142,7 +143,7 @@ export function EditProfileScreen({
 
           {/* Pilih Gelar */}
           <view className="Card">
-            <text className="CardLabel">Pilih Gelar Terbuka</text>
+            <text className="CardLabel">{STRINGS.profile.ui.pilihGelarTerbuka}</text>
             <view className="SoftList">
               {unlockedTitles.map((item) => {
                 const selected = previewTitle.id === item.id;
@@ -203,14 +204,14 @@ export function EditProfileScreen({
 
       <view className="SubFooter">
         <view className="PrimaryButton SubFooter__btn" bindtap={handleSave}>
-          <text className="PrimaryButton__text">Simpan Perubahan</text>
+          <text className="PrimaryButton__text">{STRINGS.profile.ui.simpanPerubahan}</text>
         </view>
       </view>
 
       <BottomSheet
         visible={avatarSheetOpen}
         onClose={() => setAvatarSheetOpen(false)}
-        title="Ganti Foto Profil"
+        title={STRINGS.profile.ui.gantiFotoProfil}
       >
             <view className="AvatarSheet__list">
               <view
@@ -219,8 +220,8 @@ export function EditProfileScreen({
                 bindtap={() => handlePickAvatar('gallery')}
               >
                 <view className="AvatarSheetOption__meta">
-                  <text className="AvatarSheetOption__title">Pilih dari Galeri</text>
-                  <text className="MutedText">Ambil foto dari penyimpanan perangkat</text>
+                  <text className="AvatarSheetOption__title">{STRINGS.profile.ui.pilihDariGaleri}</text>
+                  <text className="MutedText">{STRINGS.profile.ui.ambilFotoDariPenyimpanan}</text>
                 </view>
                 <text className="AvatarSheetOption__arrow">›</text>
               </view>
@@ -231,8 +232,8 @@ export function EditProfileScreen({
                 bindtap={() => handlePickAvatar('camera')}
               >
                 <view className="AvatarSheetOption__meta">
-                  <text className="AvatarSheetOption__title">Ambil Foto Langsung</text>
-                  <text className="MutedText">Gunakan kamera perangkat sekarang</text>
+                  <text className="AvatarSheetOption__title">{STRINGS.profile.ui.ambilFotoLangsung}</text>
+                  <text className="MutedText">{STRINGS.profile.ui.gunakanKameraPerangkatSekarang}</text>
                 </view>
                 <text className="AvatarSheetOption__arrow">›</text>
               </view>
@@ -247,10 +248,8 @@ export function EditProfileScreen({
                   }}
                 >
                   <view className="AvatarSheetOption__meta">
-                    <text className="AvatarSheetOption__title AvatarSheetOption__title--danger">
-                      Hapus Foto Custom
-                    </text>
-                    <text className="MutedText">Kembali ke avatar bawaan KotoLog</text>
+                    <text className="AvatarSheetOption__title AvatarSheetOption__title--danger">{STRINGS.profile.ui.hapusFotoCustom}</text>
+                    <text className="MutedText">{STRINGS.profile.ui.kembaliKeAvatarBawaan}</text>
                   </view>
                 </view>
               )}

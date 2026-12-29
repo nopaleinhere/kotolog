@@ -12,6 +12,7 @@ import {
   OEM_ROM_GUIDES,
   type OemRomFamily,
 } from './oemGuide';
+import { STRINGS } from '../../shared/locales';
 
 interface OemGuideSheetProps {
   open: boolean;
@@ -42,7 +43,7 @@ export function OemGuideSheet({
     <BottomSheet
       visible
       onClose={onClose}
-      title="Diagnostik & Whitelist ROM"
+      title={STRINGS.profile.ui.diagnostikWhitelistRom}
       subtitle={`${deviceLabel} • ${OEM_ROM_GUIDE_MAP[detectedFamily].shortLabel}`}
       headerAccentColor={coreReadyCount === 2 ? '#34d399' : '#f59e0b'}
       closeTestId="oem-guide-close-btn"
@@ -54,14 +55,14 @@ export function OemGuideSheet({
             className="SecondaryButton"
             bindtap={() => openSystemOemBackgroundSettings(true)}
           >
-            <text className="SecondaryButton__text">Info Aplikasi</text>
+            <text className="SecondaryButton__text">{STRINGS.profile.ui.infoAplikasi}</text>
           </view>
           <view
             data-testid="oem-open-autostart-btn"
             className="PrimaryButton"
             bindtap={() => openSystemOemBackgroundSettings(false)}
           >
-            <text className="PrimaryButton__text">Pengaturan ROM</text>
+            <text className="PrimaryButton__text">{STRINGS.profile.ui.pengaturanRom}</text>
           </view>
         </>
       }
@@ -70,7 +71,7 @@ export function OemGuideSheet({
             {/* Card 1: Status Diagnostik Izin Sistem */}
             <view className="EditLogCard OemDiagCard">
               <view className="RowBetween">
-                <text className="CardLabel">Status Izin Latar Belakang</text>
+                <text className="CardLabel">{STRINGS.profile.ui.statusIzinLatarBelakang}</text>
                 <view
                   className={
                     coreReadyCount === 2
@@ -100,7 +101,7 @@ export function OemGuideSheet({
                           : 'OemDiagDot OemDiagDot--warn'
                       }
                     />
-                    <text className="OemDiagRow__label">Notifikasi Foreground Timer</text>
+                    <text className="OemDiagRow__label">{STRINGS.profile.ui.notifikasiForegroundTimer}</text>
                   </view>
                   <text
                     className={
@@ -118,7 +119,7 @@ export function OemGuideSheet({
                         batteryExempt ? 'OemDiagDot OemDiagDot--ok' : 'OemDiagDot OemDiagDot--warn'
                       }
                     />
-                    <text className="OemDiagRow__label">Bebas Pembatasan Baterai</text>
+                    <text className="OemDiagRow__label">{STRINGS.profile.ui.bebasPembatasanBaterai}</text>
                   </view>
                   <text
                     className={
@@ -136,7 +137,7 @@ export function OemGuideSheet({
                         overlayGranted ? 'OemDiagDot OemDiagDot--ok' : 'OemDiagDot OemDiagDot--muted'
                       }
                     />
-                    <text className="OemDiagRow__label">Kapsul Timer Mengambang</text>
+                    <text className="OemDiagRow__label">{STRINGS.profile.ui.kapsulTimerMengambang}</text>
                   </view>
                   <text
                     className={
@@ -151,7 +152,7 @@ export function OemGuideSheet({
 
             {/* Card 2: Tab ROM Tanpa Background Chip + Panduan Langkah */}
             <view className="EditLogCard OemGuideCard">
-              <text className="CardLabel">Panduan Whitelist per ROM</text>
+              <text className="CardLabel">{STRINGS.profile.ui.panduanWhitelistPerRom}</text>
 
               <scroll-view scroll-orientation="horizontal" className="OemTabScroll">
                 <view className="OemTabBar">

@@ -22,6 +22,7 @@ import {
 import { formatDuration, formatTimer } from '../../shared/services/analytics';
 import { resolveCategoryMeta, resolveMediaMeta } from '../catalogs/catalogManager';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
+import { STRINGS } from '../../shared/locales';
 
 interface TrackScreenProps {
   store: KotoLogStore;
@@ -222,9 +223,7 @@ export function TrackScreen({
                 className={
                   mode === 'timer' ? 'Segmented__text Segmented__text--active' : 'Segmented__text'
                 }
-              >
-                Live Timer
-              </text>
+              >{STRINGS.track.ui.liveTimer}</text>
             </view>
             <view
               className={
@@ -239,9 +238,7 @@ export function TrackScreen({
                 className={
                   mode === 'quick' ? 'Segmented__text Segmented__text--active' : 'Segmented__text'
                 }
-              >
-                Quick Log
-              </text>
+              >{STRINGS.track.ui.quickLog}</text>
             </view>
           </view>
 
@@ -271,9 +268,7 @@ export function TrackScreen({
                     className="MediaDetectBar__btn MediaDetectBar__btn--apply"
                     bindtap={handleApplyDetectedMedia}
                   >
-                    <text className="MediaDetectBar__btnText MediaDetectBar__btnText--apply">
-                      Pakai
-                    </text>
+                    <text className="MediaDetectBar__btnText MediaDetectBar__btnText--apply">{STRINGS.track.ui.pakai}</text>
                   </view>
                 </>
               );
@@ -287,7 +282,7 @@ export function TrackScreen({
                   }
                 />
                 <view className="MediaDetectBar__info">
-                  <text className="MediaDetectBar__label">AUTO-DETECT MEDIA</text>
+                  <text className="MediaDetectBar__label">{STRINGS.track.ui.autoDetectMedia}</text>
                   <text className="MediaDetectBar__hint">
                     {mediaPermGranted === false
                       ? 'Aktifkan izin notifikasi untuk deteksi YouTube / Spotify.'
@@ -324,7 +319,7 @@ export function TrackScreen({
                 <text className="CardLabel TimerCard__status">{timerStatusLabel}</text>
                 {onEnterFocusMode && (
                   <view className="FocusTriggerBtn" bindtap={onEnterFocusMode}>
-                    <text className="FocusTriggerBtn__text">Mode Fokus</text>
+                    <text className="FocusTriggerBtn__text">{STRINGS.track.ui.modeFokus}</text>
                   </view>
                 )}
               </view>
@@ -345,9 +340,7 @@ export function TrackScreen({
                         ? 'SoftSegment__text SoftSegment__text--active'
                         : 'SoftSegment__text'
                     }
-                  >
-                    Stopwatch
-                  </text>
+                  >{STRINGS.track.ui.stopwatch}</text>
                 </view>
                 <view
                   data-testid="timer-mode-countdown"
@@ -364,9 +357,7 @@ export function TrackScreen({
                         ? 'SoftSegment__text SoftSegment__text--active'
                         : 'SoftSegment__text'
                     }
-                  >
-                    Hitung Mundur
-                  </text>
+                  >{STRINGS.track.ui.hitungMundur}</text>
                 </view>
               </view>
 
@@ -376,7 +367,7 @@ export function TrackScreen({
                 data-testid="session-title-input"
                 className="InlineTitleInput"
                 default-value={store.sessionTitle}
-                placeholder="Judul Materi..."
+                placeholder={STRINGS.track.ui.judulMateri}
                 maxlength={80}
                 bindinput={(e) => handleTitleInput(e.detail.value)}
               />
@@ -459,7 +450,7 @@ export function TrackScreen({
                     </view>
                   ) : (
                     <view className="CountdownIncrementBar">
-                      <text className="MutedText">Tambah waktu:</text>
+                      <text className="MutedText">{STRINGS.track.ui.tambahWaktu}</text>
                       <view className="CountdownIncrementChips">
                         <view
                           data-testid="countdown-inc-1"
@@ -497,7 +488,7 @@ export function TrackScreen({
                   className="InlineDropdownRow"
                   bindtap={() => setActivityDropdownOpen(true)}
                 >
-                  <text className="InlineDropdownRow__label">Aktivitas</text>
+                  <text className="InlineDropdownRow__label">{STRINGS.track.ui.aktivitas}</text>
                   <view className="InlineDropdownRow__right">
                     <text
                       className={
@@ -517,7 +508,7 @@ export function TrackScreen({
                   data-testid="session-notes-input"
                   className="InlineNoteArea"
                   default-value={store.sessionNotes}
-                  placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi..."
+                  placeholder={STRINGS.track.ui.tulisCatatanPemahamanKosakata}
                   maxlength={320}
                   maxlines={4}
                   bindinput={(e) => handleNotesInput(e.detail.value)}
@@ -525,7 +516,7 @@ export function TrackScreen({
 
                 <view className="ComprehensionBlock">
                   <view className="RowBetween">
-                    <text className="CardLabel">Pemahaman Sesi (Opsional)</text>
+                    <text className="CardLabel">{STRINGS.track.ui.pemahamanSesiOpsional}</text>
                     <text className="ComprehensionMetaText">
                       {store.sessionComprehension
                         ? `${store.sessionComprehension * 20}%`
@@ -567,7 +558,7 @@ export function TrackScreen({
 
               {isTimerIdle ? (
                 <view className="PrimaryButton" bindtap={store.toggleTimer}>
-                  <text className="PrimaryButton__text">Mulai</text>
+                  <text className="PrimaryButton__text">{STRINGS.track.ui.mulai}</text>
                 </view>
               ) : (
                 <>
@@ -582,12 +573,12 @@ export function TrackScreen({
                       </text>
                     </view>
                     <view className="SecondaryButton TimerResetBtn" bindtap={store.resetTimer}>
-                      <text className="SecondaryButton__text">Reset</text>
+                      <text className="SecondaryButton__text">{STRINGS.track.ui.reset}</text>
                     </view>
                   </view>
                   <view className="SpacerMd" />
                   <view className="SuccessButton" bindtap={handleSaveTimer}>
-                    <text className="SuccessButton__text">Simpan Sesi</text>
+                    <text className="SuccessButton__text">{STRINGS.track.ui.simpanSesi}</text>
                   </view>
                 </>
               )}
@@ -595,7 +586,7 @@ export function TrackScreen({
           ) : (
             <view className="Card TimerCard">
               <view className="RowBetween TimerCard__header">
-                <text className="CardLabel TimerCard__status">Catat Durasi Manual</text>
+                <text className="CardLabel TimerCard__status">{STRINGS.track.ui.catatDurasiManual}</text>
               </view>
 
               {/* Title langsung berukuran besar tanpa garis bawah di atas durasi */}
@@ -604,7 +595,7 @@ export function TrackScreen({
                 data-testid="session-title-input"
                 className="InlineTitleInput"
                 default-value={store.sessionTitle}
-                placeholder="Judul Materi..."
+                placeholder={STRINGS.track.ui.judulMateri}
                 maxlength={80}
                 bindinput={(e) => handleTitleInput(e.detail.value)}
               />
@@ -649,7 +640,7 @@ export function TrackScreen({
                   className="InlineDropdownRow"
                   bindtap={() => setActivityDropdownOpen(true)}
                 >
-                  <text className="InlineDropdownRow__label">Aktivitas</text>
+                  <text className="InlineDropdownRow__label">{STRINGS.track.ui.aktivitas}</text>
                   <view className="InlineDropdownRow__right">
                     <text
                       className={
@@ -669,7 +660,7 @@ export function TrackScreen({
                   data-testid="session-notes-input"
                   className="InlineNoteArea"
                   default-value={store.sessionNotes}
-                  placeholder="Tulis catatan pemahaman, kosakata baru, atau kesan sesi..."
+                  placeholder={STRINGS.track.ui.tulisCatatanPemahamanKosakata}
                   maxlength={320}
                   maxlines={4}
                   bindinput={(e) => handleNotesInput(e.detail.value)}
@@ -677,7 +668,7 @@ export function TrackScreen({
 
                 <view className="ComprehensionBlock">
                   <view className="RowBetween">
-                    <text className="CardLabel">Pemahaman Sesi (Opsional)</text>
+                    <text className="CardLabel">{STRINGS.track.ui.pemahamanSesiOpsional}</text>
                     <text className="ComprehensionMetaText">
                       {store.sessionComprehension
                         ? `${store.sessionComprehension * 20}%`
@@ -718,7 +709,7 @@ export function TrackScreen({
               </view>
 
               <view className="PrimaryButton" bindtap={handleQuickLog}>
-                <text className="PrimaryButton__text">Catat Imersi</text>
+                <text className="PrimaryButton__text">{STRINGS.track.ui.catatImersi}</text>
               </view>
             </view>
           )}
@@ -740,7 +731,7 @@ export function TrackScreen({
                     }
                   >
                     <view className="EditSelectorRow__left">
-                      <text className="EditSelectorRow__label">Kategori Refold</text>
+                      <text className="EditSelectorRow__label">{STRINGS.track.ui.kategoriRefold}</text>
                       <view className="EditSelectorRow__selected">
                         <CategoryBadge
                           category={store.selectedCategory}
@@ -769,7 +760,7 @@ export function TrackScreen({
                     }
                   >
                     <view className="EditSelectorRow__left">
-                      <text className="EditSelectorRow__label">Jenis Media</text>
+                      <text className="EditSelectorRow__label">{STRINGS.track.ui.jenisMedia}</text>
                       <text className="EditSelectorRow__mediaValue">{selectedMedia.label}</text>
                       {selectedMedia.description ? (
                         <text className="EditSelectorRow__desc">{selectedMedia.description}</text>
@@ -793,9 +784,9 @@ export function TrackScreen({
         >
           <view className="PickerDialog ConfirmDialog--enter" catchtap={() => {}}>
             <view className="RowBetween">
-              <text className="SectionTitle">Pilih Aktivitas</text>
+              <text className="SectionTitle">{STRINGS.track.ui.pilihAktivitas}</text>
               <view className="ModalCloseBtn" bindtap={() => setActivityDropdownOpen(false)}>
-                <text className="ModalCloseBtn__text">Tutup</text>
+                <text className="ModalCloseBtn__text">{STRINGS.track.ui.tutup}</text>
               </view>
             </view>
             <scroll-view scroll-orientation="vertical" className="PickerDialog__scroll">
@@ -818,9 +809,7 @@ export function TrackScreen({
                         ? 'PickerOption__text PickerOption__text--active'
                         : 'PickerOption__text'
                     }
-                  >
-                    Tanpa aktivitas khusus
-                  </text>
+                  >{STRINGS.track.ui.tanpaAktivitasKhusus}</text>
                   {store.sessionActivity === '' && <text className="PickerOption__check">✓</text>}
                 </view>
 

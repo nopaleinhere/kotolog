@@ -13,6 +13,7 @@ import type {
   MediaType,
   MediaTypeItem,
 } from '../../shared/types/immersion';
+import { STRINGS } from '../../shared/locales';
 
 interface MediaTypeListScreenProps {
   items: MediaTypeItem[];
@@ -541,7 +542,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
           <Icon name="back" size={22} color={backIconColor} />
         </view>
         <view className="SubPageHeader__titleWrap">
-          <text className="SubPageHeader__title">Jenis Media</text>
+          <text className="SubPageHeader__title">{STRINGS.catalogs.ui.jenisMedia}</text>
           <text className="MutedText">{`${items.length} media • ${totalActive} aktif`}</text>
         </view>
         <view
@@ -550,7 +551,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
           bindtap={openAddForm}
         >
           <text className="CatalogAddBtn__plus">+</text>
-          <text className="CatalogAddBtn__text">Tambah</text>
+          <text className="CatalogAddBtn__text">{STRINGS.catalogs.ui.tambah}</text>
         </view>
       </view>
 
@@ -561,7 +562,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
             data-testid="media-search-input"
             className="InputWithSuffix__input"
             default-value={query}
-            placeholder="Cari jenis media..."
+            placeholder={STRINGS.catalogs.ui.cariJenisMedia}
             maxlength={60}
             bindinput={(e) => {
               setQuery(e.detail.value);
@@ -611,9 +612,9 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
         </view>
 
         <view className="CatalogTipStrip">
-          <text className="CatalogTipStrip__item">☰ Tahan &amp; geser untuk urutkan</text>
+          <text className="CatalogTipStrip__item">{STRINGS.catalogs.ui.tahanGeserUntukUrutkan}</text>
           <text className="CatalogTipStrip__sep">•</text>
-          <text className="CatalogTipStrip__item">← Geser kiri untuk hapus</text>
+          <text className="CatalogTipStrip__item">{STRINGS.catalogs.ui.geserKiriUntukHapus}</text>
         </view>
       </view>
 
@@ -722,7 +723,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                       catchtap={() => setPendingDelete(item)}
                     >
                       <text className="CatalogSwipeDeleteAction__icon">✕</text>
-                      <text className="CatalogSwipeDeleteAction__text">Hapus</text>
+                      <text className="CatalogSwipeDeleteAction__text">{STRINGS.catalogs.ui.hapus}</text>
                     </view>
                   )}
 
@@ -822,9 +823,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                   </view>
                   {isDragging && (
                     <view className="CatalogDropPlaceholder CatalogDropPlaceholder--inSlot">
-                      <text className="CatalogDropPlaceholder__text">
-                        Posisi baru — lepas di sini
-                      </text>
+                      <text className="CatalogDropPlaceholder__text">{STRINGS.catalogs.ui.posisiBaruLepasDi}</text>
                     </view>
                   )}
                 </view>
@@ -897,14 +896,14 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
         visible={formOpen}
         onClose={() => setFormOpen(false)}
         title={editingItem ? 'Ubah Jenis Media' : 'Tambah Jenis Media'}
-        subtitle="Atur judul, deskripsi, dan status media"
+        subtitle={STRINGS.catalogs.ui.aturJudulDeskripsiDan}
         testId="media-form-sheet"
         elevated
         scrollable
         footer={
           <>
             <view className="SecondaryButton" bindtap={() => setFormOpen(false)}>
-              <text className="SecondaryButton__text">Batal</text>
+              <text className="SecondaryButton__text">{STRINGS.catalogs.ui.batal}</text>
             </view>
             <view
               data-testid="media-form-save"
@@ -920,13 +919,13 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
       >
         <view className="CatalogFormFields">
               <view className="EditLogField">
-                <text className="CardLabel">Title</text>
+                <text className="CardLabel">{STRINGS.catalogs.ui.title}</text>
                 <input
                   key={`media-title-${formKey}`}
                   data-testid="media-form-title"
                   className="TextInput"
                   default-value={title}
-                  placeholder="Contoh: Web Novel"
+                  placeholder={STRINGS.catalogs.ui.contohWebNovel}
                   maxlength={40}
                   bindinput={(e) => {
                     setTitle(e.detail.value);
@@ -936,13 +935,13 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
               </view>
 
               <view className="EditLogField">
-                <text className="CardLabel">Deskripsi</text>
+                <text className="CardLabel">{STRINGS.catalogs.ui.deskripsi}</text>
                 <textarea
                   key={`media-desc-${formKey}`}
                   data-testid="media-form-desc"
                   className="InlineNoteArea CatalogFormDescArea"
                   default-value={description}
-                  placeholder="Jelaskan singkat jenis media ini..."
+                  placeholder={STRINGS.catalogs.ui.jelaskanSingkatJenisMedia}
                   maxlength={160}
                   maxlines={3}
                   bindinput={(e) => setDescription(e.detail.value)}
@@ -950,7 +949,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
               </view>
 
               <view className="EditLogField">
-                <text className="CardLabel">Status</text>
+                <text className="CardLabel">{STRINGS.catalogs.ui.status}</text>
                 <view className="CatalogStatusToggle">
                   <view
                     data-testid="media-status-active"
@@ -967,9 +966,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                           ? 'CatalogStatusOption__text CatalogStatusOption__text--active'
                           : 'CatalogStatusOption__text'
                       }
-                    >
-                      Aktif
-                    </text>
+                    >{STRINGS.catalogs.ui.aktif}</text>
                   </view>
                   <view
                     data-testid="media-status-maintenance"
@@ -986,9 +983,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                           ? 'CatalogStatusOption__text CatalogStatusOption__text--maint'
                           : 'CatalogStatusOption__text'
                       }
-                    >
-                      Inaktif
-                    </text>
+                    >{STRINGS.catalogs.ui.inaktif}</text>
                   </view>
                 </view>
               </view>
@@ -1010,7 +1005,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
             <view className="CatalogDeleteDialog__iconWrap">
               <text className="CatalogDeleteDialog__icon">!</text>
             </view>
-            <text className="CatalogDeleteDialog__title">Hapus Jenis Media?</text>
+            <text className="CatalogDeleteDialog__title">{STRINGS.catalogs.ui.hapusJenisMedia}</text>
             <text className="CatalogDeleteDialog__desc">
               {`Media "${pendingDelete.title}" akan dihapus dari daftar. Riwayat sesi lama tetap tersimpan aman.`}
             </text>
@@ -1019,14 +1014,14 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                 className="SecondaryButton ButtonFlex"
                 bindtap={() => setPendingDelete(null)}
               >
-                <text className="SecondaryButton__text">Batal</text>
+                <text className="SecondaryButton__text">{STRINGS.catalogs.ui.batal}</text>
               </view>
               <view
                 data-testid="media-confirm-delete"
                 className="DangerButton ButtonFlex"
                 bindtap={handleConfirmDelete}
               >
-                <text className="DangerButton__text">Hapus</text>
+                <text className="DangerButton__text">{STRINGS.catalogs.ui.hapus}</text>
               </view>
             </view>
           </view>

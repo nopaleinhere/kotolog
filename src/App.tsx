@@ -51,6 +51,7 @@ import { StatsScreen } from './features/stats';
 import { FocusModeOverlay, TrackScreen } from './features/track';
 import { useKotoLogStore } from './state/useKotoLogStore';
 import type { AchievementProgress, TabId } from './shared/types/immersion';
+import { STRINGS } from './shared/locales';
 
 const TAB_ORDER: Record<TabId, number> = {
   dashboard: 0,
@@ -467,13 +468,11 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           <view className="LanguageDialog ConfirmDialog--enter" catchtap={() => {}}>
             <view className="LanguageDialog__header">
               <view className="ModalHeader__titleWrap">
-                <text className="SectionTitle">Pilih Bahasa</text>
-                <text className="MutedText">
-                  Beranda, Catat, dan Riwayat mengikuti bahasa ini
-                </text>
+                <text className="SectionTitle">{STRINGS.navigation.ui.pilihBahasa}</text>
+                <text className="MutedText">{STRINGS.navigation.ui.berandaCatatDanRiwayat}</text>
               </view>
               <view className="ModalCloseBtn" bindtap={() => setLanguageModalOpen(false)}>
-                <text className="ModalCloseBtn__text">Tutup</text>
+                <text className="ModalCloseBtn__text">{STRINGS.navigation.ui.tutup}</text>
               </view>
             </view>
 

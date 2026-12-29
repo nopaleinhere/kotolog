@@ -27,6 +27,7 @@ import {
   shiftDateKey,
 } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
+import { STRINGS } from '../../shared/locales';
 
 interface StatsScreenProps {
   store: KotoLogStore;
@@ -113,7 +114,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
               </view>
               <view className="StatsStreakHero__main">
                 <view className="RuleLabelRow">
-                  <text className="CardLabel">Streak Imersi</text>
+                  <text className="CardLabel">{STRINGS.stats.ui.streakImersi}</text>
                   <RuleInfoButton
                     testId="stats-rule-info-btn"
                     onPress={() => setShowRuleInfo(true)}
@@ -136,15 +137,15 @@ export function StatsScreen({ store }: StatsScreenProps) {
 
           <view className="StatsStreakHero__pills">
             <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">Rekor Terbaik</text>
+              <text className="StatsMiniStat__label">{STRINGS.stats.ui.rekorTerbaik}</text>
               <text className="StatsMiniStat__value">{`${habit.longestStreak} hari`}</text>
             </view>
             <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">Hari Aktif</text>
+              <text className="StatsMiniStat__label">{STRINGS.stats.ui.hariAktif}</text>
               <text className="StatsMiniStat__value">{`${habit.totalActiveDays} hari`}</text>
             </view>
             <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">Konsistensi</text>
+              <text className="StatsMiniStat__label">{STRINGS.stats.ui.konsistensi}</text>
               <text className="StatsMiniStat__value">{`${habit.consistencyRate30d}%`}</text>
             </view>
           </view>
@@ -162,7 +163,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
               className="StatsProtectionBtn"
               bindtap={() => setShowProtectionSheet(true)}
             >
-              <text className="StatsProtectionBtn__text">Proteksi Streak</text>
+              <text className="StatsProtectionBtn__text">{STRINGS.stats.ui.proteksiStreak}</text>
             </view>
           </view>
         </view>
@@ -171,29 +172,27 @@ export function StatsScreen({ store }: StatsScreenProps) {
         <view className="Card WrappedShowcaseCard">
           <view className="RowBetween">
             <view className="WrappedShowcaseCard__badge">
-              <text className="WrappedShowcaseCard__badgeText">WRAPPED RECAP</text>
+              <text className="WrappedShowcaseCard__badgeText">{STRINGS.stats.ui.wrappedRecap}</text>
             </view>
-            <text className="MutedText">Mingguan & Bulanan</text>
+            <text className="MutedText">{STRINGS.stats.ui.mingguanBulanan}</text>
           </view>
 
           <view className="WrappedShowcaseCard__body">
-            <text className="SectionTitle">KotoLog Wrapped</text>
-            <text className="MutedText">
-              Ringkasan perjalanan imersimu dalam kartu visual yang siap disimpan atau dibagikan.
-            </text>
+            <text className="SectionTitle">{STRINGS.stats.ui.kotologWrapped}</text>
+            <text className="MutedText">{STRINGS.stats.ui.ringkasanPerjalananImersimuDalam}</text>
           </view>
 
           <view className="WrappedShowcaseCard__stats">
             <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">7 Hari</text>
+              <text className="StatsMiniStat__label">{STRINGS.stats.ui.label7Hari}</text>
               <text className="StatsMiniStat__value">{formatDuration(habit.totalMinutes7d)}</text>
             </view>
             <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">Streak</text>
+              <text className="StatsMiniStat__label">{STRINGS.stats.ui.streak}</text>
               <text className="StatsMiniStat__value">{`${habit.currentStreak} hari`}</text>
             </view>
             <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">Total Sesi</text>
+              <text className="StatsMiniStat__label">{STRINGS.stats.ui.totalSesi}</text>
               <text className="StatsMiniStat__value">{`${store.logs.length}`}</text>
             </view>
           </view>
@@ -203,21 +202,21 @@ export function StatsScreen({ store }: StatsScreenProps) {
             className="PrimaryButton"
             bindtap={() => setShowWrapped(true)}
           >
-            <text className="PrimaryButton__text">Lihat & Bagikan Kartu</text>
+            <text className="PrimaryButton__text">{STRINGS.stats.ui.lihatBagikanKartu}</text>
           </view>
         </view>
 
         {/* Ringkasan Global Lintas Bahasa */}
         <view className="MetricGrid">
           <view className="Card MetricCard">
-            <text className="CardLabel">Total Lintas Bahasa</text>
+            <text className="CardLabel">{STRINGS.stats.ui.totalLintasBahasa}</text>
             <text className="MetricValue">{formatDuration(totalMinutes)}</text>
             <text className="MutedText">{`${store.logs.length} total sesi`}</text>
           </view>
           <view className="Card MetricCard">
-            <text className="CardLabel">Rata-rata Harian</text>
+            <text className="CardLabel">{STRINGS.stats.ui.rataRataHarian}</text>
             <text className="MetricValue">{formatDuration(habit.avgMinutes7d)}</text>
-            <text className="MutedText">Dalam 7 hari terakhir</text>
+            <text className="MutedText">{STRINGS.stats.ui.dalam7HariTerakhir}</text>
           </view>
         </view>
 
@@ -236,7 +235,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
         {/* Distribusi Bahasa (Global dengan Bendera) */}
         <view className="Card">
           <view className="RowBetween">
-            <text className="SectionTitle">Distribusi Bahasa</text>
+            <text className="SectionTitle">{STRINGS.stats.ui.distribusiBahasa}</text>
             <text className="CardInfoMeta">
               {languageBreakdown.length > 0
                 ? `${languageBreakdown.length} bahasa dipelajari`
@@ -245,9 +244,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
           </view>
 
           {languageBreakdown.length === 0 ? (
-            <text className="MutedText StatsEmptyNote">
-              Belum ada data sesi. Waktu imersi dari semua bahasa akan terakumulasi di sini.
-            </text>
+            <text className="MutedText StatsEmptyNote">{STRINGS.stats.ui.belumAdaDataSesi}</text>
           ) : (
             <view className="BreakdownList">
               {languageBreakdown.map((item) => (
@@ -271,7 +268,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
         {/* Grafik 7 Hari Terakhir */}
         <view className="Card">
           <view className="RowBetween">
-            <text className="SectionTitle">Grafik 7 Hari Terakhir</text>
+            <text className="SectionTitle">{STRINGS.stats.ui.grafik7HariTerakhir}</text>
             <text className="CardInfoMeta">{`Total ${formatDuration(habit.totalMinutes7d)}`}</text>
           </view>
           <view className="BarChart">
@@ -309,7 +306,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
         {/* Kalender Habit 28 Hari */}
         <view className="Card">
           <view className="RowBetween">
-            <text className="SectionTitle">Kalender Habit 28 Hari</text>
+            <text className="SectionTitle">{STRINGS.stats.ui.kalenderHabit28Hari}</text>
             <text className="CardInfoMeta">{`${habit.goalHitDays30d} hari capai target`}</text>
           </view>
           <view className="HeatmapGrid">
@@ -345,14 +342,14 @@ export function StatsScreen({ store }: StatsScreenProps) {
             ))}
           </view>
           <view className="HeatmapLegend">
-            <text className="MutedText">Kosong</text>
+            <text className="MutedText">{STRINGS.stats.ui.kosong}</text>
             <view className="HeatmapLegend__swatches">
               <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[0] }} />
               <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[1] }} />
               <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[2] }} />
               <view className="HeatmapLegend__dot" style={{ backgroundColor: HEATMAP_LEVEL_BG[3] }} />
             </view>
-            <text className="MutedText">Target tercapai</text>
+            <text className="MutedText">{STRINGS.stats.ui.targetTercapai}</text>
           </view>
         </view>
 
@@ -360,8 +357,8 @@ export function StatsScreen({ store }: StatsScreenProps) {
         <view className="Card" data-testid="annual-heatmap-card">
           <view className="StatsCardHeader">
             <view className="RowBetween">
-              <text className="SectionTitle">Heatmap Tahunan</text>
-              <text className="CardInfoMeta">365 Hari</text>
+              <text className="SectionTitle">{STRINGS.stats.ui.heatmapTahunan}</text>
+              <text className="CardInfoMeta">{STRINGS.stats.ui.label365Hari}</text>
             </view>
             <view className="StatsSegmentBar">
               <view
@@ -382,9 +379,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
                       ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
                       : 'StatsSegmentBar__text'
                   }
-                >
-                  Bahasa Aktif
-                </text>
+                >{STRINGS.stats.ui.bahasaAktif}</text>
               </view>
               <view
                 data-testid="annual-scope-all"
@@ -404,24 +399,22 @@ export function StatsScreen({ store }: StatsScreenProps) {
                       ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
                       : 'StatsSegmentBar__text'
                   }
-                >
-                  Semua
-                </text>
+                >{STRINGS.stats.ui.semua}</text>
               </view>
             </view>
           </view>
 
           <view className="AnnualMiniStats">
             <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">Hari Aktif</text>
+              <text className="StatsMiniStat__label">{STRINGS.stats.ui.hariAktif}</text>
               <text className="StatsMiniStat__value">{`${annualHeatmap.activeDays}`}</text>
             </view>
             <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">Capai Target</text>
+              <text className="StatsMiniStat__label">{STRINGS.stats.ui.capaiTarget}</text>
               <text className="StatsMiniStat__value">{`${annualHeatmap.goalHitDays}`}</text>
             </view>
             <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">Total</text>
+              <text className="StatsMiniStat__label">{STRINGS.stats.ui.total}</text>
               <text className="StatsMiniStat__value">{formatDuration(annualHeatmap.totalMinutes)}</text>
             </view>
           </view>
@@ -479,7 +472,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
           )}
 
           <view className="HeatmapLegend">
-            <text className="MutedText">Kosong</text>
+            <text className="MutedText">{STRINGS.stats.ui.kosong}</text>
             <view className="HeatmapLegend__swatches">
               <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[0] }} />
               <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[1] }} />
@@ -489,7 +482,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
               <view className="HeatmapLegend__dot" style={{ backgroundColor: '#22D3EE' }} />
               <view className="HeatmapLegend__dot" style={{ backgroundColor: '#A78BFA' }} />
             </view>
-            <text className="MutedText">Target / Freeze / Rest</text>
+            <text className="MutedText">{STRINGS.stats.ui.targetFreezeRest}</text>
           </view>
         </view>
 
@@ -497,7 +490,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
         <view className="Card" data-testid="comprehension-pulse-card">
           <view className="StatsCardHeader">
             <view className="RowBetween">
-              <text className="SectionTitle">Comprehension Pulse</text>
+              <text className="SectionTitle">{STRINGS.stats.ui.comprehensionPulse}</text>
               <text className="CardInfoMeta">
                 {comprehensionPulse.ratedSessions > 0
                   ? `${comprehensionPulse.avgPercent}%`
@@ -520,9 +513,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
                       ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
                       : 'StatsSegmentBar__text'
                   }
-                >
-                  Bahasa Aktif
-                </text>
+                >{STRINGS.stats.ui.bahasaAktif}</text>
               </view>
               <view
                 data-testid="pulse-scope-all"
@@ -539,22 +530,18 @@ export function StatsScreen({ store }: StatsScreenProps) {
                       ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
                       : 'StatsSegmentBar__text'
                   }
-                >
-                  Semua
-                </text>
+                >{STRINGS.stats.ui.semua}</text>
               </view>
             </view>
           </view>
 
           {comprehensionPulse.ratedSessions === 0 ? (
-            <text className="MutedText StatsEmptyNote">
-              Belum ada rating pemahaman. Pilih skor pemahaman (20%–100%) saat mencatat sesi untuk melihat tren perkembangan.
-            </text>
+            <text className="MutedText StatsEmptyNote">{STRINGS.stats.ui.belumAdaRatingPemahaman}</text>
           ) : (
             <>
               <view className="PulseHeroBox">
                 <view className="PulseHeroBox__left">
-                  <text className="CardLabel">Rata-rata Pemahaman</text>
+                  <text className="CardLabel">{STRINGS.stats.ui.rataRataPemahaman}</text>
                   <text className="PulseHeroBox__value">{`${comprehensionPulse.avgPercent}%`}</text>
                   <text className="MutedText">{`${comprehensionPulse.ratedSessions} sesi dinilai`}</text>
                 </view>
@@ -593,7 +580,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
               </view>
 
               <view className="PulseTimelineBox">
-                <text className="PulseTimelineBox__title">Tren Harian Terbaru</text>
+                <text className="PulseTimelineBox__title">{STRINGS.stats.ui.trenHarianTerbaru}</text>
                 {comprehensionPulse.recentTrend.map((point) => (
                   <view key={point.dateKey} className="PulseRow">
                     <text className="PulseRow__date">{point.shortLabel}</text>
@@ -636,15 +623,13 @@ export function StatsScreen({ store }: StatsScreenProps) {
         {/* Distribusi Kategori Refold */}
         <view className="Card">
           <view className="RowBetween">
-            <text className="SectionTitle">Distribusi Kategori Refold</text>
+            <text className="SectionTitle">{STRINGS.stats.ui.distribusiKategoriRefold}</text>
             <text className="CardInfoMeta">
               {activeCategories.length > 0 ? `${activeCategories.length} kategori` : 'Belum ada'}
             </text>
           </view>
           {activeCategories.length === 0 ? (
-            <text className="MutedText StatsEmptyNote">
-              Rincian kategori Refold akan tampil setelah kamu mencatat sesi imersi.
-            </text>
+            <text className="MutedText StatsEmptyNote">{STRINGS.stats.ui.rincianKategoriRefoldAkan}</text>
           ) : (
             <view className="BreakdownList">
               {activeCategories.map((item) => (
@@ -666,7 +651,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
         {mediaBreakdown.length > 0 && (
           <view className="Card">
             <view className="RowBetween">
-              <text className="SectionTitle">Distribusi Jenis Media</text>
+              <text className="SectionTitle">{STRINGS.stats.ui.distribusiJenisMedia}</text>
               <text className="CardInfoMeta">{`${mediaBreakdown.length} jenis media`}</text>
             </view>
             <view className="BreakdownList">
@@ -688,7 +673,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
         {/* Refold Milestones */}
         <view className="Card">
           <view className="RowBetween">
-            <text className="SectionTitle">Refold Milestones</text>
+            <text className="SectionTitle">{STRINGS.stats.ui.refoldMilestones}</text>
             <text
               className={
                 milestone.completedCount >= REFOLD_MILESTONES.length
