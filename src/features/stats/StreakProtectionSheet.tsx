@@ -68,17 +68,6 @@ export function StreakProtectionSheet({
       title="Proteksi Streak"
       subtitle="Jaga streak saat sibuk, sakit, atau hari istirahat"
       testId="streak-protection-sheet"
-      footer={
-        <view
-          className="SecondaryButton"
-          bindtap={() => {
-            setFeedback(null);
-            onClose();
-          }}
-        >
-          <text className="SecondaryButton__text">Tutup</text>
-        </view>
-      }
     >
       <view className="ProtectionSheetBody">
         {feedback && (

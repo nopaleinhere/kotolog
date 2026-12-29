@@ -421,7 +421,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
                 onOpenPhrasebook={() => setSubScreen('phrasebook')}
               />
             )}
-            {activeTab === 'track' && (
+            {activeTab === 'track' && !focusMode && (
               <TrackScreen
                 store={store}
                 initialMode={requestedTrackMode}
@@ -604,7 +604,9 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         <PhrasebookScreen store={store} onBack={() => setSubScreen('none')} />
       </PageTransitionLayer>
 
-      <FocusModeOverlay visible={focusMode} store={store} onExit={() => setFocusMode(false)} />
+      <PageTransitionLayer visible={focusMode} zIndex={50}>
+        <FocusModeOverlay visible={focusMode} store={store} onExit={() => setFocusMode(false)} />
+      </PageTransitionLayer>
 
       <AchievementsModal
         visible={profileView === 'achievements'}

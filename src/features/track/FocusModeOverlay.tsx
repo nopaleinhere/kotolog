@@ -25,10 +25,17 @@ import {
 
 const AMBIENT_OPTIONS: readonly { id: AmbientSoundType; label: string }[] = [
   { id: 'off', label: 'Mati' },
+  { id: 'lofi', label: 'Lo-Fi' },
   { id: 'rain', label: 'Hujan' },
   { id: 'cafe', label: 'Kafe' },
   { id: 'brown', label: 'Brown Noise' },
 ];
+
+const POMODORO_PRESET_SUB: Record<string, string> = {
+  classic: 'Klasik',
+  deep: 'Deep',
+  immersion: 'Refold',
+};
 
 const VOLUME_OPTIONS: readonly number[] = [0.25, 0.5, 0.75, 1];
 
@@ -260,6 +267,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   const mediaLabel = resolveMediaMeta(store.selectedMedia, store.mediaTypes).label;
 
   const overlayClass = [
+    'SubScreen',
     'FocusOverlay',
     closing ? 'FocusOverlay--exit' : 'FocusOverlay--enter',
     isDimmed ? 'FocusOverlay--dimmed' : '',
@@ -272,14 +280,37 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   return (
     <view className={overlayClass}>
       <view className={`FocusTopBar ${dimClass}`}>
-        <view className="FocusStatusChip">
+        <view
+          data-testid={pomodoro.enabled ? 'pomodoro-phase-badge' : undefined}
+          className={
+            pomodoro.enabled && pomodoroPhase === 'break'
+              ? 'FocusStatusChip FocusStatusChip--break'
+              : 'FocusStatusChip'
+          }
+        >
           <view
             className={
-              store.isTimerRunning ? 'FocusStatusDot FocusStatusDot--running' : 'FocusStatusDot'
+              pomodoro.enabled && pomodoroPhase === 'break'
+                ? 'FocusStatusDot FocusStatusDot--break'
+                : store.isTimerRunning
+                  ? 'FocusStatusDot FocusStatusDot--running'
+                  : 'FocusStatusDot'
             }
           />
-          <text className="FocusStatusChip__text">
-            {isCountdown ? 'Mode Fokus • Hitung Mundur' : 'Mode Fokus'}
+          <text
+            className={
+              pomodoro.enabled && pomodoroPhase === 'break'
+                ? 'FocusStatusChip__text FocusStatusChip__text--break'
+                : 'FocusStatusChip__text'
+            }
+          >
+            {pomodoro.enabled
+              ? pomodoroPhase === 'break'
+                ? `Istirahat • Siklus #${pomodoroCycle}`
+                : `Fokus • Siklus #${pomodoroCycle}`
+              : isCountdown
+                ? 'Mode Fokus • Hitung Mundur'
+                : 'Mode Fokus'}
           </text>
         </view>
         <view
@@ -321,22 +352,6 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
           )}
         </text>
 
-        {pomodoro.enabled && (
-          <view className={`FocusPomodoroBadge ${dimClass}`} data-testid="pomodoro-phase-badge">
-            <text
-              className={
-                pomodoroPhase === 'break'
-                  ? 'FocusPomodoroBadge__text FocusPomodoroBadge__text--break'
-                  : 'FocusPomodoroBadge__text'
-              }
-            >
-              {pomodoroPhase === 'break'
-                ? `Istirahat • Siklus #${pomodoroCycle}`
-                : `Fokus • Siklus #${pomodoroCycle}`}
-            </text>
-          </view>
-        )}
-
         <text className={`FocusHint ${dimClass}`}>
           {store.countdownCompleted
             ? 'Waktu selesai! Simpan sesi atau tambah waktu di bawah'
@@ -347,7 +362,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
                 : 'Tekan tombol mulai untuk fokus imersi'}
         </text>
 
-        {isCountdown && (
+        {isCountdown && !pomodoro.enabled && (
           <view className={`CountdownIncrementChips ${dimClass}`}>
             <view
               className="IncrementPill"
@@ -481,15 +496,18 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
                     >
                       {preset.label}
                     </text>
+                    <text className="FocusPresetChip__sub">
+                      {POMODORO_PRESET_SUB[preset.id] ?? 'Kustom'}
+                    </text>
                   </view>
                 );
               })}
             </view>
 
             <view className="FocusAdjustRow">
-              <view className="FocusAdjustItem">
-                <text className="FocusAdjustItem__label">{`Fokus: ${pomodoro.focusMinutes}m`}</text>
-                <view className="FocusAdjustBtns">
+              <view className="FocusStepperCard">
+                <text className="FocusStepperCard__label">Durasi Fokus</text>
+                <view className="FocusStepperCard__row">
                   <view
                     className="FocusStepBtn"
                     bindtap={() => {
@@ -498,8 +516,9 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
                       if (pomodoroPhase === 'focus') setPomodoroRemaining(next * 60);
                     }}
                   >
-                    <text className="FocusStepBtn__text">-5</text>
+                    <text className="FocusStepBtn__text">-</text>
                   </view>
+                  <text className="FocusStepperCard__value">{`${pomodoro.focusMinutes}m`}</text>
                   <view
                     className="FocusStepBtn"
                     bindtap={() => {
@@ -508,14 +527,14 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
                       if (pomodoroPhase === 'focus') setPomodoroRemaining(next * 60);
                     }}
                   >
-                    <text className="FocusStepBtn__text">+5</text>
+                    <text className="FocusStepBtn__text">+</text>
                   </view>
                 </view>
               </view>
 
-              <view className="FocusAdjustItem">
-                <text className="FocusAdjustItem__label">{`Istirahat: ${pomodoro.breakMinutes}m`}</text>
-                <view className="FocusAdjustBtns">
+              <view className="FocusStepperCard">
+                <text className="FocusStepperCard__label">Istirahat</text>
+                <view className="FocusStepperCard__row">
                   <view
                     className="FocusStepBtn"
                     bindtap={() => {
@@ -524,8 +543,9 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
                       if (pomodoroPhase === 'break') setPomodoroRemaining(next * 60);
                     }}
                   >
-                    <text className="FocusStepBtn__text">-1</text>
+                    <text className="FocusStepBtn__text">-</text>
                   </view>
+                  <text className="FocusStepperCard__value">{`${pomodoro.breakMinutes}m`}</text>
                   <view
                     className="FocusStepBtn"
                     bindtap={() => {
@@ -534,7 +554,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
                       if (pomodoroPhase === 'break') setPomodoroRemaining(next * 60);
                     }}
                   >
-                    <text className="FocusStepBtn__text">+1</text>
+                    <text className="FocusStepBtn__text">+</text>
                   </view>
                 </view>
               </view>

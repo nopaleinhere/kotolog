@@ -193,7 +193,7 @@ export function useAndroidBackHandler(canGoBack: boolean, onBackPress: () => boo
   }, []);
 }
 
-export type AmbientSoundType = 'off' | 'rain' | 'cafe' | 'brown';
+export type AmbientSoundType = 'off' | 'lofi' | 'rain' | 'cafe' | 'brown';
 
 export function setSystemAmbientSound(sound: AmbientSoundType, volume: number): boolean {
   try {
