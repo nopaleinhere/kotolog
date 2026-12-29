@@ -29,6 +29,7 @@ import android.os.PowerManager;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.util.Base64;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -177,6 +178,9 @@ public class MainActivity extends AppCompatActivity
             integrityReport,
             this::finishAffinity
         );
+        if (BuildConfig.DEBUG) {
+            maybeInjectDebugSeed(getIntent());
+        }
         String savedState = KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
             .getString(KotoLogNavigationModule.STATE_KEY, "");
         String activeTimerSnapshot = TimerForegroundService.getActiveTimerSnapshotJson(this);
@@ -214,6 +218,51 @@ public class MainActivity extends AppCompatActivity
         }
         lynxView.updateGlobalProps(TemplateData.fromMap(globalProps));
         lynxView.renderTemplateUrl("main.lynx.bundle", "");
+    }
+
+    private void maybeInjectDebugSeed(Intent intent) {
+        if (intent == null || !intent.hasExtra("kotolog_seed_path")) {
+            return;
+        }
+        String seedPath = intent.getStringExtra("kotolog_seed_path");
+        if (seedPath == null || seedPath.trim().isEmpty()) {
+            return;
+        }
+        try {
+            File file = new File(seedPath.trim());
+            if (!file.exists() || !file.canRead()) {
+                Log.w("KotoLogSeed", "Seed file not readable: " + seedPath);
+                return;
+            }
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new java.io.FileInputStream(file), StandardCharsets.UTF_8)
+            )) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    sb.append(line).append('\n');
+                }
+            }
+            String raw = sb.toString().trim();
+            if (raw.isEmpty()) {
+                return;
+            }
+            String stateJson = raw;
+            org.json.JSONObject obj = new org.json.JSONObject(raw);
+            if ("KotoLog".equals(obj.optString("app")) && obj.has("state")) {
+                org.json.JSONObject stateObj = obj.optJSONObject("state");
+                if (stateObj != null) {
+                    stateJson = stateObj.toString();
+                }
+            }
+            KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
+                .edit()
+                .putString(KotoLogNavigationModule.STATE_KEY, stateJson)
+                .apply();
+            Log.i("KotoLogSeed", "Injected debug seed from " + seedPath + " (" + stateJson.length() + " chars)");
+        } catch (Throwable t) {
+            Log.w("KotoLogSeed", "Failed to inject debug seed", t);
+        }
     }
 
     @Override

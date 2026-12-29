@@ -31,3 +31,6 @@ android/keystore.properties
 .env.production
 .env.local
 .env.*.local
+
+# Generated debug seed data
+kotolog-demo-seed.json
