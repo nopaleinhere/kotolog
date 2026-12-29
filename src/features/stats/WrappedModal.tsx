@@ -1,4 +1,4 @@
-import { useState } from '@lynx-js/react';
+import { useEffect, useState } from '@lynx-js/react';
 
 import {
   shareSystemWrappedCard,
@@ -9,10 +9,11 @@ import { RARITY_META } from '../profile/achievements';
 import { formatDuration, getWrappedSummary, type WrappedPeriod } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { AchievementProgress } from '../../shared/types/immersion';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 interface WrappedModalProps {
   open: boolean;
+  initialPeriod?: WrappedPeriod;
   store: KotoLogStore;
   todayKey: string;
   activeTitle: AchievementProgress;
@@ -21,13 +22,21 @@ interface WrappedModalProps {
 
 export function WrappedModal({
   open,
+  initialPeriod = 'weekly',
   store,
   todayKey,
   activeTitle,
   onClose,
 }: WrappedModalProps) {
-  const [period, setPeriod] = useState<WrappedPeriod>('weekly');
+  const [period, setPeriod] = useState<WrappedPeriod>(initialPeriod);
   const [shareNotice, setShareNotice] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setPeriod(initialPeriod);
+      setShareNotice(null);
+    }
+  }, [open, initialPeriod]);
 
   useBackDismissable(open, onClose);
 
@@ -120,10 +129,10 @@ export function WrappedModal({
         </view>
 
         {/* Live Share Card Preview */}
-        <view className="WrappedPreview">
+        <view className={`WrappedPreview WrappedPreview--${period}`}>
           <view className="WrappedPreview__topRow">
             <view className="WrappedPreview__brandRow">
-              <view className="WrappedPreview__logo">
+              <view className={`WrappedPreview__logo WrappedPreview__logo--${period}`}>
                 <text className="WrappedPreview__logoText">K</text>
               </view>
               <text className="WrappedPreview__brand">{STRINGS.stats.ui.kotolog}</text>
@@ -155,6 +164,13 @@ export function WrappedModal({
             <text className="WrappedPreview__sessions" style={{ color: summary.topLanguageColor }}>
               {`${summary.totalSessions} sesi tercatat`}
             </text>
+            {period === 'monthly' && (
+              <text className="WrappedPreview__monthlyHighlight">
+                {formatString(STRINGS.stats.wrapped.monthlyAvgHighlight, {
+                  duration: formatDuration(summary.avgDailyMinutes),
+                })}
+              </text>
+            )}
           </view>
 
           <view className="WrappedPreview__grid">

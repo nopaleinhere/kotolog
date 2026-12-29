@@ -1,6 +1,12 @@
 import { describe, expect, test } from '@rstest/core';
 
-import { getWrappedSummary, shiftDateKey } from '../shared/services/analytics';
+import {
+  getAvailableWrappedRecaps,
+  getWrappedSummary,
+  isMonthlyWrappedWindow,
+  isWeeklyWrappedWindow,
+  shiftDateKey,
+} from '../shared/services/analytics';
 import type { ImmersionLog } from '../shared/types/immersion';
 
 function makeLog(overrides: Partial<ImmersionLog> = {}): ImmersionLog {
@@ -73,5 +79,44 @@ describe('Weekly & Monthly Wrapped (KTL-022)', () => {
     expect(monthly.activeDays).toBe(3);
     expect(monthly.topLanguageLabel).toBe('Inggris');
     expect(monthly.topMediaLabel).toBe('Podcast');
+  });
+
+  test('detects weekly and monthly wrapped date windows accurately', () => {
+    // 2026-12-27 is Sunday, 2026-12-28 is Monday, 2026-12-29 is Tuesday
+    expect(isWeeklyWrappedWindow('2026-12-27')).toBe(true);
+    expect(isWeeklyWrappedWindow('2026-12-28')).toBe(true);
+    expect(isWeeklyWrappedWindow('2026-12-29')).toBe(false);
+    expect(isWeeklyWrappedWindow('2026-12-24')).toBe(false);
+
+    // 2026-12-31 is last day of month; 2027-01-01..03 are first 3 days
+    expect(isMonthlyWrappedWindow('2026-12-31')).toBe(true);
+    expect(isMonthlyWrappedWindow('2027-01-01')).toBe(true);
+    expect(isMonthlyWrappedWindow('2027-01-03')).toBe(true);
+    expect(isMonthlyWrappedWindow('2027-01-04')).toBe(false);
+    expect(isMonthlyWrappedWindow('2026-12-15')).toBe(false);
+  });
+
+  test('returns only relevant wrapped recaps that have logged sessions', () => {
+    // Mid-week & mid-month (Tuesday 2026-12-15): nothing shown
+    const midLog = makeLog({ dateKey: '2026-12-15', durationMinutes: 30 });
+    expect(getAvailableWrappedRecaps([midLog], '2026-12-15', 60)).toEqual([]);
+
+    // Sunday 2026-12-20: weekly only
+    const sunLog = makeLog({ dateKey: '2026-12-20', durationMinutes: 45 });
+    const sunRecaps = getAvailableWrappedRecaps([sunLog], '2026-12-20', 60);
+    expect(sunRecaps.map((r) => r.period)).toEqual(['weekly']);
+
+    // Empty logs on Sunday: hidden
+    expect(getAvailableWrappedRecaps([], '2026-12-20', 60)).toEqual([]);
+
+    // Friday 2027-01-01: monthly only
+    const janLog = makeLog({ dateKey: '2027-01-01', durationMinutes: 40 });
+    const janRecaps = getAvailableWrappedRecaps([janLog], '2027-01-01', 60);
+    expect(janRecaps.map((r) => r.period)).toEqual(['monthly']);
+
+    // Monday 2026-11-02 (Monday AND day <= 3): both weekly and monthly
+    const bothLog = makeLog({ dateKey: '2026-11-02', durationMinutes: 50 });
+    const bothRecaps = getAvailableWrappedRecaps([bothLog], '2026-11-02', 60);
+    expect(bothRecaps.map((r) => r.period)).toEqual(['weekly', 'monthly']);
   });
 });

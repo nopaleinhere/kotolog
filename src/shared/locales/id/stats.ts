@@ -122,5 +122,22 @@ export const statsStrings = {
     shareReady: 'Kartu siap dibagikan.',
     shareFailed: 'Gagal membagikan kartu.',
     shareAndroidOnly: 'Fitur bagikan gambar PNG hanya tersedia pada aplikasi Android.',
+    weeklyBadge: 'RECAP MINGGUAN',
+    weeklyTitle: 'KotoLog Weekly Wrapped',
+    weeklyDesc:
+      'Kilas balik 7 hari terakhirmu — cek total imersi, bahasa dominan, dan streak minggu ini.',
+    weeklyCta: 'Buka Recap Mingguan',
+    monthlyBadge: 'RECAP BULANAN',
+    monthlyTitle: 'KotoLog Monthly Wrapped',
+    monthlyDesc:
+      'Perjalanan imersi 30 harimu dalam satu kartu spesial — siap disimpan atau dibagikan!',
+    monthlyCta: 'Buka Recap Bulanan',
+    stat7Days: '7 Hari',
+    stat30Days: '30 Hari',
+    statActiveDaysRatio: '{days}/7 hari',
+    statActiveDays: '{days} hari',
+    statAvgDaily: 'Rata-rata/hr',
+    statSessions: 'Sesi',
+    monthlyAvgHighlight: 'Rata-rata {duration}/hari',
   },
 } as const;

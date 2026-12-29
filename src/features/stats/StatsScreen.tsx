@@ -16,6 +16,7 @@ import {
   type AnnualHeatmapCell,
   formatDuration,
   getAnnualHeatmap,
+  getAvailableWrappedRecaps,
   getCategoryBreakdown,
   getComprehensionPulse,
   getHabitStats,
@@ -26,6 +27,7 @@ import {
   getNextMilestone,
   getTotalMinutes,
   shiftDateKey,
+  type WrappedPeriod,
 } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import { formatString, STRINGS } from '../../shared/locales';
@@ -55,8 +57,13 @@ export function StatsScreen({ store }: StatsScreenProps) {
   const [pulseScope, setPulseScope] = useState<'active' | 'all'>('active');
   const [annualScope, setAnnualScope] = useState<'active' | 'all'>('all');
   const [selectedAnnualCell, setSelectedAnnualCell] = useState<AnnualHeatmapCell | null>(null);
-  const [showWrapped, setShowWrapped] = useState(false);
+  const [activeWrappedPeriod, setActiveWrappedPeriod] = useState<WrappedPeriod | null>(null);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
+  const availableWrappedRecaps = getAvailableWrappedRecaps(
+    store.logs,
+    todayKey,
+    store.dailyGoalMinutes,
+  );
   const yesterdayKey = shiftDateKey(todayKey, -1);
   const totalMinutes = getTotalMinutes(store.logs);
   const achievements = evaluateAchievements(store.logs, todayKey, store.dailyGoalMinutes);
@@ -173,43 +180,121 @@ export function StatsScreen({ store }: StatsScreenProps) {
           </view>
         </view>
 
-        {/* Weekly Wrapped Showcase Card */}
-        <view className="Card WrappedShowcaseCard">
-          <view className="RowBetween">
-            <view className="WrappedShowcaseCard__badge">
-              <text className="WrappedShowcaseCard__badgeText">{STRINGS.stats.ui.wrappedRecap}</text>
-            </view>
-            <text className="MutedText">{STRINGS.stats.ui.mingguanBulanan}</text>
-          </view>
+        {/* Contextual Weekly & Monthly Wrapped Showcase Cards (auto-hidden when not relevant) */}
+        {availableWrappedRecaps.map((recap) => {
+          const isMonthly = recap.period === 'monthly';
+          return (
+            <view
+              key={recap.period}
+              data-testid={isMonthly ? 'wrapped-card-monthly' : 'wrapped-card-weekly'}
+              className={
+                isMonthly
+                  ? 'Card WrappedShowcaseCard WrappedShowcaseCard--monthly'
+                  : 'Card WrappedShowcaseCard WrappedShowcaseCard--weekly'
+              }
+            >
+              <view className="RowBetween">
+                <view
+                  className={
+                    isMonthly
+                      ? 'WrappedShowcaseCard__badge WrappedShowcaseCard__badge--monthly'
+                      : 'WrappedShowcaseCard__badge WrappedShowcaseCard__badge--weekly'
+                  }
+                >
+                  <text
+                    className={
+                      isMonthly
+                        ? 'WrappedShowcaseCard__badgeText WrappedShowcaseCard__badgeText--monthly'
+                        : 'WrappedShowcaseCard__badgeText WrappedShowcaseCard__badgeText--weekly'
+                    }
+                  >
+                    {isMonthly
+                      ? STRINGS.stats.wrapped.monthlyBadge
+                      : STRINGS.stats.wrapped.weeklyBadge}
+                  </text>
+                </view>
+                <text className="MutedText">{recap.summary.dateRangeLabel}</text>
+              </view>
 
-          <view className="WrappedShowcaseCard__body">
-            <text className="SectionTitle">{STRINGS.stats.ui.kotologWrapped}</text>
-            <text className="MutedText">{STRINGS.stats.ui.ringkasanPerjalananImersimuDalam}</text>
-          </view>
+              <view className="WrappedShowcaseCard__body">
+                <text className="SectionTitle">
+                  {isMonthly
+                    ? STRINGS.stats.wrapped.monthlyTitle
+                    : STRINGS.stats.wrapped.weeklyTitle}
+                </text>
+                <text className="MutedText">
+                  {isMonthly
+                    ? STRINGS.stats.wrapped.monthlyDesc
+                    : STRINGS.stats.wrapped.weeklyDesc}
+                </text>
+              </view>
 
-          <view className="WrappedShowcaseCard__stats">
-            <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">{STRINGS.stats.ui.label7Hari}</text>
-              <text className="StatsMiniStat__value">{formatDuration(habit.totalMinutes7d)}</text>
-            </view>
-            <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">{STRINGS.stats.ui.streak}</text>
-              <text className="StatsMiniStat__value">{`${habit.currentStreak} hari`}</text>
-            </view>
-            <view className="StatsMiniStat">
-              <text className="StatsMiniStat__label">{STRINGS.stats.ui.totalSesi}</text>
-              <text className="StatsMiniStat__value">{`${store.logs.length}`}</text>
-            </view>
-          </view>
+              <view className="WrappedShowcaseCard__stats">
+                <view className="StatsMiniStat">
+                  <text className="StatsMiniStat__label">
+                    {isMonthly
+                      ? STRINGS.stats.wrapped.stat30Days
+                      : STRINGS.stats.wrapped.stat7Days}
+                  </text>
+                  <text className="StatsMiniStat__value">
+                    {formatDuration(recap.summary.totalMinutes)}
+                  </text>
+                </view>
+                {isMonthly ? (
+                  <>
+                    <view className="StatsMiniStat">
+                      <text className="StatsMiniStat__label">
+                        {STRINGS.stats.wrapped.statAvgDaily}
+                      </text>
+                      <text className="StatsMiniStat__value">
+                        {formatDuration(recap.summary.avgDailyMinutes)}
+                      </text>
+                    </view>
+                    <view className="StatsMiniStat">
+                      <text className="StatsMiniStat__label">{STRINGS.stats.ui.hariAktif}</text>
+                      <text className="StatsMiniStat__value">
+                        {formatString(STRINGS.stats.wrapped.statActiveDays, {
+                          days: recap.summary.activeDays,
+                        })}
+                      </text>
+                    </view>
+                  </>
+                ) : (
+                  <>
+                    <view className="StatsMiniStat">
+                      <text className="StatsMiniStat__label">{STRINGS.stats.ui.hariAktif}</text>
+                      <text className="StatsMiniStat__value">
+                        {formatString(STRINGS.stats.wrapped.statActiveDaysRatio, {
+                          days: recap.summary.activeDays,
+                        })}
+                      </text>
+                    </view>
+                    <view className="StatsMiniStat">
+                      <text className="StatsMiniStat__label">
+                        {STRINGS.stats.wrapped.statSessions}
+                      </text>
+                      <text className="StatsMiniStat__value">
+                        {`${recap.summary.totalSessions}`}
+                      </text>
+                    </view>
+                  </>
+                )}
+              </view>
 
-          <view
-            data-testid="open-wrapped-btn"
-            className="PrimaryButton"
-            bindtap={() => setShowWrapped(true)}
-          >
-            <text className="PrimaryButton__text">{STRINGS.stats.ui.lihatBagikanKartu}</text>
-          </view>
-        </view>
+              <view
+                data-testid={isMonthly ? 'open-wrapped-monthly-btn' : 'open-wrapped-weekly-btn'}
+                className={isMonthly ? 'PrimaryButton WrappedMonthlyBtn' : 'PrimaryButton'}
+                bindtap={() => setActiveWrappedPeriod(recap.period)}
+              >
+                <text className="PrimaryButton__text">
+                  {isMonthly
+                    ? STRINGS.stats.wrapped.monthlyCta
+                    : STRINGS.stats.wrapped.weeklyCta}
+                </text>
+              </view>
+            </view>
+          );
+        })}
 
         {/* Ringkasan Global Lintas Bahasa */}
         <view className="MetricGrid">
@@ -736,11 +821,12 @@ export function StatsScreen({ store }: StatsScreenProps) {
         onClose={() => setShowProtectionSheet(false)}
       />
       <WrappedModal
-        open={showWrapped}
+        open={activeWrappedPeriod !== null}
+        initialPeriod={activeWrappedPeriod ?? 'weekly'}
         store={store}
         todayKey={todayKey}
         activeTitle={activeTitle}
-        onClose={() => setShowWrapped(false)}
+        onClose={() => setActiveWrappedPeriod(null)}
       />
     </scroll-view>
   );

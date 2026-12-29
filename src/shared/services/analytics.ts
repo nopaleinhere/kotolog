@@ -878,3 +878,63 @@ export function getWrappedSummary(
     topCategoryLabel: catMeta?.label ?? '-',
   };
 }
+
+export interface AvailableWrappedRecap {
+  period: WrappedPeriod;
+  summary: WrappedSummary;
+}
+
+/**
+ * Weekly wrapped is relevant on Sunday (end of week) and Monday (start of next week).
+ */
+export function isWeeklyWrappedWindow(dateKey: string): boolean {
+  const parts = dateKey.split('-');
+  const y = Number(parts[0]);
+  const m = Number(parts[1]);
+  const d = Number(parts[2]);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return false;
+  const day = new Date(y, m - 1, d).getDay();
+  return day === 0 || day === 1;
+}
+
+/**
+ * Monthly wrapped is relevant on the last day of the month and the 1st–3rd of the next month.
+ */
+export function isMonthlyWrappedWindow(dateKey: string): boolean {
+  const parts = dateKey.split('-');
+  const y = Number(parts[0]);
+  const m = Number(parts[1]);
+  const d = Number(parts[2]);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return false;
+  if (d >= 1 && d <= 3) return true;
+  const tomorrow = new Date(y, m - 1, d + 1);
+  return tomorrow.getDate() === 1;
+}
+
+/**
+ * Returns only the wrapped recaps that are currently relevant (within their date window
+ * and having at least one logged session in that period).
+ */
+export function getAvailableWrappedRecaps(
+  logs: readonly ImmersionLog[],
+  todayKey: string,
+  dailyGoalMinutes: number,
+): AvailableWrappedRecap[] {
+  const recaps: AvailableWrappedRecap[] = [];
+
+  if (isWeeklyWrappedWindow(todayKey)) {
+    const summary = getWrappedSummary(logs, todayKey, dailyGoalMinutes, 'weekly');
+    if (summary.totalSessions > 0) {
+      recaps.push({ period: 'weekly', summary });
+    }
+  }
+
+  if (isMonthlyWrappedWindow(todayKey)) {
+    const summary = getWrappedSummary(logs, todayKey, dailyGoalMinutes, 'monthly');
+    if (summary.totalSessions > 0) {
+      recaps.push({ period: 'monthly', summary });
+    }
+  }
+
+  return recaps;
+}
