@@ -229,27 +229,23 @@ export function ReflectionTimelineCard({
           </view>
         }
       >
-        <view className="FilterBottomSheet__content">
-          <AppCard variant="group">
-            <FormField
-              label={STRINGS.stats.reflection.fieldEasierNow}
-              inputKey={`ref-easy-${formKey}`}
-              placeholder={STRINGS.stats.reflection.placeholderEasierNow}
-              maxLength={200}
-              defaultValue={easierNow}
-              onInput={setEasierNow}
-            />
-          </AppCard>
-          <AppCard variant="group">
-            <FormField
-              label={STRINGS.stats.reflection.fieldNextGoal}
-              inputKey={`ref-next-${formKey}`}
-              placeholder={STRINGS.stats.reflection.placeholderNextGoal}
-              maxLength={200}
-              defaultValue={nextWeekGoal}
-              onInput={setNextWeekGoal}
-            />
-          </AppCard>
+        <view className="FilterBottomSheet__content ReflectionFormFields">
+          <FormField
+            label={STRINGS.stats.reflection.fieldEasierNow}
+            inputKey={`ref-easy-${formKey}`}
+            placeholder={STRINGS.stats.reflection.placeholderEasierNow}
+            maxLength={200}
+            defaultValue={easierNow}
+            onInput={setEasierNow}
+          />
+          <FormField
+            label={STRINGS.stats.reflection.fieldNextGoal}
+            inputKey={`ref-next-${formKey}`}
+            placeholder={STRINGS.stats.reflection.placeholderNextGoal}
+            maxLength={200}
+            defaultValue={nextWeekGoal}
+            onInput={setNextWeekGoal}
+          />
           {formError.length > 0 && <text className="FormErrorText">{formError}</text>}
         </view>
       </BottomSheet>

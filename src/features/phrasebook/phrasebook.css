@@ -2,12 +2,31 @@
 
 /* KTL-029 Phrasebook */
 .PhraseBatchBar {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+}
+
+.PhraseBatchBar__row {
+  display: flex;
+  flex-direction: row;
   width: 100%;
   gap: 8px;
 }
 
 .PhraseBatchBtn {
-  height: 34px;
+  height: 36px;
+  padding: 0 12px;
+}
+
+.PhraseBatchBtn--full {
+  width: 100%;
+}
+
+.PhraseBatchBtn__text {
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .PhraseCard {

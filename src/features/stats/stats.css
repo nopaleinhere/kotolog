@@ -1276,10 +1276,15 @@
 }
 
 .FilterGroupCard {
-  padding: 12px;
+  padding: 14px;
+  gap: 12px;
   border-radius: 14px;
   background-color: rgba(148, 163, 184, 0.06);
   border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.ReflectionFormFields {
+  gap: 14px;
 }
 
 .AppShell--midnight .FilterGroupCard {

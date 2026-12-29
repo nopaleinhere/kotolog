@@ -395,7 +395,7 @@
 .ChallengeTwoCol {
   display: flex;
   flex-direction: row;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
 }
 
@@ -428,5 +428,9 @@
 .ChallengeFormSection {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+}
+
+.ChallengeFormSection .CardLabel {
+  margin-bottom: 0;
 }

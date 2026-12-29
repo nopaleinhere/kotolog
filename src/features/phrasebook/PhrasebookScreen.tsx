@@ -369,27 +369,35 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           </view>
         )}
 
-        <view className="ButtonRow PhraseBatchBar">
+        <view className="PhraseBatchBar">
           <view
             data-testid="phrasebook-review-btn"
-            className="SecondaryButton ButtonFlex PhraseBatchBtn"
+            className="PrimaryButton PhraseBatchBtn PhraseBatchBtn--full"
             bindtap={() => setReviewOpen(true)}
           >
-            <text className="SecondaryButton__text">{STRINGS.phrasebook.screen.reviewBtn}</text>
+            <text className="PrimaryButton__text PhraseBatchBtn__text">
+              {STRINGS.phrasebook.screen.reviewBtn}
+            </text>
           </view>
-          <view
-            data-testid="phrasebook-export-csv-btn"
-            className="SecondaryButton ButtonFlex PhraseBatchBtn"
-            bindtap={handleExportCsv}
-          >
-            <text className="SecondaryButton__text">{STRINGS.phrasebook.screen.exportCsvBtn}</text>
-          </view>
-          <view
-            data-testid="phrasebook-batch-anki-btn"
-            className="PrimaryButton ButtonFlex PhraseBatchBtn"
-            bindtap={handleBatchAnki}
-          >
-            <text className="PrimaryButton__text">{STRINGS.phrasebook.ui.batchAnki}</text>
+          <view className="PhraseBatchBar__row">
+            <view
+              data-testid="phrasebook-export-csv-btn"
+              className="SecondaryButton ButtonFlex PhraseBatchBtn"
+              bindtap={handleExportCsv}
+            >
+              <text className="SecondaryButton__text PhraseBatchBtn__text">
+                {STRINGS.phrasebook.screen.exportCsvBtn}
+              </text>
+            </view>
+            <view
+              data-testid="phrasebook-batch-anki-btn"
+              className="SecondaryButton ButtonFlex PhraseBatchBtn"
+              bindtap={handleBatchAnki}
+            >
+              <text className="SecondaryButton__text PhraseBatchBtn__text">
+                {STRINGS.phrasebook.ui.batchAnki}
+              </text>
+            </view>
           </view>
         </view>
       </view>
