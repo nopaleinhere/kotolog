@@ -2,6 +2,8 @@ import { useState } from '@lynx-js/react';
 
 import { Icon } from '../../shared/components/Icon';
 import { PaceGoalsCard } from './PaceGoalsCard';
+import { SmartInsightsCard } from './SmartInsightsCard';
+import { StreakProtectionSheet } from './StreakProtectionSheet';
 import { ProgressBar } from '../../shared/components/ProgressBar';
 import { RuleInfoButton, RuleInfoDialog } from './RuleInfoDialog';
 import { WrappedModal } from './WrappedModal';
@@ -20,6 +22,7 @@ import {
   getMediaBreakdown,
   getNextMilestone,
   getTotalMinutes,
+  shiftDateKey,
 } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 
@@ -44,11 +47,13 @@ const ANNUAL_LEVEL_BG: Record<0 | 1 | 2 | 3 | 4, string> = {
 
 export function StatsScreen({ store }: StatsScreenProps) {
   const [showRuleInfo, setShowRuleInfo] = useState(false);
+  const [showProtectionSheet, setShowProtectionSheet] = useState(false);
   const [pulseScope, setPulseScope] = useState<'active' | 'all'>('active');
   const [annualScope, setAnnualScope] = useState<'active' | 'all'>('all');
   const [selectedAnnualCell, setSelectedAnnualCell] = useState<AnnualHeatmapCell | null>(null);
   const [showWrapped, setShowWrapped] = useState(false);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
+  const yesterdayKey = shiftDateKey(todayKey, -1);
   const totalMinutes = getTotalMinutes(store.logs);
   const achievements = evaluateAchievements(store.logs, todayKey, store.dailyGoalMinutes);
   const activeTitle = getActiveTitle(achievements, store.equippedTitleId);
@@ -57,7 +62,10 @@ export function StatsScreen({ store }: StatsScreenProps) {
   const activeCategories = categoryBreakdown.filter((item) => item.minutes > 0);
   const mediaBreakdown = getMediaBreakdown(store.logs);
   const last7Days = getLast7DaysSummary(store.logs, todayKey);
-  const habit = getHabitStats(store.logs, todayKey, store.dailyGoalMinutes);
+  const habit = getHabitStats(store.logs, todayKey, store.dailyGoalMinutes, store.streakProtection);
+  const loggedYesterday = habit.heatmap28d.some(
+    (c) => c.dateKey === yesterdayKey && c.minutes > 0,
+  );
   const annualGoal =
     annualScope === 'active'
       ? store.getDailyGoalForLanguage(store.selectedLanguage)
@@ -67,6 +75,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
     todayKey,
     annualGoal,
     annualScope === 'active' ? store.selectedLanguage : undefined,
+    store.streakProtection,
   );
   const milestone = getNextMilestone(totalMinutes);
   const maxDayMinutes = Math.max(store.dailyGoalMinutes, ...last7Days.map((d) => d.minutes));
@@ -112,23 +121,15 @@ export function StatsScreen({ store }: StatsScreenProps) {
               </view>
             </view>
 
-            <view
+            <text
               className={
                 habit.loggedToday
-                  ? 'StatsStreakStatus StatsStreakStatus--done'
-                  : 'StatsStreakStatus'
+                  ? 'StatsStreakStatus__text StatsStreakStatus__text--done'
+                  : 'StatsStreakStatus__text'
               }
             >
-              <text
-                className={
-                  habit.loggedToday
-                    ? 'StatsStreakStatus__text StatsStreakStatus__text--done'
-                    : 'StatsStreakStatus__text'
-                }
-              >
-                {habit.loggedToday ? 'Hari ini tercatat' : 'Belum imersi hari ini'}
-              </text>
-            </view>
+              {habit.loggedToday ? 'Hari ini tercatat' : 'Belum imersi hari ini'}
+            </text>
           </view>
 
           <view className="StatsStreakHero__pills">
@@ -143,6 +144,23 @@ export function StatsScreen({ store }: StatsScreenProps) {
             <view className="StatsMiniStat">
               <text className="StatsMiniStat__label">Konsistensi</text>
               <text className="StatsMiniStat__value">{`${habit.consistencyRate30d}%`}</text>
+            </view>
+          </view>
+
+          <view className="StatsProtectionRow">
+            <text className="StatsProtectionRow__meta">
+              {habit.todayProtection === 'freeze'
+                ? 'Hari ini dilindungi Freeze'
+                : habit.todayProtection === 'rest'
+                  ? 'Hari ini adalah Rest Day'
+                  : `Freeze tersisa: ${habit.freezesRemainingThisMonth}`}
+            </text>
+            <view
+              data-testid="open-streak-protection-btn"
+              className="StatsProtectionBtn"
+              bindtap={() => setShowProtectionSheet(true)}
+            >
+              <text className="StatsProtectionBtn__text">Proteksi Streak</text>
             </view>
           </view>
         </view>
@@ -203,6 +221,9 @@ export function StatsScreen({ store }: StatsScreenProps) {
 
         {/* Target Mingguan, Bulanan & Pace Predictor (KTL-028) */}
         <PaceGoalsCard store={store} todayKey={todayKey} />
+
+        {/* Smart Immersion Insights & Rekomendasi Refold (KTL-031) */}
+        <SmartInsightsCard store={store} />
 
         {/* Distribusi Bahasa (Global dengan Bendera) */}
         <view className="Card">
@@ -286,23 +307,32 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view className="HeatmapGrid">
             {heatmapWeeks.map((week, wIdx) => (
               <view key={wIdx} className="HeatmapRow">
-                {week.map((cell) => (
-                  <view
-                    key={cell.dateKey}
-                    className={cell.isToday ? 'HeatmapCell HeatmapCell--today' : 'HeatmapCell'}
-                    style={{ backgroundColor: HEATMAP_LEVEL_BG[cell.level] }}
-                  >
-                    <text
-                      className={
-                        cell.level >= 2
-                          ? 'HeatmapCell__text HeatmapCell__text--dark'
-                          : 'HeatmapCell__text'
-                      }
+                {week.map((cell) => {
+                  const protBg =
+                    cell.minutes === 0 && cell.protection === 'freeze'
+                      ? '#22D3EE'
+                      : cell.minutes === 0 && cell.protection === 'rest'
+                        ? '#A78BFA'
+                        : HEATMAP_LEVEL_BG[cell.level];
+                  const isBright = cell.level >= 2 || (cell.minutes === 0 && Boolean(cell.protection));
+                  return (
+                    <view
+                      key={cell.dateKey}
+                      className={cell.isToday ? 'HeatmapCell HeatmapCell--today' : 'HeatmapCell'}
+                      style={{ backgroundColor: protBg }}
                     >
-                      {String(cell.dayNumber)}
-                    </text>
-                  </view>
-                ))}
+                      <text
+                        className={
+                          isBright
+                            ? 'HeatmapCell__text HeatmapCell__text--dark'
+                            : 'HeatmapCell__text'
+                        }
+                      >
+                        {String(cell.dayNumber)}
+                      </text>
+                    </view>
+                  );
+                })}
               </view>
             ))}
           </view>
@@ -398,6 +428,12 @@ export function StatsScreen({ store }: StatsScreenProps) {
                         return <view key={`pad-${wIdx}-${dIdx}`} className="AnnualCell AnnualCell--empty" />;
                       }
                       const isSelected = selectedAnnualCell?.dateKey === cell.dateKey;
+                      const annualBg =
+                        cell.minutes === 0 && cell.protection === 'freeze'
+                          ? '#22D3EE'
+                          : cell.minutes === 0 && cell.protection === 'rest'
+                            ? '#A78BFA'
+                            : ANNUAL_LEVEL_BG[cell.level];
                       return (
                         <view
                           key={cell.dateKey}
@@ -408,7 +444,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
                                 ? 'AnnualCell AnnualCell--today'
                                 : 'AnnualCell'
                           }
-                          style={{ backgroundColor: ANNUAL_LEVEL_BG[cell.level] }}
+                          style={{ backgroundColor: annualBg }}
                           bindtap={() => setSelectedAnnualCell(cell)}
                         />
                       );
@@ -425,7 +461,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
               <text className="AnnualCellDetail__value">
                 {selectedAnnualCell.minutes > 0
                   ? `${formatDuration(selectedAnnualCell.minutes)} (${selectedAnnualCell.sessions} sesi)`
-                  : 'Belum ada sesi'}
+                  : selectedAnnualCell.protection === 'freeze'
+                    ? 'Dilindungi Streak Freeze'
+                    : selectedAnnualCell.protection === 'rest'
+                      ? 'Hari Istirahat (Rest Day)'
+                      : 'Belum ada sesi'}
               </text>
             </view>
           )}
@@ -438,8 +478,10 @@ export function StatsScreen({ store }: StatsScreenProps) {
               <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[2] }} />
               <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[3] }} />
               <view className="HeatmapLegend__dot" style={{ backgroundColor: ANNUAL_LEVEL_BG[4] }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: '#22D3EE' }} />
+              <view className="HeatmapLegend__dot" style={{ backgroundColor: '#A78BFA' }} />
             </view>
-            <text className="MutedText">Target</text>
+            <text className="MutedText">Target / Freeze / Rest</text>
           </view>
         </view>
 
@@ -678,6 +720,14 @@ export function StatsScreen({ store }: StatsScreenProps) {
         </view>
       </view>
       <RuleInfoDialog visible={showRuleInfo} onClose={() => setShowRuleInfo(false)} />
+      <StreakProtectionSheet
+        visible={showProtectionSheet}
+        store={store}
+        todayKey={todayKey}
+        loggedToday={habit.loggedToday}
+        loggedYesterday={loggedYesterday}
+        onClose={() => setShowProtectionSheet(false)}
+      />
       <WrappedModal
         open={showWrapped}
         store={store}

@@ -1,14 +1,15 @@
-### 🚀 Update Besar KotoLog v3.0.0!
+### ✨ Update KotoLog v3.1.0!
 
-Rilis mayor dengan peningkatan performa menyeluruh, migrasi penyimpanan lokal ke **Tencent MMKV**, dukungan **Live Update Android 16**, **Quick Settings Tile**, login **Google Native**, serta arsitektur modular dan proteksi produksi yang lebih kuat.
+Rilis fitur baru yang melengkapi pengalaman belajar harianmu dengan **Proteksi Streak**, **Smart Immersion Insights**, serta **Mode Fokus** baru lengkap dengan **Pomodoro Immersion** dan **Suara Latar Fokus** (termasuk **Claude FM** live stream & playlist **Lo-Fi Beats** tenang).
 
-**Yang baru di v3.0.0:**
+**Yang baru di v3.1.0:**
 
-* ⚡ **Penyimpanan Lokal Instan dengan Tencent MMKV (KTL-037)** — Seluruh data lokal dimigrasikan dari XML `SharedPreferences` ke **Tencent MMKV** untuk baca/tulis jauh lebih cepat, lengkap dengan migrasi otomatis dari versi sebelumnya.
-* 📜 **Scroll Lebih Mulus dengan Native Virtualized List (KTL-036)** — Layar **Riwayat**, **Pustaka Konten**, dan **Bank Kalimat** kini menggunakan native Lynx `<list>` agar tetap ringan dan responsif meski data sudah sangat banyak.
-* 🫧 **Quick Settings Tile & Live Update Android 16** — Tambahkan **KotoLog** langsung ke panel Quick Settings HP untuk akses cepat timer. Di Android 16+, timer imersi kini mendukung **Live Update** lengkap dengan chip `mm:ss` di status bar dan bagian atas laci notifikasi.
-* 🔐 **Login Google Native & Auto-Link Akun** — Masuk dengan Google kini memakai **Android Credential Manager** yang lebih cepat dan native. Akun Google & GitHub dengan email yang sama akan otomatis tertaut, dan waktu sinkronisasi cloud tersimpan permanen dengan format tanggal Indonesia yang jelas.
-* ✋ **Drag & Drop Katalog Lebih Presisi** — Pengurutan **Kategori Refold** dan **Jenis Media** kini menempel 1:1 mengikuti jari, placeholder pas di slot tanpa tumpang tindih atau melebar, serta daftar otomatis bergulir mengikuti posisi kartu.
-* 🛡️ **Arsitektur Modular & Hardening Produksi (KTL-033, KTL-034, KTL-035)** — Host Android berbasis **Kotlin & Jetpack Compose**, perlindungan anti-root berlapis (RootBeer + library native C++), obfuscation **R8/ProGuard** & minify JS untuk build produksi, serta struktur kode dan CSS modular berbasis *feature-first*.
+* 🛡️ **Proteksi Streak: Streak Freeze & Mode Hari Istirahat (KTL-030)** — Jaga streak tetap aman saat sibuk atau sakit dengan kuota **Streak Freeze** (2× per bulan, bisa juga memulihkan hari kemarin) dan jadwal **Hari Istirahat (Rest Day)** hingga 2 hari per minggu. Tampil jelas di **Heatmap 28 Hari** (cyan) dan **Heatmap Tahunan** (ungu).
+* 🧠 **Smart Immersion Insights & Rekomendasi Refold (KTL-031)** — Analisis otomatis tahap Refold saat ini (`Stage 1A`–`Stage 3+`), blok jam belajar paling produktif, media dengan skor **Comprehension Pulse** tertinggi, keseimbangan **Active vs Passive**, serta saran praktis yang dipersonalisasi.
+* 🍅 **Mode Fokus Baru: Pomodoro Immersion & Suara Latar Fokus (KTL-032)** —
+  * **Layar penuh dedicated** agar keyboard tidak mengganggu saat sesi fokus.
+  * **Pomodoro Immersion** dengan preset **`25/5 Klasik`**, **`45/10 Deep`**, dan **`50/10 Refold`**, kontrol durasi kustom, chip fase **`Fokus • Siklus #N`** / **`Istirahat • Siklus #N`** di kiri atas, dan tombol lewati istirahat.
+  * **Suara Latar Fokus** dengan rekaman audio asli: **Claude FM** live stream 24/7 saat online (auto-fallback ke Lo-Fi lokal saat offline), playlist **Lo-Fi Beats** (3 track tenang untuk belajar), **Hujan**, **Kafe**, dan **Brown Noise** lengkap dengan kontrol volume.
+* 🎨 **Peningkatan UI/UX** — Scroll halaman & BottomSheet kini merespons mulus meski dimulai dari form field, padding **Pustaka Konten** & **Bank Frasa** lebih seragam, serta status `"Hari ini tercatat"` tampil lebih bersih tanpa chip.
 
 > **Cara pasang:** Download APK di bagian **Assets** di bawah, buka di HP Android kamu, dan lanjutkan sesi imersimu.

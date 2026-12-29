@@ -210,6 +210,17 @@ export interface MediaLibraryItem {
 
 export type PhraseMasteryStatus = 'new' | 'review' | 'mastered';
 
+export type StreakProtectionKind = 'freeze' | 'rest';
+
+export interface StreakProtectionConfig {
+  /** Weekday numbers (0 = Minggu .. 6 = Sab) scheduled as Rest Days (max 2). */
+  restWeekdays: number[];
+  /** Date keys (YYYY-MM-DD) protected by a Streak Freeze. */
+  frozenDateKeys: string[];
+  /** Monthly quota of Streak Freezes allowed. */
+  monthlyFreezeQuota: number;
+}
+
 export interface PhrasebookEntry {
   id: string;
   sentence: string;
@@ -242,4 +253,5 @@ export interface PersistedState {
   paceGoals?: PaceGoalsConfig;
   mediaLibrary?: MediaLibraryItem[];
   phrasebook?: PhrasebookEntry[];
+  streakProtection?: StreakProtectionConfig;
 }

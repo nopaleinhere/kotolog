@@ -2,16 +2,55 @@ import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import { COUNTDOWN_INCREMENT_OPTIONS } from '../../shared/constants/immersion';
 import { resolveCategoryMeta, resolveMediaMeta } from '../catalogs/catalogManager';
-import { hideSystemKeyboard, setSystemFocusDnd } from '../../shared/hooks/useAndroidBackHandler';
+import {
+  type AmbientSoundType,
+  hideSystemKeyboard,
+  playSystemTimerSound,
+  setSystemAmbientSound,
+  setSystemFocusDnd,
+  stopSystemAmbientSound,
+} from '../../shared/hooks/useAndroidBackHandler';
 import { formatTimer } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import { Icon } from '../../shared/components/Icon';
+import {
+  clampPomodoroBreakMinutes,
+  clampPomodoroFocusMinutes,
+  DEFAULT_POMODORO_CONFIG,
+  getNextPomodoroState,
+  POMODORO_PRESETS,
+  type PomodoroConfig,
+  type PomodoroPhase,
+} from './pomodoro';
 
-const EXIT_MS = 220;
+const AMBIENT_OPTIONS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
+  { id: 'off', label: 'Mati', sub: 'Hening' },
+  { id: 'claude_fm', label: 'Claude FM', sub: 'Radio 24/7' },
+  { id: 'lofi', label: 'Lo-Fi Beats', sub: '3 track offline' },
+  { id: 'rain', label: 'Hujan', sub: 'Hujan ringan' },
+  { id: 'cafe', label: 'Kafe', sub: 'Kedai kopi' },
+  { id: 'brown', label: 'Brown Noise', sub: 'Fokus dalam' },
+];
+
+const LOCAL_AMBIENT_CARDS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
+  { id: 'lofi', label: 'Lo-Fi Beats', sub: '3 track offline' },
+  { id: 'rain', label: 'Hujan', sub: 'Hujan ringan' },
+  { id: 'cafe', label: 'Kafe', sub: 'Kedai kopi' },
+  { id: 'brown', label: 'Brown Noise', sub: 'Fokus dalam' },
+];
+
+const POMODORO_PRESET_SUB: Record<string, string> = {
+  classic: 'Klasik',
+  deep: 'Deep',
+  immersion: 'Refold',
+};
+
+const VOLUME_OPTIONS: readonly number[] = [0.25, 0.5, 0.75, 1];
 
 interface FocusModeOverlayProps {
   visible: boolean;
   store: KotoLogStore;
+  isOnline?: boolean;
   onExit: () => void;
 }
 
@@ -23,12 +62,22 @@ interface ToastState {
   tone: ToastTone;
 }
 
-export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayProps) {
-  const [mounted, setMounted] = useState(visible);
-  const [closing, setClosing] = useState(false);
-  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+export function FocusModeOverlay({
+  visible,
+  store,
+  isOnline = true,
+  onExit,
+}: FocusModeOverlayProps) {
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
+  const [activeToolPanel, setActiveToolPanel] = useState<'none' | 'pomodoro' | 'ambient'>('none');
+  const [pomodoro, setPomodoro] = useState<PomodoroConfig>(DEFAULT_POMODORO_CONFIG);
+  const [pomodoroPhase, setPomodoroPhase] = useState<PomodoroPhase>('focus');
+  const [pomodoroCycle, setPomodoroCycle] = useState(1);
+  const [pomodoroRemaining, setPomodoroRemaining] = useState(
+    DEFAULT_POMODORO_CONFIG.focusMinutes * 60,
+  );
+  const [ambientSound, setAmbientSound] = useState<AmbientSoundType>('off');
+  const [ambientVolume, setAmbientVolume] = useState(0.5);
   const [isDimmed, setIsDimmed] = useState(false);
   const dimTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -85,35 +134,18 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   };
 
   useEffect(() => {
-    if (closeTimerRef.current !== null) {
-      clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-
     if (visible) {
-      setClosing(false);
-      setMounted(true);
       hideSystemKeyboard();
-    } else if (mounted) {
-      setClosing(true);
+    } else {
       setCategoryDropdownOpen(false);
+      setActiveToolPanel('none');
+      stopSystemAmbientSound();
+      setAmbientSound('off');
       clearDimTimer();
       setIsDimmed(false);
       dismissToast();
-      closeTimerRef.current = setTimeout(() => {
-        setMounted(false);
-        setClosing(false);
-        closeTimerRef.current = null;
-      }, EXIT_MS);
     }
-
-    return () => {
-      if (closeTimerRef.current !== null) {
-        clearTimeout(closeTimerRef.current);
-        closeTimerRef.current = null;
-      }
-    };
-  }, [visible, mounted]);
+  }, [visible]);
 
   useEffect(() => {
     if (visible && store.isTimerRunning) {
@@ -146,13 +178,44 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   }, [visible, store.settings.focusDndEnabled]);
 
   useEffect(() => {
+    if (!visible || !pomodoro.enabled || !store.isTimerRunning) return;
+    const id = setInterval(() => {
+      setPomodoroRemaining((prev) => {
+        if (prev > 1) return prev - 1;
+        const next = getNextPomodoroState(pomodoroPhase, pomodoroCycle, pomodoro);
+        setPomodoroPhase(next.phase);
+        setPomodoroCycle(next.cycle);
+        if (store.settings.timerSoundEnabled) {
+          playSystemTimerSound('complete');
+        }
+        showToast(
+          next.phase === 'break'
+            ? `Sesi fokus selesai! Istirahat ${pomodoro.breakMinutes} menit.`
+            : `Istirahat selesai! Mulai fokus siklus #${next.cycle}.`,
+          'success',
+        );
+        return next.remainingSeconds;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [
+    visible,
+    pomodoro,
+    pomodoroPhase,
+    pomodoroCycle,
+    store.isTimerRunning,
+    store.settings.timerSoundEnabled,
+  ]);
+
+  useEffect(() => {
     return () => {
+      stopSystemAmbientSound();
       clearToastTimers();
       clearDimTimer();
     };
   }, []);
 
-  if (!mounted) {
+  if (!visible) {
     return null;
   }
 
@@ -168,9 +231,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
 
   const handleExit = () => {
     hideSystemKeyboard();
-    if (!closing) {
-      onExit();
-    }
+    onExit();
   };
 
   const handleToggleTimer = () => {
@@ -192,8 +253,8 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   const mediaLabel = resolveMediaMeta(store.selectedMedia, store.mediaTypes).label;
 
   const overlayClass = [
+    'SubScreen',
     'FocusOverlay',
-    closing ? 'FocusOverlay--exit' : 'FocusOverlay--enter',
     isDimmed ? 'FocusOverlay--dimmed' : '',
   ]
     .filter(Boolean)
@@ -204,14 +265,37 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
   return (
     <view className={overlayClass}>
       <view className={`FocusTopBar ${dimClass}`}>
-        <view className="FocusStatusChip">
+        <view
+          data-testid={pomodoro.enabled ? 'pomodoro-phase-badge' : undefined}
+          className={
+            pomodoro.enabled && pomodoroPhase === 'break'
+              ? 'FocusStatusChip FocusStatusChip--break'
+              : 'FocusStatusChip'
+          }
+        >
           <view
             className={
-              store.isTimerRunning ? 'FocusStatusDot FocusStatusDot--running' : 'FocusStatusDot'
+              pomodoro.enabled && pomodoroPhase === 'break'
+                ? 'FocusStatusDot FocusStatusDot--break'
+                : store.isTimerRunning
+                  ? 'FocusStatusDot FocusStatusDot--running'
+                  : 'FocusStatusDot'
             }
           />
-          <text className="FocusStatusChip__text">
-            {isCountdown ? 'Mode Fokus • Hitung Mundur' : 'Mode Fokus'}
+          <text
+            className={
+              pomodoro.enabled && pomodoroPhase === 'break'
+                ? 'FocusStatusChip__text FocusStatusChip__text--break'
+                : 'FocusStatusChip__text'
+            }
+          >
+            {pomodoro.enabled
+              ? pomodoroPhase === 'break'
+                ? `Istirahat • Siklus #${pomodoroCycle}`
+                : `Fokus • Siklus #${pomodoroCycle}`
+              : isCountdown
+                ? 'Mode Fokus • Hitung Mundur'
+                : 'Mode Fokus'}
           </text>
         </view>
         <view
@@ -244,7 +328,13 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
         </view>
 
         <text className={isDimmed ? 'FocusTimerDigits FocusTimerDigits--dimmed' : 'FocusTimerDigits'}>
-          {formatTimer(isCountdown ? store.countdownRemainingSeconds : store.timerSeconds)}
+          {formatTimer(
+            pomodoro.enabled
+              ? pomodoroRemaining
+              : isCountdown
+                ? store.countdownRemainingSeconds
+                : store.timerSeconds,
+          )}
         </text>
 
         <text className={`FocusHint ${dimClass}`}>
@@ -257,7 +347,7 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
                 : 'Tekan tombol mulai untuk fokus imersi'}
         </text>
 
-        {isCountdown && (
+        {isCountdown && !pomodoro.enabled && (
           <view className={`CountdownIncrementChips ${dimClass}`}>
             <view
               className="IncrementPill"
@@ -280,6 +370,334 @@ export function FocusModeOverlay({ visible, store, onExit }: FocusModeOverlayPro
                 <text className="IncrementPill__text">{`+${inc}m`}</text>
               </view>
             ))}
+          </view>
+        )}
+
+        {/* Pomodoro & Ambient Soundscape Tool Strip (KTL-032) */}
+        <view className={`FocusToolStrip ${dimClass}`}>
+          <view
+            data-testid="focus-pomodoro-toggle"
+            className={
+              activeToolPanel === 'pomodoro' || pomodoro.enabled
+                ? 'FocusToolChip FocusToolChip--active'
+                : 'FocusToolChip'
+            }
+            bindtap={() => {
+              setActiveToolPanel((prev) => (prev === 'pomodoro' ? 'none' : 'pomodoro'));
+              if (store.isTimerRunning) scheduleDim(8000);
+            }}
+          >
+            <text
+              className={
+                activeToolPanel === 'pomodoro' || pomodoro.enabled
+                  ? 'FocusToolChip__text FocusToolChip__text--active'
+                  : 'FocusToolChip__text'
+              }
+            >
+              {pomodoro.enabled
+                ? `Pomodoro ${pomodoro.focusMinutes}/${pomodoro.breakMinutes}`
+                : 'Pomodoro'}
+            </text>
+          </view>
+
+          <view
+            data-testid="focus-ambient-toggle"
+            className={
+              activeToolPanel === 'ambient' || ambientSound !== 'off'
+                ? 'FocusToolChip FocusToolChip--active'
+                : 'FocusToolChip'
+            }
+            bindtap={() => {
+              setActiveToolPanel((prev) => (prev === 'ambient' ? 'none' : 'ambient'));
+              if (store.isTimerRunning) scheduleDim(8000);
+            }}
+          >
+            <text
+              className={
+                activeToolPanel === 'ambient' || ambientSound !== 'off'
+                  ? 'FocusToolChip__text FocusToolChip__text--active'
+                  : 'FocusToolChip__text'
+              }
+            >
+              {ambientSound === 'off'
+                ? 'Suara Latar'
+                : `Suara: ${AMBIENT_OPTIONS.find((o) => o.id === ambientSound)?.label ?? ambientSound}`}
+            </text>
+          </view>
+        </view>
+
+        {activeToolPanel === 'pomodoro' && (
+          <view className={`FocusToolPanel ${dimClass}`} data-testid="focus-pomodoro-panel">
+            <view className="RowBetween">
+              <text className="FocusToolPanel__title">Pomodoro Immersion</text>
+              <view
+                data-testid="pomodoro-enable-btn"
+                className={
+                  pomodoro.enabled ? 'FocusMiniToggle FocusMiniToggle--on' : 'FocusMiniToggle'
+                }
+                bindtap={() => {
+                  const nextEnabled = !pomodoro.enabled;
+                  setPomodoro((prev) => ({ ...prev, enabled: nextEnabled }));
+                  setPomodoroPhase('focus');
+                  setPomodoroCycle(1);
+                  setPomodoroRemaining(pomodoro.focusMinutes * 60);
+                }}
+              >
+                <text className="FocusMiniToggle__text">
+                  {pomodoro.enabled ? 'Aktif' : 'Nonaktif'}
+                </text>
+              </view>
+            </view>
+
+            <view className="FocusPresetRow">
+              {POMODORO_PRESETS.map((preset) => {
+                const active =
+                  pomodoro.focusMinutes === preset.focusMinutes &&
+                  pomodoro.breakMinutes === preset.breakMinutes;
+                return (
+                  <view
+                    key={preset.id}
+                    className={
+                      active ? 'FocusPresetChip FocusPresetChip--active' : 'FocusPresetChip'
+                    }
+                    bindtap={() => {
+                      setPomodoro((prev) => ({
+                        ...prev,
+                        enabled: true,
+                        focusMinutes: preset.focusMinutes,
+                        breakMinutes: preset.breakMinutes,
+                      }));
+                      setPomodoroPhase('focus');
+                      setPomodoroCycle(1);
+                      setPomodoroRemaining(preset.focusMinutes * 60);
+                    }}
+                  >
+                    <text
+                      className={
+                        active
+                          ? 'FocusPresetChip__text FocusPresetChip__text--active'
+                          : 'FocusPresetChip__text'
+                      }
+                    >
+                      {preset.label}
+                    </text>
+                    <text className="FocusPresetChip__sub">
+                      {POMODORO_PRESET_SUB[preset.id] ?? 'Kustom'}
+                    </text>
+                  </view>
+                );
+              })}
+            </view>
+
+            <view className="FocusAdjustRow">
+              <view className="FocusStepperCard">
+                <text className="FocusStepperCard__label">Durasi Fokus</text>
+                <view className="FocusStepperCard__row">
+                  <view
+                    className="FocusStepBtn"
+                    bindtap={() => {
+                      const next = clampPomodoroFocusMinutes(pomodoro.focusMinutes - 5);
+                      setPomodoro((prev) => ({ ...prev, focusMinutes: next }));
+                      if (pomodoroPhase === 'focus') setPomodoroRemaining(next * 60);
+                    }}
+                  >
+                    <text className="FocusStepBtn__text">-</text>
+                  </view>
+                  <text className="FocusStepperCard__value">{`${pomodoro.focusMinutes}m`}</text>
+                  <view
+                    className="FocusStepBtn"
+                    bindtap={() => {
+                      const next = clampPomodoroFocusMinutes(pomodoro.focusMinutes + 5);
+                      setPomodoro((prev) => ({ ...prev, focusMinutes: next }));
+                      if (pomodoroPhase === 'focus') setPomodoroRemaining(next * 60);
+                    }}
+                  >
+                    <text className="FocusStepBtn__text">+</text>
+                  </view>
+                </view>
+              </view>
+
+              <view className="FocusStepperCard">
+                <text className="FocusStepperCard__label">Istirahat</text>
+                <view className="FocusStepperCard__row">
+                  <view
+                    className="FocusStepBtn"
+                    bindtap={() => {
+                      const next = clampPomodoroBreakMinutes(pomodoro.breakMinutes - 1);
+                      setPomodoro((prev) => ({ ...prev, breakMinutes: next }));
+                      if (pomodoroPhase === 'break') setPomodoroRemaining(next * 60);
+                    }}
+                  >
+                    <text className="FocusStepBtn__text">-</text>
+                  </view>
+                  <text className="FocusStepperCard__value">{`${pomodoro.breakMinutes}m`}</text>
+                  <view
+                    className="FocusStepBtn"
+                    bindtap={() => {
+                      const next = clampPomodoroBreakMinutes(pomodoro.breakMinutes + 1);
+                      setPomodoro((prev) => ({ ...prev, breakMinutes: next }));
+                      if (pomodoroPhase === 'break') setPomodoroRemaining(next * 60);
+                    }}
+                  >
+                    <text className="FocusStepBtn__text">+</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            {pomodoro.enabled && pomodoroPhase === 'break' && (
+              <view
+                className="FocusSkipBreakBtn"
+                bindtap={() => {
+                  const next = getNextPomodoroState('break', pomodoroCycle, pomodoro);
+                  setPomodoroPhase(next.phase);
+                  setPomodoroCycle(next.cycle);
+                  setPomodoroRemaining(next.remainingSeconds);
+                }}
+              >
+                <text className="FocusSkipBreakBtn__text">Lewati Istirahat → Mulai Fokus</text>
+              </view>
+            )}
+          </view>
+        )}
+
+        {activeToolPanel === 'ambient' && (
+          <view className={`FocusToolPanel FocusAmbientPanel ${dimClass}`} data-testid="focus-ambient-panel">
+            <view className="RowBetween">
+              <view className="FocusAmbientHeader__titles">
+                <text className="FocusToolPanel__title">Suara Latar Fokus</text>
+                <text className="FocusAmbientHeader__sub">
+                  {ambientSound === 'claude_fm'
+                    ? isOnline
+                      ? 'Claude FM aktif • Live stream'
+                      : 'Offline • memutar Lo-Fi lokal'
+                    : ambientSound === 'off'
+                      ? 'Pilih suasana untuk menemani sesi'
+                      : `${AMBIENT_OPTIONS.find((o) => o.id === ambientSound)?.label ?? ambientSound} • ${AMBIENT_OPTIONS.find((o) => o.id === ambientSound)?.sub ?? ''}`}
+                </text>
+              </view>
+              {ambientSound !== 'off' && (
+                <view
+                  data-testid="ambient-option-off"
+                  className="FocusAmbientOffBtn"
+                  bindtap={() => {
+                    setAmbientSound('off');
+                    stopSystemAmbientSound();
+                  }}
+                >
+                  <text className="FocusAmbientOffBtn__text">Matikan</text>
+                </view>
+              )}
+            </view>
+
+            {/* Featured Claude FM Radio Card */}
+            <view
+              data-testid="ambient-option-claude_fm"
+              className={
+                ambientSound === 'claude_fm'
+                  ? 'FocusRadioCard FocusRadioCard--active'
+                  : 'FocusRadioCard'
+              }
+              bindtap={() => {
+                setAmbientSound('claude_fm');
+                setSystemAmbientSound('claude_fm', ambientVolume);
+                if (!isOnline) {
+                  showToast('Offline: memutar playlist Lo-Fi lokal.', 'success');
+                }
+              }}
+            >
+              <view className="FocusRadioCard__left">
+                <text className="FocusRadioCard__title">Claude FM</text>
+                <text className="FocusRadioCard__sub">
+                  {isOnline
+                    ? 'Radio Lo-Fi 24/7 • Live Stream'
+                    : 'Offline — putar 3 track Lo-Fi lokal'}
+                </text>
+              </view>
+              <view
+                className={
+                  isOnline ? 'FocusRadioBadge FocusRadioBadge--live' : 'FocusRadioBadge'
+                }
+              >
+                {isOnline && <view className="FocusRadioBadge__dot" />}
+                <text
+                  className={
+                    isOnline
+                      ? 'FocusRadioBadge__text FocusRadioBadge__text--live'
+                      : 'FocusRadioBadge__text'
+                  }
+                >
+                  {isOnline ? 'LIVE' : 'OFFLINE'}
+                </text>
+              </view>
+            </view>
+
+            {/* 2x2 Grid of Offline Ambient Soundscapes */}
+            <view className="FocusAmbientGrid">
+              {LOCAL_AMBIENT_CARDS.map((opt) => {
+                const active = ambientSound === opt.id;
+                return (
+                  <view
+                    key={opt.id}
+                    data-testid={`ambient-option-${opt.id}`}
+                    className={
+                      active ? 'FocusAmbientTile FocusAmbientTile--active' : 'FocusAmbientTile'
+                    }
+                    bindtap={() => {
+                      setAmbientSound(opt.id);
+                      setSystemAmbientSound(opt.id, ambientVolume);
+                    }}
+                  >
+                    <text
+                      className={
+                        active
+                          ? 'FocusAmbientTile__title FocusAmbientTile__title--active'
+                          : 'FocusAmbientTile__title'
+                      }
+                    >
+                      {opt.label}
+                    </text>
+                    <text className="FocusAmbientTile__sub">{opt.sub}</text>
+                  </view>
+                );
+              })}
+            </view>
+
+            {ambientSound !== 'off' && (
+              <view className="FocusVolumeBlock">
+                <view className="RowBetween">
+                  <text className="FocusVolumeBlock__label">Volume</text>
+                  <text className="FocusVolumeBlock__val">{`${Math.round(ambientVolume * 100)}%`}</text>
+                </view>
+                <view className="FocusPresetRow">
+                  {VOLUME_OPTIONS.map((vol) => {
+                    const active = Math.abs(ambientVolume - vol) < 0.01;
+                    return (
+                      <view
+                        key={vol}
+                        className={
+                          active ? 'FocusVolChip FocusVolChip--active' : 'FocusVolChip'
+                        }
+                        bindtap={() => {
+                          setAmbientVolume(vol);
+                          setSystemAmbientSound(ambientSound, vol);
+                        }}
+                      >
+                        <text
+                          className={
+                            active
+                              ? 'FocusVolChip__text FocusVolChip__text--active'
+                              : 'FocusVolChip__text'
+                          }
+                        >
+                          {`${Math.round(vol * 100)}%`}
+                        </text>
+                      </view>
+                    );
+                  })}
+                </view>
+              </view>
+            )}
           </view>
         )}
 

@@ -7,6 +7,10 @@ import {
   loadPersistedState,
   savePersistedState,
 } from '../shared/services/storage';
+import {
+  DEFAULT_STREAK_PROTECTION,
+  sanitizeStreakProtection,
+} from '../shared/services/storageMigration';
 import { mergePersistedStates, replacePersistedState } from '../features/profile/backup';
 import type { ImmersionMission } from '../features/dashboard/missionsAndShadowing';
 import { trackDatadogAction } from '../shared/services/datadogRum';
@@ -63,6 +67,7 @@ import type {
   PhrasebookEntry,
   RefoldCategoryItem,
   SessionMetaInput,
+  StreakProtectionConfig,
   TimerMode,
 } from '../shared/types/immersion';
 import { type UpdateLogInput, useLogsSlice } from './useLogsSlice';
@@ -87,6 +92,7 @@ export interface KotoLogStore {
   paceGoals: PaceGoalsConfig;
   mediaLibrary: MediaLibraryItem[];
   phrasebook: PhrasebookEntry[];
+  streakProtection: StreakProtectionConfig;
   selectedCategory: ImmersionCategory;
   selectedMedia: MediaType;
   sessionTitle: string;
@@ -183,6 +189,8 @@ export interface KotoLogStore {
   deletePhraseEntry: (id: string) => void;
   cyclePhraseEntryStatus: (id: string) => void;
   markPhraseEntriesExported: (ids: string[]) => void;
+  toggleRestWeekday: (weekday: number) => void;
+  activateStreakFreeze: (dateKey: string) => { ok: boolean; error?: string };
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -233,6 +241,9 @@ export function useKotoLogStore(): KotoLogStore {
   );
   const [phrasebook, setPhrasebook] = useState<PhrasebookEntry[]>(() =>
     sanitizePhrasebook(initial.phrasebook),
+  );
+  const [streakProtection, setStreakProtection] = useState<StreakProtectionConfig>(() =>
+    sanitizeStreakProtection(initial.streakProtection ?? DEFAULT_STREAK_PROTECTION),
   );
 
   const onCommitSessionRef = useRef<
@@ -297,6 +308,7 @@ export function useKotoLogStore(): KotoLogStore {
       paceGoals,
       mediaLibrary,
       phrasebook,
+      streakProtection,
     });
   }, [
     logs,
@@ -315,6 +327,7 @@ export function useKotoLogStore(): KotoLogStore {
     paceGoals,
     mediaLibrary,
     phrasebook,
+    streakProtection,
   ]);
 
   const setSelectedLanguage = useCallback((language: LanguageCode) => {
@@ -403,6 +416,7 @@ export function useKotoLogStore(): KotoLogStore {
       paceGoals,
       mediaLibrary,
       phrasebook,
+      streakProtection,
     };
   }, [
     logs,
@@ -421,6 +435,7 @@ export function useKotoLogStore(): KotoLogStore {
     paceGoals,
     mediaLibrary,
     phrasebook,
+    streakProtection,
   ]);
 
   const importBackupState = useCallback(
@@ -453,6 +468,7 @@ export function useKotoLogStore(): KotoLogStore {
       setPaceGoals(sanitizePaceGoals(replaced.paceGoals));
       setMediaLibrary(sanitizeMediaLibrary(replaced.mediaLibrary));
       setPhrasebook(sanitizePhrasebook(replaced.phrasebook));
+      setStreakProtection(sanitizeStreakProtection(replaced.streakProtection));
       setOnboardingCompleted(true);
       savePersistedState(replaced);
       return {
@@ -481,6 +497,7 @@ export function useKotoLogStore(): KotoLogStore {
     paceGoals,
     mediaLibrary,
     phrasebook,
+    streakProtection,
     selectedCategory: timer.selectedCategory,
     selectedMedia: timer.selectedMedia,
     sessionTitle: timer.sessionTitle,
@@ -659,6 +676,38 @@ export function useKotoLogStore(): KotoLogStore {
     },
     markPhraseEntriesExported: (ids) => {
       setPhrasebook((prev) => markPhrasesExportedInList(prev, ids));
+    },
+    toggleRestWeekday: (weekday) => {
+      if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) return;
+      setStreakProtection((prev) => {
+        const exists = prev.restWeekdays.includes(weekday);
+        const nextDays = exists
+          ? prev.restWeekdays.filter((d) => d !== weekday)
+          : prev.restWeekdays.length < 2
+            ? [...prev.restWeekdays, weekday].sort((a, b) => a - b)
+            : prev.restWeekdays;
+        return { ...prev, restWeekdays: nextDays };
+      });
+    },
+    activateStreakFreeze: (dateKey) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        return { ok: false, error: 'Format tanggal tidak valid.' };
+      }
+      if (streakProtection.frozenDateKeys.includes(dateKey)) {
+        return { ok: false, error: 'Tanggal ini sudah dilindungi Streak Freeze.' };
+      }
+      const monthPrefix = dateKey.slice(0, 7);
+      const usedThisMonth = streakProtection.frozenDateKeys.filter((k) =>
+        k.startsWith(monthPrefix),
+      ).length;
+      if (usedThisMonth >= streakProtection.monthlyFreezeQuota) {
+        return { ok: false, error: 'Kuota Streak Freeze bulan ini sudah habis.' };
+      }
+      setStreakProtection((prev) => ({
+        ...prev,
+        frozenDateKeys: [...prev.frozenDateKeys, dateKey].sort(),
+      }));
+      return { ok: true };
     },
     getPersistedStateSnapshot,
     importBackupState,
