@@ -443,6 +443,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         title={editingEntry ? STRINGS.phrasebook.screen.editTitle : STRINGS.phrasebook.screen.addTitle}
         subtitle={STRINGS.phrasebook.ui.simpanFrasaPutarPelafalan}
         testId="phrasebook-form-sheet"
+        hideCloseButton
         elevated
         scrollable
         footer={

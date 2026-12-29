@@ -607,6 +607,7 @@ export function HistoryScreen({
             title={STRINGS.history.ui.editSesiImersi}
             subtitle={`${formatReadableDate(editingLog.dateKey, todayKey)} • ${formatLogClockTime(editingLog.createdAt)}`}
             headerAccentColor={editCatMeta.color}
+            hideCloseButton
             scrollable
             footer={
               <>

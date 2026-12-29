@@ -427,6 +427,7 @@ export function MediaLibraryScreen({
         title={editingItem ? STRINGS.library.form.editTitle : STRINGS.library.form.addTitle}
         subtitle={STRINGS.library.ui.judulDicocokkanOtomatisDengan}
         testId="library-form-sheet"
+        hideCloseButton
         elevated
         scrollable
         footer={

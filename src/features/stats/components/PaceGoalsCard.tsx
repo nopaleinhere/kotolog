@@ -305,6 +305,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
         title={STRINGS.stats.ui.aturTargetPrediksi}
         subtitle={STRINGS.stats.ui.sesuaikanTargetMingguanBulanan}
         testId="pace-goals-sheet"
+        hideCloseButton
         elevated
         scrollable
         footer={

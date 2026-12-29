@@ -904,6 +904,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
         title={editingItem ? 'Ubah Jenis Media' : 'Tambah Jenis Media'}
         subtitle={STRINGS.catalogs.ui.aturJudulDeskripsiDan}
         testId="media-form-sheet"
+        hideCloseButton
         elevated
         scrollable
         footer={

@@ -177,17 +177,19 @@ export function TrackScreen({
           </view>
           )}
 
-          {mode === 'timer' ? (
-            <view className="Card TimerCard">
-              <view className="RowBetween TimerCard__header">
-                <text className="CardLabel TimerCard__status">{timerStatusLabel}</text>
-                {onEnterFocusMode && (
-                  <view className="FocusTriggerBtn" bindtap={onEnterFocusMode}>
-                    <text className="FocusTriggerBtn__text">{STRINGS.track.ui.modeFokus}</text>
-                  </view>
-                )}
-              </view>
+          <view className="Card TimerCard">
+            <view className="RowBetween TimerCard__header">
+              <text className="CardLabel TimerCard__status">
+                {mode === 'timer' ? timerStatusLabel : STRINGS.track.ui.catatDurasiManual}
+              </text>
+              {mode === 'timer' && onEnterFocusMode && (
+                <view className="FocusTriggerBtn" bindtap={onEnterFocusMode}>
+                  <text className="FocusTriggerBtn__text">{STRINGS.track.ui.modeFokus}</text>
+                </view>
+              )}
+            </view>
 
+            {mode === 'timer' && (
               <view className="SoftSegment TimerModeSegment">
                 <view
                   data-testid="timer-mode-stopwatch"
@@ -224,254 +226,138 @@ export function TrackScreen({
                   >{STRINGS.track.ui.hitungMundur}</text>
                 </view>
               </view>
+            )}
 
-              {/* Title langsung berukuran besar tanpa garis bawah di atas timer */}
-              <input
-                key={`timer-title-${titleSyncKey}`}
-                data-testid="session-title-input"
-                className="InlineTitleInput"
-                default-value={store.sessionTitle}
-                placeholder={STRINGS.track.ui.judulMateri}
-                maxlength={80}
-                bindinput={(e) => handleTitleInput(e.detail.value)}
-              />
+            {/* Single shared title input stays mounted across timer <-> quick switch */}
+            <input
+              key={`session-title-${titleSyncKey}`}
+              data-testid="session-title-input"
+              className="InlineTitleInput"
+              default-value={store.sessionTitle}
+              placeholder={STRINGS.track.ui.judulMateri}
+              maxlength={80}
+              bindinput={(e) => handleTitleInput(e.detail.value)}
+            />
 
-              <text className="TimerDisplay">
-                {formatTimer(isCountdown ? store.countdownRemainingSeconds : store.timerSeconds)}
-              </text>
+            {mode === 'timer' ? (
+              <>
+                <text className="TimerDisplay">
+                  {formatTimer(isCountdown ? store.countdownRemainingSeconds : store.timerSeconds)}
+                </text>
 
-              {isCountdown && (
-                <view className="CountdownBlock">
-                  {!isTimerIdle && (
-                    <>
-                      <ProgressBar
-                        percentage={countdownProgress}
-                        color={store.countdownCompleted ? '#34D399' : '#38BDF8'}
-                      />
-                      <view className="RowBetween">
-                        <text className="MutedText">
-                          {formatString(STRINGS.track.labels.elapsed, {
-                            duration: formatDuration(Math.floor(store.timerSeconds / 60)),
-                          })}
-                        </text>
-                        <text className="AccentText">
-                          {formatString(STRINGS.track.labels.duration, {
-                            duration: formatDuration(countdownTargetMinutes),
-                          })}
-                        </text>
-                      </view>
-                    </>
-                  )}
-
-                  {isTimerIdle ? (
-                    <view className="CountdownSetup">
-                      <view className="CountdownStepperRow">
-                        <view
-                          data-testid="countdown-minus-5"
-                          className="StepButton StepButton--compact"
-                          bindtap={() => store.setCountdownMinutes(countdownTargetMinutes - 5)}
-                        >
-                          <text className="StepButton__text">-5m</text>
-                        </view>
-                        <view
-                          data-testid="countdown-minus-1"
-                          className="StepButton StepButton--compact"
-                          bindtap={() => store.setCountdownMinutes(countdownTargetMinutes - 1)}
-                        >
-                          <text className="StepButton__text">-1m</text>
-                        </view>
-                        <view className="CountdownStepperDivider" />
-                        <view
-                          data-testid="countdown-plus-1"
-                          className="StepButton StepButton--compact"
-                          bindtap={() => store.setCountdownMinutes(countdownTargetMinutes + 1)}
-                        >
-                          <text className="StepButton__text">+1m</text>
-                        </view>
-                        <view
-                          data-testid="countdown-plus-5"
-                          className="StepButton StepButton--compact"
-                          bindtap={() => store.setCountdownMinutes(countdownTargetMinutes + 5)}
-                        >
-                          <text className="StepButton__text">+5m</text>
-                        </view>
-                      </view>
-
-                      <view className="ChipGrid CountdownPresetRow">
-                        {COUNTDOWN_PRESETS.map((preset) => {
-                          const selected = countdownTargetMinutes === preset;
-                          return (
-                            <view
-                              key={preset}
-                              className={selected ? 'Chip Chip--active' : 'Chip'}
-                              bindtap={() => store.setCountdownMinutes(preset)}
-                            >
-                              <text
-                                className={selected ? 'Chip__text Chip__text--active' : 'Chip__text'}
-                              >
-                                {`${preset}m`}
-                              </text>
-                            </view>
-                          );
-                        })}
-                      </view>
-                    </view>
-                  ) : (
-                    <view className="CountdownIncrementBar">
-                      <text className="MutedText">{STRINGS.track.ui.tambahWaktu}</text>
-                      <view className="CountdownIncrementChips">
-                        <view
-                          data-testid="countdown-inc-1"
-                          className="IncrementPill"
-                          bindtap={() => {
-                            store.incrementCountdownMinutes(1);
-                            showToast(STRINGS.track.toast.addedOneMinute, 'success');
-                          }}
-                        >
-                          <text className="IncrementPill__text">+1m</text>
-                        </view>
-                        {COUNTDOWN_INCREMENT_OPTIONS.map((inc) => (
-                          <view
-                            key={inc}
-                            data-testid={`countdown-inc-${inc}`}
-                            className="IncrementPill"
-                            bindtap={() => {
-                              store.incrementCountdownMinutes(inc);
-                              showToast(
-                                formatString(STRINGS.track.toast.addedMinutes, { minutes: inc }),
-                                'success',
-                              );
-                            }}
-                          >
-                            <text className="IncrementPill__text">{`+${inc}m`}</text>
-                          </view>
-                        ))}
-                      </view>
-                    </view>
-                  )}
-                </view>
-              )}
-
-              {/* Grouped Session Details Box */}
-              <view className="SessionMetaBox">
-                <view
-                  data-testid="activity-dropdown-trigger"
-                  className="InlineDropdownRow"
-                  bindtap={() => setActivityDropdownOpen(true)}
-                >
-                  <text className="InlineDropdownRow__label">{STRINGS.track.ui.aktivitas}</text>
-                  <view className="InlineDropdownRow__right">
-                    <text
-                      className={
-                        store.sessionActivity
-                          ? 'InlineDropdownRow__value InlineDropdownRow__value--selected'
-                          : 'InlineDropdownRow__value'
-                      }
-                    >
-                      {store.sessionActivity || STRINGS.track.labels.selectActivity}
-                    </text>
-                    <text className="InlineDropdownRow__chevron">▾</text>
-                  </view>
-                </view>
-
-                <textarea
-                  key={`timer-notes-${notesSyncKey}`}
-                  data-testid="session-notes-input"
-                  className="InlineNoteArea"
-                  default-value={store.sessionNotes}
-                  placeholder={STRINGS.track.ui.tulisCatatanPemahamanKosakata}
-                  maxlength={320}
-                  maxlines={4}
-                  bindinput={(e) => handleNotesInput(e.detail.value)}
-                />
-
-                <view className="ComprehensionBlock">
-                  <view className="RowBetween">
-                    <text className="CardLabel">{STRINGS.track.ui.pemahamanSesiOpsional}</text>
-                    <text className="ComprehensionMetaText">
-                      {store.sessionComprehension
-                        ? `${store.sessionComprehension * 20}%`
-                        : STRINGS.track.labels.notSelected}
-                    </text>
-                  </view>
-                  <view className="ComprehensionRow">
-                    {COMPREHENSION_LEVELS.map((lvl) => {
-                      const selected = store.sessionComprehension === lvl.score;
-                      return (
-                        <view
-                          key={lvl.score}
-                          data-testid={`comprehension-level-${lvl.score}`}
-                          className={selected ? 'ComprehensionPill ComprehensionPill--active' : 'ComprehensionPill'}
-                          style={
-                            selected
-                              ? {
-                                  borderColor: lvl.color,
-                                  backgroundColor: `${lvl.color}2A`,
-                                }
-                              : undefined
-                          }
-                          bindtap={() =>
-                            store.setSessionComprehension(selected ? null : lvl.score)
-                          }
-                        >
-                          <text
-                            className="ComprehensionPill__text"
-                            style={selected ? { color: lvl.color } : undefined}
-                          >
-                            {`${lvl.percent}%`}
+                {isCountdown && (
+                  <view className="CountdownBlock">
+                    {!isTimerIdle && (
+                      <>
+                        <ProgressBar
+                          percentage={countdownProgress}
+                          color={store.countdownCompleted ? '#34D399' : '#38BDF8'}
+                        />
+                        <view className="RowBetween">
+                          <text className="MutedText">
+                            {formatString(STRINGS.track.labels.elapsed, {
+                              duration: formatDuration(Math.floor(store.timerSeconds / 60)),
+                            })}
+                          </text>
+                          <text className="AccentText">
+                            {formatString(STRINGS.track.labels.duration, {
+                              duration: formatDuration(countdownTargetMinutes),
+                            })}
                           </text>
                         </view>
-                      );
-                    })}
-                  </view>
-                </view>
-              </view>
+                      </>
+                    )}
 
-              {isTimerIdle ? (
-                <view className="PrimaryButton" bindtap={store.toggleTimer}>
-                  <text className="PrimaryButton__text">{STRINGS.track.ui.mulai}</text>
-                </view>
-              ) : (
-                <>
-                  <view className="ButtonRow">
-                    <view className="PrimaryButton ButtonFlex" bindtap={store.toggleTimer}>
-                      <text className="PrimaryButton__text">
-                        {store.isTimerRunning
-                          ? STRINGS.track.labels.pause
-                          : store.countdownCompleted
-                            ? STRINGS.track.labels.restart
-                            : STRINGS.track.labels.resume}
-                      </text>
-                    </view>
-                    <view className="SecondaryButton TimerResetBtn" bindtap={store.resetTimer}>
-                      <text className="SecondaryButton__text">{STRINGS.track.ui.reset}</text>
-                    </view>
-                  </view>
-                  <view className="SpacerMd" />
-                  <view className="SuccessButton" bindtap={handleSaveTimer}>
-                    <text className="SuccessButton__text">{STRINGS.track.ui.simpanSesi}</text>
-                  </view>
-                </>
-              )}
-            </view>
-          ) : (
-            <view className="Card TimerCard">
-              <view className="RowBetween TimerCard__header">
-                <text className="CardLabel TimerCard__status">{STRINGS.track.ui.catatDurasiManual}</text>
-              </view>
+                    {isTimerIdle ? (
+                      <view className="CountdownSetup">
+                        <view className="CountdownStepperRow">
+                          <view
+                            data-testid="countdown-minus-5"
+                            className="StepButton StepButton--compact"
+                            bindtap={() => store.setCountdownMinutes(countdownTargetMinutes - 5)}
+                          >
+                            <text className="StepButton__text">-5m</text>
+                          </view>
+                          <view
+                            data-testid="countdown-minus-1"
+                            className="StepButton StepButton--compact"
+                            bindtap={() => store.setCountdownMinutes(countdownTargetMinutes - 1)}
+                          >
+                            <text className="StepButton__text">-1m</text>
+                          </view>
+                          <view className="CountdownStepperDivider" />
+                          <view
+                            data-testid="countdown-plus-1"
+                            className="StepButton StepButton--compact"
+                            bindtap={() => store.setCountdownMinutes(countdownTargetMinutes + 1)}
+                          >
+                            <text className="StepButton__text">+1m</text>
+                          </view>
+                          <view
+                            data-testid="countdown-plus-5"
+                            className="StepButton StepButton--compact"
+                            bindtap={() => store.setCountdownMinutes(countdownTargetMinutes + 5)}
+                          >
+                            <text className="StepButton__text">+5m</text>
+                          </view>
+                        </view>
 
-              {/* Title langsung berukuran besar tanpa garis bawah di atas durasi */}
-              <input
-                key={`quick-title-${titleSyncKey}`}
-                data-testid="session-title-input"
-                className="InlineTitleInput"
-                default-value={store.sessionTitle}
-                placeholder={STRINGS.track.ui.judulMateri}
-                maxlength={80}
-                bindinput={(e) => handleTitleInput(e.detail.value)}
-              />
-
-              {/* Quick Log Duration Hero */}
+                        <view className="ChipGrid CountdownPresetRow">
+                          {COUNTDOWN_PRESETS.map((preset) => {
+                            const selected = countdownTargetMinutes === preset;
+                            return (
+                              <view
+                                key={preset}
+                                className={selected ? 'Chip Chip--active' : 'Chip'}
+                                bindtap={() => store.setCountdownMinutes(preset)}
+                              >
+                                <text
+                                  className={selected ? 'Chip__text Chip__text--active' : 'Chip__text'}
+                                >
+                                  {`${preset}m`}
+                                </text>
+                              </view>
+                            );
+                          })}
+                        </view>
+                      </view>
+                    ) : (
+                      <view className="CountdownIncrementBar">
+                        <text className="MutedText">{STRINGS.track.ui.tambahWaktu}</text>
+                        <view className="CountdownIncrementChips">
+                          <view
+                            data-testid="countdown-inc-1"
+                            className="IncrementPill"
+                            bindtap={() => {
+                              store.incrementCountdownMinutes(1);
+                              showToast(STRINGS.track.toast.addedOneMinute, 'success');
+                            }}
+                          >
+                            <text className="IncrementPill__text">+1m</text>
+                          </view>
+                          {COUNTDOWN_INCREMENT_OPTIONS.map((inc) => (
+                            <view
+                              key={inc}
+                              data-testid={`countdown-inc-${inc}`}
+                              className="IncrementPill"
+                              bindtap={() => {
+                                store.incrementCountdownMinutes(inc);
+                                showToast(
+                                  formatString(STRINGS.track.toast.addedMinutes, { minutes: inc }),
+                                  'success',
+                                );
+                              }}
+                            >
+                              <text className="IncrementPill__text">{`+${inc}m`}</text>
+                            </view>
+                          ))}
+                        </view>
+                      </view>
+                    )}
+                  </view>
+                )}
+              </>
+            ) : (
               <view className="QuickDurationHero">
                 <view className="QuickDurationRow">
                   <view className="StepButton" bindtap={() => adjustQuickMinutes(-5)}>
@@ -503,87 +389,116 @@ export function TrackScreen({
                   })}
                 </view>
               </view>
+            )}
 
-              {/* Grouped Session Details Box */}
-              <view className="SessionMetaBox">
-                <view
-                  data-testid="activity-dropdown-trigger"
-                  className="InlineDropdownRow"
-                  bindtap={() => setActivityDropdownOpen(true)}
-                >
-                  <text className="InlineDropdownRow__label">{STRINGS.track.ui.aktivitas}</text>
-                  <view className="InlineDropdownRow__right">
-                    <text
-                      className={
-                        store.sessionActivity
-                          ? 'InlineDropdownRow__value InlineDropdownRow__value--selected'
-                          : 'InlineDropdownRow__value'
-                      }
-                    >
-                      {store.sessionActivity || STRINGS.track.labels.selectActivity}
-                    </text>
-                    <text className="InlineDropdownRow__chevron">▾</text>
-                  </view>
-                </view>
-
-                <textarea
-                  key={`quick-notes-${notesSyncKey}`}
-                  data-testid="session-notes-input"
-                  className="InlineNoteArea"
-                  default-value={store.sessionNotes}
-                  placeholder={STRINGS.track.ui.tulisCatatanPemahamanKosakata}
-                  maxlength={320}
-                  maxlines={4}
-                  bindinput={(e) => handleNotesInput(e.detail.value)}
-                />
-
-                <view className="ComprehensionBlock">
-                  <view className="RowBetween">
-                    <text className="CardLabel">{STRINGS.track.ui.pemahamanSesiOpsional}</text>
-                    <text className="ComprehensionMetaText">
-                      {store.sessionComprehension
-                        ? `${store.sessionComprehension * 20}%`
-                        : STRINGS.track.labels.notSelected}
-                    </text>
-                  </view>
-                  <view className="ComprehensionRow">
-                    {COMPREHENSION_LEVELS.map((lvl) => {
-                      const selected = store.sessionComprehension === lvl.score;
-                      return (
-                        <view
-                          key={lvl.score}
-                          data-testid={`comprehension-level-${lvl.score}`}
-                          className={selected ? 'ComprehensionPill ComprehensionPill--active' : 'ComprehensionPill'}
-                          style={
-                            selected
-                              ? {
-                                  borderColor: lvl.color,
-                                  backgroundColor: `${lvl.color}2A`,
-                                }
-                              : undefined
-                          }
-                          bindtap={() =>
-                            store.setSessionComprehension(selected ? null : lvl.score)
-                          }
-                        >
-                          <text
-                            className="ComprehensionPill__text"
-                            style={selected ? { color: lvl.color } : undefined}
-                          >
-                            {`${lvl.percent}%`}
-                          </text>
-                        </view>
-                      );
-                    })}
-                  </view>
+            {/* Shared Session Details Box stays mounted across timer <-> quick switch */}
+            <view className="SessionMetaBox">
+              <view
+                data-testid="activity-dropdown-trigger"
+                className="InlineDropdownRow"
+                bindtap={() => setActivityDropdownOpen(true)}
+              >
+                <text className="InlineDropdownRow__label">{STRINGS.track.ui.aktivitas}</text>
+                <view className="InlineDropdownRow__right">
+                  <text
+                    className={
+                      store.sessionActivity
+                        ? 'InlineDropdownRow__value InlineDropdownRow__value--selected'
+                        : 'InlineDropdownRow__value'
+                    }
+                  >
+                    {store.sessionActivity || STRINGS.track.labels.selectActivity}
+                  </text>
+                  <text className="InlineDropdownRow__chevron">▾</text>
                 </view>
               </view>
 
+              <textarea
+                key={`session-notes-${notesSyncKey}`}
+                data-testid="session-notes-input"
+                className="InlineNoteArea"
+                default-value={store.sessionNotes}
+                placeholder={STRINGS.track.ui.tulisCatatanPemahamanKosakata}
+                maxlength={320}
+                maxlines={4}
+                bindinput={(e) => handleNotesInput(e.detail.value)}
+              />
+
+              <view className="ComprehensionBlock">
+                <view className="RowBetween">
+                  <text className="CardLabel">{STRINGS.track.ui.pemahamanSesiOpsional}</text>
+                  <text className="ComprehensionMetaText">
+                    {store.sessionComprehension
+                      ? `${store.sessionComprehension * 20}%`
+                      : STRINGS.track.labels.notSelected}
+                  </text>
+                </view>
+                <view className="ComprehensionRow">
+                  {COMPREHENSION_LEVELS.map((lvl) => {
+                    const selected = store.sessionComprehension === lvl.score;
+                    return (
+                      <view
+                        key={lvl.score}
+                        data-testid={`comprehension-level-${lvl.score}`}
+                        className={selected ? 'ComprehensionPill ComprehensionPill--active' : 'ComprehensionPill'}
+                        style={
+                          selected
+                            ? {
+                                borderColor: lvl.color,
+                                backgroundColor: `${lvl.color}2A`,
+                              }
+                            : undefined
+                        }
+                        bindtap={() =>
+                          store.setSessionComprehension(selected ? null : lvl.score)
+                        }
+                      >
+                        <text
+                          className="ComprehensionPill__text"
+                          style={selected ? { color: lvl.color } : undefined}
+                        >
+                          {`${lvl.percent}%`}
+                        </text>
+                      </view>
+                    );
+                  })}
+                </view>
+              </view>
+            </view>
+
+            {mode === 'timer' ? (
+              isTimerIdle ? (
+                <view className="PrimaryButton" bindtap={store.toggleTimer}>
+                  <text className="PrimaryButton__text">{STRINGS.track.ui.mulai}</text>
+                </view>
+              ) : (
+                <>
+                  <view className="ButtonRow">
+                    <view className="PrimaryButton ButtonFlex" bindtap={store.toggleTimer}>
+                      <text className="PrimaryButton__text">
+                        {store.isTimerRunning
+                          ? STRINGS.track.labels.pause
+                          : store.countdownCompleted
+                            ? STRINGS.track.labels.restart
+                            : STRINGS.track.labels.resume}
+                      </text>
+                    </view>
+                    <view className="SecondaryButton TimerResetBtn" bindtap={store.resetTimer}>
+                      <text className="SecondaryButton__text">{STRINGS.track.ui.reset}</text>
+                    </view>
+                  </view>
+                  <view className="SpacerMd" />
+                  <view className="SuccessButton" bindtap={handleSaveTimer}>
+                    <text className="SuccessButton__text">{STRINGS.track.ui.simpanSesi}</text>
+                  </view>
+                </>
+              )
+            ) : (
               <view className="PrimaryButton" bindtap={handleQuickLog}>
                 <text className="PrimaryButton__text">{STRINGS.track.ui.catatImersi}</text>
               </view>
-            </view>
-          )}
+            )}
+          </view>
 
           {/* Klasifikasi Sesi: Sama seperti Edit Sesi (Settings-List Rows) */}
           <view className="Card EditLogPickerCard">

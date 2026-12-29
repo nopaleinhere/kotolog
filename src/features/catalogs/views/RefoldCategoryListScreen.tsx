@@ -933,6 +933,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
         title={editingItem ? 'Ubah Kategori Refold' : 'Tambah Kategori Refold'}
         subtitle={STRINGS.catalogs.ui.aturJudulDeskripsiWarna}
         testId="refold-form-sheet"
+        hideCloseButton
         elevated
         scrollable
         footer={
