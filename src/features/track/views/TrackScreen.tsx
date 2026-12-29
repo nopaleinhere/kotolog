@@ -1,5 +1,6 @@
 import { AppButton } from '../../../shared/components/AppButton';
 import { CategoryBadge } from '../../../shared/components/CategoryBadge';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { mapDetectedMediaToImmersion } from '../logic/mediaAutoDetect';
 import { useTrackController } from '../logic/useTrackController';
@@ -579,9 +580,9 @@ export function TrackScreen({
       {activityDropdownOpen && (
         <view
           className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
-          bindtap={() => setActivityDropdownOpen(false)}
+          {...OVERLAY_TOUCH_GUARD}
         >
-          <view className="PickerDialog ConfirmDialog--enter" catchtap={() => {}}>
+          <view className="PickerDialog ConfirmDialog--enter" {...OVERLAY_SURFACE_GUARD}>
             <view className="RowBetween">
               <text className="SectionTitle">{STRINGS.track.ui.pilihAktivitas}</text>
               <view className="ModalCloseBtn" bindtap={() => setActivityDropdownOpen(false)}>

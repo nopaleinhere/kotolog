@@ -9,6 +9,7 @@ import {
   PageTransitionLayer,
   SplashScreen,
 } from './shared/components';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './shared/components/overlayTouchGuard';
 import { LANGUAGE_MAP, LANGUAGES } from './shared/constants/immersion';
 import {
   consumeTopBackOverlay,
@@ -463,9 +464,9 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
       {languageModalOpen && (
         <view
           className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
-          bindtap={() => setLanguageModalOpen(false)}
+          {...OVERLAY_TOUCH_GUARD}
         >
-          <view className="LanguageDialog ConfirmDialog--enter" catchtap={() => {}}>
+          <view className="LanguageDialog ConfirmDialog--enter" {...OVERLAY_SURFACE_GUARD}>
             <view className="LanguageDialog__header">
               <view className="ModalHeader__titleWrap">
                 <text className="SectionTitle">{STRINGS.navigation.ui.pilihBahasa}</text>

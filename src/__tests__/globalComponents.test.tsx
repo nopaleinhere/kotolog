@@ -5,6 +5,8 @@ import { describe, expect, it, rstest } from '@rstest/core';
 import {
   AppButton,
   AppCard,
+  BottomSheet,
+  ConfirmDialog,
   FormField,
   HorizontalIndicator,
   IconButton,
@@ -78,5 +80,55 @@ describe('Global UI Primitives', () => {
     fireEvent.tap(getByTestId('chip-b'));
     expect(onSelect).toHaveBeenCalledWith('b');
     expect(getByText('Wajib diisi')).toBeInTheDocument();
+  });
+
+  it('does not dismiss BottomSheet or ConfirmDialog when tapping outside backdrop', () => {
+    const onSheetClose = rstest.fn();
+    const onDialogCancel = rstest.fn();
+    const onDialogConfirm = rstest.fn();
+
+    const { getByTestId } = render(
+      <view>
+        <BottomSheet
+          visible
+          title="Lembar Uji"
+          testId="guard-sheet"
+          closeTestId="guard-sheet-close"
+          onClose={onSheetClose}
+        >
+          <text>Isi sheet</text>
+        </BottomSheet>
+        <ConfirmDialog
+          visible
+          title="Hapus Item"
+          description="Yakin?"
+          testId="guard-dialog"
+          cancelTestId="guard-dialog-cancel"
+          confirmTestId="guard-dialog-confirm"
+          onCancel={onDialogCancel}
+          onConfirm={onDialogConfirm}
+        />
+      </view>,
+    );
+
+    // Tapping sheet/dialog backdrop must NOT dismiss
+    const sheetParent = getByTestId('guard-sheet').parentElement;
+    if (sheetParent) {
+      fireEvent.tap(sheetParent);
+      const dismissArea = sheetParent.querySelector('.BottomSheetDismissArea');
+      if (dismissArea) fireEvent.tap(dismissArea);
+    }
+    expect(onSheetClose).not.toHaveBeenCalled();
+
+    const dialogParent = getByTestId('guard-dialog').parentElement;
+    if (dialogParent) fireEvent.tap(dialogParent);
+    expect(onDialogCancel).not.toHaveBeenCalled();
+
+    // Explicit close/cancel buttons MUST still dismiss
+    fireEvent.tap(getByTestId('guard-sheet-close'));
+    expect(onSheetClose).toHaveBeenCalledTimes(1);
+
+    fireEvent.tap(getByTestId('guard-dialog-cancel'));
+    expect(onDialogCancel).toHaveBeenCalledTimes(1);
   });
 });

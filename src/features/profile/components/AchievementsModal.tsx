@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from '@lynx-js/react';
 import { RARITY_META } from '../logic/achievements';
 import type { AchievementProgress, AppTheme } from '../../../shared/types/immersion';
 import { Icon } from '../../../shared/components/Icon';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { RuleInfoButton, RuleInfoDialog } from '../../stats/components/RuleInfoDialog';
 import { STRINGS } from '../../../shared/locales';
@@ -76,11 +77,11 @@ export function AchievementsModal({
   return (
     <view
       className={closing ? 'ModalBackdrop ModalBackdrop--exit' : 'ModalBackdrop ModalBackdrop--enter'}
-      bindtap={handleClose}
+      {...OVERLAY_TOUCH_GUARD}
     >
       <view
         className={closing ? 'ModalSheet ModalSheet--exit' : 'ModalSheet ModalSheet--enter'}
-        catchtap={() => {}}
+        {...OVERLAY_SURFACE_GUARD}
       >
         <view className="ModalHeader">
           <view className="ModalHeader__titleWrap">

@@ -1,6 +1,7 @@
 import { DAILY_GOAL_OPTIONS } from '../constants/immersion';
 import { STRINGS } from '../locales';
 import { formatDuration } from '../services/analytics';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './overlayTouchGuard';
 
 interface OnboardingDialogsProps {
   step: 'welcome' | 'goal';
@@ -24,9 +25,9 @@ export function OnboardingDialogs({
   onFinish,
 }: OnboardingDialogsProps) {
   return (
-    <view className="ModalBackdrop ModalBackdrop--center">
+    <view className="ModalBackdrop ModalBackdrop--center" {...OVERLAY_TOUCH_GUARD}>
       {step === 'welcome' ? (
-        <view className="OnboardingDialog">
+        <view className="OnboardingDialog" {...OVERLAY_SURFACE_GUARD}>
           <text className="SectionTitle">{STRINGS.navigation.onboarding.welcomeTitle}</text>
           <text className="MutedText">{STRINGS.navigation.onboarding.welcomeDesc}</text>
           <view className="OnboardingField">
@@ -44,7 +45,7 @@ export function OnboardingDialogs({
           </view>
         </view>
       ) : (
-        <view className="OnboardingDialog">
+        <view className="OnboardingDialog" {...OVERLAY_SURFACE_GUARD}>
           <text className="SectionTitle">{STRINGS.navigation.onboarding.goalTitle}</text>
           <text className="MutedText">{STRINGS.navigation.onboarding.goalDesc}</text>
           <view className="SoftList">

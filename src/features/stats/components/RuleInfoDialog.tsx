@@ -1,4 +1,5 @@
 import { AppButton } from '../../../shared/components/AppButton';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { useBackDismissable } from '../../../shared/hooks/useAndroidBackHandler';
 import { STRINGS } from '../../../shared/locales';
 
@@ -33,9 +34,9 @@ export function RuleInfoDialog({ visible, onClose }: RuleInfoDialogProps) {
     <view
       className="RuleInfoOverlay"
       data-testid="rule-info-dialog"
-      bindtap={onClose}
+      {...OVERLAY_TOUCH_GUARD}
     >
-      <view className="RuleInfoCard" catchtap={() => {}}>
+      <view className="RuleInfoCard" {...OVERLAY_SURFACE_GUARD}>
         <text className="RuleInfoCard__title">{STRINGS.stats.ruleInfo.title}</text>
         <text className="RuleInfoCard__body">{STRINGS.stats.ruleInfo.body}</text>
 

@@ -1,6 +1,7 @@
 import avatarDefault from '../../../assets/avatar-default.png';
 import { AppButton } from '../../../shared/components/AppButton';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { ToastBanner } from '../../../shared/components/ToastBanner';
 import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
 import { Icon } from '../../../shared/components/Icon';
@@ -769,8 +770,8 @@ export function ProfileScreen({
       </scroll-view>
 
       {showPermissionPrompt && (
-        <view className="ModalBackdrop">
-          <view className="PermissionDialog">
+        <view className="ModalBackdrop" {...OVERLAY_TOUCH_GUARD}>
+          <view className="PermissionDialog" {...OVERLAY_SURFACE_GUARD}>
             <text className="SectionTitle">{STRINGS.profile.ui.izinkanNotifikasiKotolog}</text>
             <text className="MutedText">{STRINGS.profile.ui.diperlukanUntukMenampilkanNotifikasi}</text>
             <view className="ButtonRow">
@@ -792,8 +793,8 @@ export function ProfileScreen({
       )}
 
       {pendingImport && (
-        <view className="ModalBackdrop">
-          <view className="PermissionDialog" data-testid="backup-import-dialog">
+        <view className="ModalBackdrop" {...OVERLAY_TOUCH_GUARD}>
+          <view className="PermissionDialog" data-testid="backup-import-dialog" {...OVERLAY_SURFACE_GUARD}>
             <text className="SectionTitle">{STRINGS.profile.ui.pulihkanBackupData}</text>
             <text className="MutedText">
               {`File: ${pendingImport.fileName} • ${pendingImport.state.logs.length} sesi${

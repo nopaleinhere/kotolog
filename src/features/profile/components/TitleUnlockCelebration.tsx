@@ -1,4 +1,5 @@
 import { AppButton } from '../../../shared/components/AppButton';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import { RARITY_META } from '../logic/achievements';
@@ -85,13 +86,13 @@ export function TitleUnlockCelebration({
       className={
         closing ? 'TitleUnlockBackdrop TitleUnlockBackdrop--exit' : 'TitleUnlockBackdrop TitleUnlockBackdrop--enter'
       }
-      bindtap={handleDismiss}
+      {...OVERLAY_TOUCH_GUARD}
     >
       <view
         key={displayed.id}
         className={closing ? 'TitleUnlockCard TitleUnlockCard--exit' : 'TitleUnlockCard TitleUnlockCard--enter'}
         style={{ borderColor: rarityMeta.border }}
-        catchtap={() => {}}
+        {...OVERLAY_SURFACE_GUARD}
       >
         <view className="TitleUnlockTopGlow" style={{ backgroundImage: rarityMeta.gradient }} />
 

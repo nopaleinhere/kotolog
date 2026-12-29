@@ -1,4 +1,5 @@
 import { AppButton } from '../../../shared/components/AppButton';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { useEffect, useState } from '@lynx-js/react';
 
 import {
@@ -81,8 +82,8 @@ export function WrappedModal({
   };
 
   return (
-    <view className="ModalBackdrop">
-      <view className="WrappedModalCard" data-testid="wrapped-modal">
+    <view className="ModalBackdrop" {...OVERLAY_TOUCH_GUARD}>
+      <view className="WrappedModalCard" data-testid="wrapped-modal" {...OVERLAY_SURFACE_GUARD}>
         <view className="RowBetween">
           <text className="SectionTitle">{STRINGS.stats.ui.kotologWrapped}</text>
           <view className="WrappedPeriodToggle">

@@ -1,5 +1,6 @@
 import { useBackDismissable } from '../hooks/useBackNavigation';
 import { AppButton } from './AppButton';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './overlayTouchGuard';
 
 export interface ConfirmDialogProps {
   visible: boolean;
@@ -43,12 +44,12 @@ export function ConfirmDialog({
   return (
     <view
       className="ModalBackdrop ModalBackdrop--center ModalBackdrop--catalog ModalBackdrop--enter"
-      bindtap={onCancel}
+      {...OVERLAY_TOUCH_GUARD}
     >
       <view
         className="CatalogDeleteDialog ConfirmDialog--enter"
         data-testid={testId}
-        catchtap={() => {}}
+        {...OVERLAY_SURFACE_GUARD}
       >
         {showIcon && (
           <view className="CatalogDeleteDialog__iconWrap">
