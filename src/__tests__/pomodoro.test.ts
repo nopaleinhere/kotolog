@@ -5,7 +5,7 @@ import {
   clampPomodoroFocusMinutes,
   getNextPomodoroState,
   POMODORO_PRESETS,
-} from '../features/track/pomodoro';
+} from '../features/track/logic/pomodoro';
 
 describe('KTL-032 pomodoro immersion helpers', () => {
   it('provides standard presets and clamps focus/break minutes safely', () => {

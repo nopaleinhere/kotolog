@@ -1,4 +1,6 @@
-export { PhrasebookScreen } from './PhrasebookScreen';
-export { DictionaryLookupSheet } from './DictionaryLookupSheet';
-export * from './phrasebook';
-export * from './dictionaryLookup';
+export { PhrasebookScreen } from './views/PhrasebookScreen';
+export { DictionaryLookupSheet } from './components/DictionaryLookupSheet';
+export { FlashcardReviewSheet } from './components/FlashcardReviewSheet';
+export * from './logic/phrasebook';
+export * from './logic/dictionaryLookup';
+export * from './logic/flashcardReview';

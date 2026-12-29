@@ -1,4 +1,4 @@
-import { resolveCategoryMeta } from '../../features/catalogs/catalogManager';
+import { resolveCategoryMeta } from '../../features/catalogs/logic/catalogManager';
 import type { ImmersionCategory, RefoldCategoryItem } from '../types/immersion';
 
 interface CategoryBadgeProps {

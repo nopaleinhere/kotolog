@@ -1,28 +1,26 @@
-# KotoLog CSS Architecture (`src/styles/`)
+# KotoLog Styles Architecture
 
-Arsitektur CSS menggunakan pola **Numbered Layered ITCSS + Feature Modules**. Seluruh file di-import berurutan dari [App.css](../App.css) agar urutan *cascade* CSS tetap deterministik dan bebas regresi visual di tema **Dark**, **Midnight**, dan **Light**.
+KotoLog menggunakan arsitektur **Global Layers + Feature-Owned Stylesheets**, dengan seluruh `@import` tetap dikumpulkan secara deterministik di [`src/App.css`](../App.css) agar urutan *cascade* CSS dan override 3 tema (`dark`, `midnight`, `light`) tetap konsisten di ReactLynx.
 
-## Struktur Layer
+## 1. Global Layers (`src/styles/`)
+Berisi token, tema, layout dasar, dan komponen yang dipakai lintas layar:
+- `00-tokens-and-themes.css` — Design tokens, CSS variables, `.AppShell` (`dark` / `midnight` / `light`), & `TopHeader`
+- `01-layout-and-primitives.css` — `ScreenScroll`, `Card`, `PrimaryButton` / `SecondaryButton`, `EmptyState`, `BarChart`, `Heatmap`, & `Achievements`
+- `02-modals-and-navigation.css` — `ModalBackdrop`, `ProfileCard`, `TabBar`, `SplashScreen`, `OnboardingDialog`, & `SubScreen`
+- `03-bottomsheet-and-forms.css` — Global form precision system, standardized `BottomSheet`, `CatalogSearchFilterRow`, `FormStatusRow`, & VirtualList spacers
 
-| File | Isi / Tanggung Jawab |
-| :--- | :--- |
-| `00-tokens-and-themes.css` | Design tokens (`:root`), fondasi `.AppShell`, `.AppShell--midnight`, `.AppShell--light`, dan `TopHeader` |
-| `01-layout-and-primitives.css` | `ScreenScroll`, `Card`, `Button`, `.CardInfoMeta`, base `TimerCard`, `EmptyState`, `BarChart`, `Breakdown`, `Milestone`, `Heatmap`, `Achievement` |
-| `02-modals-profile-nav.css` | `ModalBackdrop`, `ProfileCard`, `TabBar`, `SplashScreen`, `OnboardingDialog`, `SubScreen` |
-| `03-focus-and-timer.css` | `TimerCard__header`, `FocusOverlay`, dan animasinya |
-| `04-history-and-filters.css` | Pemilih bahasa berbendera, filter multi-kriteria **Riwayat**, kartu tanggal/sesi expandable, dan bottom sheet **Edit Sesi** |
-| `05-profile-settings-oem.css` | Grid target harian 4×2, panduan whitelist OEM, cek update APK, Streak Hero, Rule Info dialog, dan App Icon Picker |
-| `06-stats-and-wrapped.css` | Comprehension Pulse, Annual Heatmap (365 hari), kartu bagikan **KotoLog Wrapped**, dan polish UI Statistik |
-| `07-auth-and-track-pickers.css` | Bottom-sheet picker di `TrackScreen`, Avatar picker, layar `AuthScreen`, banner offline, dan indikator jaringan |
-| `08-anki-media-missions-forms.css` | AnkiDroid 1-tap & TTS, Auto-Detect Media, Misi Dunia Nyata & Shadowing Voice Lab, serta sistem presisi form field global |
-| `09-catalog-screens.css` | Layar daftar **Kategori Refold** dan **Jenis Media** (drag-drop, swipe-delete, kartu & dialog solid) |
-| `10-hub-library-phrasebook-sheet.css` | `HubGrid`, `PaceGoalsCard`, **Pustaka Konten**, **Bank Kalimat**, global `BottomSheet`, dan override tema Light |
+## 2. Feature-Owned Stylesheets (`src/features/<feature>/<feature>.css`)
+Berisi style spesifik per screen/fitur agar mudah dicari dan dirawat tepat di sebelah komponennya:
+- `src/features/track/track.css` — TrackScreen pickers, `TimerCard`, Focus Mode, Pomodoro, Ambient Soundscape, & Auto-Detect Media
+- `src/features/history/history.css` — Flag language selector, Multi-Filter History, expandable session cards, Edit Log sheet, & AnkiDroid Mining/TTS
+- `src/features/profile/profile.css` — Daily Goals grid, OEM Guide, Update Checker, App Icon Picker, Avatar Picker, AuthScreen, & network status
+- `src/features/stats/stats.css` — Streak Hero, Rule Info, Comprehension Pulse, Heatmaps, Weekly Wrapped, `PaceGoalsCard`, Insights, Trends, & Reflection/Timeline
+- `src/features/dashboard/dashboard.css` — `HubGrid`, `ChallengeSprintCard`, Missions, & Shadowing Voice Lab
+- `src/features/catalogs/catalogs.css` — Refold Category & Media Type dedicated list screens (drag/drop, swipe-delete, dialogs)
+- `src/features/library/library.css` — Pustaka Konten (`LibraryCard*`)
+- `src/features/phrasebook/phrasebook.css` — Bank Kalimat, `PhraseTtsBtn`, `DictionaryLookupSheet`, & `FlashcardReviewSheet`
 
-## Konvensi & Design Pattern
-
-1. **Penamaan BEM:** `Block__element--modifier` (contoh: `.PhraseCard__sentence`, `.CardInfoMeta--done`).
-2. **Satu Fitur = Satu File:** Tambahkan style baru pada modul fitur yang paling relevan agar mudah dicari dan dirawat.
-3. **Urutan Cascade:** Jangan mengubah urutan `@import` di `src/App.css` kecuali telah memverifikasi dampaknya pada ketiga tema.
-4. **Aturan Penting Tema Light di Lynx Android:**
-   - **JANGAN** meng-override `--text-primary`, `--text-secondary`, atau `--border-subtle` di dalam `.AppShell--light` (pada Lynx Android nilainya gagal kembali saat berpindah dari `Light` ke `Dark`/`Midnight`).
-   - Selalu gunakan selector eksplisit `.AppShell--light .<ClassName>` di samping style default.
+## Aturan Penambahan Style
+1. **Khusus 1 fitur/screen** → taruh di `src/features/<feature>/<feature>.css`.
+2. **Dipakai di 2+ fitur** → taruh di file layer global `src/styles/`.
+3. **Tema `light` / `midnight`** → selalu tulis selector eksplisit `.AppShell--light .<Class>` / `.AppShell--midnight .<Class>` (jangan override CSS custom properties di dalam `.AppShell--light`).

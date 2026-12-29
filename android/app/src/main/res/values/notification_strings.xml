@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="daily_closing_lines">
+        <item>Sedikit setiap hari membangun kefasihan jangka panjang.</item>
+        <item>Konsistensi hari ini adalah hadiah untuk dirimu bulan depan.</item>
+        <item>Nikmati prosesnya — pilih konten yang paling kamu suka.</item>
+        <item>Satu sesi singkat jauh lebih baik daripada hari yang kosong.</item>
+        <item>Momentum yang sudah kamu bangun layak untuk terus dijaga.</item>
+    </string-array>
+
+    <!-- Format setiap item: "Judul|Isi Pesan" -->
+    <string-array name="nudges_morning">
+        <item>Pagi Produktif!|Otak masih segar — cocok banget buat 10 menit active listening atau baca berita.</item>
+        <item>Audio Pagi Sambil Siap-siap|Putar podcast bahasa targetmu saat sarapan atau perjalanan pagi ini.</item>
+        <item>Mulai Hari dengan 1 Klip|Cuma 5 menit di pagi hari bisa bikin momentum belajarmu lancar seharian.</item>
+        <item>Cek Review Anki Pagi Ini|Bersihin antrean kartu SRS pagi-pagi bikin sisa harimu lebih ringan.</item>
+        <item>Morning Micro-Immersion!|Baca 1 artikel pendek atau postingan native sebelum aktivitas utama dimulai.</item>
+        <item>Pemanasan Telinga Pagi|Dengarkan 1 video pendek bahasa target untuk membangunkan fokus bahasamu.</item>
+        <item>Jaga Ritme dari Pagi|Catat 1 sesi singkat pagi ini biar target harianmu langsung punya start keren.</item>
+        <item>3 Kalimat Pagi Hari|Ucapkan rencana hari ini dalam bahasa targetmu sambil minum kopi atau teh.</item>
+    </string-array>
+
+    <string-array name="nudges_midday">
+        <item>Break Siang? Imersi Bentar!|Sambil istirahat makan, tonton 1 klip YouTube singkat bahasa target yuk.</item>
+        <item>Review Cepat Jam Siang|5 menit review kartu atau Bank Kalimat cukup untuk menyegarkan ingatan.</item>
+        <item>Rehat Tanpa Scroll Kosong|Ganti feed biasa dengan komentar atau meme native di bahasa targetmu.</item>
+        <item>Micro-Session Tengah Hari|Dengerin 1 segmen podcast sambil santai sebelum lanjut aktivitas siang.</item>
+        <item>Cari 1 Kalimat Keren|Temukan 1 frasa baru di jam istirahat lalu simpan ke Bank Kalimat.</item>
+        <item>Refresh Otak dengan Bahasa|Baca 1 halaman manga atau cerita pendek untuk jeda yang produktif.</item>
+        <item>Jeda 10 Menit Produktif|Tutup mata sebentar dan nikmati audio santai dalam bahasa targetmu.</item>
+        <item>Cek Misi Dunia Nyata!|Siapa tahu ada 1 misi ringan yang bisa langsung selesai di jam istirahat ini.</item>
+    </string-array>
+
+    <string-array name="nudges_afternoon">
+        <item>Sore yang Pas Buat Shadowing|Latih intonasi dan pelafalan 1 take singkat di Shadowing Voice Lab.</item>
+        <item>Waktunya Nonton Tanpa Sub!|Buka anime, drama, atau YouTube favoritmu dan catat sesinya di KotoLog.</item>
+        <item>Telinga Sudah Siap?|Sore adalah waktu bagus untuk mengulang materi atau mendengarkan dialog cepat.</item>
+        <item>Lanjutkan Seri di Pustaka|Buka Pustaka Konten dan lanjutkan episode terakhir dengan 1-tap Mulai Timer.</item>
+        <item>Konsolidasi Sore Hari|Buka 3–5 frasa di Bank Kalimat lalu dengarkan pengucapan TTS-nya.</item>
+        <item>Uji Pemahaman Sore Ini|Coba dengarkan 1 klip native tanpa pause dan ukur berapa persen yang paham.</item>
+        <item>Audio Pasif Sore Santai|Putar audiobook atau podcast favorit sambil beres-beres atau olahraga sore.</item>
+        <item>Satu Sesi Menuju Target!|Tambahkan 15 menit sekarang agar target harian &amp; mingguanmu makin dekat.</item>
+    </string-array>
+
+    <string-array name="nudges_evening">
+        <item>Sesi Malam yang Tenang|Sebelum istirahat, tutup hari dengan 10–15 menit imersi santai.</item>
+        <item>Waktunya Extensive Immersion|Nikmati anime, drama, atau buku favoritmu tanpa tekanan sebelum tidur.</item>
+        <item>Jangan Biarkan Hari Ini Kosong|Catat 1 sesi singkat sekarang biar heatmap tahunanmu tetap berwarna.</item>
+        <item>Review Malam Penguat Memori|Tinjau sebentar kosakata baru hari ini — otak menguncinya saat kamu tidur.</item>
+        <item>Tulis 2 Kalimat Refleksi|Ceritakan momen terbaik hari ini dalam bahasa target di catatan atau jurnal.</item>
+        <item>Dengar Audiobook Sambil Rebahan|Telinga tetap kerja walau badan santai. Mulai timer passive listening sekarang!</item>
+        <item>Tutup Hari dengan Streak Aman|Tinggal 1 sesi pendek untuk memastikan streak belajarmu tetap menyala.</item>
+        <item>Chill &amp; Input Malam|Pilih konten ringan yang kamu suka dan nikmati bahasanya secara alami.</item>
+    </string-array>
+
+    <string-array name="nudges_general">
+        <item>Jaga Streakmu Hari Ini!|Cuma butuh beberapa menit imersi supaya streak kamu tetap menyala.</item>
+        <item>5 Menit Aja Cukup!|Dengerin 1 klip pendek atau baca beberapa paragraf sekarang yuk.</item>
+        <item>Ada Kalimat Menarik Hari Ini?|Simpan kosakata atau kalimat i+1 ke Bank Kalimat sebelum lupa.</item>
+        <item>Yuk Review Deck Anki!|Sudah cek kartu hasil sentence mining kamu di AnkiDroid hari ini?</item>
+        <item>Konsistensi &gt; Sempurna|Sedikit setiap hari jauh lebih ampuh daripada marathon sekali seminggu.</item>
+        <item>Target Mingguan Memanggil|Satu sesi kecil sekarang bisa langsung mendekatkan target mingguanmu.</item>
+        <item>Mode Fokus Siap Dipakai|Nyalakan Mode Fokus di KotoLog biar sesi membaca atau listening makin dalam.</item>
+        <item>Cek Pace Predictor Kamu|Penasaran kapan target belajarmu tercapai? Yuk tambah progres hari ini.</item>
+        <item>Baca 1 Halaman Manga / Artikel|Nggak harus tamat hari ini — cukup 1 halaman untuk jaga momentum.</item>
+        <item>Momentum Adalah Kunci|Kamu udah mulai perjalanan ini dengan keren. Jangan sampai kendur hari ini!</item>
+        <item>Kumpul Kata Baru|Setiap kata baru yang kamu catat hari ini adalah investasi buat bulan depan.</item>
+        <item>Waktunya Input Seru!|Belajar bahasa nggak harus kaku — tonton sesuatu yang kamu suka dan catat.</item>
+        <item>Latih Intonasi Sejenak|Ucapkan keras 3 kalimat favoritmu hari ini agar lidah makin terbiasa.</item>
+        <item>Pahami 1 Lagu Favorit|Dengarkan 1 lagu sambil mengikuti lirik aslinya — seru dan tetap efektif.</item>
+        <item>Micro-Immersion Time!|Tonton 1 video pendek bahasa target dan rasakan berapa persen yang kamu paham.</item>
+        <item>Ubah 5 Pikiran Spontan|Coba ucapkan apa yang sedang kamu pikirkan sekarang dalam bahasa targetmu.</item>
+    </string-array>
+</resources>

@@ -9,7 +9,7 @@ import {
   markPhrasesExportedInList,
   sanitizePhrasebook,
   updatePhraseEntryInList,
-} from '../features/phrasebook/phrasebook';
+} from '../features/phrasebook/logic/phrasebook';
 
 describe('phrasebook', () => {
   test('creates, updates, cycles status, marks exported, and deletes entries', () => {

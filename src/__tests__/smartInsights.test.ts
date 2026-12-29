@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@rstest/core';
 
-import { computeSmartInsights } from '../features/stats/smartInsights';
+import { computeSmartInsights } from '../features/stats/logic/smartInsights';
 import type { ImmersionLog } from '../shared/types/immersion';
 
 describe('KTL-031 smart immersion insights', () => {

@@ -1,5 +1,5 @@
-export { DashboardScreen } from './DashboardScreen';
-export { ChallengeSprintCard } from './ChallengeSprintCard';
-export { MissionsAndShadowingModal } from './MissionsAndShadowingModal';
-export * from './challenges';
-export * from './missionsAndShadowing';
+export { DashboardScreen } from './views/DashboardScreen';
+export { ChallengeSprintCard } from './components/ChallengeSprintCard';
+export { MissionsAndShadowingModal } from './components/MissionsAndShadowingModal';
+export * from './logic/challenges';
+export * from './logic/missionsAndShadowing';

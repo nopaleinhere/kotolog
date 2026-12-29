@@ -1,0 +1,610 @@
+/* 03-bottomsheet-and-forms.css — Global Form Precision System, Standardized BottomSheet, Search+Filter Row & VirtualList spacers */
+
+/* ===== Global Form Field & Label Precision System ===== */
+.TextInput {
+  height: 42px;
+  margin-top: 2px;
+  padding: 0 13px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.AppShell--midnight .TextInput {
+  background-color: #141e33;
+}
+
+.AppShell--light .TextInput {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.TextInput--error {
+  border-color: #f87171;
+}
+
+.AppShell--light .TextInput--error {
+  border-color: #dc2626;
+}
+
+.EditLogTitleField {
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.EditLogNotesArea {
+  height: 90px;
+  padding: 10px 13px;
+  border-radius: 12px;
+}
+
+.InlineNoteArea {
+  height: 88px;
+  margin: 2px 0 10px 0;
+  padding: 10px 13px;
+  border-radius: 12px;
+}
+
+.AppShell--light .InlineNoteArea,
+.AppShell--light .EditLogTitleField,
+.AppShell--light .EditLogNotesArea {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.AnkiField,
+.EditLogField,
+.AuthFieldItem {
+  gap: 5px;
+}
+
+.AnkiCardSection {
+  gap: 16px;
+}
+
+.AnkiAdvancedBox {
+  gap: 16px;
+  padding-top: 12px;
+}
+
+.AuthFieldGroup {
+  gap: 14px;
+}
+
+.EditLogCard {
+  gap: 16px;
+}
+
+.EditLogPickerCard {
+  gap: 0px;
+}
+
+.AnkiField .CardLabel,
+.EditLogField .CardLabel,
+.AuthFieldItem .CardLabel,
+.AnkiFieldHeader .CardLabel,
+.EditLogFieldHeader .CardLabel {
+  margin-bottom: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  padding-left: 2px;
+}
+
+.AnkiField .TextInput,
+.EditLogField .TextInput,
+.AuthFieldItem .TextInput,
+.AuthFieldGroup .TextInput {
+  margin-top: 0;
+}
+
+.AnkiField .InlineNoteArea,
+.AnkiBackArea {
+  margin: 0;
+  height: 76px;
+  min-height: 76px;
+}
+
+.AnkiFieldHeader,
+.EditLogFieldHeader {
+  margin-bottom: 0;
+  align-items: center;
+}
+
+.AnkiAdvancedToggle {
+  margin-top: 0;
+  padding: 2px 2px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.ExpandChevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.ExpandChevron--down {
+  transform: rotate(-90deg);
+}
+
+.ExpandChevron--up {
+  transform: rotate(90deg);
+}
+
+.InputWithSuffix {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 42px;
+  padding: 0 6px 0 0;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .InputWithSuffix {
+  background-color: #141e33;
+}
+
+.AppShell--light .InputWithSuffix {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+.InputWithSuffix__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 13px;
+  background-color: transparent;
+  border: none;
+  font-size: 14px;
+  color: var(--text-primary);
+  box-sizing: border-box;
+}
+
+.InputSuffixIconBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.AppShell--light .InputSuffixIconBtn {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.26);
+}
+
+.InputSuffixIconBtn__icon {
+  font-size: 11px;
+  color: #38bdf8;
+  padding-left: 2px;
+}
+
+.AppShell--light .InputSuffixIconBtn__icon {
+  color: #0284c7;
+}
+
+/* =====================================================================
+ * Global Standardized BottomSheet Component
+ * ===================================================================== */
+
+.AppBottomSheet {
+  width: 100%;
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom)) 18px;
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+  background-color: #111827;
+  border-top: 1px solid rgba(148, 163, 184, 0.26);
+  border-left: 1px solid rgba(148, 163, 184, 0.14);
+  border-right: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .AppBottomSheet {
+  background-color: #0b1120;
+  border-top-color: rgba(148, 163, 184, 0.22);
+  border-left-color: rgba(148, 163, 184, 0.12);
+  border-right-color: rgba(148, 163, 184, 0.12);
+}
+
+.AppShell--light .AppBottomSheet {
+  background-color: #ffffff;
+  border-top-color: rgba(15, 23, 42, 0.1);
+  border-left-color: rgba(15, 23, 42, 0.08);
+  border-right-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.12);
+}
+
+.AppBottomSheet__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding-bottom: 12px;
+}
+
+.AppBottomSheet__headerLeft {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.AppBottomSheet__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.AppBottomSheet__titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.AppBottomSheet__scroll {
+  flex-shrink: 1;
+  max-height: 480px;
+  width: 100%;
+}
+
+.AppBottomSheet__body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 14px;
+  padding: 2px 0 4px 0;
+  box-sizing: border-box;
+}
+
+.AppBottomSheet__footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.AppShell--light .AppBottomSheet__footer {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.AppBottomSheet__footer .ButtonRow {
+  width: 100%;
+  gap: 10px;
+}
+
+.AppBottomSheet__footer .PrimaryButton,
+.AppBottomSheet__footer .SecondaryButton,
+.AppBottomSheet__footer .DangerButton {
+  flex: 1;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* =====================================================================
+ * Search + Filter Trigger Row & Semantic Form Status Pills
+ * ===================================================================== */
+
+.CatalogSearchFilterRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.CatalogSearchFilterRow .CatalogSearchWrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.CatalogSearchFilterRow .FilterTriggerButton {
+  height: 42px;
+  min-height: 42px;
+  padding: 0 14px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.FormStatusRow {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: 100%;
+}
+
+.FormStatusPill {
+  flex: 1;
+  height: 38px;
+  border-radius: 11px;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.AppShell--light .FormStatusPill {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.FormStatusPill__text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.AppShell--light .FormStatusPill__text {
+  color: #475569;
+}
+
+.FormStatusPill--sky {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: #38bdf8;
+}
+
+.AppShell--light .FormStatusPill--sky {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: #0284c7;
+}
+
+.FormStatusPill--sky .FormStatusPill__text {
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .FormStatusPill--sky .FormStatusPill__text {
+  color: #0284c7;
+}
+
+.FormStatusPill--emerald {
+  background-color: rgba(52, 211, 153, 0.16);
+  border-color: #34d399;
+}
+
+.AppShell--light .FormStatusPill--emerald {
+  background-color: rgba(5, 150, 105, 0.12);
+  border-color: #059669;
+}
+
+.FormStatusPill--emerald .FormStatusPill__text {
+  font-weight: 700;
+  color: #34d399;
+}
+
+.AppShell--light .FormStatusPill--emerald .FormStatusPill__text {
+  color: #059669;
+}
+
+.FormStatusPill--amber {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+}
+
+.AppShell--light .FormStatusPill--amber {
+  background-color: rgba(180, 83, 9, 0.1);
+  border-color: #d97706;
+}
+
+.FormStatusPill--amber .FormStatusPill__text {
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.AppShell--light .FormStatusPill--amber .FormStatusPill__text {
+  color: #b45309;
+}
+
+.FormStatusPill--slate {
+  background-color: rgba(148, 163, 184, 0.22);
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .FormStatusPill--slate {
+  background-color: #e2e8f0;
+  border-color: #475569;
+}
+
+.FormStatusPill--slate .FormStatusPill__text {
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.AppShell--light .FormStatusPill--slate .FormStatusPill__text {
+  color: #0f172a;
+}
+
+/* =====================================================================
+   Phase 3: Native Lynx Virtualized <list> Containers & Spacers
+   ===================================================================== */
+.HistoryScreenRoot {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+}
+
+.VirtualList {
+  width: 100%;
+  flex: 1;
+  height: 100%;
+}
+
+.VirtualList--history {
+  width: 100%;
+  flex: 1;
+  height: 100%;
+  padding: 0 16px;
+}
+
+.VirtualList--catalog {
+  width: 100%;
+  flex: 1;
+  height: 100%;
+  padding: 0 16px;
+}
+
+.VirtualListItem {
+  width: 100%;
+  padding-bottom: 10px;
+}
+
+.VirtualListItem--historyHeader {
+  width: 100%;
+  padding-top: 14px;
+  padding-bottom: 12px;
+}
+
+.VirtualListItem--historyGroup {
+  width: 100%;
+  padding-bottom: 12px;
+}
+
+.VirtualListItem--catalogFirst {
+  padding-top: 14px;
+}
+
+.VirtualListSpacer {
+  width: 100%;
+  height: 96px;
+}
+
+.VirtualListSpacer--catalog {
+  width: 100%;
+  height: 28px;
+}
+
+/* ===== Unified Theme-Aware Form Input & Placeholder Colors ===== */
+input,
+textarea,
+.TextInput,
+.InputWithSuffix__input,
+.InlineTitleInput,
+.InlineNoteArea,
+.EditLogTitleField,
+.EditLogNotesArea,
+.EditLogDurationInput,
+.FocusInlineTitleInput,
+.FocusInlineNoteArea {
+  color: #f8fafc;
+}
+
+input::placeholder,
+textarea::placeholder,
+.TextInput::placeholder,
+.InputWithSuffix__input::placeholder,
+.InlineTitleInput::placeholder,
+.InlineNoteArea::placeholder,
+.EditLogTitleField::placeholder,
+.EditLogNotesArea::placeholder,
+.EditLogDurationInput::placeholder,
+.FocusInlineTitleInput::placeholder,
+.FocusInlineNoteArea::placeholder {
+  color: #94a3b8;
+}
+
+.AppShell--midnight input,
+.AppShell--midnight textarea,
+.AppShell--midnight .TextInput,
+.AppShell--midnight .InputWithSuffix__input,
+.AppShell--midnight .InlineTitleInput,
+.AppShell--midnight .InlineNoteArea,
+.AppShell--midnight .EditLogTitleField,
+.AppShell--midnight .EditLogNotesArea,
+.AppShell--midnight .EditLogDurationInput,
+.AppShell--midnight .FocusInlineTitleInput,
+.AppShell--midnight .FocusInlineNoteArea {
+  color: #f8fafc;
+}
+
+.AppShell--midnight input::placeholder,
+.AppShell--midnight textarea::placeholder,
+.AppShell--midnight .TextInput::placeholder,
+.AppShell--midnight .InputWithSuffix__input::placeholder,
+.AppShell--midnight .InlineTitleInput::placeholder,
+.AppShell--midnight .InlineNoteArea::placeholder,
+.AppShell--midnight .EditLogTitleField::placeholder,
+.AppShell--midnight .EditLogNotesArea::placeholder,
+.AppShell--midnight .EditLogDurationInput::placeholder,
+.AppShell--midnight .FocusInlineTitleInput::placeholder,
+.AppShell--midnight .FocusInlineNoteArea::placeholder {
+  color: #7c8ea6;
+}
+
+.AppShell--light input,
+.AppShell--light textarea,
+.AppShell--light .TextInput,
+.AppShell--light .InputWithSuffix__input,
+.AppShell--light .InlineTitleInput,
+.AppShell--light .InlineNoteArea,
+.AppShell--light .EditLogTitleField,
+.AppShell--light .EditLogNotesArea,
+.AppShell--light .EditLogDurationInput,
+.AppShell--light .FocusInlineTitleInput,
+.AppShell--light .FocusInlineNoteArea {
+  color: #0f172a;
+}
+
+.AppShell--light input::placeholder,
+.AppShell--light textarea::placeholder,
+.AppShell--light .TextInput::placeholder,
+.AppShell--light .InputWithSuffix__input::placeholder,
+.AppShell--light .InlineTitleInput::placeholder,
+.AppShell--light .InlineNoteArea::placeholder,
+.AppShell--light .EditLogTitleField::placeholder,
+.AppShell--light .EditLogNotesArea::placeholder,
+.AppShell--light .EditLogDurationInput::placeholder,
+.AppShell--light .FocusInlineTitleInput::placeholder,
+.AppShell--light .FocusInlineNoteArea::placeholder {
+  color: #64748b;
+}
+
+.FieldErrorText {
+  color: #f87171;
+}
+
+.AppShell--light .FieldErrorText {
+  color: #dc2626;
+}

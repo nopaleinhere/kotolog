@@ -5,7 +5,7 @@ import {
   getDailyMissionProgress,
   getDailyMissions,
   MISSION_POOL,
-} from '../features/dashboard/missionsAndShadowing';
+} from '../features/dashboard/logic/missionsAndShadowing';
 
 describe('Real-World Missions & Shadowing service (KTL-025)', () => {
   test('provides a rich pool of varied missions and shuffles via rerollSeed', () => {

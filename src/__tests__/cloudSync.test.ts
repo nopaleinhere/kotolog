@@ -4,7 +4,7 @@ import {
   formatSyncTimestamp,
   resolveCloudSyncMerge,
   validateCloudAuthInput,
-} from '../features/profile/cloudSync';
+} from '../features/profile/logic/cloudSync';
 import { createDefaultPersistedState } from '../shared/services/storageMigration';
 import type { ImmersionLog, PersistedState } from '../shared/types/immersion';
 

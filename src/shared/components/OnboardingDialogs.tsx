@@ -1,5 +1,7 @@
 import { DAILY_GOAL_OPTIONS } from '../constants/immersion';
+import { STRINGS } from '../locales';
 import { formatDuration } from '../services/analytics';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './overlayTouchGuard';
 
 interface OnboardingDialogsProps {
   step: 'welcome' | 'goal';
@@ -11,12 +13,7 @@ interface OnboardingDialogsProps {
   onFinish: () => void;
 }
 
-const GOAL_LABELS: Record<number, string> = {
-  30: 'Santai • Cocok untuk pemula',
-  60: 'Rekomendasi • Konsisten setiap hari',
-  90: 'Fokus • Progres lebih cepat',
-  120: 'Intensif • Target imersi penuh',
-};
+const GOAL_LABELS = STRINGS.navigation.onboarding.goalLabels;
 
 export function OnboardingDialogs({
   step,
@@ -28,33 +25,29 @@ export function OnboardingDialogs({
   onFinish,
 }: OnboardingDialogsProps) {
   return (
-    <view className="ModalBackdrop ModalBackdrop--center">
+    <view className="ModalBackdrop ModalBackdrop--center" {...OVERLAY_TOUCH_GUARD}>
       {step === 'welcome' ? (
-        <view className="OnboardingDialog">
-          <text className="SectionTitle">Selamat Datang di KotoLog!</text>
-          <text className="MutedText">
-            Bangun kebiasaan imersi bahasamu setiap hari dengan Live Timer, Quick Log, analitik habit, dan gelar RPG.
-          </text>
+        <view className="OnboardingDialog" {...OVERLAY_SURFACE_GUARD}>
+          <text className="SectionTitle">{STRINGS.navigation.onboarding.welcomeTitle}</text>
+          <text className="MutedText">{STRINGS.navigation.onboarding.welcomeDesc}</text>
           <view className="OnboardingField">
-            <text className="CardLabel">Nama Panggilan</text>
+            <text className="CardLabel">{STRINGS.navigation.onboarding.nameLabel}</text>
             <input
               className="TextInput"
               default-value={userName}
-              placeholder="Nama panggilanmu"
+              placeholder={STRINGS.navigation.onboarding.namePlaceholder}
               maxlength={24}
               bindinput={(e) => onChangeName(e.detail.value)}
             />
           </view>
           <view className="PrimaryButton ProfileActionBtn" bindtap={onNextToGoal}>
-            <text className="PrimaryButton__text">Lanjut</text>
+            <text className="PrimaryButton__text">{STRINGS.navigation.onboarding.nextBtn}</text>
           </view>
         </view>
       ) : (
-        <view className="OnboardingDialog">
-          <text className="SectionTitle">Atur Target Harian</text>
-          <text className="MutedText">
-            Pilih target durasi imersi harianmu. Kamu bisa mengubahnya kapan saja di halaman Profil.
-          </text>
+        <view className="OnboardingDialog" {...OVERLAY_SURFACE_GUARD}>
+          <text className="SectionTitle">{STRINGS.navigation.onboarding.goalTitle}</text>
+          <text className="MutedText">{STRINGS.navigation.onboarding.goalDesc}</text>
           <view className="SoftList">
             {DAILY_GOAL_OPTIONS.map((goal) => {
               const selected = dailyGoalMinutes === goal;
@@ -76,7 +69,7 @@ export function OnboardingDialogs({
             })}
           </view>
           <view className="PrimaryButton ProfileActionBtn" bindtap={onFinish}>
-            <text className="PrimaryButton__text">Mulai Imersi</text>
+            <text className="PrimaryButton__text">{STRINGS.navigation.onboarding.startBtn}</text>
           </view>
         </view>
       )}

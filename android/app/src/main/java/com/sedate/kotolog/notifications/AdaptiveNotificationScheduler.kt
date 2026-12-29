@@ -3,6 +3,7 @@ package com.sedate.kotolog.notifications
 import android.content.Context
 import android.content.SharedPreferences
 import com.sedate.kotolog.KotoLogNavigationModule
+import com.sedate.kotolog.R
 import com.sedate.kotolog.storage.KotoLogStorage
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -28,68 +29,12 @@ object AdaptiveNotificationScheduler {
 
     private val random = Random()
 
-    private val morningNudges = arrayOf(
-        arrayOf("Pagi Produktif!", "Otak masih segar — cocok banget buat 10 menit active listening atau baca berita."),
-        arrayOf("Audio Pagi Sambil Siap-siap", "Putar podcast bahasa targetmu saat sarapan atau perjalanan pagi ini."),
-        arrayOf("Mulai Hari dengan 1 Klip", "Cuma 5 menit di pagi hari bisa bikin momentum belajarmu lancar seharian."),
-        arrayOf("Cek Review Anki Pagi Ini", "Bersihin antrean kartu SRS pagi-pagi bikin sisa harimu lebih ringan."),
-        arrayOf("Morning Micro-Immersion!", "Baca 1 artikel pendek atau postingan native sebelum aktivitas utama dimulai."),
-        arrayOf("Pemanasan Telinga Pagi", "Dengarkan 1 video pendek bahasa target untuk membangunkan fokus bahasamu."),
-        arrayOf("Jaga Ritme dari Pagi", "Catat 1 sesi singkat pagi ini biar target harianmu langsung punya start keren."),
-        arrayOf("3 Kalimat Pagi Hari", "Ucapkan rencana hari ini dalam bahasa targetmu sambil minum kopi atau teh."),
-    )
-
-    private val middayNudges = arrayOf(
-        arrayOf("Break Siang? Imersi Bentar!", "Sambil istirahat makan, tonton 1 klip YouTube singkat bahasa target yuk."),
-        arrayOf("Review Cepat Jam Siang", "5 menit review kartu atau Bank Kalimat cukup untuk menyegarkan ingatan."),
-        arrayOf("Rehat Tanpa Scroll Kosong", "Ganti feed biasa dengan komentar atau meme native di bahasa targetmu."),
-        arrayOf("Micro-Session Tengah Hari", "Dengerin 1 segmen podcast sambil santai sebelum lanjut aktivitas siang."),
-        arrayOf("Cari 1 Kalimat Keren", "Temukan 1 frasa baru di jam istirahat lalu simpan ke Bank Kalimat."),
-        arrayOf("Refresh Otak dengan Bahasa", "Baca 1 halaman manga atau cerita pendek untuk jeda yang produktif."),
-        arrayOf("Jeda 10 Menit Produktif", "Tutup mata sebentar dan nikmati audio santai dalam bahasa targetmu."),
-        arrayOf("Cek Misi Dunia Nyata!", "Siapa tahu ada 1 misi ringan yang bisa langsung selesai di jam istirahat ini."),
-    )
-
-    private val afternoonNudges = arrayOf(
-        arrayOf("Sore yang Pas Buat Shadowing", "Latih intonasi dan pelafalan 1 take singkat di Shadowing Voice Lab."),
-        arrayOf("Waktunya Nonton Tanpa Sub!", "Buka anime, drama, atau YouTube favoritmu dan catat sesinya di KotoLog."),
-        arrayOf("Telinga Sudah Siap?", "Sore adalah waktu bagus untuk mengulang materi atau mendengarkan dialog cepat."),
-        arrayOf("Lanjutkan Seri di Pustaka", "Buka Pustaka Konten dan lanjutkan episode terakhir dengan 1-tap Mulai Timer."),
-        arrayOf("Konsolidasi Sore Hari", "Buka 3–5 frasa di Bank Kalimat lalu dengarkan pengucapan TTS-nya."),
-        arrayOf("Uji Pemahaman Sore Ini", "Coba dengarkan 1 klip native tanpa pause dan ukur berapa persen yang paham."),
-        arrayOf("Audio Pasif Sore Santai", "Putar audiobook atau podcast favorit sambil beres-beres atau olahraga sore."),
-        arrayOf("Satu Sesi Menuju Target!", "Tambahkan 15 menit sekarang agar target harian & mingguanmu makin dekat."),
-    )
-
-    private val eveningNudges = arrayOf(
-        arrayOf("Sesi Malam yang Tenang", "Sebelum istirahat, tutup hari dengan 10–15 menit imersi santai."),
-        arrayOf("Waktunya Extensive Immersion", "Nikmati anime, drama, atau buku favoritmu tanpa tekanan sebelum tidur."),
-        arrayOf("Jangan Biarkan Hari Ini Kosong", "Catat 1 sesi singkat sekarang biar heatmap tahunanmu tetap berwarna."),
-        arrayOf("Review Malam Penguat Memori", "Tinjau sebentar kosakata baru hari ini — otak menguncinya saat kamu tidur."),
-        arrayOf("Tulis 2 Kalimat Refleksi", "Ceritakan momen terbaik hari ini dalam bahasa target di catatan atau jurnal."),
-        arrayOf("Dengar Audiobook Sambil Rebahan", "Telinga tetap kerja walau badan santai. Mulai timer passive listening sekarang!"),
-        arrayOf("Tutup Hari dengan Streak Aman", "Tinggal 1 sesi pendek untuk memastikan streak belajarmu tetap menyala."),
-        arrayOf("Chill & Input Malam", "Pilih konten ringan yang kamu suka dan nikmati bahasanya secara alami."),
-    )
-
-    private val generalNudges = arrayOf(
-        arrayOf("Jaga Streakmu Hari Ini!", "Cuma butuh beberapa menit imersi supaya streak kamu tetap menyala."),
-        arrayOf("5 Menit Aja Cukup!", "Dengerin 1 klip pendek atau baca beberapa paragraf sekarang yuk."),
-        arrayOf("Ada Kalimat Menarik Hari Ini?", "Simpan kosakata atau kalimat i+1 ke Bank Kalimat sebelum lupa."),
-        arrayOf("Yuk Review Deck Anki!", "Sudah cek kartu hasil sentence mining kamu di AnkiDroid hari ini?"),
-        arrayOf("Konsistensi > Sempurna", "Sedikit setiap hari jauh lebih ampuh daripada marathon sekali seminggu."),
-        arrayOf("Target Mingguan Memanggil", "Satu sesi kecil sekarang bisa langsung mendekatkan target mingguanmu."),
-        arrayOf("Mode Fokus Siap Dipakai", "Nyalakan Mode Fokus di KotoLog biar sesi membaca atau listening makin dalam."),
-        arrayOf("Cek Pace Predictor Kamu", "Penasaran kapan target belajarmu tercapai? Yuk tambah progres hari ini."),
-        arrayOf("Baca 1 Halaman Manga / Artikel", "Nggak harus tamat hari ini — cukup 1 halaman untuk jaga momentum."),
-        arrayOf("Momentum Adalah Kunci", "Kamu udah mulai perjalanan ini dengan keren. Jangan sampai kendur hari ini!"),
-        arrayOf("Kumpul Kata Baru", "Setiap kata baru yang kamu catat hari ini adalah investasi buat bulan depan."),
-        arrayOf("Waktunya Input Seru!", "Belajar bahasa nggak harus kaku — tonton sesuatu yang kamu suka dan catat."),
-        arrayOf("Latih Intonasi Sejenak", "Ucapkan keras 3 kalimat favoritmu hari ini agar lidah makin terbiasa."),
-        arrayOf("Pahami 1 Lagu Favorit", "Dengarkan 1 lagu sambil mengikuti lirik aslinya — seru dan tetap efektif."),
-        arrayOf("Micro-Immersion Time!", "Tonton 1 video pendek bahasa target dan rasakan berapa persen yang kamu paham."),
-        arrayOf("Ubah 5 Pikiran Spontan", "Coba ucapkan apa yang sedang kamu pikirkan sekarang dalam bahasa targetmu."),
-    )
+    private fun loadNudgeArray(context: Context, resId: Int): Array<Array<String>> =
+        context.resources.getStringArray(resId).mapNotNull { entry ->
+            val sep = entry.indexOf('|')
+            if (sep <= 0 || sep >= entry.length - 1) null
+            else arrayOf(entry.substring(0, sep), entry.substring(sep + 1))
+        }.toTypedArray()
 
     @JvmStatic
     fun recordAppOpen(context: Context?) {
@@ -117,20 +62,22 @@ object AdaptiveNotificationScheduler {
     @JvmStatic
     fun pickContextualNudge(context: Context): Array<String> {
         val hour = localCalendar(System.currentTimeMillis()).get(Calendar.HOUR_OF_DAY)
-        val (bucket, primaryPool) = when (hour) {
-            in 7..10 -> "m" to morningNudges
-            in 11..14 -> "d" to middayNudges
-            in 15..17 -> "a" to afternoonNudges
-            else -> "e" to eveningNudges
+        val (bucket, primaryResId) = when (hour) {
+            in 7..10 -> "m" to R.array.nudges_morning
+            in 11..14 -> "d" to R.array.nudges_midday
+            in 15..17 -> "a" to R.array.nudges_afternoon
+            else -> "e" to R.array.nudges_evening
         }
+        val primaryPool = loadNudgeArray(context, primaryResId)
+        val generalPool = loadNudgeArray(context, R.array.nudges_general)
 
-        val keys = ArrayList<String>(primaryPool.size + generalNudges.size)
-        val pool = ArrayList<Array<String>>(primaryPool.size + generalNudges.size)
+        val keys = ArrayList<String>(primaryPool.size + generalPool.size)
+        val pool = ArrayList<Array<String>>(primaryPool.size + generalPool.size)
         primaryPool.forEachIndexed { idx, msg ->
             keys.add("$bucket$idx")
             pool.add(msg)
         }
-        generalNudges.forEachIndexed { idx, msg ->
+        generalPool.forEachIndexed { idx, msg ->
             keys.add("g$idx")
             pool.add(msg)
         }
