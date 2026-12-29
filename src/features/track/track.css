@@ -98,15 +98,14 @@
   flex-direction: row;
   align-items: center;
   gap: 8px;
-  background-color: rgba(148, 163, 184, 0.12);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: 999px;
-  padding: 6px 12px;
+  background-color: transparent;
+  border: none;
+  padding: 0;
 }
 
 .FocusStatusChip--break {
-  background-color: rgba(52, 211, 153, 0.14);
-  border-color: rgba(52, 211, 153, 0.42);
+  background-color: transparent;
+  border-color: transparent;
 }
 
 .FocusStatusChip__text {

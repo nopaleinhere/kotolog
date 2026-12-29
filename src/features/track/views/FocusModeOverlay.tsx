@@ -47,7 +47,7 @@ const POMODORO_PRESET_SUB: Record<string, string> = {
   immersion: STRINGS.track.focus.pomodoroPresetSub.immersion,
 };
 
-const VOLUME_OPTIONS: readonly number[] = [0.25, 0.5, 0.75, 1];
+const DEFAULT_AMBIENT_VOLUME = 0.65;
 
 interface FocusModeOverlayProps {
   visible: boolean;
@@ -95,7 +95,6 @@ export function FocusModeOverlay({
     DEFAULT_POMODORO_CONFIG.focusMinutes * 60,
   );
   const [ambientSound, setAmbientSound] = useState<AmbientSoundType>('off');
-  const [ambientVolume, setAmbientVolume] = useState(0.5);
   const [isDimmed, setIsDimmed] = useState(false);
   const dimTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -627,7 +626,7 @@ export function FocusModeOverlay({
               }
               bindtap={() => {
                 setAmbientSound('claude_fm');
-                setSystemAmbientSound('claude_fm', ambientVolume);
+                setSystemAmbientSound('claude_fm', DEFAULT_AMBIENT_VOLUME);
                 if (!isOnline) {
                   showToast(STRINGS.track.toast.offlineFallbackLofi, 'success');
                 }
@@ -672,7 +671,7 @@ export function FocusModeOverlay({
                     }
                     bindtap={() => {
                       setAmbientSound(opt.id);
-                      setSystemAmbientSound(opt.id, ambientVolume);
+                      setSystemAmbientSound(opt.id, DEFAULT_AMBIENT_VOLUME);
                     }}
                   >
                     <text
@@ -689,42 +688,6 @@ export function FocusModeOverlay({
                 );
               })}
             </view>
-
-            {ambientSound !== 'off' && (
-              <view className="FocusVolumeBlock">
-                <view className="RowBetween">
-                  <text className="FocusVolumeBlock__label">{STRINGS.track.ui.volume}</text>
-                  <text className="FocusVolumeBlock__val">{`${Math.round(ambientVolume * 100)}%`}</text>
-                </view>
-                <view className="FocusPresetRow">
-                  {VOLUME_OPTIONS.map((vol) => {
-                    const active = Math.abs(ambientVolume - vol) < 0.01;
-                    return (
-                      <view
-                        key={vol}
-                        className={
-                          active ? 'FocusVolChip FocusVolChip--active' : 'FocusVolChip'
-                        }
-                        bindtap={() => {
-                          setAmbientVolume(vol);
-                          setSystemAmbientSound(ambientSound, vol);
-                        }}
-                      >
-                        <text
-                          className={
-                            active
-                              ? 'FocusVolChip__text FocusVolChip__text--active'
-                              : 'FocusVolChip__text'
-                          }
-                        >
-                          {`${Math.round(vol * 100)}%`}
-                        </text>
-                      </view>
-                    );
-                  })}
-                </view>
-              </view>
-            )}
           </view>
         )}
 
