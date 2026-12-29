@@ -1565,3 +1565,212 @@
   line-height: 17px;
   color: var(--text-secondary);
 }
+
+/* =====================================================================
+ * v3.2.0 — KTL-040 Monthly Trends & MoM Comparison Card
+ * ===================================================================== */
+
+.TrendsCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.TrendsCard__headerText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.TrendsChartSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.TrendsWindowToggle {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.12);
+  flex-shrink: 0;
+}
+
+.AppShell--light .TrendsWindowToggle {
+  background-color: #e2e8f0;
+}
+
+.TrendsWinBtn {
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+
+.TrendsWinBtn--active {
+  background-color: #38bdf8;
+}
+
+.AppShell--light .TrendsWinBtn--active {
+  background-color: #0284c7;
+}
+
+.TrendsWinBtn__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.TrendsWinBtn__text--active {
+  color: #0b1120;
+}
+
+.AppShell--light .TrendsWinBtn__text--active {
+  color: #ffffff;
+}
+
+.TrendsKpiGrid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.TrendsKpiBox {
+  width: 48%;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .TrendsKpiBox {
+  background-color: #10182b;
+}
+
+.AppShell--light .TrendsKpiBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.TrendsKpiBox__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.TrendsKpiBox__value {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.TrendDelta {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.TrendDelta--up {
+  color: #34d399;
+}
+
+.AppShell--light .TrendDelta--up {
+  color: #059669;
+}
+
+.TrendDelta--down {
+  color: #f87171;
+}
+
+.AppShell--light .TrendDelta--down {
+  color: #dc2626;
+}
+
+.TrendsChart {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px;
+  height: 128px;
+  padding: 8px 6px 4px 6px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.06);
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.AppShell--light .TrendsChart {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.TrendsBarCol {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.TrendsBarCol__val {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  height: 12px;
+}
+
+.TrendsBarTrack {
+  width: 100%;
+  max-width: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.TrendsBarFill {
+  width: 100%;
+  border-radius: 6px;
+  background-color: rgba(56, 189, 248, 0.42);
+}
+
+.TrendsBarFill--current {
+  background-color: #38bdf8;
+}
+
+.AppShell--light .TrendsBarFill {
+  background-color: rgba(2, 132, 199, 0.36);
+}
+
+.AppShell--light .TrendsBarFill--current {
+  background-color: #0284c7;
+}
+
+.TrendsBarCol__label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.TrendsBarCol__label--current {
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .TrendsBarCol__label--current {
+  color: #0284c7;
+}

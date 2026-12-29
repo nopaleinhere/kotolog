@@ -210,6 +210,21 @@ export interface MediaLibraryItem {
 
 export type PhraseMasteryStatus = 'new' | 'review' | 'mastered';
 
+export type ChallengeSprintType = 'hours' | 'active_days';
+
+export interface ChallengeSprintItem {
+  id: string;
+  title: string;
+  type: ChallengeSprintType;
+  /** Target value: minutes when type === 'hours', days when type === 'active_days'. */
+  targetValue: number;
+  language: LanguageCode | 'all';
+  category?: ImmersionCategory | 'all';
+  startDateKey: string;
+  endDateKey: string;
+  createdAt: string;
+}
+
 export type StreakProtectionKind = 'freeze' | 'rest';
 
 export interface StreakProtectionConfig {
@@ -254,4 +269,5 @@ export interface PersistedState {
   mediaLibrary?: MediaLibraryItem[];
   phrasebook?: PhrasebookEntry[];
   streakProtection?: StreakProtectionConfig;
+  challenges?: ChallengeSprintItem[];
 }

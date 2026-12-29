@@ -77,6 +77,7 @@ interface KotoLogNavigationNativeModule {
   hideKeyboard?: () => void;
   setAppIcon?: (iconKey: AppIconKey) => void;
   fetchGitHubReleases?: (url: string) => void;
+  fetchDictionaryLookup?: (url: string) => void;
   downloadAndInstallApk?: (url: string, fileName: string) => void;
   testDailyReminder?: () => void;
   exportBackupFile?: (fileName: string, mimeType: string, content: string) => void;
@@ -799,6 +800,59 @@ export function fetchGitHubReleasesNative(url: string): Promise<NativeHttpRespon
 
       emitter.addListener('onGitHubReleasesResult', listener);
       mod.fetchGitHubReleases?.(url);
+    });
+  } catch {
+    return Promise.resolve(null);
+  }
+}
+
+/**
+ * Fetches dictionary JSON (Jisho / Wiktionary / Free Dictionary) via Android native
+ * `HttpURLConnection` bridge (allowlisted hosts only).
+ */
+export function fetchDictionaryLookupNative(url: string): Promise<NativeHttpResponse | null> {
+  try {
+    const mod = getNavigationModule();
+    if (!mod || typeof mod.fetchDictionaryLookup !== 'function') {
+      return Promise.resolve(null);
+    }
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return Promise.resolve(null);
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return Promise.resolve(null);
+    }
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const cleanup = () => {
+        try {
+          emitter.removeListener('onDictionaryLookupResult', listener);
+        } catch {
+          // Ignore cleanup errors
+        }
+      };
+
+      const timeout = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve({ status: 0, body: 'Timeout' });
+      }, 12000);
+
+      const listener = (...args: unknown[]) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        cleanup();
+        const status = typeof args[0] === 'number' ? args[0] : Number(args[0]) || 0;
+        const body = typeof args[1] === 'string' ? args[1] : String(args[1] ?? '');
+        resolve({ status, body });
+      };
+
+      emitter.addListener('onDictionaryLookupResult', listener);
+      mod.fetchDictionaryLookup?.(url);
     });
   } catch {
     return Promise.resolve(null);

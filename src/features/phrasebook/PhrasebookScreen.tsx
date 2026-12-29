@@ -15,6 +15,7 @@ import {
   buildDefaultAnkiDeckName,
 } from '../history/ankiMining';
 import { resolveMediaMeta } from '../catalogs/catalogManager';
+import { DictionaryLookupSheet } from './DictionaryLookupSheet';
 import {
   exportPhrasebookToCsv,
   filterPhraseEntries,
@@ -64,6 +65,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
   const ttsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [pendingDelete, setPendingDelete] = useState<PhrasebookEntry | null>(null);
+  const [lookupTarget, setLookupTarget] = useState<PhrasebookEntry | null>(null);
   useBackDismissable(Boolean(pendingDelete), () => setPendingDelete(null));
 
   const backIconColor = store.settings.theme === 'light' ? '#0f172a' : '#f8fafc';
@@ -453,6 +455,13 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                         </view>
                         <view className="CatalogCardTrailing">
                           <view
+                            data-testid={`phrase-lookup-${entry.id}`}
+                            className="PhraseLookupBtn"
+                            bindtap={() => setLookupTarget(entry)}
+                          >
+                            <text className="PhraseLookupBtn__text">Kamus</text>
+                          </view>
+                          <view
                             data-testid={`phrase-edit-${entry.id}`}
                             className="CatalogIconBtn"
                             bindtap={() => openEditForm(entry)}
@@ -801,6 +810,13 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           </view>
         </view>
       )}
+
+      <DictionaryLookupSheet
+        visible={Boolean(lookupTarget)}
+        initialQuery={lookupTarget?.sentence ?? ''}
+        language={lookupTarget?.language ?? store.selectedLanguage}
+        onClose={() => setLookupTarget(null)}
+      />
 
       {notice && (
         <view
