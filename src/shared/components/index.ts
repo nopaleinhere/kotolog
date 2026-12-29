@@ -25,6 +25,8 @@ export { ProgressBar } from './ProgressBar';
 export { SegmentedControl } from './SegmentedControl';
 export type { SegmentedControlProps, SegmentedOption, SegmentedTone } from './SegmentedControl';
 export { SplashScreen } from './SplashScreen';
+export { StreakFlame, getStreakFlameTier } from './StreakFlame';
+export type { StreakFlameMeta, StreakFlameProps, StreakFlameTier } from './StreakFlame';
 export { ToastBanner } from './ToastBanner';
 export type { ToastBannerPayload, ToastBannerProps } from './ToastBanner';
 export { ToggleSwitch } from './ToggleSwitch';

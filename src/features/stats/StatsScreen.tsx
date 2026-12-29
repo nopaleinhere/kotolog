@@ -1,6 +1,7 @@
 import { useState } from '@lynx-js/react';
 
 import { Icon } from '../../shared/components/Icon';
+import { getStreakFlameTier, StreakFlame } from '../../shared/components/StreakFlame';
 import { MonthlyTrendsCard } from './MonthlyTrendsCard';
 import { ReflectionTimelineCard } from './ReflectionTimelineCard';
 import { PaceGoalsCard } from './PaceGoalsCard';
@@ -94,23 +95,25 @@ export function StatsScreen({ store }: StatsScreenProps) {
     habit.heatmap28d.slice(21, 28),
   ];
 
-  const streakLit = habit.currentStreak > 0;
+  const flameMeta = getStreakFlameTier(habit.currentStreak, store.settings.theme);
+  const heroTierClass =
+    flameMeta.tier === 'idle'
+      ? 'Card StatsStreakHero'
+      : `Card StatsStreakHero StatsStreakHero--${flameMeta.tier}`;
+  const flameBoxTierClass =
+    flameMeta.tier === 'idle'
+      ? 'StatsStreakHero__flameBox'
+      : `StatsStreakHero__flameBox StatsStreakHero__flameBox--${flameMeta.tier}`;
 
   return (
     <scroll-view scroll-orientation="vertical" className="ScreenScroll">
       <view className="ScreenContent">
         {/* Streak Hero Card */}
-        <view className={streakLit ? 'Card StatsStreakHero StatsStreakHero--lit' : 'Card StatsStreakHero'}>
+        <view className={heroTierClass}>
           <view className="StatsStreakHero__top">
             <view className="StatsStreakHero__left">
-              <view
-                className={
-                  streakLit
-                    ? 'StatsStreakHero__flameBox StatsStreakHero__flameBox--lit'
-                    : 'StatsStreakHero__flameBox'
-                }
-              >
-                <Icon name="flame" size={24} color={streakLit ? '#fbbf24' : '#94a3b8'} />
+              <view className={flameBoxTierClass}>
+                <StreakFlame streak={habit.currentStreak} theme={store.settings.theme} />
               </view>
               <view className="StatsStreakHero__main">
                 <view className="RuleLabelRow">
