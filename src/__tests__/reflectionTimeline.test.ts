@@ -7,7 +7,7 @@ import {
   getIsoWeekKey,
   sanitizeWeeklyReflections,
   upsertWeeklyReflection,
-} from '../features/stats/reflectionTimeline';
+} from '../features/stats/logic/reflectionTimeline';
 import type { ImmersionLog, MediaLibraryItem } from '../shared/types/immersion';
 
 describe('reflectionTimeline (KTL-043)', () => {

@@ -5,7 +5,7 @@ import {
   convertYouTubeEntriesToLogs,
   filterYouTubeEntries,
   parseYouTubeTakeoutJson,
-} from '../features/profile/youtubeTakeout';
+} from '../features/profile/logic/youtubeTakeout';
 
 describe('youtubeTakeout (KTL-041)', () => {
   it('strips watched prefixes cleanly', () => {

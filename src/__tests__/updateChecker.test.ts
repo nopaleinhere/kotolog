@@ -8,7 +8,7 @@ import {
   getInstalledAppVersion,
   selectLatestRelease,
   type GitHubReleaseItem,
-} from '../features/profile/updateChecker';
+} from '../features/profile/logic/updateChecker';
 
 describe('updateChecker', () => {
   test('reads fallback APP_VERSION dynamically from package.json', () => {

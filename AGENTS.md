@@ -15,7 +15,7 @@ Read docs below in advance to help you understand the library or frameworks this
 
 - Follow the `KTL-XXX` workflow (`To Do` -> `In Progress` + `feat/KTL-XXX-*` branch from `staging` -> `In Review` + PR to `staging` -> PR `staging` to `main`).
 - **Zero-Hardcode Copy:** Put new ReactLynx user-facing text in `src/shared/locales/id/<domain>.ts` (`STRINGS` + `formatString`) and Android native strings in `android/app/src/main/res/values/`.
-- **Feature-First & Co-located CSS:** Keep global CSS in `src/styles/` and feature CSS in `src/features/<feature>/<feature>.css` (all imported in `src/App.css`). Support `dark`, `midnight`, and `light` themes with explicit `.AppShell--light .<Class>` overrides.
+- **Feature-First & Co-located CSS:** Organize each feature in `src/features/<feature>/` with subfolders `views/` (screens), `components/` (feature cards/sheets/modals), and `logic/` (pure domain logic & controller hooks), plus `<feature>.css` and `index.ts`. Keep global CSS in `src/styles/` (all imported in `src/App.css`). Support `dark`, `midnight`, and `light` themes with explicit `.AppShell--light .<Class>` overrides.
 - **Reuse Global Components & Modular `shared/`:** Use `src/shared/components/` (`AppButton`, `IconButton`, `FormField`, `AppCard`, `ToggleSwitch`, `OptionChips`, `HorizontalIndicator`, `BottomSheet`, `ConfirmDialog`, `ToastBanner`, `SegmentedControl`, `EmptyStateCard`) and split `hooks`, `constants`, `types`, and `services` by domain.
 - **Single Source of Truth Version:** Read version from `package.json` via `APP_VERSION` (`src/shared/constants/app.ts`) — never hardcode app version strings.
 - In ReactLynx JSX, `<input>` uses `default-value` (not `value`); pass `hideCloseButton` to `BottomSheet` when footer already has `Tutup`/`Batal`.

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from '@lynx-js/react';
 
-import type { ImmersionMission } from '../features/dashboard/missionsAndShadowing';
-import type { CreateLibraryItemInput, LibraryItemPatch } from '../features/library/mediaLibrary';
-import type { CreatePhraseEntryInput, PhraseEntryPatch } from '../features/phrasebook/phrasebook';
-import type { CreateChallengeInput } from '../features/dashboard/challenges';
-import type { SaveWeeklyReflectionInput } from '../features/stats/reflectionTimeline';
+import type { ImmersionMission } from '../features/dashboard/logic/missionsAndShadowing';
+import type { CreateLibraryItemInput, LibraryItemPatch } from '../features/library/logic/mediaLibrary';
+import type { CreatePhraseEntryInput, PhraseEntryPatch } from '../features/phrasebook/logic/phrasebook';
+import type { CreateChallengeInput } from '../features/dashboard/logic/challenges';
+import type { SaveWeeklyReflectionInput } from '../features/stats/logic/reflectionTimeline';
 import { getInitialActiveLiveTimer } from '../shared/hooks/useAndroidBackHandler';
 import { playSystemTimerSound } from '../shared/hooks/useTimerBridge';
 import { loadPersistedState } from '../shared/services/storage';

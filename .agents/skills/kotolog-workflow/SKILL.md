@@ -45,11 +45,12 @@ ringkas, mudah dirawat, dan siap berkembang untuk multi-bahasa UI (`KTL-044`).
 
 ## 2. Arsitektur Feature-First (`src/`)
 
-- `src/features/<feature>/` — Satu folder per fitur/domain (`dashboard`, `track`, `history`, `stats`, `profile`, `catalogs`, `library`, `phrasebook`). Setiap fitur memiliki:
-  - Komponen screen/sheet/card (`.tsx`)
-  - Logika domain/helper murni (`.ts`)
-  - Stylesheet khusus fitur (`<feature>.css`)
-  - Barrel export (`index.ts`)
+- `src/features/<feature>/` — Satu folder per fitur/domain (`dashboard`, `track`, `history`, `stats`, `profile`, `catalogs`, `library`, `phrasebook`). Setiap fitur terbagi tegas ke dalam subfolder:
+  - `views/` — Halaman utama (`*Screen.tsx`, `*Overlay.tsx`) yang fokus pada tampilan UI
+  - `components/` — Sub-komponen UI khusus fitur (`*Card.tsx`, `*Sheet.tsx`, `*Modal.tsx`, `*Dialog.tsx`)
+  - `logic/` — Logika domain/helper murni (`.ts`) & controller hook (`use*Controller.ts`)
+  - `<feature>.css` — Stylesheet khusus fitur (co-located di root fitur)
+  - `index.ts` — Public barrel export untuk import dari luar fitur
 - `src/shared/components/` — Komponen global reusable lintas fitur (lihat Bagian 4).
 - `src/shared/constants/` — Konstanta terpisah per domain (`app.ts`, `languages.ts`, `immersion.ts`, `index.ts`).
 - `src/shared/types/` — Type domain terpisah (`catalog.ts`, `settings.ts`, `features.ts`, `immersion.ts`, `index.ts`).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@rstest/core';
 
-import { evaluateAchievements } from '../features/profile/achievements';
+import { evaluateAchievements } from '../features/profile/logic/achievements';
 import {
   getCurrentStreak,
   getHabitStats,

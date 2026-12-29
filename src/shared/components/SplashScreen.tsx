@@ -1,7 +1,7 @@
 import logoK from '../../assets/logo-k.png';
 import { APP_NAME, APP_SUBTITLE } from '../constants/app';
 import { formatString, STRINGS } from '../locales';
-import { getInstalledAppVersion } from '../../features/profile/updateChecker';
+import { getInstalledAppVersion } from '../../features/profile/logic/updateChecker';
 
 interface SplashScreenProps {
   exiting?: boolean;

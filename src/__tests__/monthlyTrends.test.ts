@@ -5,7 +5,7 @@ import {
   formatMonthShort,
   getDaysInMonth,
   shiftMonthKey,
-} from '../features/stats/monthlyTrends';
+} from '../features/stats/logic/monthlyTrends';
 import type { ImmersionLog } from '../shared/types/immersion';
 
 const makeLog = (overrides: Partial<ImmersionLog>): ImmersionLog => ({

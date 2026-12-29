@@ -12,14 +12,14 @@ import {
   toggleCatalogStar,
   updateMediaType,
   updateRefoldCategory,
-} from '../features/catalogs/catalogManager';
+} from '../features/catalogs/logic/catalogManager';
 import {
   createChallengeSprint,
   type CreateChallengeInput,
   deleteChallengeSprint,
   sanitizeChallenges,
-} from '../features/dashboard/challenges';
-import type { ImmersionMission } from '../features/dashboard/missionsAndShadowing';
+} from '../features/dashboard/logic/challenges';
+import type { ImmersionMission } from '../features/dashboard/logic/missionsAndShadowing';
 import {
   createLibraryItem,
   type CreateLibraryItemInput,
@@ -28,7 +28,7 @@ import {
   type LibraryItemPatch,
   sanitizeMediaLibrary,
   updateLibraryItemInList,
-} from '../features/library/mediaLibrary';
+} from '../features/library/logic/mediaLibrary';
 import {
   createPhraseEntry,
   type CreatePhraseEntryInput,
@@ -38,15 +38,15 @@ import {
   type PhraseEntryPatch,
   sanitizePhrasebook,
   updatePhraseEntryInList,
-} from '../features/phrasebook/phrasebook';
-import { mergePersistedStates, replacePersistedState } from '../features/profile/backup';
-import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../features/stats/pacePredictor';
+} from '../features/phrasebook/logic/phrasebook';
+import { mergePersistedStates, replacePersistedState } from '../features/profile/logic/backup';
+import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../features/stats/logic/pacePredictor';
 import {
   deleteWeeklyReflectionInList,
   sanitizeWeeklyReflections,
   type SaveWeeklyReflectionInput,
   upsertWeeklyReflection,
-} from '../features/stats/reflectionTimeline';
+} from '../features/stats/logic/reflectionTimeline';
 import { LANGUAGE_MAP } from '../shared/constants/immersion';
 import { trackDatadogAction } from '../shared/services/datadogRum';
 import {

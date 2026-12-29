@@ -5,7 +5,7 @@ import {
   deleteChallengeSprint,
   evaluateChallenge,
   sanitizeChallenges,
-} from '../features/dashboard/challenges';
+} from '../features/dashboard/logic/challenges';
 import type { ChallengeSprintItem, ImmersionLog } from '../shared/types/immersion';
 
 const makeLog = (overrides: Partial<ImmersionLog>): ImmersionLog => ({

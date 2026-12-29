@@ -3,7 +3,7 @@ import { describe, expect, it } from '@rstest/core';
 import {
   buildReviewQueue,
   nextStatusForRating,
-} from '../features/phrasebook/flashcardReview';
+} from '../features/phrasebook/logic/flashcardReview';
 import type { PhrasebookEntry } from '../shared/types/immersion';
 
 const makePhrase = (overrides: Partial<PhrasebookEntry>): PhrasebookEntry => ({

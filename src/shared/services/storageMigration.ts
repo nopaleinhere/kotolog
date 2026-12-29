@@ -8,12 +8,12 @@ import {
   createDefaultRefoldCategories,
   sanitizeMediaTypes,
   sanitizeRefoldCategories,
-} from '../../features/catalogs/catalogManager';
-import { sanitizeMediaLibrary } from '../../features/library/mediaLibrary';
-import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../../features/stats/pacePredictor';
-import { sanitizePhrasebook } from '../../features/phrasebook/phrasebook';
-import { sanitizeChallenges } from '../../features/dashboard/challenges';
-import { sanitizeWeeklyReflections } from '../../features/stats/reflectionTimeline';
+} from '../../features/catalogs/logic/catalogManager';
+import { sanitizeMediaLibrary } from '../../features/library/logic/mediaLibrary';
+import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../../features/stats/logic/pacePredictor';
+import { sanitizePhrasebook } from '../../features/phrasebook/logic/phrasebook';
+import { sanitizeChallenges } from '../../features/dashboard/logic/challenges';
+import { sanitizeWeeklyReflections } from '../../features/stats/logic/reflectionTimeline';
 import type {
   AppSettings,
   AppTheme,
