@@ -1,8 +1,8 @@
-### ✨ Update KotoLog v3.3.0!
+### ✨ Update KotoLog v3.4.0!
 
 Rilis besar yang membawa **Impor Riwayat YouTube Takeout**, **Daily Review Mini-Flashcard**, **Jurnal Refleksi Mingguan & Milestone Timeline**, serta penyegaran UI/UX, animasi api streak berlapis, dan optimasi performa berbasis **Zustand**.
 
-**Yang baru di v3.3.0:**
+**Yang baru di v3.4.0:**
 
 * 📺 **Impor Riwayat YouTube Takeout (KTL-041)** — Impor file JSON *Watch History* dari Google Takeout langsung ke riwayat imersi, lengkap dengan filter channel/bahasa dan deteksi duplikat otomatis.
 * 🃏 **Daily Review Mini-Flashcard di Bank Kalimat (KTL-042)** — Ulangi kalimat langsung di dalam Bank Kalimat dengan mode kartu bolak-balik (*flip*), tombol putar **TTS**, serta rating *Ulangi / Lumayan / Hafal*.
