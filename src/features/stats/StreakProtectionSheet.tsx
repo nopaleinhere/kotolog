@@ -1,6 +1,7 @@
 import { useState } from '@lynx-js/react';
 
 import { BottomSheet } from '../../shared/components/BottomSheet';
+import { formatString, STRINGS } from '../../shared/locales';
 import { getDateProtection, getMonthlyFreezeUsage, shiftDateKey } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 
@@ -13,15 +14,8 @@ interface StreakProtectionSheetProps {
   onClose: () => void;
 }
 
-const WEEKDAY_OPTIONS: readonly { id: number; label: string }[] = [
-  { id: 0, label: 'Min' },
-  { id: 1, label: 'Sen' },
-  { id: 2, label: 'Sel' },
-  { id: 3, label: 'Rab' },
-  { id: 4, label: 'Kam' },
-  { id: 5, label: 'Jum' },
-  { id: 6, label: 'Sab' },
-];
+const WEEKDAY_OPTIONS: readonly { id: number; label: string }[] =
+  STRINGS.stats.streakProtection.weekdays.map((label, id) => ({ id, label }));
 
 export function StreakProtectionSheet({
   visible,
@@ -42,16 +36,22 @@ export function StreakProtectionSheet({
   const handleFreeze = (targetKey: string, label: string) => {
     const res = store.activateStreakFreeze(targetKey);
     if (res.ok) {
-      setFeedback({ text: `Streak Freeze aktif untuk ${label}. Streak tetap aman!`, tone: 'success' });
+      setFeedback({
+        text: formatString(STRINGS.stats.streakProtection.freezeSuccess, { label }),
+        tone: 'success',
+      });
     } else {
-      setFeedback({ text: res.error ?? 'Gagal mengaktifkan Streak Freeze.', tone: 'error' });
+      setFeedback({
+        text: res.error ?? STRINGS.stats.streakProtection.freezeErrorFallback,
+        tone: 'error',
+      });
     }
   };
 
   const handleToggleRest = (dayId: number) => {
     const exists = protection.restWeekdays.includes(dayId);
     if (!exists && protection.restWeekdays.length >= 2) {
-      setFeedback({ text: 'Maksimal 2 Hari Istirahat per minggu.', tone: 'error' });
+      setFeedback({ text: STRINGS.stats.streakProtection.restMaxError, tone: 'error' });
       return;
     }
     setFeedback(null);
@@ -65,8 +65,8 @@ export function StreakProtectionSheet({
         setFeedback(null);
         onClose();
       }}
-      title="Proteksi Streak"
-      subtitle="Jaga streak saat sibuk, sakit, atau hari istirahat"
+      title={STRINGS.stats.streakProtection.sheetTitle}
+      subtitle={STRINGS.stats.streakProtection.sheetSubtitle}
       testId="streak-protection-sheet"
     >
       <view className="ProtectionSheetBody">
@@ -93,16 +93,17 @@ export function StreakProtectionSheet({
         {/* Streak Freeze Quota */}
         <view className="ProtectionSection">
           <view className="RowBetween">
-            <text className="SectionTitle">Streak Freeze</text>
+            <text className="SectionTitle">{STRINGS.stats.streakProtection.freezeTitle}</text>
             <view className="ProtectionQuotaBadge">
               <text className="ProtectionQuotaBadge__text">
-                {`${freezeUsage.remaining} / ${freezeUsage.quota} tersisa`}
+                {formatString(STRINGS.stats.streakProtection.freezeQuota, {
+                  remaining: freezeUsage.remaining,
+                  quota: freezeUsage.quota,
+                })}
               </text>
             </view>
           </view>
-          <text className="MutedText">
-            Lindungi 1 hari tanpa sesi timer live agar streak tidak terputus. Kuota di-reset tiap awal bulan.
-          </text>
+          <text className="MutedText">{STRINGS.stats.streakProtection.freezeDesc}</text>
 
           <view className="ProtectionActionList">
             <view
@@ -114,22 +115,25 @@ export function StreakProtectionSheet({
               }
               bindtap={() => {
                 if (todayProt === 'freeze') {
-                  setFeedback({ text: 'Hari ini sudah dilindungi Streak Freeze.', tone: 'success' });
+                  setFeedback({
+                    text: STRINGS.stats.streakProtection.freezeAlreadyMsg,
+                    tone: 'success',
+                  });
                   return;
                 }
-                handleFreeze(todayKey, 'hari ini');
+                handleFreeze(todayKey, STRINGS.stats.streakProtection.freezeTodayLabel);
               }}
             >
               <text className="ProtectionActionBtn__title">
                 {todayProt === 'freeze'
-                  ? 'Hari ini sudah dilindungi'
+                  ? STRINGS.stats.streakProtection.freezeAlreadyProtectedTitle
                   : loggedToday
-                    ? 'Cadangkan Freeze Hari Ini'
-                    : 'Aktifkan Freeze Hari Ini'}
+                    ? STRINGS.stats.streakProtection.freezeBackupTodayTitle
+                    : STRINGS.stats.streakProtection.freezeActivateTodayTitle}
               </text>
               <text className="ProtectionActionBtn__sub">
                 {todayProt === 'rest'
-                  ? 'Hari ini juga terjadwal sebagai Hari Istirahat'
+                  ? STRINGS.stats.streakProtection.freezeAlsoRestSub
                   : todayKey}
               </text>
             </view>
@@ -142,10 +146,18 @@ export function StreakProtectionSheet({
                     ? 'ProtectionActionBtn ProtectionActionBtn--disabled'
                     : 'ProtectionActionBtn ProtectionActionBtn--yesterday'
                 }
-                bindtap={() => handleFreeze(yesterdayKey, 'kemarin')}
+                bindtap={() =>
+                  handleFreeze(yesterdayKey, STRINGS.stats.streakProtection.freezeYesterdayLabel)
+                }
               >
-                <text className="ProtectionActionBtn__title">Pulihkan Streak Kemarin</text>
-                <text className="ProtectionActionBtn__sub">{`${yesterdayKey} • belum ada sesi live`}</text>
+                <text className="ProtectionActionBtn__title">
+                  {STRINGS.stats.streakProtection.freezeYesterdayTitle}
+                </text>
+                <text className="ProtectionActionBtn__sub">
+                  {formatString(STRINGS.stats.streakProtection.freezeYesterdaySub, {
+                    date: yesterdayKey,
+                  })}
+                </text>
               </view>
             )}
           </view>
@@ -154,12 +166,14 @@ export function StreakProtectionSheet({
         {/* Rest Days */}
         <view className="ProtectionSection">
           <view className="RowBetween">
-            <text className="SectionTitle">Hari Istirahat Mingguan</text>
-            <text className="CardInfoMeta">{`${protection.restWeekdays.length} / 2 dipilih`}</text>
+            <text className="SectionTitle">{STRINGS.stats.streakProtection.restTitle}</text>
+            <text className="CardInfoMeta">
+              {formatString(STRINGS.stats.streakProtection.restCount, {
+                count: protection.restWeekdays.length,
+              })}
+            </text>
           </view>
-          <text className="MutedText">
-            Pilih maksimal 2 hari per minggu sebagai jadwal istirahat resmi tanpa memutus streak.
-          </text>
+          <text className="MutedText">{STRINGS.stats.streakProtection.restDesc}</text>
           <view className="ProtectionWeekdayGrid">
             {WEEKDAY_OPTIONS.map((day) => {
               const active = protection.restWeekdays.includes(day.id);

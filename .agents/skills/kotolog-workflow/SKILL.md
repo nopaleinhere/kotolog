@@ -1,70 +1,102 @@
 ---
 name: kotolog-workflow
 description: >-
-  Panduan standar pengembangan, arsitektur, aturan ReactLynx & Android, serta
+  Panduan standar pengembangan, arsitektur Feature-First v3.x, CSS co-location,
+  lokalisasi zero-hardcode, komponen global, aturan ReactLynx & Android, serta
   alur kerja Trello (KAS-01 / KTL-XXX) -> Git Branch -> PR -> CI/CD untuk
   aplikasi KotoLog. WAJIB dibaca sebelum mengerjakan tiket KTL-XXX atau
   mengubah kode di KotoLog.
 ---
 
-# KotoLog Engineering & Ticket Workflow
+# KotoLog Engineering & Ticket Workflow (v3.x Standard)
 
 Skill ini menjaga setiap perubahan pada KotoLog tetap konsisten, terarah,
-ringkas, dan sesuai arsitektur ReactLynx + Android (`com.sedate.kotolog`).
+ringkas, mudah dirawat, dan siap berkembang untuk multi-bahasa UI (`KTL-044`).
 
 ---
 
 ## 1. Alur Kerja Tiket (`Trello KAS-01` -> `GitHub PR` -> `CI/CD`)
 
 - **Board Trello:** `KAS-01 (Kotolog Apps)` (`https://trello.com/b/dQ2T1GGI/kas-01-kotolog-apps`)
-- **Format Kode Tiket:** `KTL-XXX` (contoh: `KTL-009`).
+- **Format Kode Tiket:** `KTL-XXX` (contoh: `KTL-041`).
 - **Urutan Eksekusi per Tiket:**
   1. **Mulai (`To Do` -> `In Progress`):**
      - Baca deskripsi tiket & estimasi `Mandays (MD)` dari Trello.
      - Pindahkan card ke `In Progress` dan set `Due Date` sesuai `MD` (jam 17:00 WIB dalam UTC ISO 8601).
      - Buat branch baru dari `staging`: `feat/KTL-XXX-<slug-singkat>` (atau `fix/KTL-XXX-...`).
   2. **Implementasi & Testing:**
-     - Lakukan perubahan hanya pada ruang lingkup tiket (hindari refactor melebar).
+     - Ikuti arsitektur & standarisasi di Bagian 2–5 di bawah.
      - Tambahkan/perbarui unit test atau UI test di `src/__tests__/`.
      - Wajib jalankan verifikasi lokal sebelum push:
        1) `npx tsc --noEmit`
        2) `npm run test` (`rstest run`)
        3) `npm run build` (`rsbuild build`)
+     - Jika menyentuh kode Android (`.java`/`.kt`/`.xml`), jalankan juga `gradle assembleDevDebug --no-daemon`.
   3. **Review (`In Progress` -> `In Review`):**
-     - Commit dengan pesan jelas: `feat(KTL-XXX): ...` atau `fix(KTL-XXX): ...`.
-     - Push branch ke `origin` (otomatis memicu typecheck, test, dan build Lynx bundle; branch/PR tidak membangun APK).
-     - Buat PR ke `staging` terlebih dahulu (bukan langsung ke `main`).
-     - Pindahkan card Trello ke `In Review` dan tambahkan komentar berisi link PR ke `staging`, ringkasan perubahan, dan hasil cek lokal.
-  4. **Revisi / Merge ke `staging` -> `main` -> Selesai:**
-     - Jika ada note saat manual review di device, perbaiki di branch yang sama lalu push ulang.
-     - Uji perangkat memakai APK dari tag, bukan push branch: `dev-latest` menyimpan APK development sebagai Actions artifact; `vX.Y.Z-rc.N` menerbitkan APK RC sebagai GitHub pre-release; `vX.Y.Z` membangun APK production dan GitHub Release.
-     - Setelah PR di-merge ke `staging` dan terverifikasi aman, buat PR dari `staging` ke `main` untuk rilis produksi, lalu pindahkan card ke `Done` (dan beri label `Released` saat rilis versi).
+     - Commit dengan pesan jelas: `feat(KTL-XXX): ...`, `fix(KTL-XXX): ...`, atau `refactor(...): ...`.
+     - Push branch ke `origin` dan buat PR ke `staging`.
+     - Pindahkan card Trello ke `In Review` dan tambahkan komentar ringkasan perubahan serta hasil verifikasi.
+  4. **Release (`staging` -> `main` -> `Done`):**
+     - Bump versi hanya di `package.json` (`APP_VERSION` & Gradle `versionCode`/`versionName` ikut otomatis).
+     - Perbarui `README.md` & `WHATS-NEW.md` agar ramah pengguna.
+     - Merge ke `staging` -> `main`, buat tag `vX.Y.Z`, push, lalu pindahkan card Trello ke `Done` + beri label `Released`.
 
 ---
 
-## 2. Arsitektur & Konvensi Kode KotoLog
+## 2. Arsitektur Feature-First (`src/`)
 
-### Struktur Utama (`src/`)
-- `src/types/immersion.ts` — Semua type domain (`ImmersionLog`, `LanguageCode`, `PersistedState`, dll.).
-- `src/constants/immersion.ts` — Konstanta bahasa berbendera (`LANGUAGES`), 9 kategori Refold (`CATEGORIES`), 15 media (`MEDIA_TYPES`), preset aktivitas & target harian.
-- `src/services/storage.ts` — Load/save `PersistedState` dengan validasi defensif & fallback aman untuk data lama.
-- `src/services/analytics.ts` — Kalkulasi durasi, streak, habit heatmap 28 hari, dan filter per bahasa.
-- `src/state/useKotoLogStore.ts` — Central state hook (`useKotoLogStore`). Semua mutasi state & persistensi lewat sini.
-- `src/screens/` — Layar utama (`DashboardScreen`, `TrackScreen`, `HistoryScreen`, `StatsScreen`, `ProfileScreen`, `EditProfileScreen`).
-- `src/components/` — Komponen reusable (`FocusModeOverlay`, `OnboardingDialogs`, `CategoryBadge`, `Icon`, `ProgressBar`, dll.).
+- `src/features/<feature>/` — Satu folder per fitur/domain (`dashboard`, `track`, `history`, `stats`, `profile`, `catalogs`, `library`, `phrasebook`). Setiap fitur memiliki:
+  - Komponen screen/sheet/card (`.tsx`)
+  - Logika domain/helper murni (`.ts`)
+  - Stylesheet khusus fitur (`<feature>.css`)
+  - Barrel export (`index.ts`)
+- `src/shared/components/` — Komponen global reusable lintas fitur (lihat Bagian 4).
+- `src/shared/constants/` — Konstanta terpisah per domain (`app.ts`, `languages.ts`, `immersion.ts`, `index.ts`).
+- `src/shared/types/` — Type domain terpisah (`catalog.ts`, `settings.ts`, `features.ts`, `immersion.ts`, `index.ts`).
+- `src/shared/services/` — Service & utilitas murni (`dateUtils.ts`, `analytics.ts`, `storage.ts`, `storageMigration.ts`, `datadogRum.ts`, `index.ts`).
+- `src/shared/hooks/` — Native bridge & hooks terpisah per domain (`nativeBridge.ts`, `useBackNavigation.ts`, `useSystemPermissions.ts`, `useTimerBridge.ts`, `useNativeHttpAndUpdates.ts`, `useBackupAndMediaBridge.ts`, `useCloudBridge.ts`, `useLearningToolsBridge.ts`, `index.ts`). `useAndroidBackHandler.ts` hanya berupa re-export facade demi *backward compatibility*.
+- `src/shared/locales/` — Seluruh teks UI / narasi / pesan error (lihat Bagian 3).
+- `src/state/` — Central state hook (`useKotoLogStore.ts`, `useLogsSlice.ts`, `useTimerSlice.ts`).
+- `src/styles/` — Hanya layer CSS global (`00-tokens-and-themes.css`, `01-layout-and-primitives.css`, `02-modals-and-navigation.css`, `03-bottomsheet-and-forms.css`).
 
-### Aturan Teknis ReactLynx & CSS
+---
+
+## 3. Aturan Wajib: Zero-Hardcode Narasi & Lokalisasi
+
+- **ReactLynx (`src/shared/locales/id/`):**
+  - **DILARANG** menulis narasi panjang, label tombol, placeholder, atau pesan error baru langsung di JSX/helper.
+  - Simpan di file domain `src/shared/locales/id/<domain>.ts` (`common.ts`, `navigation.ts`, `dashboard.ts`, `phrasebook.ts`, `stats.ts`, `profile.ts`, dll.) dan ekspor lewat `STRINGS` di `src/shared/locales/index.ts`.
+  - Gunakan `formatString(STRINGS.<domain>.<key>, { var })` untuk interpolasi `{var}`.
+- **Android Native (`android/app/src/main/res/values/`):**
+  - **DILARANG** hardcode teks notifikasi, channel name/description, action label, atau daftar nudge di file `.java`/`.kt`.
+  - Simpan di `strings.xml` (`<string>`) dan `notification_strings.xml` (`<string-array>`), lalu akses melalui `context.getString(R.string.*)` / `context.resources.getStringArray(R.array.*)`.
+
+---
+
+## 4. Aturan Komponen Global Reusable & CSS Co-location
+
+### Gunakan Komponen Global (`src/shared/components/`)
+Sebelum membuat UI baru, selalu cek dan pakai komponen global:
+- `BottomSheet` — Sheet standar (gunakan `hideCloseButton` jika footer sudah memiliki tombol **`Tutup`** / **`Batal`** agar ikon `✕` tidak ganda).
+- `ConfirmDialog` — Dialog konfirmasi dengan `useBackDismissable` bawaan.
+- `ToastBanner` — Notifikasi toast (`success` / `error`).
+- `SegmentedControl` — Pemilih tab/opsi (`variant: 'status' | 'chip' | 'window'`).
+- `EmptyStateCard` — Empty state fleksibel (`variant: 'card' | 'dashed'`).
+- `ProgressBar`, `Icon`, `CategoryBadge`, `VirtualizedList`, `PageTransitionLayer`.
+
+### CSS Co-location & 3 Tema
+- **Style spesifik 1 fitur** -> `src/features/<feature>/<feature>.css`.
+- **Style lintas 2+ fitur / token global** -> `src/styles/00..03-*.css`.
+- Semua file CSS wajib di-`@import` secara deterministik di `src/App.css` (global dulu, lalu fitur).
+- Setiap class baru **wajib mendukung 3 tema**: `Dark` (default), `Midnight` (`.AppShell--midnight .<Class>`), dan `Light` (`.AppShell--light .<Class>`). Jangan override CSS custom properties di dalam `.AppShell--light`.
+
+---
+
+## 5. Aturan Teknis ReactLynx, Versi & Android
+
 - **Elemen & Event Lynx:** Gunakan `<view>`, `<text>`, `<image>`, `<input>`, `<scroll-view>` dengan `bindtap` / `catchtap` / `bindinput`.
-- **Input Terkontrol di Lynx:** `<input>` di Lynx memakai `default-value` (BUKAN `value`). Jika nilai perlu di-reset atau diisi ulang secara programatis (mis. klik preset), ubah `key` pada `<input>`.
-- **3 Tema Wajib Konsisten:** Setiap class CSS baru di `src/App.css` wajib mendukung tema `Dark` (default), `Midnight` (`.AppShell--midnight`), dan `Light` (`.AppShell--light`).
-- **Multi-Bahasa:**
-  - `Beranda`, `Catat`, `Riwayat`, dan `Target Harian` mengikuti bahasa aktif (`selectedLanguage`).
-  - `Statistik` (Streak, Heatmap, Distribusi Bahasa, Refold Milestones) tetap bersifat global lintas bahasa.
-- **Backward Compatibility Storage:** Setiap field baru di `PersistedState` atau `ImmersionLog` harus opsional atau punya default/migrasi aman di `loadPersistedState()`.
-
-### Aturan Android & Keamanan Repo
-- **Package ID:** `com.sedate.kotolog` (`dev` dan `prod` flavors di `android/app/build.gradle`).
-- **Jangan Pernah Commit Rahasia / Build Output:**
-  - `**/google-services.json`, `.env.development`, `.env.production`, `android/kotolog-release.jks`, `android/keystore.properties`, dan `android/app/src/main/assets/main.lynx.bundle` harus tetap ter-ignore di `.gitignore`.
-- **Gradle di CI & Lokal:** Proyek menggunakan system `gradle` (bukan `./gradlew`).
-- **Dokumentasi User:** Saat rilis versi baru, jaga `README.md` tetap ramah untuk pengguna umum (bukan catatan teknis dev yang terlalu dalam) dan sinkron dengan deskripsi GitHub Release.
+- **Input Terkontrol di Lynx:** `<input>` memakai `default-value` (BUKAN `value`). Gunakan `key` untuk reset/isi ulang terprogram dan `type="digit"` untuk angka.
+- **Single Source of Truth Versi:** Versi aplikasi hanya diubah di `package.json`. ReactLynx membacanya lewat `APP_VERSION` (`src/shared/constants/app.ts` yang disuntik `__APP_VERSION__` oleh `rsbuild.config.ts` & `rstest.config.ts`). Jangan hardcode string versi di kode.
+- **Backward Compatibility Storage:** Setiap field baru di `PersistedState` atau `ImmersionLog` wajib opsional dan disanitasi dengan default aman di `src/shared/services/storageMigration.ts`.
+- **Jangan Commit Rahasia / Build Output:** `**/google-services.json`, `.env.development`, `.env.production`, `android/kotolog-release.jks`, `android/keystore.properties`, dan `android/app/src/main/assets/main.lynx.bundle` harus tetap ter-ignore.
+- **Gradle di CI & Lokal:** Gunakan system `gradle` (bukan `./gradlew`).

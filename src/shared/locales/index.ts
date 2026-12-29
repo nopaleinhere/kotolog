@@ -1,11 +1,13 @@
 import { commonStrings } from './id/common';
 import { dashboardStrings } from './id/dashboard';
+import { navigationStrings } from './id/navigation';
 import { phrasebookStrings } from './id/phrasebook';
 import { profileStrings } from './id/profile';
 import { statsStrings } from './id/stats';
 
 export const STRINGS = {
   common: commonStrings,
+  navigation: navigationStrings,
   dashboard: dashboardStrings,
   phrasebook: phrasebookStrings,
   stats: statsStrings,

@@ -1,4 +1,5 @@
 import { useBackDismissable } from '../../shared/hooks/useAndroidBackHandler';
+import { STRINGS } from '../../shared/locales';
 
 interface RuleInfoButtonProps {
   testId?: string;
@@ -34,29 +35,21 @@ export function RuleInfoDialog({ visible, onClose }: RuleInfoDialogProps) {
       bindtap={onClose}
     >
       <view className="RuleInfoCard" catchtap={() => {}}>
-        <text className="RuleInfoCard__title">Aturan Progres Streak & Gelar</text>
-        <text className="RuleInfoCard__body">
-          Supaya progres tetap jujur dan akurat, sumber pencatatan dibedakan seperti berikut:
-        </text>
+        <text className="RuleInfoCard__title">{STRINGS.stats.ruleInfo.title}</text>
+        <text className="RuleInfoCard__body">{STRINGS.stats.ruleInfo.body}</text>
 
         <view className="RuleInfoCard__list">
           <view className="RuleInfoCard__item">
             <view className="RuleInfoCard__dot RuleInfoCard__dot--live" />
-            <text className="RuleInfoCard__itemText">
-              Live Timer (Stopwatch / Hitung Mundur) dihitung ke Streak Harian, Peta Habit, dan Achievement / Gelar.
-            </text>
+            <text className="RuleInfoCard__itemText">{STRINGS.stats.ruleInfo.liveTimer}</text>
           </view>
           <view className="RuleInfoCard__item">
             <view className="RuleInfoCard__dot RuleInfoCard__dot--quick" />
-            <text className="RuleInfoCard__itemText">
-              Catat Cepat (Quick Log) tetap masuk ke total waktu imersi & statistik, tetapi tidak menambah Streak maupun Gelar.
-            </text>
+            <text className="RuleInfoCard__itemText">{STRINGS.stats.ruleInfo.quickLog}</text>
           </view>
           <view className="RuleInfoCard__item">
             <view className="RuleInfoCard__dot RuleInfoCard__dot--edit" />
-            <text className="RuleInfoCard__itemText">
-              Edit Sesi dapat mengubah detail/durasi riwayat, tetapi tidak menaikkan durasi terverifikasi Live Timer.
-            </text>
+            <text className="RuleInfoCard__itemText">{STRINGS.stats.ruleInfo.editLog}</text>
           </view>
         </view>
 
@@ -65,7 +58,7 @@ export function RuleInfoDialog({ visible, onClose }: RuleInfoDialogProps) {
           data-testid="rule-info-close-btn"
           bindtap={onClose}
         >
-          <text className="PrimaryButton__text">Mengerti</text>
+          <text className="PrimaryButton__text">{STRINGS.stats.ruleInfo.confirmBtn}</text>
         </view>
       </view>
     </view>

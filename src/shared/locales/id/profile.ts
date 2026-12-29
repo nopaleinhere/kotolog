@@ -25,4 +25,23 @@ export const profileStrings = {
       noEntries: 'Tidak ada riwayat tontonan YouTube yang valid ditemukan.',
     },
   },
+  auth: {
+    headerTitle: 'Masuk / Daftar Akun',
+    heroSubtitle:
+      'Simpan progres imersimu di cloud biar aman anti hilang, bisa lanjut ngegas dari device mana aja.',
+    tabSignIn: 'Masuk',
+    tabSignUp: 'Daftar',
+    emailPlaceholder: 'Email',
+    passwordPlaceholder: 'Kata sandi',
+    submitting: 'Memproses...',
+    submitSignIn: 'Masuk',
+    submitSignUp: 'Daftar Akun',
+    dividerText: 'atau lanjutkan dengan',
+    googleLabel: 'Google',
+    githubLabel: 'GitHub',
+    offlineBtn: 'Lanjutkan dalam Mode Offline',
+    offlineHint: 'Data hanya tersimpan lokal di perangkat ini jika tanpa akun.',
+    androidOnly: 'Layanan akun hanya tersedia pada aplikasi Android.',
+    providerAndroidOnly: 'Login {provider} hanya tersedia pada aplikasi Android.',
+  },
 } as const;

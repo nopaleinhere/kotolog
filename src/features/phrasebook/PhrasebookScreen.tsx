@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 import { BottomSheet } from '../../shared/components/BottomSheet';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { ToastBanner } from '../../shared/components/ToastBanner';
+import { formatString, STRINGS } from '../../shared/locales';
 import { Icon } from '../../shared/components/Icon';
 import { VirtualizedList, type VirtualListEntry } from '../../shared/components/VirtualizedList';
 import { LANGUAGE_MAP } from '../../shared/constants/immersion';
@@ -98,7 +99,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
   ) => {
     const clean = text.trim();
     if (!clean) {
-      showNotice('Isi kalimat terlebih dahulu untuk mendengar suara.', 'error');
+      showNotice(STRINGS.phrasebook.screen.emptySentenceTts, 'error');
       return;
     }
     const launched = previewAnkiPronunciation(clean, language);
@@ -113,7 +114,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         ttsTimerRef.current = null;
       }, durationMs);
     } else {
-      showNotice('Preview suara pengucapan hanya tersedia di aplikasi Android.', 'error');
+      showNotice(STRINGS.phrasebook.screen.ttsAndroidOnly, 'error');
     }
   };
   const activeMediaOptions = useMemo(
@@ -286,12 +287,17 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           <Icon name="back" size={22} color={backIconColor} />
         </view>
         <view className="SubPageHeader__titleWrap">
-          <text className="SubPageHeader__title">Bank Kalimat</text>
-          <text className="MutedText">{`${store.phrasebook.length} item • ${masteredCount} hafal`}</text>
+          <text className="SubPageHeader__title">{STRINGS.phrasebook.screen.title}</text>
+          <text className="MutedText">
+            {formatString(STRINGS.phrasebook.screen.subtitle, {
+              count: store.phrasebook.length,
+              mastered: masteredCount,
+            })}
+          </text>
         </view>
         <view data-testid="phrasebook-add-btn" className="CatalogAddBtn" bindtap={openAddForm}>
           <text className="CatalogAddBtn__plus">+</text>
-          <text className="CatalogAddBtn__text">Tambah</text>
+          <text className="CatalogAddBtn__text">{STRINGS.phrasebook.screen.addBtn}</text>
         </view>
       </view>
 
@@ -303,7 +309,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
               data-testid="phrasebook-search-input"
               className="InputWithSuffix__input"
               default-value={query}
-              placeholder="Cari kalimat, arti, atau sumber..."
+              placeholder={STRINGS.phrasebook.screen.searchPlaceholder}
               maxlength={60}
               bindinput={(e) => setQuery(e.detail.value)}
             />
@@ -336,7 +342,11 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                   : 'FilterTriggerButton__text'
               }
             >
-              {hasActiveFilter ? `Filter (${activeFilterCount})` : 'Filter'}
+              {hasActiveFilter
+                ? formatString(STRINGS.phrasebook.screen.filterBtnActive, {
+                    count: activeFilterCount,
+                  })
+                : STRINGS.phrasebook.screen.filterBtn}
             </text>
           </view>
         </view>
@@ -362,14 +372,14 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             className="SecondaryButton ButtonFlex PhraseBatchBtn"
             bindtap={() => setReviewOpen(true)}
           >
-            <text className="SecondaryButton__text">Review</text>
+            <text className="SecondaryButton__text">{STRINGS.phrasebook.screen.reviewBtn}</text>
           </view>
           <view
             data-testid="phrasebook-export-csv-btn"
             className="SecondaryButton ButtonFlex PhraseBatchBtn"
             bindtap={handleExportCsv}
           >
-            <text className="SecondaryButton__text">Ekspor CSV</text>
+            <text className="SecondaryButton__text">{STRINGS.phrasebook.screen.exportCsvBtn}</text>
           </view>
           <view
             data-testid="phrasebook-batch-anki-btn"
@@ -470,7 +480,9 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
                             className="PhraseLookupBtn"
                             bindtap={() => setLookupTarget(entry)}
                           >
-                            <text className="PhraseLookupBtn__text">Kamus</text>
+                            <text className="PhraseLookupBtn__text">
+                              {STRINGS.phrasebook.screen.lookupBtn}
+                            </text>
                           </view>
                           <view
                             data-testid={`phrase-edit-${entry.id}`}
@@ -789,14 +801,16 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
 
       <ConfirmDialog
         visible={Boolean(pendingDelete)}
-        title="Hapus Kalimat?"
+        title={STRINGS.phrasebook.screen.deleteDialogTitle}
         description={
           pendingDelete
-            ? `"${pendingDelete.sentence}" akan dihapus dari Bank Kalimat.`
+            ? formatString(STRINGS.phrasebook.screen.deleteDialogDesc, {
+                sentence: pendingDelete.sentence,
+              })
             : ''
         }
-        confirmLabel="Hapus"
-        cancelLabel="Batal"
+        confirmLabel={STRINGS.common.actions.delete}
+        cancelLabel={STRINGS.common.actions.cancel}
         tone="danger"
         confirmTestId="phrasebook-confirm-delete"
         onCancel={() => setPendingDelete(null)}

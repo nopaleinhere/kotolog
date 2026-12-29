@@ -1,4 +1,6 @@
 import logoK from '../../assets/logo-k.png';
+import { APP_NAME, APP_SUBTITLE } from '../constants/app';
+import { formatString, STRINGS } from '../locales';
 import { getInstalledAppVersion } from '../../features/profile/updateChecker';
 
 interface SplashScreenProps {
@@ -18,15 +20,19 @@ export function SplashScreen({ exiting = false }: SplashScreenProps) {
           </view>
         </view>
 
-        <text className="SplashTitle">KotoLog</text>
-        <text className="SplashSubtitle">Language Immersion Tracker</text>
+        <text className="SplashTitle">{APP_NAME}</text>
+        <text className="SplashSubtitle">{APP_SUBTITLE}</text>
 
         <view className="SplashBar">
           <view className="SplashBar__fill" />
         </view>
       </view>
 
-      <text className="SplashFooterVersion">{`Versi ${getInstalledAppVersion()}`}</text>
+      <text className="SplashFooterVersion">
+        {formatString(STRINGS.navigation.splash.versionLabel, {
+          version: getInstalledAppVersion(),
+        })}
+      </text>
     </view>
   );
 }

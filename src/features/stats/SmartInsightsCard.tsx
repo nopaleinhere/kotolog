@@ -1,6 +1,7 @@
 import { useMemo, useState } from '@lynx-js/react';
 
 import { formatDuration } from '../../shared/services/analytics';
+import { formatString, STRINGS } from '../../shared/locales';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import { computeSmartInsights } from './smartInsights';
 
@@ -26,7 +27,7 @@ export function SmartInsightsCard({ store }: SmartInsightsCardProps) {
       <view className="StatsCardHeader">
         <view className="RowBetween">
           <view className="SmartInsightsTitleRow">
-            <text className="SectionTitle">Smart Insights</text>
+            <text className="SectionTitle">{STRINGS.stats.smartInsights.title}</text>
             <view className="SmartStagePill">
               <text className="SmartStagePill__text">{insights.refoldStage.code}</text>
             </view>
@@ -51,7 +52,7 @@ export function SmartInsightsCard({ store }: SmartInsightsCardProps) {
                   : 'StatsSegmentBar__text'
               }
             >
-              Bahasa Aktif
+              {STRINGS.stats.smartInsights.scopeActive}
             </text>
           </view>
           <view
@@ -70,7 +71,7 @@ export function SmartInsightsCard({ store }: SmartInsightsCardProps) {
                   : 'StatsSegmentBar__text'
               }
             >
-              Semua
+              {STRINGS.stats.smartInsights.scopeAll}
             </text>
           </view>
         </view>
@@ -79,28 +80,40 @@ export function SmartInsightsCard({ store }: SmartInsightsCardProps) {
       {/* 3 Compact Insight Tiles */}
       <view className="SmartInsightGrid">
         <view className="SmartInsightTile">
-          <text className="SmartInsightTile__label">Jam Produktif</text>
+          <text className="SmartInsightTile__label">
+            {STRINGS.stats.smartInsights.peakHourLabel}
+          </text>
           <text className="SmartInsightTile__value">
             {insights.peakHourBlock
               ? `${insights.peakHourBlock.label} (${insights.peakHourBlock.rangeLabel})`
-              : 'Belum ada'}
+              : STRINGS.stats.smartInsights.peakHourEmpty}
           </text>
           <text className="SmartInsightTile__sub">
             {insights.peakHourBlock
-              ? `${insights.peakHourBlock.sharePercent}% durasi • ${insights.peakHourBlock.sessions} sesi`
-              : 'Catat sesi pertamamu'}
+              ? formatString(STRINGS.stats.smartInsights.peakHourSub, {
+                  share: insights.peakHourBlock.sharePercent,
+                  sessions: insights.peakHourBlock.sessions,
+                })
+              : STRINGS.stats.smartInsights.peakHourSubEmpty}
           </text>
         </view>
 
         <view className="SmartInsightTile">
-          <text className="SmartInsightTile__label">Media Terbaik</text>
+          <text className="SmartInsightTile__label">
+            {STRINGS.stats.smartInsights.bestMediaLabel}
+          </text>
           <text className="SmartInsightTile__value">
-            {insights.topComprehensionMedia ? insights.topComprehensionMedia.label : 'Belum dinilai'}
+            {insights.topComprehensionMedia
+              ? insights.topComprehensionMedia.label
+              : STRINGS.stats.smartInsights.bestMediaEmpty}
           </text>
           <text className="SmartInsightTile__sub">
             {insights.topComprehensionMedia
-              ? `Pulse ${insights.topComprehensionMedia.avgPercent}% • ${insights.topComprehensionMedia.sessions} sesi`
-              : 'Isi Comprehension Pulse'}
+              ? formatString(STRINGS.stats.smartInsights.bestMediaSub, {
+                  percent: insights.topComprehensionMedia.avgPercent,
+                  sessions: insights.topComprehensionMedia.sessions,
+                })
+              : STRINGS.stats.smartInsights.bestMediaSubEmpty}
           </text>
         </view>
       </view>
@@ -108,9 +121,14 @@ export function SmartInsightsCard({ store }: SmartInsightsCardProps) {
       {/* Active vs Passive Split Bar */}
       <view className="SmartBalanceBox">
         <view className="RowBetween">
-          <text className="SmartBalanceBox__label">Active vs Passive Immersion</text>
+          <text className="SmartBalanceBox__label">
+            {STRINGS.stats.smartInsights.balanceLabel}
+          </text>
           <text className="SmartBalanceBox__meta">
-            {`Target ${insights.refoldStage.targetActivePct}% / ${insights.refoldStage.targetPassivePct}%`}
+            {formatString(STRINGS.stats.smartInsights.balanceTarget, {
+              active: insights.refoldStage.targetActivePct,
+              passive: insights.refoldStage.targetPassivePct,
+            })}
           </text>
         </view>
         <view className="SmartBalanceTrack">
@@ -125,17 +143,23 @@ export function SmartInsightsCard({ store }: SmartInsightsCardProps) {
         </view>
         <view className="RowBetween">
           <text className="SmartBalanceLegend__active">
-            {`Active ${insights.activePassive.activePercent}% (${formatDuration(insights.activePassive.activeMinutes)})`}
+            {formatString(STRINGS.stats.smartInsights.activeLegend, {
+              percent: insights.activePassive.activePercent,
+              duration: formatDuration(insights.activePassive.activeMinutes),
+            })}
           </text>
           <text className="SmartBalanceLegend__passive">
-            {`Passive ${insights.activePassive.passivePercent}% (${formatDuration(insights.activePassive.passiveMinutes)})`}
+            {formatString(STRINGS.stats.smartInsights.passiveLegend, {
+              percent: insights.activePassive.passivePercent,
+              duration: formatDuration(insights.activePassive.passiveMinutes),
+            })}
           </text>
         </view>
       </view>
 
       {/* Recommendations */}
       <view className="SmartRecList">
-        <text className="CardLabel">Rekomendasi Refold</text>
+        <text className="CardLabel">{STRINGS.stats.smartInsights.recTitle}</text>
         {insights.recommendations.map((tip, idx) => (
           <view key={idx} className="SmartRecItem">
             <view className="SmartRecItem__dot" />

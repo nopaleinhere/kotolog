@@ -3,6 +3,8 @@ import { useEffect, useState } from '@lynx-js/react';
 import githubIcon from '../../assets/icons/github.png';
 import googleIcon from '../../assets/icons/google.png';
 import { Icon } from '../../shared/components/Icon';
+import { APP_NAME } from '../../shared/constants/app';
+import { formatString, STRINGS } from '../../shared/locales';
 import {
   cloudAuthSignIn,
   cloudAuthSignInWithProvider,
@@ -79,7 +81,7 @@ export function AuthScreen({
     if (!launched) {
       setBusy(false);
       setNotice({
-        text: 'Layanan akun hanya tersedia pada aplikasi Android.',
+        text: STRINGS.profile.auth.androidOnly,
         tone: 'error',
       });
     }
@@ -93,7 +95,12 @@ export function AuthScreen({
     if (!launched) {
       setBusy(false);
       setNotice({
-        text: `Login ${provider === 'google' ? 'Google' : 'GitHub'} hanya tersedia pada aplikasi Android.`,
+        text: formatString(STRINGS.profile.auth.providerAndroidOnly, {
+          provider:
+            provider === 'google'
+              ? STRINGS.profile.auth.googleLabel
+              : STRINGS.profile.auth.githubLabel,
+        }),
         tone: 'error',
       });
     }
@@ -106,7 +113,7 @@ export function AuthScreen({
           <view className="IconButton" data-testid="auth-back-btn" bindtap={onBack}>
             <Icon name="back" size={22} color={backIconColor} />
           </view>
-          <text className="SubHeader__title">Masuk / Daftar Akun</text>
+          <text className="SubHeader__title">{STRINGS.profile.auth.headerTitle}</text>
           <view className="SubHeader__spacer" />
         </view>
       )}
@@ -118,10 +125,8 @@ export function AuthScreen({
             <view className="AuthHero__logo">
               <text className="AuthHero__logoText">K</text>
             </view>
-            <text className="AuthHero__title">KotoLog</text>
-            <text className="AuthHero__subtitle">
-              Simpan progres imersimu di cloud biar aman anti hilang, bisa lanjut ngegas dari device mana aja.
-            </text>
+            <text className="AuthHero__title">{APP_NAME}</text>
+            <text className="AuthHero__subtitle">{STRINGS.profile.auth.heroSubtitle}</text>
           </view>
 
           {/* Form Card */}
@@ -148,7 +153,7 @@ export function AuthScreen({
                       : 'StatsSegmentBar__text'
                   }
                 >
-                  Masuk
+                  {STRINGS.profile.auth.tabSignIn}
                 </text>
               </view>
               <view
@@ -172,7 +177,7 @@ export function AuthScreen({
                       : 'StatsSegmentBar__text'
                   }
                 >
-                  Daftar
+                  {STRINGS.profile.auth.tabSignUp}
                 </text>
               </view>
             </view>
@@ -183,7 +188,7 @@ export function AuthScreen({
                   data-testid="auth-email-input"
                   className={emailError ? 'TextInput TextInput--error' : 'TextInput'}
                   default-value={email}
-                  placeholder="Email"
+                  placeholder={STRINGS.profile.auth.emailPlaceholder}
                   maxlength={80}
                   bindinput={(e) => {
                     setEmail(e.detail.value);
@@ -202,7 +207,7 @@ export function AuthScreen({
                   className={passwordError ? 'TextInput TextInput--error' : 'TextInput'}
                   type="password"
                   default-value={password}
-                  placeholder="Kata sandi"
+                  placeholder={STRINGS.profile.auth.passwordPlaceholder}
                   maxlength={64}
                   bindinput={(e) => {
                     setPassword(e.detail.value);
@@ -236,13 +241,17 @@ export function AuthScreen({
               bindtap={handleSubmit}
             >
               <text className="PrimaryButton__text">
-                {busy ? 'Memproses...' : mode === 'signin' ? 'Masuk' : 'Daftar Akun'}
+                {busy
+                  ? STRINGS.profile.auth.submitting
+                  : mode === 'signin'
+                    ? STRINGS.profile.auth.submitSignIn
+                    : STRINGS.profile.auth.submitSignUp}
               </text>
             </view>
 
             <view className="AuthDividerRow">
               <view className="AuthDividerLine" />
-              <text className="AuthDividerText">atau lanjutkan dengan</text>
+              <text className="AuthDividerText">{STRINGS.profile.auth.dividerText}</text>
               <view className="AuthDividerLine" />
             </view>
 
@@ -254,7 +263,7 @@ export function AuthScreen({
               >
                 <view className="AuthProviderBtn__inner">
                   <image src={googleIcon} mode="aspectFit" className="AuthProviderIcon" />
-                  <text className="SecondaryButton__text">Google</text>
+                  <text className="SecondaryButton__text">{STRINGS.profile.auth.googleLabel}</text>
                 </view>
               </view>
               <view
@@ -269,7 +278,7 @@ export function AuthScreen({
                     tint-color={isLight ? '#0f172a' : '#f8fafc'}
                     className="AuthProviderIcon"
                   />
-                  <text className="SecondaryButton__text">GitHub</text>
+                  <text className="SecondaryButton__text">{STRINGS.profile.auth.githubLabel}</text>
                 </view>
               </view>
             </view>
@@ -285,11 +294,9 @@ export function AuthScreen({
                 onContinueOffline();
               }}
             >
-              <text className="SecondaryButton__text">Lanjutkan dalam Mode Offline</text>
+              <text className="SecondaryButton__text">{STRINGS.profile.auth.offlineBtn}</text>
             </view>
-            <text className="AuthOfflineHint">
-              Data hanya tersimpan lokal di perangkat ini jika tanpa akun.
-            </text>
+            <text className="AuthOfflineHint">{STRINGS.profile.auth.offlineHint}</text>
           </view>
         </view>
       </scroll-view>

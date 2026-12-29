@@ -1,4 +1,20 @@
 export const phrasebookStrings = {
+  screen: {
+    title: 'Bank Kalimat',
+    subtitle: '{count} item • {mastered} hafal',
+    addBtn: 'Tambah',
+    searchPlaceholder: 'Cari kalimat, arti, atau sumber...',
+    filterBtn: 'Filter',
+    filterBtnActive: 'Filter ({count})',
+    reviewBtn: 'Review',
+    exportCsvBtn: 'Ekspor CSV',
+    batchAnkiBtn: 'Kirim Anki',
+    lookupBtn: 'Kamus',
+    deleteDialogTitle: 'Hapus Kalimat?',
+    deleteDialogDesc: '"{sentence}" akan dihapus dari Bank Kalimat.',
+    emptySentenceTts: 'Isi kalimat terlebih dahulu untuk mendengar suara.',
+    ttsAndroidOnly: 'Preview suara pengucapan hanya tersedia di aplikasi Android.',
+  },
   dictionary: {
     sheetTitle: 'Kamus Cepat',
     inputPlaceholder: 'Ketik kata atau kanjinya...',
