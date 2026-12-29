@@ -33,7 +33,9 @@ export function WrappedModal({
 
   useWrappedShareResultListener((ok, message) => {
     setShareNotice({
-      text: message || (ok ? 'Kartu siap dibagikan.' : 'Gagal membagikan kartu.'),
+      text:
+        message ||
+        (ok ? STRINGS.stats.wrapped.shareReady : STRINGS.stats.wrapped.shareFailed),
       tone: ok ? 'success' : 'error',
     });
   });
@@ -62,7 +64,7 @@ export function WrappedModal({
     const launched = shareSystemWrappedCard(payload);
     if (!launched) {
       setShareNotice({
-        text: 'Fitur bagikan gambar PNG hanya tersedia pada aplikasi Android.',
+        text: STRINGS.stats.wrapped.shareAndroidOnly,
         tone: 'error',
       });
     }

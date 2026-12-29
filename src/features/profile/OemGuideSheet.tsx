@@ -12,7 +12,7 @@ import {
   OEM_ROM_GUIDES,
   type OemRomFamily,
 } from './oemGuide';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 interface OemGuideSheetProps {
   open: boolean;
@@ -86,7 +86,11 @@ export function OemGuideSheet({
                         : 'OemStatusPill__text OemStatusPill__text--warn'
                     }
                   >
-                    {coreReadyCount === 2 ? 'Siap' : `${coreReadyCount}/2 Aktif`}
+                    {coreReadyCount === 2
+                      ? STRINGS.profile.oem.ready
+                      : formatString(STRINGS.profile.oem.partialActive, {
+                          count: coreReadyCount,
+                        })}
                   </text>
                 </view>
               </view>
@@ -108,7 +112,9 @@ export function OemGuideSheet({
                       notificationGranted ? 'OemDiagBadge OemDiagBadge--ok' : 'OemDiagBadge OemDiagBadge--warn'
                     }
                   >
-                    {notificationGranted ? 'Aktif' : 'Belum Aktif'}
+                    {notificationGranted
+                      ? STRINGS.profile.oem.active
+                      : STRINGS.profile.oem.notActive}
                   </text>
                 </view>
                 <view className="EditLogDivider" />
@@ -126,7 +132,9 @@ export function OemGuideSheet({
                       batteryExempt ? 'OemDiagBadge OemDiagBadge--ok' : 'OemDiagBadge OemDiagBadge--warn'
                     }
                   >
-                    {batteryExempt ? 'Aktif' : 'Dibatasi'}
+                    {batteryExempt
+                      ? STRINGS.profile.oem.active
+                      : STRINGS.profile.oem.restricted}
                   </text>
                 </view>
                 <view className="EditLogDivider" />
@@ -144,7 +152,9 @@ export function OemGuideSheet({
                       overlayGranted ? 'OemDiagBadge OemDiagBadge--ok' : 'OemDiagBadge OemDiagBadge--muted'
                     }
                   >
-                    {overlayGranted ? 'Aktif' : 'Opsional'}
+                    {overlayGranted
+                      ? STRINGS.profile.oem.active
+                      : STRINGS.profile.oem.optional}
                   </text>
                 </view>
               </view>

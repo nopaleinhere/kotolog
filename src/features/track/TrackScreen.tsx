@@ -22,7 +22,7 @@ import {
 import { formatDuration, formatTimer } from '../../shared/services/analytics';
 import { resolveCategoryMeta, resolveMediaMeta } from '../catalogs/catalogManager';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 interface TrackScreenProps {
   store: KotoLogStore;
@@ -71,7 +71,7 @@ export function TrackScreen({
     onDetected: (session) => {
       setDetectedMedia(session.active ? session : null);
       if (!session.active && manualScanRef.current) {
-        showToast('Tidak ada media aktif yang terdeteksi.', 'error');
+        showToast(STRINGS.track.toast.noActiveMedia, 'error');
       }
       manualScanRef.current = false;
     },
@@ -89,7 +89,7 @@ export function TrackScreen({
     if (mode === 'quick' && mapped.suggestedMinutes > 0) {
       setQuickMinutes(mapped.suggestedMinutes);
     }
-    showToast(`Terisi dari ${mapped.appLabel}!`, 'success');
+    showToast(formatString(STRINGS.track.toast.filledFromApp, { app: mapped.appLabel }), 'success');
   };
 
   const [titleSyncKey, setTitleSyncKey] = useState(0);
@@ -171,15 +171,18 @@ export function TrackScreen({
   const handleSaveTimer = () => {
     const saved = store.saveTimerSession();
     if (saved) {
-      showToast('Sesi timer berhasil disimpan!', 'success');
+      showToast(STRINGS.track.toast.timerSaved, 'success');
     } else {
-      showToast('Jalankan timer terlebih dahulu sebelum menyimpan.', 'error');
+      showToast(STRINGS.track.toast.startTimerFirst, 'error');
     }
   };
 
   const handleQuickLog = () => {
     store.addLog(store.selectedCategory, store.selectedMedia, quickMinutes);
-    showToast(`Tercatat ${formatDuration(quickMinutes)} ke riwayat imersi!`, 'success');
+    showToast(
+      formatString(STRINGS.track.toast.quickLogged, { duration: formatDuration(quickMinutes) }),
+      'success',
+    );
   };
 
   const adjustQuickMinutes = (delta: number) => {
@@ -196,14 +199,14 @@ export function TrackScreen({
       : 0;
 
   const timerStatusLabel = store.countdownCompleted
-    ? 'Waktu habis • Siap disimpan'
+    ? STRINGS.track.status.timeUpReady
     : store.isTimerRunning
       ? isCountdown
-        ? 'Hitung mundur berjalan'
-        : 'Timer sedang berjalan'
+        ? STRINGS.track.status.countdownRunning
+        : STRINGS.track.status.timerRunning
       : store.timerSeconds > 0
-        ? 'Timer dijeda'
-        : 'Siap mencatat';
+        ? STRINGS.track.status.timerPaused
+        : STRINGS.track.status.readyToLog;
 
   return (
     <view className="TrackScreenWrap">
@@ -257,10 +260,10 @@ export function TrackScreen({
                   />
                   <view className="MediaDetectBar__info">
                     <text className="MediaDetectBar__label">
-                      {`${mapped.appLabel.toUpperCase()} • ${detectedMedia.isPlaying ? 'DIPUTAR' : 'DIJEDA'}`}
+                      {`${mapped.appLabel.toUpperCase()} • ${detectedMedia.isPlaying ? STRINGS.track.mediaDetect.playing : STRINGS.track.mediaDetect.paused}`}
                     </text>
                     <text className="MediaDetectBar__title">
-                      {mapped.displayTitle || 'Media terdeteksi'}
+                      {mapped.displayTitle || STRINGS.track.mediaDetect.detectedFallback}
                     </text>
                   </view>
                   <view
@@ -285,8 +288,8 @@ export function TrackScreen({
                   <text className="MediaDetectBar__label">{STRINGS.track.ui.autoDetectMedia}</text>
                   <text className="MediaDetectBar__hint">
                     {mediaPermGranted === false
-                      ? 'Aktifkan izin notifikasi untuk deteksi YouTube / Spotify.'
-                      : 'Siap mendeteksi media yang sedang diputar.'}
+                      ? STRINGS.track.mediaDetect.permissionHint
+                      : STRINGS.track.mediaDetect.readyHint}
                   </text>
                 </view>
                 <view
@@ -300,13 +303,15 @@ export function TrackScreen({
                       const ok = scanActiveMedia();
                       if (!ok) {
                         manualScanRef.current = false;
-                        showToast('Auto-Detect Media hanya tersedia di Android.', 'error');
+                        showToast(STRINGS.track.toast.autoDetectAndroidOnly, 'error');
                       }
                     }
                   }}
                 >
                   <text className="MediaDetectBar__btnText">
-                    {mediaPermGranted === false ? 'Aktifkan Izin' : 'Deteksi'}
+                    {mediaPermGranted === false
+                      ? STRINGS.track.mediaDetect.enablePermission
+                      : STRINGS.track.mediaDetect.detect}
                   </text>
                 </view>
               </>
@@ -386,10 +391,14 @@ export function TrackScreen({
                       />
                       <view className="RowBetween">
                         <text className="MutedText">
-                          {`Berjalan: ${formatDuration(Math.floor(store.timerSeconds / 60))}`}
+                          {formatString(STRINGS.track.labels.elapsed, {
+                            duration: formatDuration(Math.floor(store.timerSeconds / 60)),
+                          })}
                         </text>
                         <text className="AccentText">
-                          {`Durasi: ${formatDuration(countdownTargetMinutes)}`}
+                          {formatString(STRINGS.track.labels.duration, {
+                            duration: formatDuration(countdownTargetMinutes),
+                          })}
                         </text>
                       </view>
                     </>
@@ -457,7 +466,7 @@ export function TrackScreen({
                           className="IncrementPill"
                           bindtap={() => {
                             store.incrementCountdownMinutes(1);
-                            showToast('+1 menit ditambahkan', 'success');
+                            showToast(STRINGS.track.toast.addedOneMinute, 'success');
                           }}
                         >
                           <text className="IncrementPill__text">+1m</text>
@@ -469,7 +478,10 @@ export function TrackScreen({
                             className="IncrementPill"
                             bindtap={() => {
                               store.incrementCountdownMinutes(inc);
-                              showToast(`+${inc} menit ditambahkan`, 'success');
+                              showToast(
+                                formatString(STRINGS.track.toast.addedMinutes, { minutes: inc }),
+                                'success',
+                              );
                             }}
                           >
                             <text className="IncrementPill__text">{`+${inc}m`}</text>
@@ -497,7 +509,7 @@ export function TrackScreen({
                           : 'InlineDropdownRow__value'
                       }
                     >
-                      {store.sessionActivity || 'Pilih aktivitas'}
+                      {store.sessionActivity || STRINGS.track.labels.selectActivity}
                     </text>
                     <text className="InlineDropdownRow__chevron">▾</text>
                   </view>
@@ -520,7 +532,7 @@ export function TrackScreen({
                     <text className="ComprehensionMetaText">
                       {store.sessionComprehension
                         ? `${store.sessionComprehension * 20}%`
-                        : 'Belum dipilih'}
+                        : STRINGS.track.labels.notSelected}
                     </text>
                   </view>
                   <view className="ComprehensionRow">
@@ -566,10 +578,10 @@ export function TrackScreen({
                     <view className="PrimaryButton ButtonFlex" bindtap={store.toggleTimer}>
                       <text className="PrimaryButton__text">
                         {store.isTimerRunning
-                          ? 'Jeda'
+                          ? STRINGS.track.labels.pause
                           : store.countdownCompleted
-                            ? 'Ulangi'
-                            : 'Lanjutkan'}
+                            ? STRINGS.track.labels.restart
+                            : STRINGS.track.labels.resume}
                       </text>
                     </view>
                     <view className="SecondaryButton TimerResetBtn" bindtap={store.resetTimer}>
@@ -649,7 +661,7 @@ export function TrackScreen({
                           : 'InlineDropdownRow__value'
                       }
                     >
-                      {store.sessionActivity || 'Pilih aktivitas'}
+                      {store.sessionActivity || STRINGS.track.labels.selectActivity}
                     </text>
                     <text className="InlineDropdownRow__chevron">▾</text>
                   </view>
@@ -672,7 +684,7 @@ export function TrackScreen({
                     <text className="ComprehensionMetaText">
                       {store.sessionComprehension
                         ? `${store.sessionComprehension * 20}%`
-                        : 'Belum dipilih'}
+                        : STRINGS.track.labels.notSelected}
                     </text>
                   </view>
                   <view className="ComprehensionRow">

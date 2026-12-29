@@ -13,7 +13,7 @@ import type {
   MediaType,
   MediaTypeItem,
 } from '../../shared/types/immersion';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 interface MediaTypeListScreenProps {
   items: MediaTypeItem[];
@@ -41,10 +41,10 @@ interface MediaTypeListScreenProps {
 }
 
 const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
-  { id: 'all', label: 'Semua' },
-  { id: 'starred', label: '★ Favorit' },
-  { id: 'active', label: 'Aktif' },
-  { id: 'maintenance', label: 'Inaktif' },
+  { id: 'all', label: STRINGS.catalogs.list.filters.all },
+  { id: 'starred', label: STRINGS.catalogs.list.filters.starred },
+  { id: 'active', label: STRINGS.catalogs.list.filters.active },
+  { id: 'maintenance', label: STRINGS.catalogs.list.filters.maintenance },
 ];
 
 const SWIPE_OPEN_X = -92;
@@ -484,7 +484,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
   const handleSaveForm = () => {
     const cleanTitle = title.trim();
     if (!cleanTitle) {
-      setFormError('Judul jenis media wajib diisi.');
+      setFormError(STRINGS.catalogs.list.media.titleRequired);
       return;
     }
     if (editingItem) {
@@ -493,7 +493,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
         status === 'maintenance' &&
         totalActive <= 1;
       if (wouldDeactivateLast) {
-        setFormError('Minimal harus ada 1 jenis media berstatus Aktif.');
+        setFormError(STRINGS.catalogs.list.media.minOneActive);
         return;
       }
       onUpdate(editingItem.id, {
@@ -640,21 +640,23 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
               </view>
               <text className="CatalogEmptyTitle">
                 {query.trim().length > 0
-                  ? 'Jenis media tidak ditemukan'
+                  ? STRINGS.catalogs.list.media.emptySearchTitle
                   : filter === 'starred'
-                    ? 'Belum ada media favorit'
+                    ? STRINGS.catalogs.list.media.emptyStarredTitle
                     : filter === 'maintenance'
-                      ? 'Tidak ada media inaktif'
-                      : 'Daftar media kosong'}
+                      ? STRINGS.catalogs.list.media.emptyMaintenanceTitle
+                      : STRINGS.catalogs.list.media.emptyDefaultTitle}
               </text>
               <text className="CatalogEmptyDesc">
                 {query.trim().length > 0
-                  ? `Tidak ada hasil untuk "${query.trim()}". Coba kata kunci lain.`
+                  ? formatString(STRINGS.catalogs.list.media.emptySearchDesc, {
+                      query: query.trim(),
+                    })
                   : filter === 'starred'
-                    ? 'Ketuk ikon bintang (☆) pada kartu untuk menyimpannya di daftar favorit.'
+                    ? STRINGS.catalogs.list.media.emptyStarredDesc
                     : filter === 'maintenance'
-                      ? 'Semua jenis media kamu saat ini berstatus aktif dan siap digunakan.'
-                      : 'Tambahkan jenis media pertamamu agar pencatatan sesi makin rapi.'}
+                      ? STRINGS.catalogs.list.media.emptyMaintenanceDesc
+                      : STRINGS.catalogs.list.media.emptyDefaultDesc}
               </text>
               <view
                 className="CatalogEmptyBtn"
@@ -671,10 +673,10 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
               >
                 <text className="CatalogEmptyBtn__text">
                   {query.trim().length > 0
-                    ? 'Reset Pencarian'
+                    ? STRINGS.catalogs.list.resetSearch
                     : filter !== 'all'
-                      ? 'Tampilkan Semua'
-                      : '+ Tambah Media'}
+                      ? STRINGS.catalogs.list.showAll
+                      : STRINGS.catalogs.list.media.addAction}
                 </text>
               </view>
             </view>
@@ -781,7 +783,9 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                                   : 'CatalogStatusPill__text CatalogStatusPill__text--active'
                               }
                             >
-                              {isMaintenance ? 'Inaktif' : 'Aktif'}
+                              {isMaintenance
+                                ? STRINGS.catalogs.list.statusInactive
+                                : STRINGS.catalogs.list.statusActive}
                             </text>
                           </view>
                         </view>
@@ -857,7 +861,9 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                           : 'CatalogStatusPill__text CatalogStatusPill__text--active'
                       }
                     >
-                      {draggingItem.status === 'maintenance' ? 'Inaktif' : 'Aktif'}
+                      {draggingItem.status === 'maintenance'
+                        ? STRINGS.catalogs.list.statusInactive
+                        : STRINGS.catalogs.list.statusActive}
                     </text>
                   </view>
                 </view>
@@ -911,7 +917,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
               bindtap={handleSaveForm}
             >
               <text className="PrimaryButton__text">
-                {editingItem ? 'Simpan Perubahan' : 'Tambahkan'}
+                {editingItem ? STRINGS.catalogs.list.saveEdit : STRINGS.catalogs.list.saveAdd}
               </text>
             </view>
           </>
@@ -1007,7 +1013,9 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
             </view>
             <text className="CatalogDeleteDialog__title">{STRINGS.catalogs.ui.hapusJenisMedia}</text>
             <text className="CatalogDeleteDialog__desc">
-              {`Media "${pendingDelete.title}" akan dihapus dari daftar. Riwayat sesi lama tetap tersimpan aman.`}
+              {formatString(STRINGS.catalogs.list.media.deleteConfirmDesc, {
+                title: pendingDelete.title,
+              })}
             </text>
             <view className="ButtonRow CatalogDeleteDialog__actions">
               <view

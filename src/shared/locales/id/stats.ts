@@ -102,4 +102,25 @@ export const statsStrings = {
     restMaxError: 'Maksimal 2 Hari Istirahat per minggu.',
     weekdays: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as readonly string[],
   },
+  paceGoals: {
+    minWeeklyHours: 'Target mingguan minimal 0.5 jam.',
+    minMonthlyHours: 'Target bulanan minimal 1 jam.',
+    minCustomHours: 'Target jam untuk target kustom minimal 1 jam.',
+    invalidDeadline: 'Format deadline harus YYYY-MM-DD (contoh: 2027-07-06).',
+    avgDaily14d: 'Rata-rata 14 hari: {duration}/hari',
+  },
+  overview: {
+    loggedToday: 'Hari ini tercatat',
+    notLoggedToday: 'Belum imersi hari ini',
+    categoryCount: '{count} kategori',
+    noneYet: 'Belum ada',
+    milestonesDone: '{done} dari {total} selesai',
+    reached: 'Tercapai',
+    notReached: 'Belum',
+  },
+  wrapped: {
+    shareReady: 'Kartu siap dibagikan.',
+    shareFailed: 'Gagal membagikan kartu.',
+    shareAndroidOnly: 'Fitur bagikan gambar PNG hanya tersedia pada aplikasi Android.',
+  },
 } as const;

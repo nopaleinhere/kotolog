@@ -13,7 +13,7 @@ import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { LanguageCode } from '../../shared/types/immersion';
 import { BottomSheet } from '../../shared/components/BottomSheet';
 import { ProgressBar } from '../../shared/components/ProgressBar';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 interface PaceGoalsCardProps {
   store: KotoLogStore;
@@ -86,11 +86,11 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
     const wHours = Number(weeklyHoursInput.replace(',', '.'));
     const mHours = Number(monthlyHoursInput.replace(',', '.'));
     if (!Number.isFinite(wHours) || wHours < 0.5) {
-      setFormError('Target mingguan minimal 0.5 jam.');
+      setFormError(STRINGS.stats.paceGoals.minWeeklyHours);
       return;
     }
     if (!Number.isFinite(mHours) || mHours < 1) {
-      setFormError('Target bulanan minimal 1 jam.');
+      setFormError(STRINGS.stats.paceGoals.minMonthlyHours);
       return;
     }
     store.updateWeeklyMonthlyGoals(Math.round(wHours * 60), Math.round(mHours * 60));
@@ -99,12 +99,12 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
     if (cleanTitle.length > 0) {
       const gHours = Number(goalHours.replace(',', '.'));
       if (!Number.isFinite(gHours) || gHours < 1) {
-        setFormError('Target jam untuk target kustom minimal 1 jam.');
+        setFormError(STRINGS.stats.paceGoals.minCustomHours);
         return;
       }
       const deadline = goalDeadline.trim();
       if (deadline.length > 0 && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
-        setFormError('Format deadline harus YYYY-MM-DD (contoh: 2027-07-06).');
+        setFormError(STRINGS.stats.paceGoals.invalidDeadline);
         return;
       }
       store.addCustomGoal({
@@ -125,7 +125,9 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
         <view className="PaceGoalsCard__headerText">
           <text className="SectionTitle">{STRINGS.stats.ui.targetPacePredictor}</text>
           <text className="MutedText">
-            {`Rata-rata 14 hari: ${formatDuration(avgDaily14d)}/hari`}
+            {formatString(STRINGS.stats.paceGoals.avgDaily14d, {
+              duration: formatDuration(avgDaily14d),
+            })}
           </text>
         </view>
         <view

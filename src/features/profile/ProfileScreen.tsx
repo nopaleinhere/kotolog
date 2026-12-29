@@ -67,7 +67,7 @@ import {
 } from './updateChecker';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { AchievementProgress, AppTheme, LanguageCode, PersistedState } from '../../shared/types/immersion';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 interface ProfileScreenProps {
   store: KotoLogStore;
@@ -85,9 +85,9 @@ interface ProfileScreenProps {
 const NOTIFICATION_TIMES = ['19:00', '20:00', '21:00', '22:00'] as const;
 
 const THEME_OPTIONS: readonly { id: AppTheme; label: string }[] = [
-  { id: 'dark', label: 'Dark' },
-  { id: 'midnight', label: 'Midnight' },
-  { id: 'light', label: 'Light' },
+  { id: 'dark', label: STRINGS.profile.themes.dark },
+  { id: 'midnight', label: STRINGS.profile.themes.midnight },
+  { id: 'light', label: STRINGS.profile.themes.light },
 ] as const;
 
 const APP_ICON_OPTIONS: readonly {
@@ -97,10 +97,10 @@ const APP_ICON_OPTIONS: readonly {
   kColor: string;
   border: string;
 }[] = [
-  { id: 'default', label: 'Default', bg: '#0E1525', kColor: '#38BDF8', border: '#38BDF8' },
-  { id: 'light', label: 'Light', bg: '#F8FAFC', kColor: '#0284C7', border: '#94A3B8' },
-  { id: 'midnight', label: 'Midnight', bg: '#03060D', kColor: '#60A5FA', border: '#3B82F6' },
-  { id: 'sakura', label: 'Sakura', bg: '#23132E', kColor: '#F472B6', border: '#EC4899' },
+  { id: 'default', label: STRINGS.profile.appIcons.default, bg: '#0E1525', kColor: '#38BDF8', border: '#38BDF8' },
+  { id: 'light', label: STRINGS.profile.appIcons.light, bg: '#F8FAFC', kColor: '#0284C7', border: '#94A3B8' },
+  { id: 'midnight', label: STRINGS.profile.appIcons.midnight, bg: '#03060D', kColor: '#60A5FA', border: '#3B82F6' },
+  { id: 'sakura', label: STRINGS.profile.appIcons.sakura, bg: '#23132E', kColor: '#F472B6', border: '#EC4899' },
 ] as const;
 
 const END_OF_DAY_OPTIONS = [
@@ -216,7 +216,7 @@ export function ProfileScreen({
         store.setAuthMode('cloud');
         setCloudDraftPassword('');
         setCloudNotice(null);
-        if (!authOpen && message && message !== 'Terhubung') {
+        if (!authOpen && message && message !== STRINGS.profile.notices.cloudConnected) {
           showCloudToast(message, 'success');
         }
       } else if (message && message.includes('keluar')) {
@@ -230,7 +230,7 @@ export function ProfileScreen({
       if (!ok) {
         setCloudBusy(false);
         setCloudNotice(null);
-        showCloudToast(message || 'Gagal menarik data cloud.', 'error');
+        showCloudToast(message || STRINGS.profile.notices.cloudPullFailed, 'error');
         return;
       }
       const snapshot = store.getPersistedStateSnapshot();
@@ -249,7 +249,7 @@ export function ProfileScreen({
       if (!pushed) {
         setCloudBusy(false);
         setCloudNotice(null);
-        showCloudToast('Sinkronisasi cloud hanya tersedia pada aplikasi Android.', 'error');
+        showCloudToast(STRINGS.profile.notices.cloudAndroidOnly, 'error');
       }
     },
     onPushResult: (ok, updatedAt, message) => {
@@ -259,7 +259,10 @@ export function ProfileScreen({
         updateSettings({ lastCloudSyncAt: updatedAt || new Date().toISOString() });
       }
       showCloudToast(
-        message || (ok ? 'Sinkronisasi ke cloud berhasil.' : 'Gagal menyimpan ke cloud.'),
+        message ||
+          (ok
+            ? STRINGS.profile.notices.cloudPushSuccess
+            : STRINGS.profile.notices.cloudPushFailed),
         ok ? 'success' : 'error',
       );
     },
@@ -269,7 +272,10 @@ export function ProfileScreen({
     if (cloudBusy) return;
     const valid = validateCloudAuthInput(cloudDraftEmail, cloudDraftPassword, mode);
     if (!valid.ok) {
-      setCloudNotice({ text: valid.error || 'Input tidak valid.', tone: 'error' });
+      setCloudNotice({
+        text: valid.error || STRINGS.profile.notices.invalidInput,
+        tone: 'error',
+      });
       return;
     }
     setCloudBusy(true);
@@ -281,7 +287,7 @@ export function ProfileScreen({
     if (!ok) {
       setCloudBusy(false);
       setCloudNotice({
-        text: 'Cloud Sync (Firebase Auth) hanya tersedia pada aplikasi Android.',
+        text: STRINGS.profile.notices.cloudAuthAndroidOnly,
         tone: 'error',
       });
     }
@@ -294,7 +300,7 @@ export function ProfileScreen({
     const ok = cloudSyncPull();
     if (!ok) {
       setCloudBusy(false);
-      showCloudToast('Sinkronisasi cloud hanya tersedia pada aplikasi Android.', 'error');
+      showCloudToast(STRINGS.profile.notices.cloudAndroidOnly, 'error');
     }
   };
 
@@ -320,11 +326,19 @@ export function ProfileScreen({
 
   useBackupEventsListener({
     onExportResult: (ok, message) => {
-      setBackupNotice({ text: message || (ok ? 'Backup siap dibagikan.' : 'Ekspor gagal.'), tone: ok ? 'success' : 'error' });
+      setBackupNotice({
+        text:
+          message ||
+          (ok ? STRINGS.profile.notices.backupReady : STRINGS.profile.notices.backupExportFailed),
+        tone: ok ? 'success' : 'error',
+      });
     },
     onFilePicked: (ok, fileName, contentOrError) => {
       if (!ok) {
-        setBackupNotice({ text: contentOrError || 'Gagal membaca file.', tone: 'error' });
+        setBackupNotice({
+          text: contentOrError || STRINGS.profile.notices.fileReadFailed,
+          tone: 'error',
+        });
         return;
       }
       if (pickIntentRef.current === 'youtube') {
@@ -361,7 +375,7 @@ export function ProfileScreen({
     const launched = exportSystemBackupFile(fileName, 'application/json', json);
     if (!launched) {
       setBackupNotice({
-        text: 'Fitur ekspor file hanya tersedia pada aplikasi Android.',
+        text: STRINGS.profile.notices.exportFileAndroidOnly,
         tone: 'error',
       });
     }
@@ -373,7 +387,7 @@ export function ProfileScreen({
     const launched = exportSystemBackupFile(fileName, 'text/csv', csv);
     if (!launched) {
       setBackupNotice({
-        text: 'Fitur ekspor CSV hanya tersedia pada aplikasi Android.',
+        text: STRINGS.profile.notices.exportCsvAndroidOnly,
         tone: 'error',
       });
     }
@@ -384,7 +398,7 @@ export function ProfileScreen({
     const launched = pickSystemBackupFile();
     if (!launched) {
       setBackupNotice({
-        text: 'Fitur impor backup hanya tersedia pada aplikasi Android.',
+        text: STRINGS.profile.notices.importBackupAndroidOnly,
         tone: 'error',
       });
     }
@@ -395,7 +409,7 @@ export function ProfileScreen({
     const launched = pickSystemBackupFile();
     if (!launched) {
       setBackupNotice({
-        text: 'Fitur impor YouTube Takeout hanya tersedia pada aplikasi Android.',
+        text: STRINGS.profile.notices.importYoutubeAndroidOnly,
         tone: 'error',
       });
     }
@@ -406,9 +420,16 @@ export function ProfileScreen({
     const summary = store.importBackupState({ ...snapshot, logs }, 'merge');
     setPendingYouTube(null);
     const skippedNote =
-      summary.skippedDuplicates > 0 ? ` (${summary.skippedDuplicates} duplikat dilewati)` : '';
+      summary.skippedDuplicates > 0
+        ? formatString(STRINGS.profile.notices.skippedDuplicates, {
+            count: summary.skippedDuplicates,
+          })
+        : '';
     setBackupNotice({
-      text: `YouTube Takeout: ${summary.addedLogs} sesi ditambahkan${skippedNote}.`,
+      text: formatString(STRINGS.profile.notices.youtubeImported, {
+        added: summary.addedLogs,
+        skipped: skippedNote,
+      }),
       tone: 'success',
     });
   };
@@ -419,14 +440,23 @@ export function ProfileScreen({
     setPendingImport(null);
     if (mode === 'merge') {
       const skippedNote =
-        summary.skippedDuplicates > 0 ? ` (${summary.skippedDuplicates} duplikat dilewati)` : '';
+        summary.skippedDuplicates > 0
+          ? formatString(STRINGS.profile.notices.skippedDuplicates, {
+              count: summary.skippedDuplicates,
+            })
+          : '';
       setBackupNotice({
-        text: `Berhasil menggabungkan ${summary.addedLogs} sesi baru${skippedNote}.`,
+        text: formatString(STRINGS.profile.notices.backupMerged, {
+          added: summary.addedLogs,
+          skipped: skippedNote,
+        }),
         tone: 'success',
       });
     } else {
       setBackupNotice({
-        text: `Data berhasil dipulihkan (${summary.totalLogs} sesi).`,
+        text: formatString(STRINGS.profile.notices.backupRestored, {
+          total: summary.totalLogs,
+        }),
         tone: 'success',
       });
     }
@@ -445,7 +475,7 @@ export function ProfileScreen({
         setApkDownload({
           status: 'downloading',
           progress: 0,
-          message: 'Menyiapkan unduhan pembaruan...',
+          message: STRINGS.profile.notices.preparingUpdate,
         });
         return;
       }
@@ -463,7 +493,7 @@ export function ProfileScreen({
       }
     } else {
       // Cannot be turned off in-app once OS permission is granted
-      setPermissionNotice('Izin aktif. Matikan melalui Pengaturan sistem perangkat.');
+      setPermissionNotice(STRINGS.profile.notices.notificationActiveHint);
     }
   };
 

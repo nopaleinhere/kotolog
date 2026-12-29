@@ -20,7 +20,7 @@ import type {
   MediaLibraryItem,
   MediaType,
 } from '../../shared/types/immersion';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 interface MediaLibraryScreenProps {
   store: KotoLogStore;
@@ -29,10 +29,10 @@ interface MediaLibraryScreenProps {
 }
 
 const STATUS_FILTERS: readonly { id: 'all' | LibraryItemStatus; label: string }[] = [
-  { id: 'all', label: 'Semua' },
-  { id: 'ongoing', label: 'Berjalan' },
-  { id: 'completed', label: 'Selesai' },
-  { id: 'paused', label: 'Ditunda' },
+  { id: 'all', label: STRINGS.library.filters.all },
+  { id: 'ongoing', label: STRINGS.library.filters.ongoing },
+  { id: 'completed', label: STRINGS.library.filters.completed },
+  { id: 'paused', label: STRINGS.library.filters.paused },
 ];
 
 export function MediaLibraryScreen({
@@ -88,7 +88,7 @@ export function MediaLibraryScreen({
 
   const activeFilterLabels: string[] = [];
   if (statusFilter !== 'all') activeFilterLabels.push(LIBRARY_STATUS_LABELS[statusFilter]);
-  if (scope === 'all') activeFilterLabels.push('Semua Bahasa');
+  if (scope === 'all') activeFilterLabels.push(STRINGS.library.filters.allLanguages);
   if (mediaFilter !== 'all') {
     activeFilterLabels.push(resolveMediaMeta(mediaFilter, store.mediaTypes).label);
   }
@@ -139,13 +139,13 @@ export function MediaLibraryScreen({
   const handleSave = () => {
     const cleanTitle = title.trim();
     if (!cleanTitle) {
-      setFormError('Judul seri/konten wajib diisi.');
+      setFormError(STRINGS.library.form.titleRequired);
       return;
     }
     const parsedTotal = totalUnits.trim().length > 0 ? Number(totalUnits) : undefined;
     const parsedDone = completedUnits.trim().length > 0 ? Number(completedUnits) : undefined;
     if (parsedTotal !== undefined && (!Number.isFinite(parsedTotal) || parsedTotal <= 0)) {
-      setFormError('Total episode/bab harus berupa angka positif.');
+      setFormError(STRINGS.library.form.invalidTotalUnits);
       return;
     }
 
@@ -185,7 +185,12 @@ export function MediaLibraryScreen({
         </view>
         <view className="SubPageHeader__titleWrap">
           <text className="SubPageHeader__title">{STRINGS.library.ui.pustakaKonten}</text>
-          <text className="MutedText">{`${store.mediaLibrary.length} seri • ${ongoingCount} berjalan`}</text>
+          <text className="MutedText">
+            {formatString(STRINGS.library.header.summary, {
+              total: store.mediaLibrary.length,
+              ongoing: ongoingCount,
+            })}
+          </text>
         </view>
         <view data-testid="library-add-btn" className="CatalogAddBtn" bindtap={openAddForm}>
           <text className="CatalogAddBtn__plus">+</text>
@@ -234,7 +239,11 @@ export function MediaLibraryScreen({
                   : 'FilterTriggerButton__text'
               }
             >
-              {hasActiveFilter ? `Filter (${activeFilterCount})` : 'Filter'}
+              {hasActiveFilter
+                ? formatString(STRINGS.library.filters.filterWithCount, {
+                    count: activeFilterCount,
+                  })
+                : STRINGS.library.filters.filter}
             </text>
           </view>
         </view>
@@ -318,10 +327,14 @@ export function MediaLibraryScreen({
 
                       <view className="LibraryMetaRow">
                         <text className="LibraryDurationText">
-                          {`${formatDuration(stats.totalMinutes)} terkumpul`}
+                          {formatString(STRINGS.library.card.durationCollected, {
+                            duration: formatDuration(stats.totalMinutes),
+                          })}
                         </text>
                         <text className="MutedText">
-                          {`${stats.sessionCount} sesi`}
+                          {formatString(STRINGS.library.card.sessionCount, {
+                            count: stats.sessionCount,
+                          })}
                         </text>
                       </view>
 
@@ -412,7 +425,9 @@ export function MediaLibraryScreen({
             bindtap={() => setFilterSheetOpen(false)}
           >
             <text className="PrimaryButton__text">
-              {`Terapkan (${filtered.length} Seri)`}
+              {formatString(STRINGS.library.filters.applyWithCount, {
+                count: filtered.length,
+              })}
             </text>
           </view>
         }
@@ -500,7 +515,7 @@ export function MediaLibraryScreen({
       <BottomSheet
         visible={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editingItem ? 'Ubah Seri Konten' : 'Tambah Seri Konten'}
+        title={editingItem ? STRINGS.library.form.editTitle : STRINGS.library.form.addTitle}
         subtitle={STRINGS.library.ui.judulDicocokkanOtomatisDengan}
         testId="library-form-sheet"
         elevated
@@ -516,7 +531,7 @@ export function MediaLibraryScreen({
               bindtap={handleSave}
             >
               <text className="PrimaryButton__text">
-                {editingItem ? 'Simpan' : 'Tambahkan'}
+                {editingItem ? STRINGS.library.form.saveEdit : STRINGS.library.form.saveAdd}
               </text>
             </view>
           </>
@@ -685,7 +700,9 @@ export function MediaLibraryScreen({
             </view>
             <text className="CatalogDeleteDialog__title">{STRINGS.library.ui.hapusSeri}</text>
             <text className="CatalogDeleteDialog__desc">
-              {`"${pendingDelete.title}" akan dihapus dari pustaka. Riwayat sesi lama tetap tersimpan aman.`}
+              {formatString(STRINGS.library.delete.confirmDesc, {
+                title: pendingDelete.title,
+              })}
             </text>
             <view className="ButtonRow CatalogDeleteDialog__actions">
               <view

@@ -288,7 +288,9 @@ export function MissionsAndShadowingModal({
                       bindtap={() => handleToggleMission(mission, done)}
                     >
                       <text className={done ? 'SecondaryButton__text' : 'PrimaryButton__text'}>
-                        {done ? 'Batalkan' : 'Selesai & Catat'}
+                        {done
+                          ? STRINGS.dashboard.missions.cancelBtn
+                          : STRINGS.dashboard.missions.completeBtn}
                       </text>
                     </view>
                   </view>
@@ -308,12 +310,12 @@ export function MissionsAndShadowingModal({
                 <text className="ShadowingHint">
                   {audioMsg ||
                     (isRecording
-                      ? 'Ucapkan kalimat native dengan jelas...'
+                      ? STRINGS.dashboard.missions.shadowingHintRecording
                       : isPlaying
-                        ? 'Sedang memutar ulang rekaman kamu...'
+                        ? STRINGS.dashboard.missions.shadowingHintPlaying
                         : hasRecording
-                          ? 'Tekan Putar Ulang untuk mendengar & mengevaluasi pelafalanmu.'
-                          : 'Tekan Rekam Suara lalu tirukan dialog native yang sedang dipelajari.')}
+                          ? STRINGS.dashboard.missions.shadowingHintHasRecording
+                          : STRINGS.dashboard.missions.shadowingHintIdle)}
                 </text>
 
                 <view className="ShadowingBtnStack">
@@ -324,12 +326,12 @@ export function MissionsAndShadowingModal({
                   >
                     <text className={isRecording ? 'DangerButton__text' : 'PrimaryButton__text'}>
                       {isRecording
-                        ? 'Berhenti Rekam'
+                        ? STRINGS.dashboard.missions.recordStop
                         : !hasMicPerm
-                          ? 'Izinkan Mikrofon'
+                          ? STRINGS.dashboard.missions.recordAllowMic
                           : hasRecording
-                            ? 'Rekam Ulang'
-                            : 'Rekam Suara'}
+                            ? STRINGS.dashboard.missions.recordAgain
+                            : STRINGS.dashboard.missions.recordStart}
                     </text>
                   </view>
 
@@ -342,7 +344,9 @@ export function MissionsAndShadowingModal({
                           bindtap={() => (isPlaying ? stopShadowingPlay() : playShadowingTake())}
                         >
                           <text className="SecondaryButton__text">
-                            {isPlaying ? 'Hentikan' : 'Putar Ulang'}
+                            {isPlaying
+                              ? STRINGS.dashboard.missions.playStop
+                              : STRINGS.dashboard.missions.playReplay}
                           </text>
                         </view>
                         <view

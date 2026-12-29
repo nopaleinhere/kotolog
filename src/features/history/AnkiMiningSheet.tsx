@@ -18,7 +18,7 @@ import {
   extractMiningCandidates,
 } from './ankiMining';
 import type { AppTheme, ImmersionLog } from '../../shared/types/immersion';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 interface AnkiMiningSheetProps {
   log: ImmersionLog | null;
@@ -119,13 +119,15 @@ export function AnkiMiningSheet({
           front: front.trim(),
           deckName: deckName.trim() || defaultDeck,
           withAudio: status === 'added_with_audio',
-          message: message || 'Kartu berhasil ditambahkan ke AnkiDroid!',
+          message: message || STRINGS.history.anki.notice.addedSuccess,
         });
         setNotice(null);
         return;
       }
       setNotice({
-        text: message || (ok ? 'Kartu berhasil dikirim.' : 'Gagal mengirim kartu.'),
+        text:
+          message ||
+          (ok ? STRINGS.history.anki.notice.sentSuccess : STRINGS.history.anki.notice.sendFailed),
         tone: ok ? 'success' : 'error',
       });
     },
@@ -156,7 +158,10 @@ export function AnkiMiningSheet({
     });
 
     if (!payload.ok) {
-      setNotice({ text: payload.error || 'Input tidak valid.', tone: 'error' });
+      setNotice({
+        text: payload.error || STRINGS.history.anki.validation.invalidInput,
+        tone: 'error',
+      });
       return;
     }
 
@@ -185,7 +190,7 @@ export function AnkiMiningSheet({
     if (!launched) {
       setBusy(false);
       setNotice({
-        text: 'Integrasi AnkiDroid hanya tersedia pada aplikasi Android.',
+        text: STRINGS.history.anki.notice.androidOnly,
         tone: 'error',
       });
     }
@@ -195,7 +200,7 @@ export function AnkiMiningSheet({
     const text = front.trim();
     if (!text) {
       setNotice({
-        text: 'Isi kalimat atau kosakata terlebih dahulu untuk mendengar preview.',
+        text: STRINGS.history.anki.notice.previewEmptyFront,
         tone: 'error',
       });
       return;
@@ -213,7 +218,7 @@ export function AnkiMiningSheet({
       }, durationMs);
     } else {
       setNotice({
-        text: 'Preview suara pengucapan hanya tersedia di aplikasi Android.',
+        text: STRINGS.history.anki.notice.previewAndroidOnly,
         tone: 'error',
       });
     }
@@ -254,7 +259,7 @@ export function AnkiMiningSheet({
                 const ok = openAnkiDroidApp();
                 if (!ok) {
                   setNotice({
-                    text: 'Tidak dapat membuka aplikasi AnkiDroid.',
+                    text: STRINGS.history.anki.notice.openAppFailed,
                     tone: 'error',
                   });
                 }
@@ -272,11 +277,11 @@ export function AnkiMiningSheet({
             <text className="PrimaryButton__text">
               {busy
                 ? includeAudio
-                  ? 'Membuat audio & mengirim...'
-                  : 'Mengirim...'
+                  ? STRINGS.history.anki.submit.sendingWithAudio
+                  : STRINGS.history.anki.submit.sending
                 : needsPermission
-                  ? 'Izinkan AnkiDroid'
-                  : 'Kirim ke AnkiDroid'}
+                  ? STRINGS.history.anki.submit.allowAnki
+                  : STRINGS.history.anki.submit.sendToAnki}
             </text>
           </view>
         )
@@ -293,7 +298,11 @@ export function AnkiMiningSheet({
             </view>
             <view className="AnkiSuccessMetaRow">
               <view className="AnkiSuccessBadge">
-                <text className="AnkiSuccessBadge__text">{`Deck: ${sentResult.deckName}`}</text>
+                <text className="AnkiSuccessBadge__text">
+                  {formatString(STRINGS.history.anki.success.deckLabel, {
+                    deckName: sentResult.deckName,
+                  })}
+                </text>
               </view>
               {sentResult.withAudio && (
                 <view className="AnkiSuccessBadge AnkiSuccessBadge--audio">
@@ -303,8 +312,8 @@ export function AnkiMiningSheet({
             </view>
             <text className="MutedText AnkiSuccessDesc">
               {sentResult.withAudio
-                ? 'Kartumu sudah masuk ke deck beserta audio pengucapannya. Siap langsung direview kapan aja di AnkiDroid!'
-                : 'Kartumu sudah tersimpan rapi di deck AnkiDroid. Buka Anki sekarang atau lanjut kirim kosakata lain.'}
+                ? STRINGS.history.anki.success.descWithAudio
+                : STRINGS.history.anki.success.descWithoutAudio}
             </text>
           </view>
         ) : (
@@ -326,10 +335,10 @@ export function AnkiMiningSheet({
                 />
                 <text className="AnkiStatusPill__text">
                   {statusReady
-                    ? 'AnkiDroid terhubung • Langsung masuk ke deck'
+                    ? STRINGS.history.anki.status.ready
                     : ankiInstalled
-                      ? 'Izin database AnkiDroid diperlukan'
-                      : 'AnkiDroid belum terpasang • Mode Bagikan'}
+                      ? STRINGS.history.anki.status.permissionRequired
+                      : STRINGS.history.anki.status.notInstalled}
                 </text>
               </view>
             )}
@@ -420,7 +429,9 @@ export function AnkiMiningSheet({
                     bindtap={() => setShowAdvanced((v) => !v)}
                   >
                     <text className="AnkiAdvancedToggle__text">
-                      {showAdvanced ? 'Sembunyikan Opsi Lanjutan ▴' : 'Opsi Lanjutan (Deck & Audio) ▾'}
+                      {showAdvanced
+                        ? STRINGS.history.anki.advanced.hide
+                        : STRINGS.history.anki.advanced.show}
                     </text>
                   </view>
 

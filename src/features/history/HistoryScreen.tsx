@@ -26,7 +26,7 @@ import {
 } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
 import type { ImmersionCategory, ImmersionLog, MediaType, TabId } from '../../shared/types/immersion';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 interface HistoryScreenProps {
   store: KotoLogStore;
@@ -219,11 +219,11 @@ export function HistoryScreen({
   if (dateFilter !== 'all') {
     activeFilterLabels.push(
       dateFilter === 'today'
-        ? 'Hari Ini'
+        ? STRINGS.history.filters.today
         : dateFilter === '7d'
-          ? '7 Hari Terakhir'
+          ? STRINGS.history.filters.last7Days
           : dateFilter === '30d'
-            ? '30 Hari Terakhir'
+            ? STRINGS.history.filters.last30Days
             : formatReadableDate(dateFilter, todayKey),
     );
   }
@@ -234,7 +234,9 @@ export function HistoryScreen({
     activeFilterLabels.push(resolveMediaMeta(mediaFilter, store.mediaTypes).label);
   }
   if (activityFilter !== 'all') {
-    activeFilterLabels.push(activityFilter === '__none__' ? 'Tanpa Aktivitas' : activityFilter);
+    activeFilterLabels.push(
+      activityFilter === '__none__' ? STRINGS.history.filters.noActivity : activityFilter,
+    );
   }
 
   const toggleDateExpanded = (dateKey: string, currentlyExpanded: boolean) => {
@@ -271,8 +273,13 @@ export function HistoryScreen({
                 </text>
                 <text className="MutedText">
                   {hasActiveFilter
-                    ? `Menampilkan ${filteredLogs.length} dari ${langLogs.length} sesi`
-                    : `${langLogs.length} total sesi tercatat`}
+                    ? formatString(STRINGS.history.filters.showingFiltered, {
+                        shown: filteredLogs.length,
+                        total: langLogs.length,
+                      })
+                    : formatString(STRINGS.history.filters.totalLogged, {
+                        total: langLogs.length,
+                      })}
                 </text>
               </view>
 
@@ -292,7 +299,11 @@ export function HistoryScreen({
                       : 'FilterTriggerButton__text'
                   }
                 >
-                  {hasActiveFilter ? `Filter (${activeFilterCount})` : 'Filter'}
+                  {hasActiveFilter
+                    ? formatString(STRINGS.history.filters.filterWithCount, {
+                        count: activeFilterCount,
+                      })
+                    : STRINGS.history.filters.filter}
                 </text>
               </view>
             </view>
@@ -347,7 +358,11 @@ export function HistoryScreen({
                       <text className="SectionTitle">
                         {formatReadableDate(group.dateKey, todayKey)}
                       </text>
-                      <text className="MutedText">{`${group.items.length} sesi imersi`}</text>
+                      <text className="MutedText">
+                        {formatString(STRINGS.history.filters.sessionCount, {
+                          count: group.items.length,
+                        })}
+                      </text>
                     </view>
 
                     <view className="HistoryDateCard__right">
@@ -385,7 +400,7 @@ export function HistoryScreen({
                           subParts.push(log.activity.trim());
                         }
                         if (hasNotes && !itemExpanded) {
-                          subParts.push('Ada catatan');
+                          subParts.push(STRINGS.history.filters.hasNotes);
                         }
                         const subtitleLine = subParts.join(' • ');
 
@@ -453,7 +468,9 @@ export function HistoryScreen({
                                   <view className="HistoryDetailRow">
                                     <text className="HistoryDetailRow__label">{STRINGS.history.ui.aktivitas}</text>
                                     <text className="HistoryDetailRow__value">
-                                      {hasActivity ? log.activity : 'Tidak ditentukan'}
+                                      {hasActivity
+                                        ? log.activity
+                                        : STRINGS.history.filters.unspecified}
                                     </text>
                                   </view>
                                   {(() => {
@@ -537,7 +554,9 @@ export function HistoryScreen({
             bindtap={() => setFilterSheetOpen(false)}
           >
             <text className="PrimaryButton__text">
-              {`Terapkan (${filteredLogs.length} Sesi)`}
+              {formatString(STRINGS.history.filters.applyWithCount, {
+                count: filteredLogs.length,
+              })}
             </text>
           </view>
         }
@@ -548,10 +567,10 @@ export function HistoryScreen({
                   <text className="FilterSection__title">{STRINGS.history.ui.tanggal}</text>
                   <view className="ChipGrid">
                     {[
-                      { id: 'all', label: 'Semua' },
-                      { id: 'today', label: 'Hari Ini' },
-                      { id: '7d', label: '7 Hari Terakhir' },
-                      { id: '30d', label: '30 Hari Terakhir' },
+                      { id: 'all', label: STRINGS.history.filters.all },
+                      { id: 'today', label: STRINGS.history.filters.today },
+                      { id: '7d', label: STRINGS.history.filters.last7Days },
+                      { id: '30d', label: STRINGS.history.filters.last30Days },
                       ...uniqueDates.map((dk) => ({
                         id: dk,
                         label: formatReadableDate(dk, todayKey),
@@ -854,7 +873,9 @@ export function HistoryScreen({
                       <view className="RowBetween">
                         <text className="CardLabel">{STRINGS.history.ui.pemahamanSesiOpsional}</text>
                         <text className="MutedText">
-                          {editComprehension ? `${editComprehension * 20}%` : 'Belum dipilih'}
+                          {editComprehension
+                            ? `${editComprehension * 20}%`
+                            : STRINGS.history.filters.notSelected}
                         </text>
                       </view>
                       <view className="ComprehensionRow">
@@ -984,7 +1005,7 @@ export function HistoryScreen({
                       <text className="EditLogPickerRow__label">{STRINGS.history.ui.aktivitas}</text>
                       <view className="EditLogPickerRow__right">
                         <text className="EditLogPickerRow__value">
-                          {editActivity || 'Tidak ditentukan'}
+                          {editActivity || STRINGS.history.filters.unspecified}
                         </text>
                         <text className="EditLogPickerRow__chevron">
                           {editOpenPicker === 'activity' ? '▴' : '▾'}
@@ -1063,7 +1084,11 @@ export function HistoryScreen({
           <view className="PermissionDialog ConfirmDialog--enter" catchtap={() => {}}>
             <text className="ConfirmDialog__title">{STRINGS.history.ui.hapusSesiImersi}</text>
             <text className="ConfirmDialog__desc">
-              {`Sesi "${pendingDisplayTitle}" (${formatDuration(pendingDelete.durationMinutes)}) pada ${formatReadableDate(pendingDelete.dateKey, todayKey)} akan dihapus permanen dari riwayat.`}
+              {formatString(STRINGS.history.filters.deleteConfirmDesc, {
+                title: pendingDisplayTitle,
+                duration: formatDuration(pendingDelete.durationMinutes),
+                date: formatReadableDate(pendingDelete.dateKey, todayKey),
+              })}
             </text>
             <view className="ButtonRow">
               <view

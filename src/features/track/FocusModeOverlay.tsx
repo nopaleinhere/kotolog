@@ -22,28 +22,28 @@ import {
   type PomodoroConfig,
   type PomodoroPhase,
 } from './pomodoro';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 const AMBIENT_OPTIONS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
-  { id: 'off', label: 'Mati', sub: 'Hening' },
-  { id: 'claude_fm', label: 'Claude FM', sub: 'Radio 24/7' },
-  { id: 'lofi', label: 'Lo-Fi Beats', sub: '3 track offline' },
-  { id: 'rain', label: 'Hujan', sub: 'Hujan ringan' },
-  { id: 'cafe', label: 'Kafe', sub: 'Kedai kopi' },
-  { id: 'brown', label: 'Brown Noise', sub: 'Fokus dalam' },
+  { id: 'off', ...STRINGS.track.focus.ambient.off },
+  { id: 'claude_fm', ...STRINGS.track.focus.ambient.claudeFm },
+  { id: 'lofi', ...STRINGS.track.focus.ambient.lofi },
+  { id: 'rain', ...STRINGS.track.focus.ambient.rain },
+  { id: 'cafe', ...STRINGS.track.focus.ambient.cafe },
+  { id: 'brown', ...STRINGS.track.focus.ambient.brown },
 ];
 
 const LOCAL_AMBIENT_CARDS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
-  { id: 'lofi', label: 'Lo-Fi Beats', sub: '3 track offline' },
-  { id: 'rain', label: 'Hujan', sub: 'Hujan ringan' },
-  { id: 'cafe', label: 'Kafe', sub: 'Kedai kopi' },
-  { id: 'brown', label: 'Brown Noise', sub: 'Fokus dalam' },
+  { id: 'lofi', ...STRINGS.track.focus.ambient.lofi },
+  { id: 'rain', ...STRINGS.track.focus.ambient.rain },
+  { id: 'cafe', ...STRINGS.track.focus.ambient.cafe },
+  { id: 'brown', ...STRINGS.track.focus.ambient.brown },
 ];
 
 const POMODORO_PRESET_SUB: Record<string, string> = {
-  classic: 'Klasik',
-  deep: 'Deep',
-  immersion: 'Refold',
+  classic: STRINGS.track.focus.pomodoroPresetSub.classic,
+  deep: STRINGS.track.focus.pomodoroPresetSub.deep,
+  immersion: STRINGS.track.focus.pomodoroPresetSub.immersion,
 };
 
 const VOLUME_OPTIONS: readonly number[] = [0.25, 0.5, 0.75, 1];
@@ -191,8 +191,12 @@ export function FocusModeOverlay({
         }
         showToast(
           next.phase === 'break'
-            ? `Sesi fokus selesai! Istirahat ${pomodoro.breakMinutes} menit.`
-            : `Istirahat selesai! Mulai fokus siklus #${next.cycle}.`,
+            ? formatString(STRINGS.track.focus.pomodoroToastBreak, {
+                minutes: pomodoro.breakMinutes,
+              })
+            : formatString(STRINGS.track.focus.pomodoroToastFocus, {
+                cycle: next.cycle,
+              }),
           'success',
         );
         return next.remainingSeconds;
@@ -244,9 +248,9 @@ export function FocusModeOverlay({
     hideSystemKeyboard();
     const saved = store.saveTimerSession();
     if (saved) {
-      showToast('Sesi timer berhasil disimpan!', 'success');
+      showToast(STRINGS.track.toast.timerSaved, 'success');
     } else {
-      showToast('Jalankan timer terlebih dahulu sebelum menyimpan.', 'error');
+      showToast(STRINGS.track.toast.startTimerFirst, 'error');
     }
   };
 
@@ -292,11 +296,11 @@ export function FocusModeOverlay({
           >
             {pomodoro.enabled
               ? pomodoroPhase === 'break'
-                ? `Istirahat • Siklus #${pomodoroCycle}`
-                : `Fokus • Siklus #${pomodoroCycle}`
+                ? formatString(STRINGS.track.focus.headerBreakCycle, { cycle: pomodoroCycle })
+                : formatString(STRINGS.track.focus.headerFocusCycle, { cycle: pomodoroCycle })
               : isCountdown
-                ? 'Mode Fokus • Hitung Mundur'
-                : 'Mode Fokus'}
+                ? STRINGS.track.focus.headerCountdown
+                : STRINGS.track.focus.headerFocus}
           </text>
         </view>
         <view
@@ -340,12 +344,12 @@ export function FocusModeOverlay({
 
         <text className={`FocusHint ${dimClass}`}>
           {store.countdownCompleted
-            ? 'Waktu selesai! Simpan sesi atau tambah waktu di bawah'
+            ? STRINGS.track.focus.hintCompleted
             : store.isTimerRunning
-              ? 'Ketuk layar kapan saja untuk menampilkan kontrol'
+              ? STRINGS.track.focus.hintRunning
               : store.timerSeconds > 0
-                ? 'Timer dijeda • Tekan play untuk melanjutkan'
-                : 'Tekan tombol mulai untuk fokus imersi'}
+                ? STRINGS.track.focus.hintPaused
+                : STRINGS.track.focus.hintIdle}
         </text>
 
         {isCountdown && !pomodoro.enabled && (
@@ -396,8 +400,11 @@ export function FocusModeOverlay({
               }
             >
               {pomodoro.enabled
-                ? `Pomodoro ${pomodoro.focusMinutes}/${pomodoro.breakMinutes}`
-                : 'Pomodoro'}
+                ? formatString(STRINGS.track.focus.chipPomodoroActive, {
+                    focus: pomodoro.focusMinutes,
+                    break: pomodoro.breakMinutes,
+                  })
+                : STRINGS.track.focus.chipPomodoro}
             </text>
           </view>
 
@@ -421,8 +428,10 @@ export function FocusModeOverlay({
               }
             >
               {ambientSound === 'off'
-                ? 'Suara Latar'
-                : `Suara: ${AMBIENT_OPTIONS.find((o) => o.id === ambientSound)?.label ?? ambientSound}`}
+                ? STRINGS.track.focus.chipAmbientOff
+                : formatString(STRINGS.track.focus.chipAmbientActive, {
+                    label: AMBIENT_OPTIONS.find((o) => o.id === ambientSound)?.label ?? ambientSound,
+                  })}
             </text>
           </view>
         </view>
@@ -445,7 +454,7 @@ export function FocusModeOverlay({
                 }}
               >
                 <text className="FocusMiniToggle__text">
-                  {pomodoro.enabled ? 'Aktif' : 'Nonaktif'}
+                  {pomodoro.enabled ? STRINGS.track.focus.enabled : STRINGS.track.focus.disabled}
                 </text>
               </view>
             </view>
@@ -483,7 +492,7 @@ export function FocusModeOverlay({
                       {preset.label}
                     </text>
                     <text className="FocusPresetChip__sub">
-                      {POMODORO_PRESET_SUB[preset.id] ?? 'Kustom'}
+                      {POMODORO_PRESET_SUB[preset.id] ?? STRINGS.track.focus.pomodoroPresetSub.custom}
                     </text>
                   </view>
                 );
@@ -570,10 +579,10 @@ export function FocusModeOverlay({
                 <text className="FocusAmbientHeader__sub">
                   {ambientSound === 'claude_fm'
                     ? isOnline
-                      ? 'Claude FM aktif • Live stream'
-                      : 'Offline • memutar Lo-Fi lokal'
+                      ? STRINGS.track.focus.ambientSubClaudeOnline
+                      : STRINGS.track.focus.ambientSubClaudeOffline
                     : ambientSound === 'off'
-                      ? 'Pilih suasana untuk menemani sesi'
+                      ? STRINGS.track.focus.ambientSubOff
                       : `${AMBIENT_OPTIONS.find((o) => o.id === ambientSound)?.label ?? ambientSound} • ${AMBIENT_OPTIONS.find((o) => o.id === ambientSound)?.sub ?? ''}`}
                 </text>
               </view>
@@ -603,7 +612,7 @@ export function FocusModeOverlay({
                 setAmbientSound('claude_fm');
                 setSystemAmbientSound('claude_fm', ambientVolume);
                 if (!isOnline) {
-                  showToast('Offline: memutar playlist Lo-Fi lokal.', 'success');
+                  showToast(STRINGS.track.toast.offlineFallbackLofi, 'success');
                 }
               }}
             >
@@ -611,8 +620,8 @@ export function FocusModeOverlay({
                 <text className="FocusRadioCard__title">{STRINGS.track.ui.claudeFm}</text>
                 <text className="FocusRadioCard__sub">
                   {isOnline
-                    ? 'Radio Lo-Fi 24/7 • Live Stream'
-                    : 'Offline — putar 3 track Lo-Fi lokal'}
+                    ? STRINGS.track.focus.radioSubOnline
+                    : STRINGS.track.focus.radioSubOffline}
                 </text>
               </view>
               <view
@@ -628,7 +637,7 @@ export function FocusModeOverlay({
                       : 'FocusRadioBadge__text'
                   }
                 >
-                  {isOnline ? 'LIVE' : 'OFFLINE'}
+                  {isOnline ? STRINGS.track.focus.badgeLive : STRINGS.track.focus.badgeOffline}
                 </text>
               </view>
             </view>

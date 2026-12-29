@@ -38,10 +38,10 @@ interface PhrasebookScreenProps {
 }
 
 const STATUS_FILTERS: readonly { id: 'all' | PhraseMasteryStatus; label: string }[] = [
-  { id: 'all', label: 'Semua' },
-  { id: 'new', label: 'Baru' },
-  { id: 'review', label: 'Review' },
-  { id: 'mastered', label: 'Hafal' },
+  { id: 'all', label: STRINGS.phrasebook.screen.filters.all },
+  { id: 'new', label: STRINGS.phrasebook.screen.filters.new },
+  { id: 'review', label: STRINGS.phrasebook.screen.filters.review },
+  { id: 'mastered', label: STRINGS.phrasebook.screen.filters.mastered },
 ];
 
 export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
@@ -146,7 +146,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
 
   const activeFilterLabels: string[] = [];
   if (statusFilter !== 'all') activeFilterLabels.push(PHRASE_STATUS_LABELS[statusFilter]);
-  if (scope === 'all') activeFilterLabels.push('Semua Bahasa');
+  if (scope === 'all') activeFilterLabels.push(STRINGS.phrasebook.screen.allLanguages);
   if (mediaFilter !== 'all') {
     activeFilterLabels.push(resolveMediaMeta(mediaFilter, store.mediaTypes).label);
   }
@@ -193,7 +193,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
   const handleSave = () => {
     const cleanSentence = sentence.trim();
     if (!cleanSentence) {
-      setFormError('Kalimat atau kosakata wajib diisi.');
+      setFormError(STRINGS.phrasebook.screen.sentenceRequired);
       return;
     }
     if (editingEntry) {
@@ -222,7 +222,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
 
   const handleExportCsv = () => {
     if (filtered.length === 0) {
-      showNotice('Tidak ada kalimat untuk diekspor.', 'error');
+      showNotice(STRINGS.phrasebook.screen.exportEmpty, 'error');
       return;
     }
     const csv = exportPhrasebookToCsv(filtered);
@@ -233,8 +233,8 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
     );
     showNotice(
       ok
-        ? `Menyiapkan ekspor CSV (${filtered.length} kalimat)...`
-        : 'Ekspor CSV tersedia di aplikasi Android.',
+        ? formatString(STRINGS.phrasebook.screen.exportPreparing, { count: filtered.length })
+        : STRINGS.phrasebook.screen.exportAndroidOnly,
       ok ? 'success' : 'error',
     );
   };
@@ -243,7 +243,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
     const candidates = filtered.filter((e) => !e.exportedToAnki);
     const list = candidates.length > 0 ? candidates : filtered;
     if (list.length === 0) {
-      showNotice('Tidak ada kalimat untuk dikirim ke AnkiDroid.', 'error');
+      showNotice(STRINGS.phrasebook.screen.batchEmpty, 'error');
       return;
     }
     let sentCount = 0;
@@ -274,9 +274,12 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
     }
     if (sentIds.length > 0) {
       store.markPhraseEntriesExported(sentIds);
-      showNotice(`Mengirim ${sentCount} kartu ke AnkiDroid...`, 'success');
+      showNotice(
+        formatString(STRINGS.phrasebook.screen.batchSending, { count: sentCount }),
+        'success',
+      );
     } else {
-      showNotice('Kirim batch AnkiDroid memerlukan aplikasi Android & izin AnkiDroid.', 'error');
+      showNotice(STRINGS.phrasebook.screen.batchAndroidOnly, 'error');
     }
   };
 
@@ -535,7 +538,9 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             bindtap={() => setFilterSheetOpen(false)}
           >
             <text className="PrimaryButton__text">
-              {`Terapkan (${filtered.length} Kalimat)`}
+              {formatString(STRINGS.phrasebook.screen.applyFilterCount, {
+                count: filtered.length,
+              })}
             </text>
           </view>
         }
@@ -623,7 +628,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
       <BottomSheet
         visible={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editingEntry ? 'Ubah Kalimat' : 'Tambah Kalimat'}
+        title={editingEntry ? STRINGS.phrasebook.screen.editTitle : STRINGS.phrasebook.screen.addTitle}
         subtitle={STRINGS.phrasebook.ui.simpanFrasaPutarPelafalan}
         testId="phrasebook-form-sheet"
         elevated
@@ -639,7 +644,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
               bindtap={handleSave}
             >
               <text className="PrimaryButton__text">
-                {editingEntry ? 'Simpan' : 'Tambahkan'}
+                {editingEntry ? STRINGS.phrasebook.screen.saveEdit : STRINGS.phrasebook.screen.saveAdd}
               </text>
             </view>
           </>

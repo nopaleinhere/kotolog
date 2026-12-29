@@ -1,4 +1,5 @@
 import { LANGUAGE_MAP, MEDIA_MAP } from '../../shared/constants/immersion';
+import { formatString, STRINGS } from '../../shared/locales';
 import type { LanguageCode, MediaType } from '../../shared/types/immersion';
 
 export type AnkiCardAccent = 'ocean' | 'emerald' | 'sakura';
@@ -14,21 +15,21 @@ export interface AnkiAccentMeta {
 export const ANKI_CARD_ACCENTS: readonly AnkiAccentMeta[] = [
   {
     id: 'ocean',
-    label: 'Ocean',
+    label: STRINGS.history.anki.accents.ocean,
     color: '#0284c7',
     softBg: 'rgba(56,189,248,0.12)',
     border: 'rgba(56,189,248,0.34)',
   },
   {
     id: 'emerald',
-    label: 'Emerald',
+    label: STRINGS.history.anki.accents.emerald,
     color: '#059669',
     softBg: 'rgba(16,185,129,0.12)',
     border: 'rgba(16,185,129,0.34)',
   },
   {
     id: 'sakura',
-    label: 'Sakura',
+    label: STRINGS.history.anki.accents.sakura,
     color: '#db2777',
     softBg: 'rgba(236,72,153,0.12)',
     border: 'rgba(236,72,153,0.34)',
@@ -77,10 +78,16 @@ export function buildAnkiDeckPresets(
   const base = buildDefaultAnkiDeckName(language);
   const mediaLabel = MEDIA_MAP[media]?.label ?? media;
   return [
-    { label: 'Utama', deckName: base },
+    { label: STRINGS.history.anki.presets.main, deckName: base },
     { label: mediaLabel, deckName: `${base}::${mediaLabel}` },
-    { label: 'Ekspresi', deckName: `${base}::Ekspresi` },
-    { label: 'Favorit', deckName: `${base}::Favorit` },
+    {
+      label: STRINGS.history.anki.presets.expression,
+      deckName: `${base}::${STRINGS.history.anki.presets.expression}`,
+    },
+    {
+      label: STRINGS.history.anki.presets.favorite,
+      deckName: `${base}::${STRINGS.history.anki.presets.favorite}`,
+    },
   ];
 }
 
@@ -143,7 +150,7 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
   if (!front) {
     return {
       ok: false,
-      error: 'Isi kalimat atau kosakata pada bagian Depan terlebih dahulu.',
+      error: STRINGS.history.anki.validation.emptyFront,
       front: '',
       frontHtml: '',
       back: '',
@@ -166,8 +173,14 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
   const safeFront = escapeHtml(front).replace(/\r?\n/g, '<br>');
   const safeMediaUpper = escapeHtml(mediaLabel.toUpperCase());
   const sourceFooterText = sourceTitle
-    ? `Sumber: ${sourceTitle} • ${mediaLabel}`
-    : `Sumber: ${mediaLabel} • ${langLabel}`;
+    ? formatString(STRINGS.history.anki.html.sourceWithTitle, {
+        title: sourceTitle,
+        media: mediaLabel,
+      })
+    : formatString(STRINGS.history.anki.html.sourceWithoutTitle, {
+        media: mediaLabel,
+        language: langLabel,
+      });
   const safeSourceFooter = escapeHtml(sourceFooterText);
 
   const frontHtml = [
@@ -184,18 +197,21 @@ export function buildAnkiCardPayload(input: AnkiCardPayloadInput): AnkiCardPaylo
     const safeBack = escapeHtml(backBody).replace(/\r?\n/g, '<br>');
     backHtml = [
       '<div style="font-family:sans-serif;text-align:left;padding:18px 16px 14px 16px;border-radius:18px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.26);">',
-      `<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:${accentMeta.color};margin-bottom:8px;">ARTI &amp; CATATAN</div>`,
+      `<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:${accentMeta.color};margin-bottom:8px;">${STRINGS.history.anki.html.meaningAndNotes}</div>`,
       `<div style="font-size:18px;font-weight:700;line-height:1.55;">${safeBack}</div>`,
       `<div style="font-size:11px;opacity:0.6;padding-top:10px;margin-top:14px;border-top:1px solid rgba(148,163,184,0.28);text-align:left;">${safeSourceFooter}</div>`,
       '</div>',
     ].join('');
   } else {
     const lookupUrl = buildDictionaryLookupUrl(front, input.language);
-    const lookupLabel = input.language === 'ja' ? 'Cari Arti di Jisho ↗' : 'Cari Arti di Kamus ↗';
+    const lookupLabel =
+      input.language === 'ja'
+        ? STRINGS.history.anki.html.lookupJisho
+        : STRINGS.history.anki.html.lookupDictionary;
     backHtml = [
       '<div style="font-family:sans-serif;text-align:center;padding:18px 16px 14px 16px;border-radius:18px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.28);">',
-      '<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#d97706;margin-bottom:8px;">BELUM ADA ARTI</div>',
-      '<div style="font-size:14px;line-height:1.5;opacity:0.85;margin-bottom:14px;">Ingat maknanya dari konteks aslinya atau ketuk <b>Edit</b> di AnkiDroid untuk menambahkan arti.</div>',
+      `<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#d97706;margin-bottom:8px;">${STRINGS.history.anki.html.noMeaningYet}</div>`,
+      `<div style="font-size:14px;line-height:1.5;opacity:0.85;margin-bottom:14px;">${STRINGS.history.anki.html.noMeaningDesc}</div>`,
       `<a href="${lookupUrl}" style="display:inline-block;padding:9px 18px;border-radius:999px;background:${accentMeta.color};color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;">${lookupLabel}</a>`,
       `<div style="font-size:11px;opacity:0.6;padding-top:10px;margin-top:16px;border-top:1px solid rgba(148,163,184,0.28);text-align:center;">${safeSourceFooter}</div>`,
       '</div>',

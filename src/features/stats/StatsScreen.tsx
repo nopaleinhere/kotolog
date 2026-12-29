@@ -27,7 +27,7 @@ import {
   shiftDateKey,
 } from '../../shared/services/analytics';
 import type { KotoLogStore } from '../../state/useKotoLogStore';
-import { STRINGS } from '../../shared/locales';
+import { formatString, STRINGS } from '../../shared/locales';
 
 interface StatsScreenProps {
   store: KotoLogStore;
@@ -131,7 +131,9 @@ export function StatsScreen({ store }: StatsScreenProps) {
                   : 'StatsStreakStatus__text'
               }
             >
-              {habit.loggedToday ? 'Hari ini tercatat' : 'Belum imersi hari ini'}
+              {habit.loggedToday
+                ? STRINGS.stats.overview.loggedToday
+                : STRINGS.stats.overview.notLoggedToday}
             </text>
           </view>
 
@@ -625,7 +627,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view className="RowBetween">
             <text className="SectionTitle">{STRINGS.stats.ui.distribusiKategoriRefold}</text>
             <text className="CardInfoMeta">
-              {activeCategories.length > 0 ? `${activeCategories.length} kategori` : 'Belum ada'}
+              {activeCategories.length > 0
+                ? formatString(STRINGS.stats.overview.categoryCount, {
+                    count: activeCategories.length,
+                  })
+                : STRINGS.stats.overview.noneYet}
             </text>
           </view>
           {activeCategories.length === 0 ? (
@@ -681,7 +687,10 @@ export function StatsScreen({ store }: StatsScreenProps) {
                   : 'CardInfoMeta'
               }
             >
-              {`${milestone.completedCount} dari ${REFOLD_MILESTONES.length} selesai`}
+              {formatString(STRINGS.stats.overview.milestonesDone, {
+                done: milestone.completedCount,
+                total: REFOLD_MILESTONES.length,
+              })}
             </text>
           </view>
           <view className="MilestoneList">
@@ -704,7 +713,9 @@ export function StatsScreen({ store }: StatsScreenProps) {
                       reached ? 'MilestoneStatus MilestoneStatus--done' : 'MilestoneStatus'
                     }
                   >
-                    {reached ? 'Tercapai' : 'Belum'}
+                    {reached
+                      ? STRINGS.stats.overview.reached
+                      : STRINGS.stats.overview.notReached}
                   </text>
                 </view>
               );
