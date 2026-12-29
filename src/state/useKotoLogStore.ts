@@ -1,67 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from '@lynx-js/react';
+import { useCallback, useEffect, useState } from '@lynx-js/react';
 
-import { LANGUAGE_MAP } from '../shared/constants/immersion';
-import { getInitialActiveLiveTimer } from '../shared/hooks/useAndroidBackHandler';
-import {
-  CURRENT_STORAGE_SCHEMA_VERSION,
-  loadPersistedState,
-  savePersistedState,
-} from '../shared/services/storage';
-import {
-  DEFAULT_STREAK_PROTECTION,
-  sanitizeStreakProtection,
-} from '../shared/services/storageMigration';
-import { mergePersistedStates, replacePersistedState } from '../features/profile/backup';
 import type { ImmersionMission } from '../features/dashboard/missionsAndShadowing';
-import {
-  createChallengeSprint,
-  type CreateChallengeInput,
-  deleteChallengeSprint,
-  sanitizeChallenges,
-} from '../features/dashboard/challenges';
-import {
-  deleteWeeklyReflectionInList,
-  sanitizeWeeklyReflections,
-  type SaveWeeklyReflectionInput,
-  upsertWeeklyReflection,
-} from '../features/stats/reflectionTimeline';
-import { trackDatadogAction } from '../shared/services/datadogRum';
-import {
-  addMediaType,
-  addRefoldCategory,
-  deleteMediaType,
-  deleteRefoldCategory,
-  moveCatalogItemDown,
-  moveCatalogItemUp,
-  sanitizeMediaTypes,
-  sanitizeRefoldCategories,
-  toggleCatalogStar,
-  updateMediaType,
-  updateRefoldCategory,
-} from '../features/catalogs/catalogManager';
-import {
-  createLibraryItem,
-  type CreateLibraryItemInput,
-  deleteLibraryItemInList,
-  incrementLibraryItemUnit,
-  type LibraryItemPatch,
-  sanitizeMediaLibrary,
-  updateLibraryItemInList,
-} from '../features/library/mediaLibrary';
-import {
-  DEFAULT_PACE_GOALS,
-  sanitizePaceGoals,
-} from '../features/stats/pacePredictor';
-import {
-  createPhraseEntry,
-  type CreatePhraseEntryInput,
-  cyclePhraseStatusInList,
-  deletePhraseEntryInList,
-  markPhrasesExportedInList,
-  type PhraseEntryPatch,
-  sanitizePhrasebook,
-  updatePhraseEntryInList,
-} from '../features/phrasebook/phrasebook';
+import type { CreateLibraryItemInput, LibraryItemPatch } from '../features/library/mediaLibrary';
+import type { CreatePhraseEntryInput, PhraseEntryPatch } from '../features/phrasebook/phrasebook';
+import type { CreateChallengeInput } from '../features/dashboard/challenges';
+import type { SaveWeeklyReflectionInput } from '../features/stats/reflectionTimeline';
+import { getInitialActiveLiveTimer } from '../shared/hooks/useAndroidBackHandler';
+import { playSystemTimerSound } from '../shared/hooks/useTimerBridge';
+import { loadPersistedState } from '../shared/services/storage';
 import type {
   AppSettings,
   AuthMode,
@@ -84,10 +30,12 @@ import type {
   TimerMode,
   WeeklyReflectionEntry,
 } from '../shared/types/immersion';
-import { type UpdateLogInput, useLogsSlice } from './useLogsSlice';
-import { useTimerSlice } from './useTimerSlice';
+import { appStore, useAppStore } from './appStore';
+import { timerStore, useTimerStore } from './timerStore';
+import type { UpdateLogInput } from './useLogsSlice';
 
 export type { UpdateLogInput };
+export { appStore, timerStore, useAppStore, useTimerStore };
 
 export interface KotoLogStore {
   logs: ImmersionLog[];
@@ -164,12 +112,7 @@ export interface KotoLogStore {
   }) => void;
   updateCategoryItem: (
     id: string,
-    patch: Partial<{
-      title: string;
-      description: string;
-      color: string;
-      status: CatalogItemStatus;
-    }>,
+    patch: Partial<{ title: string; description: string; color: string; status: CatalogItemStatus }>,
   ) => void;
   deleteCategoryItem: (id: string) => { ok: boolean; error?: string };
   toggleCategoryStar: (id: string) => void;
@@ -182,11 +125,7 @@ export interface KotoLogStore {
   }) => void;
   updateMediaItem: (
     id: string,
-    patch: Partial<{
-      title: string;
-      description: string;
-      status: CatalogItemStatus;
-    }>,
+    patch: Partial<{ title: string; description: string; status: CatalogItemStatus }>,
   ) => void;
   deleteMediaItem: (id: string) => { ok: boolean; error?: string };
   toggleMediaStar: (id: string) => void;
@@ -218,324 +157,119 @@ export interface KotoLogStore {
   ) => { addedLogs: number; skippedDuplicates: number; totalLogs: number };
 }
 
+/**
+ * Zustand-backed store facade.
+ * Keeps full backward compatibility with screens taking `store: KotoLogStore`
+ * while letting high-performance components subscribe directly via
+ * `useAppStore(selector)` and `useTimerStore(selector)`.
+ */
 export function useKotoLogStore(): KotoLogStore {
-  const [initial] = useState(() => loadPersistedState());
-  const [liveSnapshot] = useState(() => getInitialActiveLiveTimer());
-
-  const initialLang: LanguageCode =
-    liveSnapshot?.language && Object.prototype.hasOwnProperty.call(LANGUAGE_MAP, liveSnapshot.language)
-      ? liveSnapshot.language
-      : initial.selectedLanguage;
-
-  const [baseDailyGoalMinutes, setBaseDailyGoalState] = useState<number>(initial.dailyGoalMinutes);
-  const [dailyGoalsByLanguage, setDailyGoalsByLanguage] = useState<DailyGoalByLanguage>(
-    initial.dailyGoalsByLanguage ?? {},
-  );
-  const [userName, setUserNameState] = useState<string>(initial.userName);
-  const [avatarUri, setAvatarUriState] = useState<string | null>(initial.avatarUri ?? null);
-  const [equippedTitleId, setEquippedTitleIdState] = useState<string | null>(
-    initial.equippedTitleId,
-  );
-  const [selectedLanguage, setSelectedLanguageState] = useState<LanguageCode>(initialLang);
-  const [settings, setSettingsState] = useState<AppSettings>(initial.settings);
-  const [onboardingCompleted, setOnboardingCompleted] = useState<boolean>(
-    initial.onboardingCompleted,
-  );
-  const [authMode, setAuthModeState] = useState<AuthMode>(
-    initial.authMode ?? (initial.onboardingCompleted ? 'offline' : 'unselected'),
-  );
-  const [completedMissionsByDate, setCompletedMissionsByDate] = useState<
-    Record<string, string[]>
-  >(initial.completedMissionsByDate ?? {});
-  const [refoldCategories, setRefoldCategories] = useState<RefoldCategoryItem[]>(() =>
-    sanitizeRefoldCategories(initial.refoldCategories),
-  );
-  const [mediaTypes, setMediaTypes] = useState<MediaTypeItem[]>(() =>
-    sanitizeMediaTypes(initial.mediaTypes),
-  );
-  const [paceGoals, setPaceGoals] = useState<PaceGoalsConfig>(() =>
-    sanitizePaceGoals(initial.paceGoals ?? DEFAULT_PACE_GOALS),
-  );
-  const [mediaLibrary, setMediaLibrary] = useState<MediaLibraryItem[]>(() =>
-    sanitizeMediaLibrary(initial.mediaLibrary),
-  );
-  const [phrasebook, setPhrasebook] = useState<PhrasebookEntry[]>(() =>
-    sanitizePhrasebook(initial.phrasebook),
-  );
-  const [streakProtection, setStreakProtection] = useState<StreakProtectionConfig>(() =>
-    sanitizeStreakProtection(initial.streakProtection ?? DEFAULT_STREAK_PROTECTION),
-  );
-  const [challenges, setChallenges] = useState<ChallengeSprintItem[]>(() =>
-    sanitizeChallenges(initial.challenges),
-  );
-  const [weeklyReflections, setWeeklyReflections] = useState<WeeklyReflectionEntry[]>(() =>
-    sanitizeWeeklyReflections(initial.weeklyReflections),
-  );
-
-  const onCommitSessionRef = useRef<
-    (category: ImmersionCategory, media: MediaType, durationMinutes: number) => void
-  >(() => {});
-
-  const timer = useTimerSlice({
-    liveSnapshot,
-    timerSoundEnabled: settings.timerSoundEnabled,
-    onCommitSessionRef,
+  // Synchronously hydrate once per hook mount so isolated tests always read clean storage.
+  useState(() => {
+    const initial = loadPersistedState();
+    const liveSnapshot = getInitialActiveLiveTimer();
+    appStore.getState().hydrateFromPersisted(initial, liveSnapshot?.language ?? null);
+    timerStore.getState().hydrateFromSnapshot(liveSnapshot);
+    return true;
   });
 
-  const { logs, addLog, updateLog, deleteLog, replaceLogs } = useLogsSlice({
-    initialLogs: initial.logs,
-    endOfDayHour: settings.endOfDayHour,
-    selectedLanguage,
-    sessionTitle: timer.sessionTitle,
-    sessionActivity: timer.sessionActivity,
-    sessionNotes: timer.sessionNotes,
-    sessionComprehension: timer.sessionComprehension,
-    clearSessionMeta: timer.clearSessionMeta,
-  });
+  const app = useAppStore((s) => s);
+  const timer = useTimerStore((s) => s);
 
-  const addLogWithTelemetry = useCallback(
-    (
-      category: ImmersionCategory,
-      media: MediaType,
-      durationMinutes: number,
-      meta?: SessionMetaInput,
-    ) => {
-      'background only';
-      addLog(category, media, durationMinutes, meta);
-      trackDatadogAction('immersion_save');
-    },
-    [addLog],
-  );
-  const commitLiveTimerSession = useCallback(
-    (category: ImmersionCategory, media: MediaType, durationMinutes: number) => {
-      'background only';
-      addLogWithTelemetry(category, media, durationMinutes, { source: 'live_timer' });
-    },
-    [addLogWithTelemetry],
-  );
-  onCommitSessionRef.current = commitLiveTimerSession;
-
+  // Drive the 1-second timer ticker solely inside timerStore.
   useEffect(() => {
-    savePersistedState({
-      schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
-      logs,
-      dailyGoalMinutes: baseDailyGoalMinutes,
-      dailyGoalsByLanguage,
-      userName,
-      avatarUri,
-      equippedTitleId,
-      selectedLanguage,
-      settings,
-      onboardingCompleted,
-      authMode,
-      completedMissionsByDate,
-      refoldCategories,
-      mediaTypes,
-      paceGoals,
-      mediaLibrary,
-      phrasebook,
-      streakProtection,
-      challenges,
-      weeklyReflections,
+    if (!timer.isTimerRunning) return;
+    const handle = setInterval(() => {
+      timerStore.getState().tickTimer(appStore.getState().settings.timerSoundEnabled);
+    }, 1000);
+    return () => clearInterval(handle);
+  }, [timer.isTimerRunning]);
+
+  const getDailyGoalForLanguage = useCallback((language?: LanguageCode) => {
+    const s = appStore.getState();
+    const targetLang = language ?? s.selectedLanguage;
+    return s.dailyGoalsByLanguage[targetLang] ?? s.dailyGoalMinutes;
+  }, []);
+
+  const saveTimerSession = useCallback((overrideSeconds?: number): boolean => {
+    const t = timerStore.getState();
+    const a = appStore.getState();
+    const effectiveSeconds =
+      typeof overrideSeconds === 'number' && overrideSeconds > 0
+        ? Math.max(t.timerSeconds, overrideSeconds)
+        : t.timerSeconds;
+    const clampedSeconds =
+      t.timerMode === 'countdown'
+        ? Math.min(effectiveSeconds, t.countdownTargetSeconds)
+        : effectiveSeconds;
+    if (clampedSeconds <= 0) return false;
+    const durationMinutes = Math.max(1, Math.round(clampedSeconds / 60));
+
+    a.addLog(t.selectedCategory, t.selectedMedia, durationMinutes, {
+      title: t.sessionTitle,
+      activity: t.sessionActivity,
+      notes: t.sessionNotes,
+      comprehension: t.sessionComprehension,
+      source: 'live_timer',
     });
-  }, [
-    logs,
-    baseDailyGoalMinutes,
-    dailyGoalsByLanguage,
-    userName,
-    avatarUri,
-    equippedTitleId,
-    selectedLanguage,
-    settings,
-    onboardingCompleted,
-    authMode,
-    completedMissionsByDate,
-    refoldCategories,
-    mediaTypes,
-    paceGoals,
-    mediaLibrary,
-    phrasebook,
-    streakProtection,
-    challenges,
-    weeklyReflections,
-  ]);
+    t.clearSessionMeta();
+    t.resetTimer();
+    if (a.settings.timerSoundEnabled) {
+      playSystemTimerSound('save');
+    }
+    return true;
+  }, []);
 
-  const setSelectedLanguage = useCallback((language: LanguageCode) => {
-    'background only';
-    if (language === selectedLanguage) return;
-    setSelectedLanguageState(language);
-    trackDatadogAction('language_change');
-  }, [selectedLanguage]);
+  const deleteCategoryItem = useCallback((id: string) => {
+    const res = appStore.getState().deleteCategoryItem(id);
+    if (res.ok && res.fallbackId && timerStore.getState().selectedCategory === id) {
+      timerStore.getState().setSelectedCategory(res.fallbackId);
+    }
+    return { ok: res.ok, error: res.error };
+  }, []);
 
-  const getDailyGoalForLanguage = useCallback(
-    (language?: LanguageCode) => {
-      const targetLang = language ?? selectedLanguage;
-      return dailyGoalsByLanguage[targetLang] ?? baseDailyGoalMinutes;
-    },
-    [dailyGoalsByLanguage, baseDailyGoalMinutes, selectedLanguage],
-  );
+  const deleteMediaItem = useCallback((id: string) => {
+    const res = appStore.getState().deleteMediaItem(id);
+    if (res.ok && res.fallbackId && timerStore.getState().selectedMedia === id) {
+      timerStore.getState().setSelectedMedia(res.fallbackId);
+    }
+    return { ok: res.ok, error: res.error };
+  }, []);
 
-  const dailyGoalMinutes = dailyGoalsByLanguage[selectedLanguage] ?? baseDailyGoalMinutes;
-
-  const setDailyGoalMinutes = useCallback(
-    (minutes: number, language?: LanguageCode) => {
-      const safeMinutes = Math.round(minutes);
-      if (safeMinutes <= 0) return;
-      const targetLang = language ?? selectedLanguage;
-      setDailyGoalsByLanguage((prev) => ({
-        ...prev,
-        [targetLang]: safeMinutes,
-      }));
-      if (!language) {
-        setBaseDailyGoalState(safeMinutes);
-      }
-    },
-    [selectedLanguage],
-  );
-
-  const setUserName = useCallback((name: string) => {
-    const trimmed = name.trim();
-    if (trimmed.length > 0) {
-      setUserNameState(trimmed);
+  const startTimerFromLibraryItem = useCallback((item: MediaLibraryItem) => {
+    appStore.getState().setSelectedLanguage(item.language);
+    const t = timerStore.getState();
+    t.setSelectedCategory(item.category);
+    t.setSelectedMedia(item.media);
+    t.setSessionTitle(item.title);
+    if (!t.isTimerRunning) {
+      t.toggleTimer();
     }
   }, []);
 
-  const setAvatarUri = useCallback((uri: string | null) => {
-    if (uri && uri.startsWith('data:image/') && uri.length <= 250000) {
-      setAvatarUriState(uri);
-    } else {
-      setAvatarUriState(null);
-    }
-  }, []);
-
-  const setEquippedTitleId = useCallback((titleId: string | null) => {
-    setEquippedTitleIdState(titleId);
-  }, []);
-
-  const updateSettings = useCallback((patch: Partial<AppSettings>) => {
-    setSettingsState((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const completeOnboarding = useCallback(() => {
-    'background only';
-    if (onboardingCompleted) return;
-    setOnboardingCompleted(true);
-    trackDatadogAction('onboarding_complete');
-  }, [onboardingCompleted]);
-
-  const setAuthMode = useCallback((mode: AuthMode) => {
-    setAuthModeState(mode);
-  }, []);
-
-  const getPersistedStateSnapshot = useCallback((): PersistedState => {
-    return {
-      schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
-      logs,
-      dailyGoalMinutes: baseDailyGoalMinutes,
-      dailyGoalsByLanguage,
-      userName,
-      avatarUri,
-      equippedTitleId,
-      selectedLanguage,
-      settings,
-      onboardingCompleted,
-      authMode,
-      completedMissionsByDate,
-      refoldCategories,
-      mediaTypes,
-      paceGoals,
-      mediaLibrary,
-      phrasebook,
-      streakProtection,
-      challenges,
-      weeklyReflections,
-    };
-  }, [
-    logs,
-    baseDailyGoalMinutes,
-    dailyGoalsByLanguage,
-    userName,
-    avatarUri,
-    equippedTitleId,
-    selectedLanguage,
-    settings,
-    onboardingCompleted,
-    authMode,
-    completedMissionsByDate,
-    refoldCategories,
-    mediaTypes,
-    paceGoals,
-    mediaLibrary,
-    phrasebook,
-    streakProtection,
-    challenges,
-    weeklyReflections,
-  ]);
-
-  const importBackupState = useCallback(
-    (incoming: PersistedState, mode: 'merge' | 'replace') => {
-      const current = getPersistedStateSnapshot();
-      if (mode === 'merge') {
-        const merged = mergePersistedStates(current, incoming);
-        replaceLogs(merged.state.logs);
-        setDailyGoalsByLanguage(merged.state.dailyGoalsByLanguage ?? {});
-        setOnboardingCompleted(true);
-        savePersistedState(merged.state);
-        return {
-          addedLogs: merged.addedLogs,
-          skippedDuplicates: merged.skippedDuplicates,
-          totalLogs: merged.state.logs.length,
-        };
-      }
-
-      const replaced = replacePersistedState(current, incoming);
-      replaceLogs(replaced.logs);
-      setBaseDailyGoalState(replaced.dailyGoalMinutes);
-      setDailyGoalsByLanguage(replaced.dailyGoalsByLanguage ?? {});
-      setUserNameState(replaced.userName);
-      setAvatarUriState(replaced.avatarUri ?? null);
-      setEquippedTitleIdState(replaced.equippedTitleId);
-      setSelectedLanguageState(replaced.selectedLanguage);
-      setSettingsState(replaced.settings);
-      setRefoldCategories(sanitizeRefoldCategories(replaced.refoldCategories));
-      setMediaTypes(sanitizeMediaTypes(replaced.mediaTypes));
-      setPaceGoals(sanitizePaceGoals(replaced.paceGoals));
-      setMediaLibrary(sanitizeMediaLibrary(replaced.mediaLibrary));
-      setPhrasebook(sanitizePhrasebook(replaced.phrasebook));
-      setStreakProtection(sanitizeStreakProtection(replaced.streakProtection));
-      setChallenges(sanitizeChallenges(replaced.challenges));
-      setWeeklyReflections(sanitizeWeeklyReflections(replaced.weeklyReflections));
-      setOnboardingCompleted(true);
-      savePersistedState(replaced);
-      return {
-        addedLogs: replaced.logs.length,
-        skippedDuplicates: 0,
-        totalLogs: replaced.logs.length,
-      };
-    },
-    [getPersistedStateSnapshot, replaceLogs],
-  );
+  const dailyGoalMinutes =
+    app.dailyGoalsByLanguage[app.selectedLanguage] ?? app.dailyGoalMinutes;
 
   return {
-    logs,
+    logs: app.logs,
     dailyGoalMinutes,
-    dailyGoalsByLanguage,
-    userName,
-    avatarUri,
-    equippedTitleId,
-    selectedLanguage,
-    settings,
-    onboardingCompleted,
-    authMode,
-    completedMissionsByDate,
-    refoldCategories,
-    mediaTypes,
-    paceGoals,
-    mediaLibrary,
-    phrasebook,
-    streakProtection,
-    challenges,
-    weeklyReflections,
+    dailyGoalsByLanguage: app.dailyGoalsByLanguage,
+    userName: app.userName,
+    avatarUri: app.avatarUri,
+    equippedTitleId: app.equippedTitleId,
+    selectedLanguage: app.selectedLanguage,
+    settings: app.settings,
+    onboardingCompleted: app.onboardingCompleted,
+    authMode: app.authMode,
+    completedMissionsByDate: app.completedMissionsByDate,
+    refoldCategories: app.refoldCategories,
+    mediaTypes: app.mediaTypes,
+    paceGoals: app.paceGoals,
+    mediaLibrary: app.mediaLibrary,
+    phrasebook: app.phrasebook,
+    streakProtection: app.streakProtection,
+    challenges: app.challenges,
+    weeklyReflections: app.weeklyReflections,
     selectedCategory: timer.selectedCategory,
     selectedMedia: timer.selectedMedia,
     sessionTitle: timer.sessionTitle,
@@ -548,7 +282,7 @@ export function useKotoLogStore(): KotoLogStore {
     countdownRemainingSeconds: timer.countdownRemainingSeconds,
     countdownCompleted: timer.countdownCompleted,
     isTimerRunning: timer.isTimerRunning,
-    setSelectedLanguage,
+    setSelectedLanguage: app.setSelectedLanguage,
     setSelectedCategory: timer.setSelectedCategory,
     setSelectedMedia: timer.setSelectedMedia,
     setSessionTitle: timer.setSessionTitle,
@@ -561,205 +295,55 @@ export function useKotoLogStore(): KotoLogStore {
     incrementCountdownMinutes: timer.incrementCountdownMinutes,
     toggleTimer: timer.toggleTimer,
     resetTimer: timer.resetTimer,
-    saveTimerSession: timer.saveTimerSession,
+    saveTimerSession,
     syncTimerFromNotification: timer.syncTimerFromNotification,
     startCountdownFromWidget: timer.startCountdownFromWidget,
     startStopwatchFromWidget: timer.startStopwatchFromWidget,
-    addLog: addLogWithTelemetry,
-    updateLog,
-    deleteLog,
+    addLog: app.addLog,
+    updateLog: app.updateLog,
+    deleteLog: app.deleteLog,
     getDailyGoalForLanguage,
-    setDailyGoalMinutes,
-    setUserName,
-    setAvatarUri,
-    setEquippedTitleId,
-    updateSettings,
-    completeOnboarding,
-    setAuthMode,
-    toggleMissionCompleted: (dateKey: string, missionId: string) => {
-      setCompletedMissionsByDate((prev) => {
-        const list = prev[dateKey] ?? [];
-        const exists = list.includes(missionId);
-        const nextList = exists ? list.filter((id) => id !== missionId) : [...list, missionId];
-        return { ...prev, [dateKey]: nextList };
-      });
-    },
-    completeMissionAndLog: (dateKey: string, mission: ImmersionMission) => {
-      setCompletedMissionsByDate((prev) => {
-        const list = prev[dateKey] ?? [];
-        if (list.includes(mission.id)) return prev;
-        return { ...prev, [dateKey]: [...list, mission.id] };
-      });
-      addLogWithTelemetry(mission.category, mission.media, mission.durationMinutes, {
-        title: mission.title,
-        activity: 'Misi Dunia Nyata',
-        source: 'quick_log',
-      });
-    },
-    addCategoryItem: (input) => {
-      setRefoldCategories((prev) => addRefoldCategory(prev, input));
-    },
-    updateCategoryItem: (id, patch) => {
-      setRefoldCategories((prev) => updateRefoldCategory(prev, id, patch));
-    },
-    deleteCategoryItem: (id) => {
-      const result = deleteRefoldCategory(refoldCategories, id);
-      if (result.ok) {
-        setRefoldCategories(result.items);
-        if (timer.selectedCategory === id) {
-          const fallback = result.items.find((item) => item.status === 'active');
-          if (fallback) timer.setSelectedCategory(fallback.id);
-        }
-      }
-      return { ok: result.ok, error: result.error };
-    },
-    toggleCategoryStar: (id) => {
-      setRefoldCategories((prev) => toggleCatalogStar(prev, id));
-    },
-    moveCategoryUp: (id) => {
-      setRefoldCategories((prev) => moveCatalogItemUp(prev, id));
-    },
-    moveCategoryDown: (id) => {
-      setRefoldCategories((prev) => moveCatalogItemDown(prev, id));
-    },
-    addMediaItem: (input) => {
-      setMediaTypes((prev) => addMediaType(prev, input));
-    },
-    updateMediaItem: (id, patch) => {
-      setMediaTypes((prev) => updateMediaType(prev, id, patch));
-    },
-    deleteMediaItem: (id) => {
-      const result = deleteMediaType(mediaTypes, id);
-      if (result.ok) {
-        setMediaTypes(result.items);
-        if (timer.selectedMedia === id) {
-          const fallback = result.items.find((item) => item.status === 'active');
-          if (fallback) timer.setSelectedMedia(fallback.id);
-        }
-      }
-      return { ok: result.ok, error: result.error };
-    },
-    toggleMediaStar: (id) => {
-      setMediaTypes((prev) => toggleCatalogStar(prev, id));
-    },
-    moveMediaUp: (id) => {
-      setMediaTypes((prev) => moveCatalogItemUp(prev, id));
-    },
-    moveMediaDown: (id) => {
-      setMediaTypes((prev) => moveCatalogItemDown(prev, id));
-    },
-    updateWeeklyMonthlyGoals: (weeklyMinutes, monthlyMinutes) => {
-      const safeWeekly = Math.max(30, Math.round(weeklyMinutes));
-      const safeMonthly = Math.max(60, Math.round(monthlyMinutes));
-      setPaceGoals((prev) => ({
-        ...prev,
-        weeklyTargetMinutes: safeWeekly,
-        monthlyTargetMinutes: safeMonthly,
-      }));
-    },
-    addCustomGoal: (input) => {
-      const cleanTitle = input.title.trim();
-      if (!cleanTitle || input.targetMinutes <= 0) return;
-      const newGoal: CustomGoalItem = {
-        id: `goal_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
-        title: cleanTitle,
-        targetMinutes: Math.max(1, Math.round(input.targetMinutes)),
-        language: input.language,
-        ...(input.deadlineDateKey ? { deadlineDateKey: input.deadlineDateKey } : {}),
-        createdAt: new Date().toISOString(),
-      };
-      setPaceGoals((prev) => ({
-        ...prev,
-        customGoals: [newGoal, ...prev.customGoals],
-      }));
-    },
-    deleteCustomGoal: (id) => {
-      setPaceGoals((prev) => ({
-        ...prev,
-        customGoals: prev.customGoals.filter((g) => g.id !== id),
-      }));
-    },
-    addLibraryItem: (input) => {
-      setMediaLibrary((prev) => createLibraryItem(prev, input));
-    },
-    updateLibraryItem: (id, patch) => {
-      setMediaLibrary((prev) => updateLibraryItemInList(prev, id, patch));
-    },
-    deleteLibraryItem: (id) => {
-      setMediaLibrary((prev) => deleteLibraryItemInList(prev, id));
-    },
-    incrementLibraryUnit: (id) => {
-      setMediaLibrary((prev) => incrementLibraryItemUnit(prev, id));
-    },
-    startTimerFromLibraryItem: (item) => {
-      setSelectedLanguageState(item.language);
-      timer.setSelectedCategory(item.category);
-      timer.setSelectedMedia(item.media);
-      timer.setSessionTitle(item.title);
-      if (!timer.isTimerRunning) {
-        timer.toggleTimer();
-      }
-    },
-    addPhraseEntry: (input) => {
-      setPhrasebook((prev) => createPhraseEntry(prev, input));
-    },
-    updatePhraseEntry: (id, patch) => {
-      setPhrasebook((prev) => updatePhraseEntryInList(prev, id, patch));
-    },
-    deletePhraseEntry: (id) => {
-      setPhrasebook((prev) => deletePhraseEntryInList(prev, id));
-    },
-    cyclePhraseEntryStatus: (id) => {
-      setPhrasebook((prev) => cyclePhraseStatusInList(prev, id));
-    },
-    markPhraseEntriesExported: (ids) => {
-      setPhrasebook((prev) => markPhrasesExportedInList(prev, ids));
-    },
-    toggleRestWeekday: (weekday) => {
-      if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) return;
-      setStreakProtection((prev) => {
-        const exists = prev.restWeekdays.includes(weekday);
-        const nextDays = exists
-          ? prev.restWeekdays.filter((d) => d !== weekday)
-          : prev.restWeekdays.length < 2
-            ? [...prev.restWeekdays, weekday].sort((a, b) => a - b)
-            : prev.restWeekdays;
-        return { ...prev, restWeekdays: nextDays };
-      });
-    },
-    activateStreakFreeze: (dateKey) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
-        return { ok: false, error: 'Format tanggal tidak valid.' };
-      }
-      if (streakProtection.frozenDateKeys.includes(dateKey)) {
-        return { ok: false, error: 'Tanggal ini sudah dilindungi Streak Freeze.' };
-      }
-      const monthPrefix = dateKey.slice(0, 7);
-      const usedThisMonth = streakProtection.frozenDateKeys.filter((k) =>
-        k.startsWith(monthPrefix),
-      ).length;
-      if (usedThisMonth >= streakProtection.monthlyFreezeQuota) {
-        return { ok: false, error: 'Kuota Streak Freeze bulan ini sudah habis.' };
-      }
-      setStreakProtection((prev) => ({
-        ...prev,
-        frozenDateKeys: [...prev.frozenDateKeys, dateKey].sort(),
-      }));
-      return { ok: true };
-    },
-    addChallenge: (input) => {
-      setChallenges((prev) => createChallengeSprint(prev, input));
-    },
-    deleteChallenge: (id) => {
-      setChallenges((prev) => deleteChallengeSprint(prev, id));
-    },
-    saveWeeklyReflection: (input) => {
-      setWeeklyReflections((prev) => upsertWeeklyReflection(prev, input));
-    },
-    deleteWeeklyReflection: (id) => {
-      setWeeklyReflections((prev) => deleteWeeklyReflectionInList(prev, id));
-    },
-    getPersistedStateSnapshot,
-    importBackupState,
+    setDailyGoalMinutes: app.setDailyGoalMinutes,
+    setUserName: app.setUserName,
+    setAvatarUri: app.setAvatarUri,
+    setEquippedTitleId: app.setEquippedTitleId,
+    updateSettings: app.updateSettings,
+    completeOnboarding: app.completeOnboarding,
+    setAuthMode: app.setAuthMode,
+    toggleMissionCompleted: app.toggleMissionCompleted,
+    completeMissionAndLog: app.completeMissionAndLog,
+    addCategoryItem: app.addCategoryItem,
+    updateCategoryItem: app.updateCategoryItem,
+    deleteCategoryItem,
+    toggleCategoryStar: app.toggleCategoryStar,
+    moveCategoryUp: app.moveCategoryUp,
+    moveCategoryDown: app.moveCategoryDown,
+    addMediaItem: app.addMediaItem,
+    updateMediaItem: app.updateMediaItem,
+    deleteMediaItem,
+    toggleMediaStar: app.toggleMediaStar,
+    moveMediaUp: app.moveMediaUp,
+    moveMediaDown: app.moveMediaDown,
+    updateWeeklyMonthlyGoals: app.updateWeeklyMonthlyGoals,
+    addCustomGoal: app.addCustomGoal,
+    deleteCustomGoal: app.deleteCustomGoal,
+    addLibraryItem: app.addLibraryItem,
+    updateLibraryItem: app.updateLibraryItem,
+    deleteLibraryItem: app.deleteLibraryItem,
+    incrementLibraryUnit: app.incrementLibraryUnit,
+    startTimerFromLibraryItem,
+    addPhraseEntry: app.addPhraseEntry,
+    updatePhraseEntry: app.updatePhraseEntry,
+    deletePhraseEntry: app.deletePhraseEntry,
+    cyclePhraseEntryStatus: app.cyclePhraseEntryStatus,
+    markPhraseEntriesExported: app.markPhraseEntriesExported,
+    toggleRestWeekday: app.toggleRestWeekday,
+    activateStreakFreeze: app.activateStreakFreeze,
+    addChallenge: app.addChallenge,
+    deleteChallenge: app.deleteChallenge,
+    saveWeeklyReflection: app.saveWeeklyReflection,
+    deleteWeeklyReflection: app.deleteWeeklyReflection,
+    getPersistedStateSnapshot: app.getPersistedStateSnapshot,
+    importBackupState: app.importBackupState,
   };
 }

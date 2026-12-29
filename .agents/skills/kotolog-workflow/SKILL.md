@@ -56,7 +56,7 @@ ringkas, mudah dirawat, dan siap berkembang untuk multi-bahasa UI (`KTL-044`).
 - `src/shared/services/` — Service & utilitas murni (`dateUtils.ts`, `analytics.ts`, `storage.ts`, `storageMigration.ts`, `datadogRum.ts`, `index.ts`).
 - `src/shared/hooks/` — Native bridge & hooks terpisah per domain (`nativeBridge.ts`, `useBackNavigation.ts`, `useSystemPermissions.ts`, `useTimerBridge.ts`, `useNativeHttpAndUpdates.ts`, `useBackupAndMediaBridge.ts`, `useCloudBridge.ts`, `useLearningToolsBridge.ts`, `index.ts`). `useAndroidBackHandler.ts` hanya berupa re-export facade demi *backward compatibility*.
 - `src/shared/locales/` — Seluruh teks UI / narasi / pesan error (lihat Bagian 3).
-- `src/state/` — Central state hook (`useKotoLogStore.ts`, `useLogsSlice.ts`, `useTimerSlice.ts`).
+- `src/state/` — State management berbasis **Zustand (`zustand/vanilla`)** dengan ReactLynx selector hook (`createLynxStore.ts`): `appStore.ts` (state persisten) & `timerStore.ts` (detak timer frekuensi tinggi agar terisolasi dari re-render screen lain). `useKotoLogStore.ts` menyediakan facade *backward-compatible*.
 - `src/styles/` — Hanya layer CSS global (`00-tokens-and-themes.css`, `01-layout-and-primitives.css`, `02-modals-and-navigation.css`, `03-bottomsheet-and-forms.css`).
 
 ---

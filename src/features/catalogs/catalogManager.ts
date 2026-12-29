@@ -1,4 +1,5 @@
 import { CATEGORIES, CATEGORY_MAP, MEDIA_MAP, MEDIA_TYPES } from '../../shared/constants/immersion';
+import { STRINGS } from '../../shared/locales';
 import type {
   CatalogItemStatus,
   CategoryMeta,
@@ -32,35 +33,8 @@ export const CATEGORY_COLOR_PALETTE: readonly string[] = [
   '#94A3B8',
 ] as const;
 
-const DEFAULT_CATEGORY_DESCRIPTIONS: Record<string, string> = {
-  listening_active: 'Menyimak dengan fokus penuh tanpa gangguan aktivitas lain.',
-  listening_passive: 'Mendengarkan audio target di latar belakang saat beraktivitas.',
-  reading: 'Membaca lancar untuk menikmati konteks tanpa terlalu sering cek kamus.',
-  reading_intensive: 'Membaca mendalam sambil menganalisis kosakata dan struktur kalimat.',
-  sentence_mining: 'Mengumpulkan kalimat i+1 menarik untuk dijadikan bahan review.',
-  anki: 'Meninjau kartu hafalan kosakata atau kalimat di SRS / Anki.',
-  grammar_vocab: 'Mempelajari pola tata bahasa atau daftar kosakata inti.',
-  shadowing: 'Menirukan intonasi, jeda, dan pelafalan penutur asli secara langsung.',
-  output: 'Melatih kemampuan berbicara atau menulis dalam bahasa target.',
-};
-
-const DEFAULT_MEDIA_DESCRIPTIONS: Record<string, string> = {
-  anime: 'Serial atau film animasi untuk melatih pemahaman dialog sehari-hari.',
-  drama_movie: 'Tayangan live-action dengan ekspresi dan konteks budaya nyata.',
-  youtube: 'Video kreator, vlog, ulasan, atau konten edukasi native.',
-  livestream: 'Siaran langsung spontan untuk melatih telinga dengan bahasa kasual.',
-  podcast: 'Audio percakapan atau monolog panjang tanpa visual pendukung.',
-  audiobook: 'Buku versi audio untuk memperkaya kosakata naratif.',
-  music: 'Lagu dan lirik untuk membiasakan ritme serta pelafalan.',
-  manga: 'Komik dengan bantuan visual untuk membaca lebih nyaman.',
-  novel: 'Bacaan teks panjang untuk membangun stamina dan kedalaman kosakata.',
-  article: 'Berita, blog, atau esai pendek dengan gaya bahasa informatif.',
-  visual_novel: 'Cerita interaktif berbasis dialog teks dan dubbing.',
-  game: 'Permainan berbahasa target dengan konteks instruksi & cerita nyata.',
-  srs: 'Deck kartu flashcard seperti Anki untuk pengulangan terjadwal.',
-  conversation: 'Obrolan suara atau teks bersama penutur asli maupun partner belajar.',
-  other: 'Jenis media imersi lain di luar daftar utama.',
-};
+const DEFAULT_CATEGORY_DESCRIPTIONS = STRINGS.catalogs.defaultCategoryDescriptions;
+const DEFAULT_MEDIA_DESCRIPTIONS = STRINGS.catalogs.defaultMediaDescriptions;
 
 export function hexToSoftBg(hex: string, alpha = 0.16): string {
   const cleaned = hex.trim().replace('#', '');
@@ -301,7 +275,7 @@ export function deleteRefoldCategory(
     return {
       items: sortCatalogItems(items),
       ok: false,
-      error: 'Minimal harus ada 1 kategori Refold berstatus Aktif.',
+      error: STRINGS.catalogs.errors.minOneActiveCategory,
     };
   }
   return { items: normalizeOrders(remaining), ok: true };
@@ -365,7 +339,7 @@ export function deleteMediaType(
     return {
       items: sortCatalogItems(items),
       ok: false,
-      error: 'Minimal harus ada 1 jenis media berstatus Aktif.',
+      error: STRINGS.catalogs.errors.minOneActiveMedia,
     };
   }
   return { items: normalizeOrders(remaining), ok: true };
