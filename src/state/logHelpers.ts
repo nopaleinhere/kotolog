@@ -1,5 +1,3 @@
-import { useCallback, useState } from '@lynx-js/react';
-
 import { getLocalDateKey } from '../shared/services/analytics';
 import type {
   ImmersionCategory,
@@ -7,7 +5,6 @@ import type {
   LanguageCode,
   LogSource,
   MediaType,
-  SessionMetaInput,
 } from '../shared/types/immersion';
 
 export interface UpdateLogInput {
@@ -100,82 +97,5 @@ export function applyLogUpdate(item: ImmersionLog, patch: UpdateLogInput): Immer
     activity: nextActivity,
     notes: nextNotes,
     comprehension: nextComprehension,
-  };
-}
-
-interface UseLogsSliceOptions {
-  initialLogs: ImmersionLog[];
-  endOfDayHour: number;
-  selectedLanguage: LanguageCode;
-  sessionTitle: string;
-  sessionActivity: string;
-  sessionNotes: string;
-  sessionComprehension: number | null;
-  clearSessionMeta: () => void;
-}
-
-export function useLogsSlice({
-  initialLogs,
-  endOfDayHour,
-  selectedLanguage,
-  sessionTitle,
-  sessionActivity,
-  sessionNotes,
-  sessionComprehension,
-  clearSessionMeta,
-}: UseLogsSliceOptions) {
-  const [logs, setLogs] = useState<ImmersionLog[]>(initialLogs);
-
-  const addLog = useCallback(
-    (
-      category: ImmersionCategory,
-      media: MediaType,
-      durationMinutes: number,
-      meta?: SessionMetaInput,
-    ) => {
-      const entry = createImmersionLogEntry({
-        category,
-        media,
-        durationMinutes,
-        endOfDayHour,
-        language: meta?.language ?? selectedLanguage,
-        title: meta?.title ?? sessionTitle,
-        activity: meta?.activity ?? sessionActivity,
-        notes: meta?.notes ?? sessionNotes,
-        source: meta?.source,
-        comprehension: meta?.comprehension !== undefined ? meta.comprehension : sessionComprehension,
-      });
-      setLogs((prev) => [entry, ...prev]);
-      clearSessionMeta();
-    },
-    [
-      endOfDayHour,
-      selectedLanguage,
-      sessionTitle,
-      sessionActivity,
-      sessionNotes,
-      sessionComprehension,
-      clearSessionMeta,
-    ],
-  );
-
-  const updateLog = useCallback((id: string, patch: UpdateLogInput) => {
-    setLogs((prev) => prev.map((item) => (item.id === id ? applyLogUpdate(item, patch) : item)));
-  }, []);
-
-  const deleteLog = useCallback((id: string) => {
-    setLogs((prev) => prev.filter((item) => item.id !== id));
-  }, []);
-
-  const replaceLogs = useCallback((nextLogs: ImmersionLog[]) => {
-    setLogs(nextLogs);
-  }, []);
-
-  return {
-    logs,
-    addLog,
-    updateLog,
-    deleteLog,
-    replaceLogs,
   };
 }

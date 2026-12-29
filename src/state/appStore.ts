@@ -81,7 +81,7 @@ import type {
 } from '../shared/types/immersion';
 import { useStoreSelector } from './createLynxStore';
 import { timerStore } from './timerStore';
-import { applyLogUpdate, createImmersionLogEntry, type UpdateLogInput } from './useLogsSlice';
+import { applyLogUpdate, createImmersionLogEntry, type UpdateLogInput } from './logHelpers';
 
 export interface AppDataState {
   logs: ImmersionLog[];

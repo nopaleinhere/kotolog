@@ -10,7 +10,7 @@ import {
   getVerifiedLiveMinutes,
 } from '../shared/services/analytics';
 import { migratePersistedState } from '../shared/services/storageMigration';
-import { applyLogUpdate, createImmersionLogEntry } from '../state/useLogsSlice';
+import { applyLogUpdate, createImmersionLogEntry } from '../state/logHelpers';
 import type { ImmersionLog } from '../shared/types/immersion';
 
 const TODAY = '2026-12-22';

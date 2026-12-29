@@ -11,6 +11,7 @@ import {
 } from '../../../shared/constants/immersion';
 import { formatDuration, formatTimer } from '../../../shared/services/analytics';
 import { resolveCategoryMeta, resolveMediaMeta } from '../../catalogs/logic/catalogManager';
+import { useTimerStore } from '../../../state/timerStore';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
 import { formatString, STRINGS } from '../../../shared/locales';
 
@@ -23,12 +24,28 @@ interface TrackScreenProps {
 }
 
 export function TrackScreen({
-  store,
+  store: parentStore,
   initialMode = 'timer',
   onEnterFocusMode,
   onOpenCategoryPicker,
   onOpenMediaPicker,
 }: TrackScreenProps) {
+  const liveTimer = useTimerStore((s) => s);
+  const store: KotoLogStore = {
+    ...parentStore,
+    selectedCategory: liveTimer.selectedCategory,
+    selectedMedia: liveTimer.selectedMedia,
+    sessionTitle: liveTimer.sessionTitle,
+    sessionActivity: liveTimer.sessionActivity,
+    sessionNotes: liveTimer.sessionNotes,
+    sessionComprehension: liveTimer.sessionComprehension,
+    timerMode: liveTimer.timerMode,
+    timerSeconds: liveTimer.timerSeconds,
+    countdownTargetSeconds: liveTimer.countdownTargetSeconds,
+    countdownRemainingSeconds: liveTimer.countdownRemainingSeconds,
+    countdownCompleted: liveTimer.countdownCompleted,
+    isTimerRunning: liveTimer.isTimerRunning,
+  };
   const {
     mode,
     setMode,

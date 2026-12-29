@@ -49,7 +49,7 @@ import {
 } from './features/profile';
 import { StatsScreen } from './features/stats';
 import { FocusModeOverlay, TrackScreen } from './features/track';
-import { useKotoLogStore } from './state/useKotoLogStore';
+import { timerStore, useAppFacade } from './state/useKotoLogStore';
 import type { AchievementProgress, TabId } from './shared/types/immersion';
 import { STRINGS } from './shared/locales';
 
@@ -66,7 +66,7 @@ interface AppProps {
 }
 
 export function App({ skipSplash = false, skipAuth = false }: AppProps) {
-  const store = useKotoLogStore();
+  const store = useAppFacade();
   const initialShortcutRef = useRef<string | null>(getInitialShortcutAction());
   const [resumedLiveTimer] = useState(() => getInitialActiveLiveTimer() !== null);
   const handledColdShortcutRef = useRef(false);
@@ -184,7 +184,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     syncTimerNotification(
       active,
       store.isTimerRunning,
-      store.timerSeconds,
+      timerStore.getState().timerSeconds,
       label,
       metaJson,
       store.timerMode === 'countdown',

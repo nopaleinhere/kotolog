@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from '@lynx-js/react';
+import { useCallback, useEffect, useMemo, useState } from '@lynx-js/react';
 
 import type { ImmersionMission } from '../features/dashboard/logic/missionsAndShadowing';
 import type { CreateLibraryItemInput, LibraryItemPatch } from '../features/library/logic/mediaLibrary';
@@ -32,7 +32,7 @@ import type {
 } from '../shared/types/immersion';
 import { appStore, useAppStore } from './appStore';
 import { timerStore, useTimerStore } from './timerStore';
-import type { UpdateLogInput } from './useLogsSlice';
+import type { UpdateLogInput } from './logHelpers';
 
 export type { UpdateLogInput };
 export { appStore, timerStore, useAppStore, useTimerStore };
@@ -158,12 +158,13 @@ export interface KotoLogStore {
 }
 
 /**
- * Zustand-backed store facade.
- * Keeps full backward compatibility with screens taking `store: KotoLogStore`
- * while letting high-performance components subscribe directly via
- * `useAppStore(selector)` and `useTimerStore(selector)`.
+ * Internal builder for the Zustand-backed store facade.
+ * When `subscribeToTimerTicks` is false (used by `useAppFacade` in `App.tsx`),
+ * 1-second timer ticks do NOT re-render the root App or non-timer screens.
+ * Timer-displaying views (`TrackScreen`, `FocusModeOverlay`) subscribe directly
+ * to `useTimerStore` for live 1Hz digit updates.
  */
-export function useKotoLogStore(): KotoLogStore {
+function useStoreFacadeInternal(subscribeToTimerTicks: boolean): KotoLogStore {
   // Synchronously hydrate once per hook mount so isolated tests always read clean storage.
   useState(() => {
     const initial = loadPersistedState();
@@ -174,16 +175,31 @@ export function useKotoLogStore(): KotoLogStore {
   });
 
   const app = useAppStore((s) => s);
-  const timer = useTimerStore((s) => s);
+
+  const isTimerRunning = useTimerStore((s) => s.isTimerRunning);
+  const hasTimerElapsed = useTimerStore((s) => s.timerSeconds > 0);
+  const selectedCategory = useTimerStore((s) => s.selectedCategory);
+  const selectedMedia = useTimerStore((s) => s.selectedMedia);
+  const sessionTitle = useTimerStore((s) => s.sessionTitle);
+  const sessionActivity = useTimerStore((s) => s.sessionActivity);
+  const sessionNotes = useTimerStore((s) => s.sessionNotes);
+  const sessionComprehension = useTimerStore((s) => s.sessionComprehension);
+  const timerMode = useTimerStore((s) => s.timerMode);
+  const countdownTargetSeconds = useTimerStore((s) => s.countdownTargetSeconds);
+  const countdownCompleted = useTimerStore((s) => s.countdownCompleted);
+  const reactiveTimerSeconds = useTimerStore((s) => (subscribeToTimerTicks ? s.timerSeconds : 0));
+  const reactiveCountdownRemaining = useTimerStore((s) =>
+    subscribeToTimerTicks ? s.countdownRemainingSeconds : 0,
+  );
 
   // Drive the 1-second timer ticker solely inside timerStore.
   useEffect(() => {
-    if (!timer.isTimerRunning) return;
+    if (!isTimerRunning) return;
     const handle = setInterval(() => {
       timerStore.getState().tickTimer(appStore.getState().settings.timerSoundEnabled);
     }, 1000);
     return () => clearInterval(handle);
-  }, [timer.isTimerRunning]);
+  }, [isTimerRunning]);
 
   const getDailyGoalForLanguage = useCallback((language?: LanguageCode) => {
     const s = appStore.getState();
@@ -250,100 +266,150 @@ export function useKotoLogStore(): KotoLogStore {
   const dailyGoalMinutes =
     app.dailyGoalsByLanguage[app.selectedLanguage] ?? app.dailyGoalMinutes;
 
-  return {
-    logs: app.logs,
-    dailyGoalMinutes,
-    dailyGoalsByLanguage: app.dailyGoalsByLanguage,
-    userName: app.userName,
-    avatarUri: app.avatarUri,
-    equippedTitleId: app.equippedTitleId,
-    selectedLanguage: app.selectedLanguage,
-    settings: app.settings,
-    onboardingCompleted: app.onboardingCompleted,
-    authMode: app.authMode,
-    completedMissionsByDate: app.completedMissionsByDate,
-    refoldCategories: app.refoldCategories,
-    mediaTypes: app.mediaTypes,
-    paceGoals: app.paceGoals,
-    mediaLibrary: app.mediaLibrary,
-    phrasebook: app.phrasebook,
-    streakProtection: app.streakProtection,
-    challenges: app.challenges,
-    weeklyReflections: app.weeklyReflections,
-    selectedCategory: timer.selectedCategory,
-    selectedMedia: timer.selectedMedia,
-    sessionTitle: timer.sessionTitle,
-    sessionActivity: timer.sessionActivity,
-    sessionNotes: timer.sessionNotes,
-    sessionComprehension: timer.sessionComprehension,
-    timerMode: timer.timerMode,
-    timerSeconds: timer.timerSeconds,
-    countdownTargetSeconds: timer.countdownTargetSeconds,
-    countdownRemainingSeconds: timer.countdownRemainingSeconds,
-    countdownCompleted: timer.countdownCompleted,
-    isTimerRunning: timer.isTimerRunning,
-    setSelectedLanguage: app.setSelectedLanguage,
-    setSelectedCategory: timer.setSelectedCategory,
-    setSelectedMedia: timer.setSelectedMedia,
-    setSessionTitle: timer.setSessionTitle,
-    setSessionActivity: timer.setSessionActivity,
-    setSessionNotes: timer.setSessionNotes,
-    setSessionComprehension: timer.setSessionComprehension,
-    clearSessionMeta: timer.clearSessionMeta,
-    setTimerMode: timer.setTimerMode,
-    setCountdownMinutes: timer.setCountdownMinutes,
-    incrementCountdownMinutes: timer.incrementCountdownMinutes,
-    toggleTimer: timer.toggleTimer,
-    resetTimer: timer.resetTimer,
-    saveTimerSession,
-    syncTimerFromNotification: timer.syncTimerFromNotification,
-    startCountdownFromWidget: timer.startCountdownFromWidget,
-    startStopwatchFromWidget: timer.startStopwatchFromWidget,
-    addLog: app.addLog,
-    updateLog: app.updateLog,
-    deleteLog: app.deleteLog,
-    getDailyGoalForLanguage,
-    setDailyGoalMinutes: app.setDailyGoalMinutes,
-    setUserName: app.setUserName,
-    setAvatarUri: app.setAvatarUri,
-    setEquippedTitleId: app.setEquippedTitleId,
-    updateSettings: app.updateSettings,
-    completeOnboarding: app.completeOnboarding,
-    setAuthMode: app.setAuthMode,
-    toggleMissionCompleted: app.toggleMissionCompleted,
-    completeMissionAndLog: app.completeMissionAndLog,
-    addCategoryItem: app.addCategoryItem,
-    updateCategoryItem: app.updateCategoryItem,
-    deleteCategoryItem,
-    toggleCategoryStar: app.toggleCategoryStar,
-    moveCategoryUp: app.moveCategoryUp,
-    moveCategoryDown: app.moveCategoryDown,
-    addMediaItem: app.addMediaItem,
-    updateMediaItem: app.updateMediaItem,
-    deleteMediaItem,
-    toggleMediaStar: app.toggleMediaStar,
-    moveMediaUp: app.moveMediaUp,
-    moveMediaDown: app.moveMediaDown,
-    updateWeeklyMonthlyGoals: app.updateWeeklyMonthlyGoals,
-    addCustomGoal: app.addCustomGoal,
-    deleteCustomGoal: app.deleteCustomGoal,
-    addLibraryItem: app.addLibraryItem,
-    updateLibraryItem: app.updateLibraryItem,
-    deleteLibraryItem: app.deleteLibraryItem,
-    incrementLibraryUnit: app.incrementLibraryUnit,
-    startTimerFromLibraryItem,
-    addPhraseEntry: app.addPhraseEntry,
-    updatePhraseEntry: app.updatePhraseEntry,
-    deletePhraseEntry: app.deletePhraseEntry,
-    cyclePhraseEntryStatus: app.cyclePhraseEntryStatus,
-    markPhraseEntriesExported: app.markPhraseEntriesExported,
-    toggleRestWeekday: app.toggleRestWeekday,
-    activateStreakFreeze: app.activateStreakFreeze,
-    addChallenge: app.addChallenge,
-    deleteChallenge: app.deleteChallenge,
-    saveWeeklyReflection: app.saveWeeklyReflection,
-    deleteWeeklyReflection: app.deleteWeeklyReflection,
-    getPersistedStateSnapshot: app.getPersistedStateSnapshot,
-    importBackupState: app.importBackupState,
-  };
+  const timerActions = timerStore.getState();
+  const timerSeconds = subscribeToTimerTicks
+    ? reactiveTimerSeconds
+    : hasTimerElapsed
+      ? timerActions.timerSeconds
+      : 0;
+  const countdownRemainingSeconds = subscribeToTimerTicks
+    ? reactiveCountdownRemaining
+    : timerActions.countdownRemainingSeconds;
+
+  return useMemo(
+    () => ({
+      logs: app.logs,
+      dailyGoalMinutes,
+      dailyGoalsByLanguage: app.dailyGoalsByLanguage,
+      userName: app.userName,
+      avatarUri: app.avatarUri,
+      equippedTitleId: app.equippedTitleId,
+      selectedLanguage: app.selectedLanguage,
+      settings: app.settings,
+      onboardingCompleted: app.onboardingCompleted,
+      authMode: app.authMode,
+      completedMissionsByDate: app.completedMissionsByDate,
+      refoldCategories: app.refoldCategories,
+      mediaTypes: app.mediaTypes,
+      paceGoals: app.paceGoals,
+      mediaLibrary: app.mediaLibrary,
+      phrasebook: app.phrasebook,
+      streakProtection: app.streakProtection,
+      challenges: app.challenges,
+      weeklyReflections: app.weeklyReflections,
+      selectedCategory,
+      selectedMedia,
+      sessionTitle,
+      sessionActivity,
+      sessionNotes,
+      sessionComprehension,
+      timerMode,
+      timerSeconds,
+      countdownTargetSeconds,
+      countdownRemainingSeconds,
+      countdownCompleted,
+      isTimerRunning,
+      setSelectedLanguage: app.setSelectedLanguage,
+      setSelectedCategory: timerActions.setSelectedCategory,
+      setSelectedMedia: timerActions.setSelectedMedia,
+      setSessionTitle: timerActions.setSessionTitle,
+      setSessionActivity: timerActions.setSessionActivity,
+      setSessionNotes: timerActions.setSessionNotes,
+      setSessionComprehension: timerActions.setSessionComprehension,
+      clearSessionMeta: timerActions.clearSessionMeta,
+      setTimerMode: timerActions.setTimerMode,
+      setCountdownMinutes: timerActions.setCountdownMinutes,
+      incrementCountdownMinutes: timerActions.incrementCountdownMinutes,
+      toggleTimer: timerActions.toggleTimer,
+      resetTimer: timerActions.resetTimer,
+      saveTimerSession,
+      syncTimerFromNotification: timerActions.syncTimerFromNotification,
+      startCountdownFromWidget: timerActions.startCountdownFromWidget,
+      startStopwatchFromWidget: timerActions.startStopwatchFromWidget,
+      addLog: app.addLog,
+      updateLog: app.updateLog,
+      deleteLog: app.deleteLog,
+      getDailyGoalForLanguage,
+      setDailyGoalMinutes: app.setDailyGoalMinutes,
+      setUserName: app.setUserName,
+      setAvatarUri: app.setAvatarUri,
+      setEquippedTitleId: app.setEquippedTitleId,
+      updateSettings: app.updateSettings,
+      completeOnboarding: app.completeOnboarding,
+      setAuthMode: app.setAuthMode,
+      toggleMissionCompleted: app.toggleMissionCompleted,
+      completeMissionAndLog: app.completeMissionAndLog,
+      addCategoryItem: app.addCategoryItem,
+      updateCategoryItem: app.updateCategoryItem,
+      deleteCategoryItem,
+      toggleCategoryStar: app.toggleCategoryStar,
+      moveCategoryUp: app.moveCategoryUp,
+      moveCategoryDown: app.moveCategoryDown,
+      addMediaItem: app.addMediaItem,
+      updateMediaItem: app.updateMediaItem,
+      deleteMediaItem,
+      toggleMediaStar: app.toggleMediaStar,
+      moveMediaUp: app.moveMediaUp,
+      moveMediaDown: app.moveMediaDown,
+      updateWeeklyMonthlyGoals: app.updateWeeklyMonthlyGoals,
+      addCustomGoal: app.addCustomGoal,
+      deleteCustomGoal: app.deleteCustomGoal,
+      addLibraryItem: app.addLibraryItem,
+      updateLibraryItem: app.updateLibraryItem,
+      deleteLibraryItem: app.deleteLibraryItem,
+      incrementLibraryUnit: app.incrementLibraryUnit,
+      startTimerFromLibraryItem,
+      addPhraseEntry: app.addPhraseEntry,
+      updatePhraseEntry: app.updatePhraseEntry,
+      deletePhraseEntry: app.deletePhraseEntry,
+      cyclePhraseEntryStatus: app.cyclePhraseEntryStatus,
+      markPhraseEntriesExported: app.markPhraseEntriesExported,
+      toggleRestWeekday: app.toggleRestWeekday,
+      activateStreakFreeze: app.activateStreakFreeze,
+      addChallenge: app.addChallenge,
+      deleteChallenge: app.deleteChallenge,
+      saveWeeklyReflection: app.saveWeeklyReflection,
+      deleteWeeklyReflection: app.deleteWeeklyReflection,
+      getPersistedStateSnapshot: app.getPersistedStateSnapshot,
+      importBackupState: app.importBackupState,
+    }),
+    [
+      app,
+      dailyGoalMinutes,
+      selectedCategory,
+      selectedMedia,
+      sessionTitle,
+      sessionActivity,
+      sessionNotes,
+      sessionComprehension,
+      timerMode,
+      timerSeconds,
+      countdownTargetSeconds,
+      countdownRemainingSeconds,
+      countdownCompleted,
+      isTimerRunning,
+      timerActions,
+      saveTimerSession,
+      getDailyGoalForLanguage,
+      deleteCategoryItem,
+      deleteMediaItem,
+      startTimerFromLibraryItem,
+    ],
+  );
+}
+
+/**
+ * Full Zustand-backed store facade (subscribes to timer ticks).
+ */
+export function useKotoLogStore(): KotoLogStore {
+  return useStoreFacadeInternal(true);
+}
+
+/**
+ * Performance-optimized facade for `App.tsx`:
+ * Isolates 1-second timer ticks from the root component tree so only
+ * `TrackScreen` and `FocusModeOverlay` re-render on each tick.
+ */
+export function useAppFacade(): KotoLogStore {
+  return useStoreFacadeInternal(false);
 }

@@ -16,7 +16,7 @@ import {
   clampCountdownMinutes,
   computeCountdownRemainingSeconds,
   computeIncrementedTargetSeconds,
-} from './useTimerSlice';
+} from './timerHelpers';
 
 export interface TimerStoreState {
   selectedCategory: ImmersionCategory;

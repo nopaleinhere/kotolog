@@ -11,6 +11,7 @@ import {
   stopSystemAmbientSound,
 } from '../../../shared/hooks/useAndroidBackHandler';
 import { formatTimer } from '../../../shared/services/analytics';
+import { useTimerStore } from '../../../state/timerStore';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
 import { Icon } from '../../../shared/components/Icon';
 import {
@@ -65,10 +66,26 @@ interface ToastState {
 
 export function FocusModeOverlay({
   visible,
-  store,
+  store: parentStore,
   isOnline = true,
   onExit,
 }: FocusModeOverlayProps) {
+  const liveTimer = useTimerStore((s) => s);
+  const store: KotoLogStore = {
+    ...parentStore,
+    selectedCategory: liveTimer.selectedCategory,
+    selectedMedia: liveTimer.selectedMedia,
+    sessionTitle: liveTimer.sessionTitle,
+    sessionActivity: liveTimer.sessionActivity,
+    sessionNotes: liveTimer.sessionNotes,
+    sessionComprehension: liveTimer.sessionComprehension,
+    timerMode: liveTimer.timerMode,
+    timerSeconds: liveTimer.timerSeconds,
+    countdownTargetSeconds: liveTimer.countdownTargetSeconds,
+    countdownRemainingSeconds: liveTimer.countdownRemainingSeconds,
+    countdownCompleted: liveTimer.countdownCompleted,
+    isTimerRunning: liveTimer.isTimerRunning,
+  };
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [activeToolPanel, setActiveToolPanel] = useState<'none' | 'pomodoro' | 'ambient'>('none');
   const [pomodoro, setPomodoro] = useState<PomodoroConfig>(DEFAULT_POMODORO_CONFIG);
