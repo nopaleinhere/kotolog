@@ -848,3 +848,322 @@
   width: 100%;
   height: 28px;
 }
+
+/* =====================================================================
+ * v3.2.0 — KTL-038 Challenge Sprint Card & Form
+ * ===================================================================== */
+
+.ChallengeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ChallengeCard__headerText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ChallengeEmpty {
+  padding: 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+}
+
+.AppShell--light .ChallengeEmpty {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+.ChallengeList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ChallengeItem {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .ChallengeItem {
+  background-color: #10182b;
+}
+
+.AppShell--light .ChallengeItem {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.ChallengeItem__accent {
+  width: 4px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.ChallengeItem__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ChallengeItem__topRow {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ChallengeItem__actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ChallengeDeleteBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.ChallengeItem__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ChallengeItem__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ChallengeTwoCol {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  width: 100%;
+}
+
+.ChallengeTwoCol__item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ChallengePillExpired {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  flex-shrink: 0;
+}
+
+.ChallengePillExpired__text {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.AppShell--light .ChallengePillExpired__text {
+  color: #475569;
+}
+
+.ChallengeFormSection {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* =====================================================================
+ * v3.2.0 — KTL-039 Dictionary Lookup Sheet & Button
+ * ===================================================================== */
+
+.PhraseLookupBtn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.AppShell--light .PhraseLookupBtn {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+.PhraseLookupBtn__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .PhraseLookupBtn__text {
+  color: #0284c7;
+}
+
+.DictSheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.DictQueryInput {
+  height: 46px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.AppShell--light .DictQueryInput {
+  color: #0f172a;
+}
+
+.DictTokenSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.DictStateBox {
+  padding: 16px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--light .DictStateBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.DictErrorText {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fbbf24;
+  text-align: center;
+}
+
+.AppShell--light .DictErrorText {
+  color: #b45309;
+}
+
+.DictResultList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.DictResultCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .DictResultCard {
+  background-color: #10182b;
+}
+
+.AppShell--light .DictResultCard {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.DictResultCard__head {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.DictResultCard__term {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.DictResultCard__reading {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #38bdf8;
+}
+
+.AppShell--light .DictResultCard__reading {
+  color: #0284c7;
+}
+
+.DictTagsRow {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.DictTagPill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+}
+
+.DictTagPill__text {
+  font-size: 10px;
+  font-weight: 700;
+  color: #34d399;
+}
+
+.AppShell--light .DictTagPill__text {
+  color: #059669;
+}
+
+.DictResultCard__pos {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.DictResultCard__meaning {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 18px;
+}
+
+.DictResultCard__example {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 17px;
+}

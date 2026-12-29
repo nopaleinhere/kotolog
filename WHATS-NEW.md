@@ -1,15 +1,12 @@
-### ✨ Update KotoLog v3.1.0!
+### ✨ Update KotoLog v3.2.0!
 
-Rilis fitur baru yang melengkapi pengalaman belajar harianmu dengan **Proteksi Streak**, **Smart Immersion Insights**, serta **Mode Fokus** baru lengkap dengan **Pomodoro Immersion** dan **Suara Latar Fokus** (termasuk **Claude FM** live stream & playlist **Lo-Fi Beats** tenang).
+Rilis fitur baru yang membuat latihan imersi makin terarah dengan **Mode Tantangan & Immersion Sprint**, **Kamus Cepat (Jisho / Wiktionary)** langsung di Bank Kalimat, serta **Perbandingan Bulan-ke-Bulan & Grafik Tren 6/12 Bulan** di Statistik.
 
-**Yang baru di v3.1.0:**
+**Yang baru di v3.2.0:**
 
-* 🛡️ **Proteksi Streak: Streak Freeze & Mode Hari Istirahat (KTL-030)** — Jaga streak tetap aman saat sibuk atau sakit dengan kuota **Streak Freeze** (2× per bulan, bisa juga memulihkan hari kemarin) dan jadwal **Hari Istirahat (Rest Day)** hingga 2 hari per minggu. Tampil jelas di **Heatmap 28 Hari** (cyan) dan **Heatmap Tahunan** (ungu).
-* 🧠 **Smart Immersion Insights & Rekomendasi Refold (KTL-031)** — Analisis otomatis tahap Refold saat ini (`Stage 1A`–`Stage 3+`), blok jam belajar paling produktif, media dengan skor **Comprehension Pulse** tertinggi, keseimbangan **Active vs Passive**, serta saran praktis yang dipersonalisasi.
-* 🍅 **Mode Fokus Baru: Pomodoro Immersion & Suara Latar Fokus (KTL-032)** —
-  * **Layar penuh dedicated** agar keyboard tidak mengganggu saat sesi fokus.
-  * **Pomodoro Immersion** dengan preset **`25/5 Klasik`**, **`45/10 Deep`**, dan **`50/10 Refold`**, kontrol durasi kustom, chip fase **`Fokus • Siklus #N`** / **`Istirahat • Siklus #N`** di kiri atas, dan tombol lewati istirahat.
-  * **Suara Latar Fokus** dengan rekaman audio asli: **Claude FM** live stream 24/7 saat online (auto-fallback ke Lo-Fi lokal saat offline), playlist **Lo-Fi Beats** (3 track tenang untuk belajar), **Hujan**, **Kafe**, dan **Brown Noise** lengkap dengan kontrol volume.
-* 🎨 **Peningkatan UI/UX** — Scroll halaman & BottomSheet kini merespons mulus meski dimulai dari form field, padding **Pustaka Konten** & **Bank Frasa** lebih seragam, serta status `"Hari ini tercatat"` tampil lebih bersih tanpa chip.
+* 🏆 **Mode Tantangan Bulanan & Immersion Sprint (KTL-038)** — Buat event tantangan personal lewat preset cepat (**`30-Day Listening Sprint`**, **`100-Hour Reading Challenge`**, **`14-Day Sprint`**, **`50-Hour Immersion`**) atau target kustom lengkap dengan progress bar, badge status (`Selesai`, `Sisa N hr`, `Berakhir`), aksen warna, dan ikon hapus yang rapi.
+* 📖 **Kamus Pop-Up & Lookup Cepat di Bank Kalimat (KTL-039)** — Tambahkan tombol **`Kamus`** di setiap kartu Bank Kalimat untuk lookup arti, cara baca (*reading/furigana*), kelas kata, dan contoh penggunaan langsung dari **Jisho** (Jepang), **Free Dictionary API** (Inggris), atau **Wiktionary** (bahasa lain), termasuk pilihan token kata dari kalimat tanpa perlu mengetik ulang.
+* 📊 **Perbandingan Bulan-ke-Bulan & Grafik Tren 6/12 Bulan (KTL-040)** — Pantau pertumbuhan imersimu lewat perbandingan bulan ini vs bulan lalu (**total jam**, **rata-rata harian**, **jumlah sesi**, dan **delta Comprehension Pulse**) serta grafik batang interaktif **`6 Bulan`** / **`12 Bulan`** yang bisa difilter per bahasa atau semua bahasa.
+* 🎨 **Peningkatan UI/UX** — BottomSheet dengan tombol **`Tutup`** / **`Batal`** kini tampil lebih bersih tanpa ikon `✕` ganda, input Kamus Cepat lebih besar dan sesuai tema (`dark`, `midnight`, `light`), serta form **Buat Tantangan Baru** dikelompokkan rapi dengan preset interaktif.
 
 > **Cara pasang:** Download APK di bagian **Assets** di bawah, buka di HP Android kamu, dan lanjutkan sesi imersimu.
