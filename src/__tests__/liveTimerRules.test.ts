@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@rstest/core';
 
-import { evaluateAchievements } from '../services/achievements';
+import { evaluateAchievements } from '../features/profile/achievements';
 import {
   getCurrentStreak,
   getHabitStats,
@@ -8,10 +8,10 @@ import {
   getTodayMinutes,
   getTotalMinutes,
   getVerifiedLiveMinutes,
-} from '../services/analytics';
-import { migratePersistedState } from '../services/storageMigration';
+} from '../shared/services/analytics';
+import { migratePersistedState } from '../shared/services/storageMigration';
 import { applyLogUpdate, createImmersionLogEntry } from '../state/useLogsSlice';
-import type { ImmersionLog } from '../types/immersion';
+import type { ImmersionLog } from '../shared/types/immersion';
 
 const TODAY = '2026-12-22';
 

@@ -1,17 +1,15 @@
-import { useEffect, useRef, useState } from '@lynx-js/react';
+import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
 import './App.css';
 import avatarDefault from './assets/avatar-default.png';
-import { AchievementsModal } from './components/AchievementsModal';
-import { BottomTabBar } from './components/BottomTabBar';
-import { FocusModeOverlay } from './components/FocusModeOverlay';
-import { Icon } from './components/Icon';
-import { OnboardingDialogs } from './components/OnboardingDialogs';
-import { PageTransitionLayer } from './components/PageTransitionLayer';
-import { SplashScreen } from './components/SplashScreen';
-import { TitleUnlockCelebration } from './components/TitleUnlockCelebration';
-import { LANGUAGE_MAP, LANGUAGES } from './constants/immersion';
-import { resolveCategoryMeta, resolveMediaMeta } from './services/catalogManager';
+import {
+  BottomTabBar,
+  Icon,
+  OnboardingDialogs,
+  PageTransitionLayer,
+  SplashScreen,
+} from './shared/components';
+import { LANGUAGE_MAP, LANGUAGES } from './shared/constants/immersion';
 import {
   consumeTopBackOverlay,
   getInitialActiveLiveTimer,
@@ -26,23 +24,33 @@ import {
   useShortcutActionListener,
   useSystemBars,
   useTimerNotificationActionListener,
-} from './hooks/useAndroidBackHandler';
-import { DashboardScreen } from './screens/DashboardScreen';
-import { AuthScreen } from './screens/AuthScreen';
-import { EditProfileScreen } from './screens/EditProfileScreen';
-import { HistoryScreen } from './screens/HistoryScreen';
-import { MediaLibraryScreen } from './screens/MediaLibraryScreen';
-import { MediaTypeListScreen } from './screens/MediaTypeListScreen';
-import { PhrasebookScreen } from './screens/PhrasebookScreen';
-import { ProfileScreen } from './screens/ProfileScreen';
-import { RefoldCategoryListScreen } from './screens/RefoldCategoryListScreen';
-import { StatsScreen } from './screens/StatsScreen';
-import { TrackScreen } from './screens/TrackScreen';
-import { evaluateAchievements, getActiveTitle, RARITY_META } from './services/achievements';
-import { getLocalDateKey } from './services/analytics';
-import { trackDatadogView, type DatadogView } from './services/datadogRum';
+} from './shared/hooks/useAndroidBackHandler';
+import { getLocalDateKey } from './shared/services/analytics';
+import { trackDatadogView, type DatadogView } from './shared/services/datadogRum';
+import {
+  MediaTypeListScreen,
+  RefoldCategoryListScreen,
+  resolveCategoryMeta,
+  resolveMediaMeta,
+} from './features/catalogs';
+import { DashboardScreen } from './features/dashboard';
+import { HistoryScreen } from './features/history';
+import { MediaLibraryScreen } from './features/library';
+import { PhrasebookScreen } from './features/phrasebook';
+import {
+  AchievementsModal,
+  AuthScreen,
+  EditProfileScreen,
+  evaluateAchievements,
+  getActiveTitle,
+  ProfileScreen,
+  RARITY_META,
+  TitleUnlockCelebration,
+} from './features/profile';
+import { StatsScreen } from './features/stats';
+import { FocusModeOverlay, TrackScreen } from './features/track';
 import { useKotoLogStore } from './state/useKotoLogStore';
-import type { AchievementProgress, TabId } from './types/immersion';
+import type { AchievementProgress, TabId } from './shared/types/immersion';
 
 const TAB_ORDER: Record<TabId, number> = {
   dashboard: 0,
@@ -283,7 +291,10 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   });
 
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
-  const achievements = evaluateAchievements(store.logs, todayKey, store.dailyGoalMinutes);
+  const achievements = useMemo(
+    () => evaluateAchievements(store.logs, todayKey, store.dailyGoalMinutes),
+    [store.logs, todayKey, store.dailyGoalMinutes],
+  );
   const prevUnlockedIdsRef = useRef<Set<string>>(
     new Set(achievements.filter((a) => a.unlocked).map((a) => a.id)),
   );
@@ -300,8 +311,14 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     );
   }, [achievements]);
 
-  const activeTitle = getActiveTitle(achievements, store.equippedTitleId);
-  const unlockedCount = achievements.filter((a) => a.unlocked).length;
+  const activeTitle = useMemo(
+    () => getActiveTitle(achievements, store.equippedTitleId),
+    [achievements, store.equippedTitleId],
+  );
+  const unlockedCount = useMemo(
+    () => achievements.filter((a) => a.unlocked).length,
+    [achievements],
+  );
   const rarityMeta = RARITY_META[activeTitle.rarity];
   const isLight = store.settings.theme === 'light';
   const headerTitleColor = isLight ? rarityMeta.lightColor : rarityMeta.color;

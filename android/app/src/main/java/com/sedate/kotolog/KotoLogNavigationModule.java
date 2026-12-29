@@ -3,6 +3,7 @@ package com.sedate.kotolog;
 import android.content.Context;
 import com.lynx.jsbridge.LynxMethod;
 import com.lynx.jsbridge.LynxModule;
+import com.sedate.kotolog.storage.KotoLogStorage;
 import java.lang.ref.WeakReference;
 
 public class KotoLogNavigationModule extends LynxModule {
@@ -88,7 +89,7 @@ public class KotoLogNavigationModule extends LynxModule {
         if (key == null || appContext == null) {
             return;
         }
-        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        KotoLogStorage.prefs(appContext, PREFS_NAME)
             .edit()
             .putString(key, value != null ? value : "")
             .apply();

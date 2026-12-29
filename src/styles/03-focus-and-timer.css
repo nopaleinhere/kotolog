@@ -1,0 +1,398 @@
+/* 03-focus-and-timer.css — TimerCard header, FocusOverlay & animations */
+.TimerCard__header {
+  width: 100%;
+}
+
+.FocusTriggerBtn {
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 999px;
+  padding: 5px 11px;
+}
+
+.FocusTriggerBtn__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.AppShell--light .FocusTriggerBtn {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+.AppShell--light .FocusTriggerBtn__text {
+  color: #0284c7;
+}
+
+.FocusOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 40;
+  background-color: #070b12;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  box-sizing: border-box;
+  transition: background-color 0.45s ease;
+}
+
+.AppShell--midnight .FocusOverlay {
+  background-color: #03050a;
+}
+
+.AppShell--light .FocusOverlay {
+  background-color: #f8fafc;
+}
+
+.FocusOverlay--dimmed {
+  background-color: #05080f;
+}
+
+.AppShell--midnight .FocusOverlay--dimmed {
+  background-color: #020409;
+}
+
+.AppShell--light .FocusOverlay--dimmed {
+  background-color: #0f172a;
+}
+
+.FocusDimTarget {
+  transition: opacity 0.35s ease;
+}
+
+.FocusDimTarget--dimmed {
+  opacity: 0.22;
+}
+
+.FocusWakeShield {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+}
+
+.FocusOverlay--enter {
+  animation: focusFadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.FocusOverlay--exit {
+  animation: focusFadeOut 0.21s ease-in forwards;
+}
+
+.FocusTopBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.FocusStatusChip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  background-color: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+.FocusStatusChip__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.FocusStatusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: #64748b;
+}
+
+.FocusStatusDot--running {
+  background-color: #34d399;
+  animation: focusDotPulse 1.3s ease-in-out infinite alternate;
+}
+
+.FocusExitBtn {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+.FocusExitBtn__text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.FocusCenter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.FocusCategoryWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+}
+
+.FocusMetaPill {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+.FocusMetaPill--interactive {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.FocusMetaPill__text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.FocusMetaPill__chevron {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.FocusDropdownBackdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(2, 6, 23, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 40;
+}
+
+.FocusDropdownSheet {
+  width: 100%;
+  max-width: 280px;
+  background-color: #162033;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 16px;
+  padding: 14px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.AppShell--midnight .FocusDropdownSheet {
+  background-color: #0e172a;
+}
+
+.AppShell--light .FocusDropdownSheet {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.FocusDropdownSheet__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  padding: 2px 4px;
+}
+
+.AppShell--light .FocusDropdownSheet__title {
+  color: #0f172a;
+}
+
+.FocusDropdownSheet__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.FocusDropdown__item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+
+.FocusDropdown__item--active {
+  background-color: rgba(56, 189, 248, 0.16);
+}
+
+.FocusDropdown__left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.FocusDropdown__text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.AppShell--light .FocusDropdown__text {
+  color: #0f172a;
+}
+
+.FocusDropdown__check {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.FocusTimerDigits {
+  font-size: 62px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--text-primary);
+}
+
+.FocusHint {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.FocusIconControls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.FocusPlayBtn {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  background-color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.FocusResetBtn {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background-color: rgba(248, 113, 113, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--light .FocusResetBtn {
+  background-color: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+.FocusBottomBar {
+  width: 100%;
+}
+
+.AppShell--light .FocusStatusChip__text,
+.AppShell--light .FocusExitBtn__text,
+.AppShell--light .FocusTimerDigits {
+  color: #0f172a;
+}
+
+.FocusTimerDigits--dimmed,
+.AppShell--light .FocusTimerDigits--dimmed {
+  color: #f8fafc;
+}
+
+.AppShell--light .FocusMetaPill__text,
+.AppShell--light .FocusHint {
+  color: #475569;
+}
+
+.AppShell--light .FocusExitBtn {
+  background-color: #e2e8f0;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+@keyframes focusFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes focusFadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes focusDotPulse {
+  from {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.SubFooter {
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  padding: 12px 16px 16px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-root);
+}
+
+.AppShell--midnight .SubFooter {
+  background-color: #050811;
+}
+
+.AppShell--light .SubFooter {
+  background-color: #f1f5f9;
+  border-top-color: rgba(15, 23, 42, 0.1);
+}
+
+.SubFooter__btn {
+  height: 44px;
+}

@@ -1,0 +1,849 @@
+/* 10-hub-library-phrasebook-sheet.css — HubGrid, PaceGoalsCard, MediaLibrary, Phrasebook, global BottomSheet & Light theme overrides */
+/* =====================================================================
+ * v2.4.0 — KTL-027 (Media Library), KTL-028 (Pace Goals), KTL-029 (Phrasebook)
+ * ===================================================================== */
+
+.HubGrid {
+  gap: 10px;
+}
+
+.HubCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+}
+
+.HubCard__arrow {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.HubCard__value {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+/* KTL-028 Pace Goals Card */
+.PaceGoalsCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.PaceGoalsCard__headerText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.PacePeriodList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.PacePeriodBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .PacePeriodBox {
+  background-color: #10182b;
+}
+
+.AppShell--light .PacePeriodBox {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.PacePeriodBox__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PaceCustomSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.PaceCustomList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.PaceCustomItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .PaceCustomItem {
+  background-color: #10182b;
+}
+
+.AppShell--light .PaceCustomItem {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.PaceCustomItem__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.PaceCustomItem__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PaceStatusPill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+
+.PaceStatusPill--done {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.PaceStatusPill--track {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.PaceStatusPill--warn {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.PaceStatusPill__text {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PaceStatusPill--done .PaceStatusPill__text {
+  color: #34d399;
+}
+
+.AppShell--light .PaceStatusPill--done .PaceStatusPill__text {
+  color: #059669;
+}
+
+.PaceStatusPill--track .PaceStatusPill__text {
+  color: #38bdf8;
+}
+
+.AppShell--light .PaceStatusPill--track .PaceStatusPill__text {
+  color: #0284c7;
+}
+
+.PaceStatusPill--warn .PaceStatusPill__text {
+  color: #fbbf24;
+}
+
+.AppShell--light .PaceStatusPill--warn .PaceStatusPill__text {
+  color: #b45309;
+}
+
+.PaceDeleteLink {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f87171;
+}
+
+.AppShell--light .PaceDeleteLink {
+  color: #dc2626;
+}
+
+.PaceSheetScroll {
+  max-height: 420px;
+  width: 100%;
+}
+
+.PaceSheetDivider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--border-subtle);
+}
+
+/* KTL-027 Media Library & KTL-029 Phrasebook Shared Wrapper */
+.LibraryCardWrap {
+  width: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.LibraryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.LibraryCard__head {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.LibraryStatusPill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+
+.LibraryStatusPill--ongoing {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.LibraryStatusPill--done {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.LibraryStatusPill--paused {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.LibraryStatusPill__text {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.LibraryStatusPill--ongoing .LibraryStatusPill__text {
+  color: #38bdf8;
+}
+
+.AppShell--light .LibraryStatusPill--ongoing .LibraryStatusPill__text {
+  color: #0284c7;
+}
+
+.LibraryStatusPill--done .LibraryStatusPill__text {
+  color: #34d399;
+}
+
+.AppShell--light .LibraryStatusPill--done .LibraryStatusPill__text {
+  color: #059669;
+}
+
+.LibraryStatusPill--paused .LibraryStatusPill__text {
+  color: #fbbf24;
+}
+
+.AppShell--light .LibraryStatusPill--paused .LibraryStatusPill__text {
+  color: #b45309;
+}
+
+.LibraryMetaRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.LibraryDurationText {
+  font-size: 13px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .LibraryDurationText {
+  color: #0284c7;
+}
+
+.LibraryProgressWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.LibraryIncBtn {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.LibraryIncBtn__text {
+  font-size: 11px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .LibraryIncBtn__text {
+  color: #0284c7;
+}
+
+.LibraryActionsRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.LibraryStartBtn {
+  flex: 1;
+  height: 36px;
+}
+
+.LibraryDeleteIcon {
+  color: #f87171;
+}
+
+.AppShell--light .LibraryDeleteIcon {
+  color: #dc2626;
+}
+
+/* KTL-029 Phrasebook */
+.PhraseBatchBar {
+  width: 100%;
+  gap: 8px;
+}
+
+.PhraseBatchBtn {
+  height: 34px;
+}
+
+.PhraseCard {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.PhraseCard__hero {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background-color: rgba(56, 189, 248, 0.09);
+  border-left: 3px solid #38bdf8;
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .PhraseCard__hero {
+  background-color: rgba(56, 189, 248, 0.11);
+}
+
+.AppShell--light .PhraseCard__hero {
+  background-color: rgba(2, 132, 199, 0.08);
+  border-left-color: #0284c7;
+}
+
+.PhraseCard__sentence {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 25px;
+  letter-spacing: 0.1px;
+}
+
+.PhraseCard__meaning {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 18px;
+}
+
+.PhraseCard__meta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.PhraseCard__footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.PhraseTtsBtn {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.36);
+}
+
+.PhraseTtsBtn__text {
+  font-size: 12px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.AppShell--light .PhraseTtsBtn__text {
+  color: #0284c7;
+}
+
+.PhraseStatusPill {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.PhraseStatusPill--new {
+  background-color: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.36);
+}
+
+.PhraseStatusPill--review {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.PhraseStatusPill--mastered {
+  background-color: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.PhraseStatusPill__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.PhraseStatusPill--new .PhraseStatusPill__text {
+  color: #cbd5e1;
+}
+
+.AppShell--light .PhraseStatusPill--new .PhraseStatusPill__text {
+  color: #475569;
+}
+
+.PhraseStatusPill--review .PhraseStatusPill__text {
+  color: #fbbf24;
+}
+
+.AppShell--light .PhraseStatusPill--review .PhraseStatusPill__text {
+  color: #b45309;
+}
+
+.PhraseStatusPill--mastered .PhraseStatusPill__text {
+  color: #34d399;
+}
+
+.AppShell--light .PhraseStatusPill--mastered .PhraseStatusPill__text {
+  color: #059669;
+}
+
+.PhraseAnkiBadge {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background-color: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.PhraseAnkiBadge__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #34d399;
+}
+
+.AppShell--light .PhraseAnkiBadge__text {
+  color: #059669;
+}
+
+/* =====================================================================
+ * Global Standardized BottomSheet Component
+ * ===================================================================== */
+
+.AppBottomSheet {
+  width: 100%;
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom)) 18px;
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+  background-color: #111827;
+  border-top: 1px solid rgba(148, 163, 184, 0.26);
+  border-left: 1px solid rgba(148, 163, 184, 0.14);
+  border-right: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .AppBottomSheet {
+  background-color: #0b1120;
+  border-top-color: rgba(148, 163, 184, 0.22);
+  border-left-color: rgba(148, 163, 184, 0.12);
+  border-right-color: rgba(148, 163, 184, 0.12);
+}
+
+.AppShell--light .AppBottomSheet {
+  background-color: #ffffff;
+  border-top-color: rgba(15, 23, 42, 0.1);
+  border-left-color: rgba(15, 23, 42, 0.08);
+  border-right-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.12);
+}
+
+.AppBottomSheet__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding-bottom: 12px;
+}
+
+.AppBottomSheet__headerLeft {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.AppBottomSheet__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.AppBottomSheet__titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.AppBottomSheet__scroll {
+  max-height: 460px;
+  width: 100%;
+}
+
+.AppBottomSheet__body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 14px;
+  padding: 2px 0 4px 0;
+  box-sizing: border-box;
+}
+
+.AppBottomSheet__footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.AppShell--light .AppBottomSheet__footer {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.AppBottomSheet__footer .ButtonRow {
+  width: 100%;
+  gap: 10px;
+}
+
+.AppBottomSheet__footer .PrimaryButton,
+.AppBottomSheet__footer .SecondaryButton,
+.AppBottomSheet__footer .DangerButton {
+  flex: 1;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* =====================================================================
+ * Search + Filter Trigger Row & Semantic Form Status Pills
+ * ===================================================================== */
+
+.CatalogSearchFilterRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.CatalogSearchFilterRow .CatalogSearchWrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.CatalogSearchFilterRow .FilterTriggerButton {
+  height: 42px;
+  min-height: 42px;
+  padding: 0 14px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.FormStatusRow {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: 100%;
+}
+
+.FormStatusPill {
+  flex: 1;
+  height: 38px;
+  border-radius: 11px;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.AppShell--light .FormStatusPill {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.FormStatusPill__text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.AppShell--light .FormStatusPill__text {
+  color: #475569;
+}
+
+.FormStatusPill--sky {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: #38bdf8;
+}
+
+.AppShell--light .FormStatusPill--sky {
+  background-color: rgba(2, 132, 199, 0.12);
+  border-color: #0284c7;
+}
+
+.FormStatusPill--sky .FormStatusPill__text {
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.AppShell--light .FormStatusPill--sky .FormStatusPill__text {
+  color: #0284c7;
+}
+
+.FormStatusPill--emerald {
+  background-color: rgba(52, 211, 153, 0.16);
+  border-color: #34d399;
+}
+
+.AppShell--light .FormStatusPill--emerald {
+  background-color: rgba(5, 150, 105, 0.12);
+  border-color: #059669;
+}
+
+.FormStatusPill--emerald .FormStatusPill__text {
+  font-weight: 700;
+  color: #34d399;
+}
+
+.AppShell--light .FormStatusPill--emerald .FormStatusPill__text {
+  color: #059669;
+}
+
+.FormStatusPill--amber {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+}
+
+.AppShell--light .FormStatusPill--amber {
+  background-color: rgba(180, 83, 9, 0.1);
+  border-color: #d97706;
+}
+
+.FormStatusPill--amber .FormStatusPill__text {
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.AppShell--light .FormStatusPill--amber .FormStatusPill__text {
+  color: #b45309;
+}
+
+.FormStatusPill--slate {
+  background-color: rgba(148, 163, 184, 0.22);
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .FormStatusPill--slate {
+  background-color: #e2e8f0;
+  border-color: #475569;
+}
+
+.FormStatusPill--slate .FormStatusPill__text {
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.AppShell--light .FormStatusPill--slate .FormStatusPill__text {
+  color: #0f172a;
+}
+
+/* =====================================================================
+ * TTS Play Icon Polish, Playing Indicator & Phrase Card Badge Row
+ * ===================================================================== */
+
+.PhraseCard__badges {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.PhraseTtsBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  flex-shrink: 0;
+}
+
+.AppShell--light .PhraseTtsBtn {
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+.InputSuffixIconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.TtsPlayBtn--playing {
+  background-color: rgba(52, 211, 153, 0.18);
+  border-color: #34d399;
+}
+
+.AppShell--light .TtsPlayBtn--playing {
+  background-color: rgba(5, 150, 105, 0.14);
+  border-color: #059669;
+}
+
+/* =====================================================================
+   Phase 3: Native Lynx Virtualized <list> Containers & Spacers
+   ===================================================================== */
+.HistoryScreenRoot {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+}
+
+.VirtualList {
+  width: 100%;
+  flex: 1;
+  height: 100%;
+}
+
+.VirtualList--history {
+  width: 100%;
+  flex: 1;
+  height: 100%;
+  padding: 0 16px;
+}
+
+.VirtualList--catalog {
+  width: 100%;
+  flex: 1;
+  height: 100%;
+  padding: 0 16px;
+}
+
+.VirtualListItem {
+  width: 100%;
+  padding-bottom: 10px;
+}
+
+.VirtualListItem--historyHeader {
+  width: 100%;
+  padding-top: 14px;
+  padding-bottom: 12px;
+}
+
+.VirtualListItem--historyGroup {
+  width: 100%;
+  padding-bottom: 12px;
+}
+
+.VirtualListItem--catalogFirst {
+  padding-top: 4px;
+}
+
+.VirtualListSpacer {
+  width: 100%;
+  height: 96px;
+}
+
+.VirtualListSpacer--catalog {
+  width: 100%;
+  height: 28px;
+}

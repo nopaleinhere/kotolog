@@ -4,8 +4,8 @@ import {
   ACHIEVEMENT_DEFINITIONS,
   evaluateAchievements,
   getActiveTitle,
-} from '../services/achievements';
-import type { ImmersionCategory, ImmersionLog, MediaType } from '../types/immersion';
+} from '../features/profile/achievements';
+import type { ImmersionCategory, ImmersionLog, MediaType } from '../shared/types/immersion';
 
 function makeLog(
   id: string,

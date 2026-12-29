@@ -16,6 +16,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import com.sedate.kotolog.notifications.AdaptiveNotificationScheduler;
+import com.sedate.kotolog.storage.KotoLogStorage;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -104,8 +105,7 @@ public class DailyReminderReceiver extends BroadcastReceiver {
 
     private static JSONObject readPersistedState(Context context) {
         try {
-            String raw = context.getApplicationContext()
-                .getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, Context.MODE_PRIVATE)
+            String raw = KotoLogStorage.prefs(context, KotoLogNavigationModule.PREFS_NAME)
                 .getString(KotoLogNavigationModule.STATE_KEY, "");
             if (raw != null && !raw.isEmpty()) {
                 return new JSONObject(raw);
@@ -135,8 +135,7 @@ public class DailyReminderReceiver extends BroadcastReceiver {
     }
 
     private static String pickDailyClosingLine(Context context) {
-        SharedPreferences prefs = context.getApplicationContext()
-            .getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, Context.MODE_PRIVATE);
+        SharedPreferences prefs = KotoLogStorage.prefs(context, KotoLogNavigationModule.PREFS_NAME);
         int prev = prefs.getInt(PREF_DAILY_CLOSING_IDX, -1);
         int next = (prev + 1) % DAILY_CLOSING_LINES.length;
         prefs.edit().putInt(PREF_DAILY_CLOSING_IDX, next).apply();

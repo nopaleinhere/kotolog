@@ -1,7 +1,7 @@
 import { describe, expect, test } from '@rstest/core';
 
-import { getAnnualHeatmap, shiftDateKey } from '../services/analytics';
-import type { ImmersionLog } from '../types/immersion';
+import { getAnnualHeatmap, shiftDateKey } from '../shared/services/analytics';
+import type { ImmersionLog } from '../shared/types/immersion';
 
 function makeLog(overrides: Partial<ImmersionLog> = {}): ImmersionLog {
   return {

@@ -1,0 +1,644 @@
+/* 00-tokens-and-themes.css — Design tokens, AppShell themes (Dark/Midnight/Light) & TopHeader */
+﻿:root {
+  width: 100%;
+  height: 100%;
+  background-color: #0b0f17;
+  --bg-root: #0b0f17;
+  --bg-card: #131a26;
+  --bg-elevated: #1c2536;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent-primary: #38bdf8;
+  --accent-success: #34d399;
+  --accent-danger: #f87171;
+}
+
+text {
+  color: var(--text-primary);
+}
+
+.AppShell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background-color: #0b0f17;
+  transition: background-color 0.22s ease;
+}
+
+.AppShell--midnight {
+  background-color: #050811;
+}
+
+.AppShell--midnight .TopHeader,
+.AppShell--midnight .SubScreen,
+.AppShell--midnight .SubHeader {
+  background-color: #050811;
+}
+
+.AppShell--midnight .Card,
+.AppShell--midnight .TabBar,
+.AppShell--midnight .ModalSheet,
+.AppShell--midnight .PermissionDialog,
+.AppShell--midnight .OnboardingDialog {
+  background-color: #0c1222;
+}
+
+.AppShell--midnight .SecondaryButton,
+.AppShell--midnight .StepButton,
+.AppShell--midnight .Chip,
+.AppShell--midnight .SoftSegment,
+.AppShell--midnight .SoftList__item,
+.AppShell--midnight .TextInput,
+.AppShell--midnight .ModalCloseBtn,
+.AppShell--midnight .EquipPill {
+  background-color: #141e33;
+}
+
+.AppShell--light {
+  background-color: #f1f5f9;
+}
+
+.AppShell--light .TopHeader,
+.AppShell--light .SubScreen,
+.AppShell--light .SubHeader {
+  background-color: #f1f5f9;
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
+.AppShell--light .Card,
+.AppShell--light .TabBar,
+.AppShell--light .ModalSheet,
+.AppShell--light .PermissionDialog,
+.AppShell--light .OnboardingDialog {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.AppShell--light .HeroCard {
+  background-color: #eff6ff;
+  background-image: linear-gradient(145deg, #ffffff 0%, #e0f2fe 100%);
+  border-color: rgba(2, 132, 199, 0.25);
+}
+
+.AppShell--light .SecondaryButton,
+.AppShell--light .StepButton,
+.AppShell--light .Chip,
+.AppShell--light .Segmented,
+.AppShell--light .SoftSegment,
+.AppShell--light .SoftList__item,
+.AppShell--light .TextInput,
+.AppShell--light .ModalCloseBtn,
+.AppShell--light .EquipPill {
+  background-color: #e2e8f0;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.AppShell--light .Segmented__item--active,
+.AppShell--light .SoftSegment__item--active {
+  background-color: #ffffff;
+}
+
+.AppShell--light .Chip--active {
+  background-color: rgba(2, 132, 199, 0.14);
+  border-color: #0284c7;
+}
+
+.AppShell--midnight .SoftList__item--active {
+  background-color: rgba(56, 189, 248, 0.22);
+}
+
+.AppShell--light .SoftList__item--active {
+  background-color: rgba(2, 132, 199, 0.16);
+  border-color: #0284c7;
+}
+
+.AppShell--light .SwitchTrack {
+  background-color: #cbd5e1;
+}
+
+.AppShell--light .SwitchTrack--on {
+  background-color: #059669;
+}
+
+.AppShell--light .ProfileName,
+.AppShell--light .ProfileCard__name,
+.AppShell--light .SubHeader__title,
+.AppShell--light .SectionTitle,
+.AppShell--light .HeroValue,
+.AppShell--light .MetricValue,
+.AppShell--light .TimerDisplay,
+.AppShell--light .QuickDurationValue,
+.AppShell--light .LogRow__media,
+.AppShell--light .LogRow__duration,
+.AppShell--light .BreakdownItem__label,
+.AppShell--light .MilestoneTitle,
+.AppShell--light .InsightRow__label,
+.AppShell--light .SettingBlock__label,
+.AppShell--light .SettingSubRow__label,
+.AppShell--light .EmptyTitle,
+.AppShell--light .SecondaryButton__text,
+.AppShell--light .StepButton__text,
+.AppShell--light .Segmented__text--active,
+.AppShell--light .SoftSegment__text--active,
+.AppShell--light .SoftList__text,
+.AppShell--light .ModalCloseBtn__text,
+.AppShell--light .TextInput,
+.AppShell--light .InputWithSuffix__input,
+.AppShell--light .SubPageHeader__title,
+.AppShell--light .CatalogCard__title,
+.AppShell--light .CatalogEmptyTitle,
+.AppShell--light .CatalogDeleteDialog__title,
+.AppShell--light .EditSelectorRow__mediaValue,
+.AppShell--light .HubCard__value,
+.AppShell--light .PacePeriodBox__title,
+.AppShell--light .PaceCustomItem__title,
+.AppShell--light .PhraseCard__sentence,
+.AppShell--light .SplashTitle {
+  color: #0f172a;
+}
+
+.AppShell--light .MutedText,
+.AppShell--light .CardLabel,
+.AppShell--light .EmptyState__desc,
+.AppShell--light .Chip__text,
+.AppShell--light .Segmented__text,
+.AppShell--light .SoftSegment__text,
+.AppShell--light .TabBar__label,
+.AppShell--light .BarChart__value,
+.AppShell--light .BarChart__label,
+.AppShell--light .HeatmapCell__text,
+.AppShell--light .MilestoneStatus,
+.AppShell--light .CatalogFilterChip__text,
+.AppShell--light .CatalogSearchClearBtn__text,
+.AppShell--light .CatalogTipStrip__item,
+.AppShell--light .CatalogTipStrip__sep,
+.AppShell--light .CatalogCard__desc,
+.AppShell--light .CatalogIconBtn__text,
+.AppShell--light .CatalogStatusOption__text,
+.AppShell--light .CatalogEmptyDesc,
+.AppShell--light .CatalogDeleteDialog__desc,
+.AppShell--light .HubCard__arrow,
+.AppShell--light .PhraseCard__meaning,
+.AppShell--light .EditSelectorRow__chevron,
+.AppShell--light .SplashSubtitle {
+  color: #475569;
+}
+
+.AppShell--light .AccentText,
+.AppShell--light .LinkText,
+.AppShell--light .Chip__text--active,
+.AppShell--light .TabBar__label--active,
+.AppShell--light .InsightRow__value {
+  color: #0284c7;
+}
+
+.AppShell--light .MilestoneTitle--done,
+.AppShell--light .MilestoneStatus--done,
+.AppShell--light .FeedbackBanner__text,
+.AppShell--light .SuccessButton__text {
+  color: #059669;
+}
+
+.AppShell--light .StreakPill {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.AppShell--light .StreakPill__text {
+  color: #b45309;
+}
+
+.AppShell--light .LogRow,
+.AppShell--light .MilestoneRow,
+.AppShell--light .InsightRow,
+.AppShell--light .AchievementRow,
+.AppShell--light .SettingBlock,
+.AppShell--light .SettingSubRow {
+  border-top-color: rgba(15, 23, 42, 0.1);
+}
+
+.AppShell--light .TabBar {
+  border-top-color: rgba(15, 23, 42, 0.1);
+}
+
+.TopHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  padding: calc(14px + env(safe-area-inset-top)) 18px 12px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-root);
+}
+
+.ProfileHeader {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+}
+
+.ProfileAvatarFrame {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.ProfileAvatarWrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 2px solid var(--accent-primary);
+  overflow: hidden;
+  background-color: var(--bg-elevated);
+}
+
+.ProfileAvatar {
+  width: 100%;
+  height: 100%;
+}
+
+.ProfileTierBadge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  border: 2px solid var(--bg-root);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ProfileTierBadge__text {
+  font-size: 9px;
+  font-weight: 700;
+  color: #082f49;
+}
+
+.ProfileInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.ProfileNameRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  height: 22px;
+  gap: 6px;
+}
+
+.TitleCrestBadge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.TitleCrestBadge__bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.TitleCrestBadge__content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+}
+
+.ProfileName {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ProfileTitleLabel {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+}
+
+.EpicTitleBanner {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 16px;
+}
+
+.EpicTitleBanner--lg {
+  height: 28px;
+  padding: 0 18px;
+}
+
+.EpicTitleBanner__bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.EpicTitleBanner__content {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+}
+
+.EpicTitleBanner__text {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.StreakPill {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 5px;
+  background-color: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 999px;
+  padding: 6px 12px;
+  overflow: visible;
+}
+
+.StreakPill--lit {
+  background-color: rgba(251, 146, 60, 0.16);
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.StreakPill--ignite {
+  animation: streakPillIgnite 0.65s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+}
+
+.StreakFlameWrap {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.StreakFlameGlow {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background-color: rgba(251, 146, 60, 0.45);
+  animation: flameGlowPulse 1.3s ease-in-out infinite alternate;
+}
+
+.StreakFlameGlow--ignite {
+  background-color: rgba(251, 191, 36, 0.75);
+  animation: flameGlowIgnite 0.75s ease-out forwards;
+}
+
+.StreakFlameIcon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.StreakFlameIcon--idle {
+  opacity: 0.65;
+}
+
+.StreakFlameIcon--lit {
+  animation: flameFlicker 1.15s ease-in-out infinite;
+}
+
+.StreakFlameIcon--ignite {
+  animation: flameBurst 0.72s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+}
+
+.StreakSparks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+}
+
+.StreakSpark {
+  position: absolute;
+  left: 6px;
+  top: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: #fde047;
+}
+
+.StreakSpark--1 {
+  background-color: #fbbf24;
+  animation: sparkRise1 0.8s ease-out forwards;
+}
+
+.StreakSpark--2 {
+  background-color: #fb923c;
+  animation: sparkRise2 0.85s ease-out 0.08s both;
+}
+
+.StreakSpark--3 {
+  background-color: #fde047;
+  animation: sparkRise3 0.78s ease-out 0.15s both;
+}
+
+.StreakPill__text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fbbf24;
+}
+
+.StreakPill__text--ignite {
+  animation: streakTextPop 0.36s cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
+}
+
+.StreakPlusOne {
+  position: absolute;
+  top: -6px;
+  right: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fde047;
+  animation: streakPlusOneFloat 0.95s ease-out forwards;
+}
+
+.AppShell--light .StreakPlusOne {
+  color: #d97706;
+}
+
+@keyframes flameFlicker {
+  0% {
+    transform: translateY(0px) scale(1) rotate(-2deg);
+  }
+  25% {
+    transform: translateY(-1.5px) scale(1.08) rotate(3deg);
+  }
+  50% {
+    transform: translateY(-0.5px) scale(0.98) rotate(-3deg);
+  }
+  75% {
+    transform: translateY(-2px) scale(1.1) rotate(2deg);
+  }
+  100% {
+    transform: translateY(0px) scale(1) rotate(-2deg);
+  }
+}
+
+@keyframes flameGlowPulse {
+  from {
+    opacity: 0.3;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 0.78;
+    transform: scale(1.28);
+  }
+}
+
+@keyframes flameGlowIgnite {
+  from {
+    opacity: 0.95;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes streakPillIgnite {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.14);
+  }
+  60% {
+    transform: scale(0.97);
+  }
+  80% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes flameBurst {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-3px) scale(1.55) rotate(-8deg);
+  }
+  65% {
+    transform: translateY(-1px) scale(1.2) rotate(6deg);
+  }
+  100% {
+    transform: translateY(0px) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes sparkRise1 {
+  from {
+    opacity: 1;
+    transform: translate(0px, 0px) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-8px, -18px) scale(0.3);
+  }
+}
+
+@keyframes sparkRise2 {
+  from {
+    opacity: 1;
+    transform: translate(0px, 0px) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(7px, -21px) scale(0.3);
+  }
+}
+
+@keyframes sparkRise3 {
+  from {
+    opacity: 1;
+    transform: translate(0px, 0px) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(1px, -15px) scale(0.3);
+  }
+}
+
+@keyframes streakTextPop {
+  from {
+    opacity: 0.4;
+    transform: translateY(5px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes streakPlusOneFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.8);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+}
+
+.MainBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}

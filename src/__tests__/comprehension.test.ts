@@ -1,8 +1,8 @@
 import { describe, expect, test } from '@rstest/core';
 
-import { getComprehensionPulse } from '../services/analytics';
-import { sanitizeImmersionLog } from '../services/storageMigration';
-import type { ImmersionLog } from '../types/immersion';
+import { getComprehensionPulse } from '../shared/services/analytics';
+import { sanitizeImmersionLog } from '../shared/services/storageMigration';
+import type { ImmersionLog } from '../shared/types/immersion';
 
 function makeLog(overrides: Partial<ImmersionLog> = {}): ImmersionLog {
   return {

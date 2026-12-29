@@ -3,14 +3,14 @@ import { describe, expect, test } from '@rstest/core';
 import {
   CURRENT_STORAGE_SCHEMA_VERSION,
   migratePersistedState,
-} from '../services/storageMigration';
+} from '../shared/services/storageMigration';
 import { applyLogUpdate } from '../state/useLogsSlice';
 import {
   clampCountdownMinutes,
   computeCountdownRemainingSeconds,
   computeIncrementedTargetSeconds,
 } from '../state/useTimerSlice';
-import type { ImmersionLog } from '../types/immersion';
+import type { ImmersionLog } from '../shared/types/immersion';
 
 describe('storageMigration (schema v2)', () => {
   test('migrates legacy v1 payload, backfills language, maps notificationsEnabled, and drops corrupt logs', () => {

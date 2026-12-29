@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@rstest/core';
 
-import { getSystemBarsConfig, resolveBackStep } from '../hooks/useAndroidBackHandler';
+import { getSystemBarsConfig, resolveBackStep } from '../shared/hooks/useAndroidBackHandler';
 
 describe('resolveBackStep', () => {
   test('closes achievements modal back to profile', () => {

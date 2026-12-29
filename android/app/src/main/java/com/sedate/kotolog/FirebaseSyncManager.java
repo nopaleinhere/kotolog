@@ -1,11 +1,15 @@
 package com.sedate.kotolog;
 
 import android.app.Activity;
+import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.OAuthProvider;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.sedate.kotolog.auth.GoogleCredentialAuth;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -51,6 +55,10 @@ public final class FirebaseSyncManager {
             || upper.contains("INVALID_CREDENTIAL")
             || upper.contains("USER_NOT_FOUND")) {
             return "Email atau kata sandi tidak cocok.";
+        }
+        if (upper.contains("ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL")
+            || ex instanceof FirebaseAuthUserCollisionException) {
+            return "Email ini sudah terdaftar dengan metode login lain. Masuk dengan metode tersebut agar akun terhubung otomatis.";
         }
         if (upper.contains("EMAIL_ALREADY_IN_USE")) {
             return "Email sudah terdaftar. Silakan masuk dengan akun tersebut.";
@@ -143,8 +151,85 @@ public final class FirebaseSyncManager {
                             "Berhasil masuk dengan " + providerLabel + "."
                         );
                     } else {
+                        Exception ex = task.getException();
+                        if (ex instanceof FirebaseAuthUserCollisionException) {
+                            FirebaseAuthUserCollisionException collision =
+                                (FirebaseAuthUserCollisionException) ex;
+                            AuthCredential pendingCred = collision.getUpdatedCredential();
+                            String collisionEmail = collision.getEmail();
+                            String altProviderId = "github".equals(providerKey)
+                                ? "google.com"
+                                : "github.com";
+                            com.google.android.gms.tasks.OnCompleteListener<com.google.firebase.auth.AuthResult> altComplete =
+                                altTask -> {
+                                    if (!altTask.isSuccessful()) {
+                                        callback.onResult(
+                                            false,
+                                            "",
+                                            friendlyAuthError(
+                                                altTask.getException(),
+                                                "Email sudah terdaftar dengan metode login lain."
+                                            )
+                                        );
+                                        return;
+                                    }
+                                    FirebaseUser user = auth.getCurrentUser();
+                                    String resolvedEmail =
+                                        user != null && user.getEmail() != null
+                                            ? user.getEmail()
+                                            : (collisionEmail != null ? collisionEmail : providerLabel);
+                                    if (user != null && pendingCred != null) {
+                                        user.linkWithCredential(pendingCred)
+                                            .addOnCompleteListener(linkTask ->
+                                                callback.onResult(
+                                                    true,
+                                                    resolvedEmail,
+                                                    "Berhasil masuk & menghubungkan akun " + providerLabel + "."
+                                                )
+                                            );
+                                    } else {
+                                        callback.onResult(
+                                            true,
+                                            resolvedEmail,
+                                            "Berhasil masuk ke akun yang sudah terdaftar."
+                                        );
+                                    }
+                                };
+                            Runnable launchAltWebFlow = () -> {
+                                OAuthProvider.Builder altBuilder = OAuthProvider.newBuilder(altProviderId);
+                                if ("google.com".equals(altProviderId)
+                                    && collisionEmail != null
+                                    && !collisionEmail.isEmpty()) {
+                                    altBuilder.addCustomParameter("login_hint", collisionEmail);
+                                }
+                                auth.startActivityForSignInWithProvider(activity, altBuilder.build())
+                                    .addOnCompleteListener(altComplete);
+                            };
+                            if ("google.com".equals(altProviderId)) {
+                                GoogleCredentialAuth.signIn(activity, new GoogleCredentialAuth.Callback() {
+                                    @Override
+                                    public void onIdToken(String idToken) {
+                                        AuthCredential cred = GoogleAuthProvider.getCredential(idToken, null);
+                                        auth.signInWithCredential(cred).addOnCompleteListener(altComplete);
+                                    }
+
+                                    @Override
+                                    public void onCancelled() {
+                                        callback.onResult(false, "", "Proses login dibatalkan.");
+                                    }
+
+                                    @Override
+                                    public void onFallbackToWebOAuth() {
+                                        launchAltWebFlow.run();
+                                    }
+                                });
+                            } else {
+                                launchAltWebFlow.run();
+                            }
+                            return;
+                        }
                         String msg = friendlyAuthError(
-                            task.getException(),
+                            ex,
                             "Gagal masuk dengan " + providerLabel + "."
                         );
                         callback.onResult(false, "", msg);
@@ -158,6 +243,26 @@ public final class FirebaseSyncManager {
                 auth.startActivityForSignInWithProvider(activity, provider.build())
                     .addOnCompleteListener(handler);
             };
+            if ("google".equals(providerKey)) {
+                GoogleCredentialAuth.signIn(activity, new GoogleCredentialAuth.Callback() {
+                    @Override
+                    public void onIdToken(String idToken) {
+                        AuthCredential cred = GoogleAuthProvider.getCredential(idToken, null);
+                        auth.signInWithCredential(cred).addOnCompleteListener(handler);
+                    }
+
+                    @Override
+                    public void onCancelled() {
+                        callback.onResult(false, "", "Proses login dibatalkan.");
+                    }
+
+                    @Override
+                    public void onFallbackToWebOAuth() {
+                        launchFreshFlow.run();
+                    }
+                });
+                return;
+            }
             if (pending != null) {
                 pending.addOnCompleteListener(pendingTask -> {
                     if (pendingTask.isSuccessful()) {

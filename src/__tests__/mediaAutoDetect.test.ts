@@ -4,7 +4,7 @@ import {
   estimateDetectedMinutes,
   formatDetectedTitle,
   mapDetectedMediaToImmersion,
-} from '../services/mediaAutoDetect';
+} from '../features/track/mediaAutoDetect';
 
 describe('Auto-Detect Media service (KTL-023)', () => {
   test('maps YouTube, Spotify Podcast, Music, Anime, and Streaming apps accurately', () => {
