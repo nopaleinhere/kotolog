@@ -8,13 +8,13 @@
 
 <p>
   <img src="https://img.shields.io/badge/Android-7.0%2B-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Android 7.0+" />
-  <img src="https://img.shields.io/badge/Version-2.4.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 2.4.0" />
+  <img src="https://img.shields.io/badge/Version-3.0.0-34D399?style=for-the-badge&logo=android&logoColor=white" alt="Version 3.0.0" />
   <img src="https://img.shields.io/badge/Offline-100%25%20Lokal-818CF8?style=for-the-badge" alt="Offline First" />
   <img src="https://img.shields.io/badge/License-MIT-A855F7?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
-  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v2.4.0/kotolog-v2.4.0-release.apk">
+  <a href="https://github.com/nopaleinhere/kotolog/releases/download/v3.0.0/kotolog-v3.0.0-release.apk">
     <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20APK%20Terbaru-0EA5E9?style=for-the-badge" alt="Download KotoLog APK" />
   </a>
 </p>
@@ -63,8 +63,8 @@ Belajar bahasa itu maraton, bukan sprint. Kadang lo udah capek nonton anime, mar
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>🫧 Kapsul Mengambang &amp; Notifikasi</h3>
-      <p>Keluar aplikasi buat buka YouTube atau baca komik? Santai, timernya tetap jalan di notifikasi (sinkron juga buat mode hitung mundur) dan muncul jadi kapsul mengambang yang bisa digeser-geser.</p>
+      <h3>🫧 Kapsul Mengambang, Quick Tile &amp; Live Update</h3>
+      <p>Keluar aplikasi buat buka YouTube atau baca komik? Timernya tetap jalan di notifikasi (termasuk <b>Live Update</b> Android 16 dengan chip <code>mm:ss</code> di status bar), kapsul mengambang yang bisa digeser, serta pintasan langsung dari <b>Quick Settings Tile</b>.</p>
     </td>
     <td width="50%" valign="top">
       <h3>📱 Widget Kece &amp; Cek Update APK</h3>
@@ -130,7 +130,7 @@ Makin rajin ngumpulin jam belajar, makin banyak **11 gelar keren** (lengkap sama
 
 ## Cara Pasang
 
-1. Download [**kotolog-v2.4.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v2.4.0) untuk versi 2.4.0.
+1. Download [**kotolog-v3.0.0-release.apk**](https://github.com/nopaleinhere/kotolog/releases/tag/v3.0.0) untuk versi 3.0.0.
 2. Buka file APK-nya di HP Android lo, terus izinkan instalasi kalau diminta.
 3. Buka **KotoLog**, isi nama panggilan sama target harianmu, pilih bahasanya, dan langsung gas sesi pertama!
 
