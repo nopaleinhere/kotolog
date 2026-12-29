@@ -8,8 +8,8 @@ import {
   incrementLibraryItemUnit,
   sanitizeMediaLibrary,
   updateLibraryItemInList,
-} from '../services/mediaLibrary';
-import type { ImmersionLog } from '../types/immersion';
+} from '../features/library/mediaLibrary';
+import type { ImmersionLog } from '../shared/types/immersion';
 
 describe('mediaLibrary', () => {
   test('creates, updates, increments, and deletes library items', () => {

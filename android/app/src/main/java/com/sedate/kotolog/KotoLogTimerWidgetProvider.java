@@ -12,6 +12,7 @@ import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
 import androidx.core.content.ContextCompat;
+import com.sedate.kotolog.storage.KotoLogStorage;
 import java.util.Locale;
 import org.json.JSONObject;
 
@@ -36,7 +37,7 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
     private static final int STEP_MINUTES = 5;
 
     private static SharedPreferences getPrefs(Context context) {
-        return context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return KotoLogStorage.prefs(context, PREFS_NAME);
     }
 
     private static boolean isCountdownPreference(Context context) {
@@ -62,9 +63,9 @@ public class KotoLogTimerWidgetProvider extends AppWidgetProvider {
 
     private static String getSelectedLanguageCode(Context context) {
         try {
-            SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(
-                KotoLogNavigationModule.PREFS_NAME,
-                Context.MODE_PRIVATE
+            SharedPreferences prefs = KotoLogStorage.prefs(
+                context,
+                KotoLogNavigationModule.PREFS_NAME
             );
             String raw = prefs.getString(KotoLogNavigationModule.STATE_KEY, "");
             if (raw != null && !raw.isEmpty()) {

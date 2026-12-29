@@ -7,9 +7,9 @@ import {
   mergePersistedStates,
   parseBackupJson,
   replacePersistedState,
-} from '../services/backup';
-import { createDefaultPersistedState } from '../services/storageMigration';
-import type { ImmersionLog, PersistedState } from '../types/immersion';
+} from '../features/profile/backup';
+import { createDefaultPersistedState } from '../shared/services/storageMigration';
+import type { ImmersionLog, PersistedState } from '../shared/types/immersion';
 
 function makeLog(overrides: Partial<ImmersionLog> = {}): ImmersionLog {
   return {

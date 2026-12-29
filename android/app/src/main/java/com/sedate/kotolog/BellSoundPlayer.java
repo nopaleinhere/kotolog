@@ -5,6 +5,7 @@ import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTrack;
+import com.sedate.kotolog.storage.KotoLogStorage;
 import org.json.JSONObject;
 
 public final class BellSoundPlayer {
@@ -15,8 +16,7 @@ public final class BellSoundPlayer {
             return true;
         }
         try {
-            String raw = context.getApplicationContext()
-                .getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, Context.MODE_PRIVATE)
+            String raw = KotoLogStorage.prefs(context, KotoLogNavigationModule.PREFS_NAME)
                 .getString(KotoLogNavigationModule.STATE_KEY, "");
             if (raw == null || raw.isEmpty()) {
                 return true;

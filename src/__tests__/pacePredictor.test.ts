@@ -8,8 +8,8 @@ import {
   getWeekStartDateKey,
   predictGoalCompletion,
   sanitizePaceGoals,
-} from '../services/pacePredictor';
-import type { ImmersionLog } from '../types/immersion';
+} from '../features/stats/pacePredictor';
+import type { ImmersionLog } from '../shared/types/immersion';
 
 const makeLog = (
   id: string,

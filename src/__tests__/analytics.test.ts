@@ -16,8 +16,8 @@ import {
   getNextMilestone,
   getTodayMinutes,
   groupLogsByDate,
-} from '../services/analytics';
-import type { ImmersionLog } from '../types/immersion';
+} from '../shared/services/analytics';
+import type { ImmersionLog } from '../shared/types/immersion';
 
 function makeLog(
   id: string,

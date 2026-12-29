@@ -16,6 +16,7 @@ import com.lynx.service.image.LynxImageService;
 import com.lynx.service.log.LynxLogService;
 import com.lynx.tasm.LynxEnv;
 import com.lynx.tasm.service.LynxServiceCenter;
+import com.sedate.kotolog.storage.KotoLogStorage;
 
 public class KotoLogApplication extends Application {
     private static final String TAG = "KotoLogApp";
@@ -33,6 +34,7 @@ public class KotoLogApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        KotoLogStorage.init(this);
         initializeDatadogMonitoring();
 
         try {

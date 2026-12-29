@@ -4,13 +4,13 @@ import {
   CATEGORY_MAP,
   DEFAULT_COUNTDOWN_MINUTES,
   MEDIA_MAP,
-} from '../constants/immersion';
+} from '../shared/constants/immersion';
 import {
   type ActiveLiveTimerSnapshot,
   playSystemTimerSound,
-} from '../hooks/useAndroidBackHandler';
-import { trackDatadogAction } from '../services/datadogRum';
-import type { ImmersionCategory, MediaType, TimerMode } from '../types/immersion';
+} from '../shared/hooks/useAndroidBackHandler';
+import { trackDatadogAction } from '../shared/services/datadogRum';
+import type { ImmersionCategory, MediaType, TimerMode } from '../shared/types/immersion';
 
 export const MIN_COUNTDOWN_MINUTES = 1;
 export const MAX_COUNTDOWN_MINUTES = 360;

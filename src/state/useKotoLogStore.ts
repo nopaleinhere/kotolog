@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from '@lynx-js/react';
 
-import { LANGUAGE_MAP } from '../constants/immersion';
-import { getInitialActiveLiveTimer } from '../hooks/useAndroidBackHandler';
+import { LANGUAGE_MAP } from '../shared/constants/immersion';
+import { getInitialActiveLiveTimer } from '../shared/hooks/useAndroidBackHandler';
 import {
   CURRENT_STORAGE_SCHEMA_VERSION,
   loadPersistedState,
   savePersistedState,
-} from '../services/storage';
-import { mergePersistedStates, replacePersistedState } from '../services/backup';
-import type { ImmersionMission } from '../services/missionsAndShadowing';
-import { trackDatadogAction } from '../services/datadogRum';
+} from '../shared/services/storage';
+import { mergePersistedStates, replacePersistedState } from '../features/profile/backup';
+import type { ImmersionMission } from '../features/dashboard/missionsAndShadowing';
+import { trackDatadogAction } from '../shared/services/datadogRum';
 import {
   addMediaType,
   addRefoldCategory,
@@ -22,7 +22,7 @@ import {
   toggleCatalogStar,
   updateMediaType,
   updateRefoldCategory,
-} from '../services/catalogManager';
+} from '../features/catalogs/catalogManager';
 import {
   createLibraryItem,
   type CreateLibraryItemInput,
@@ -31,11 +31,11 @@ import {
   type LibraryItemPatch,
   sanitizeMediaLibrary,
   updateLibraryItemInList,
-} from '../services/mediaLibrary';
+} from '../features/library/mediaLibrary';
 import {
   DEFAULT_PACE_GOALS,
   sanitizePaceGoals,
-} from '../services/pacePredictor';
+} from '../features/stats/pacePredictor';
 import {
   createPhraseEntry,
   type CreatePhraseEntryInput,
@@ -45,7 +45,7 @@ import {
   type PhraseEntryPatch,
   sanitizePhrasebook,
   updatePhraseEntryInList,
-} from '../services/phrasebook';
+} from '../features/phrasebook/phrasebook';
 import type {
   AppSettings,
   AuthMode,
@@ -64,7 +64,7 @@ import type {
   RefoldCategoryItem,
   SessionMetaInput,
   TimerMode,
-} from '../types/immersion';
+} from '../shared/types/immersion';
 import { type UpdateLogInput, useLogsSlice } from './useLogsSlice';
 import { useTimerSlice } from './useTimerSlice';
 

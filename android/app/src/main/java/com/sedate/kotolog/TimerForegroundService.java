@@ -21,6 +21,8 @@ import android.view.View;
 import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
+import com.sedate.kotolog.services.KotoLogTileService;
+import com.sedate.kotolog.storage.KotoLogStorage;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.text.SimpleDateFormat;
@@ -117,8 +119,7 @@ public class TimerForegroundService extends Service {
         if (context == null) {
             return;
         }
-        SharedPreferences prefs = context.getApplicationContext()
-            .getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE);
+        SharedPreferences prefs = KotoLogStorage.prefs(context, LIVE_TIMER_PREFS);
         boolean active = prefs.getBoolean(KEY_ACTIVE, false);
         if (!active) {
             liveActive = false;
@@ -170,8 +171,7 @@ public class TimerForegroundService extends Service {
         if (!liveActive) {
             return null;
         }
-        SharedPreferences prefs = context.getApplicationContext()
-            .getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE);
+        SharedPreferences prefs = KotoLogStorage.prefs(context, LIVE_TIMER_PREFS);
         String metaJson = prefs.getString(KEY_META_JSON, "");
         try {
             JSONObject obj = (metaJson != null && !metaJson.isEmpty())
@@ -242,28 +242,51 @@ public class TimerForegroundService extends Service {
     private int countdownTargetSeconds = 0;
     private boolean countdownBellPlayed = false;
     private final Handler countdownTickHandler = new Handler(Looper.getMainLooper());
+    private boolean canUsePromotedLiveUpdate() {
+        if (Build.VERSION.SDK_INT < 36) {
+            return false;
+        }
+        try {
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager == null) {
+                return false;
+            }
+            Method m = manager.getClass().getMethod("canPostPromotedNotifications");
+            Object result = m.invoke(manager);
+            return Boolean.TRUE.equals(result);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private final Runnable countdownTickRunnable = new Runnable() {
         @Override
         public void run() {
-            if (!timerActive || !isRunning || !countdownMode || countdownTargetSeconds <= 0) {
+            boolean isCountdownActive = countdownMode && countdownTargetSeconds > 0;
+            boolean shouldTick = timerActive && isRunning && (isCountdownActive || canUsePromotedLiveUpdate());
+            if (!shouldTick) {
                 return;
             }
-            int remaining = Math.max(0, countdownTargetSeconds - getCurrentElapsedSeconds());
-            if (remaining <= 0) {
-                if (!countdownBellPlayed) {
-                    countdownBellPlayed = true;
-                    accumulatedSeconds = countdownTargetSeconds;
-                    isRunning = false;
-                    persistLiveTimerToPrefs(true);
-                    BellSoundPlayer.playIfEnabled(TimerForegroundService.this, true);
+            if (isCountdownActive) {
+                int remaining = Math.max(0, countdownTargetSeconds - getCurrentElapsedSeconds());
+                if (remaining <= 0) {
+                    if (!countdownBellPlayed) {
+                        countdownBellPlayed = true;
+                        accumulatedSeconds = countdownTargetSeconds;
+                        isRunning = false;
+                        persistLiveTimerToPrefs(true);
+                        BellSoundPlayer.playIfEnabled(TimerForegroundService.this, true);
+                    }
+                    refreshNotificationQuietly();
+                    syncLiveSnapshotAndWidget();
+                    return;
                 }
+                countdownBellPlayed = false;
                 refreshNotificationQuietly();
                 syncLiveSnapshotAndWidget();
-                return;
+            } else {
+                refreshNotificationQuietly();
             }
-            countdownBellPlayed = false;
-            refreshNotificationQuietly();
-            syncLiveSnapshotAndWidget();
             long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
             long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
             if (delayMs < 120L) {
@@ -439,7 +462,7 @@ public class TimerForegroundService extends Service {
     }
 
     private boolean restoreStateFromPrefs() {
-        SharedPreferences prefs = getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE);
+        SharedPreferences prefs = KotoLogStorage.prefs(this, LIVE_TIMER_PREFS);
         boolean active = prefs.getBoolean(KEY_ACTIVE, false);
         if (!active) {
             return false;
@@ -486,7 +509,7 @@ public class TimerForegroundService extends Service {
     }
 
     private void persistLiveTimerToPrefs(boolean synchronous) {
-        SharedPreferences.Editor editor = getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE)
+        SharedPreferences.Editor editor = KotoLogStorage.prefs(this, LIVE_TIMER_PREFS)
             .edit()
             .putBoolean(KEY_ACTIVE, timerActive)
             .putBoolean(KEY_RUNNING, isRunning)
@@ -505,7 +528,7 @@ public class TimerForegroundService extends Service {
     }
 
     private void clearLiveTimerPrefs(boolean synchronous) {
-        SharedPreferences.Editor editor = getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE)
+        SharedPreferences.Editor editor = KotoLogStorage.prefs(this, LIVE_TIMER_PREFS)
             .edit()
             .clear();
         if (synchronous) {
@@ -516,7 +539,7 @@ public class TimerForegroundService extends Service {
     }
 
     private boolean isSavedTimerActiveInPrefs() {
-        return getSharedPreferences(LIVE_TIMER_PREFS, MODE_PRIVATE).getBoolean(KEY_ACTIVE, false);
+        return KotoLogStorage.prefs(this, LIVE_TIMER_PREFS).getBoolean(KEY_ACTIVE, false);
     }
 
     private PendingIntent buildRestoreAlarmIntent() {
@@ -621,9 +644,9 @@ public class TimerForegroundService extends Service {
             return;
         }
         try {
-            SharedPreferences prefs = getSharedPreferences(
-                KotoLogNavigationModule.PREFS_NAME,
-                MODE_PRIVATE
+            SharedPreferences prefs = KotoLogStorage.prefs(
+                this,
+                KotoLogNavigationModule.PREFS_NAME
             );
             String raw = prefs.getString(KotoLogNavigationModule.STATE_KEY, "");
             JSONObject state = (raw != null && !raw.isEmpty()) ? new JSONObject(raw) : new JSONObject();
@@ -721,6 +744,7 @@ public class TimerForegroundService extends Service {
         liveCountdownMode = countdownMode;
         liveCountdownTargetSeconds = countdownTargetSeconds;
         KotoLogTimerWidgetProvider.requestUpdate(this);
+        KotoLogTileService.requestTileUpdate(this);
     }
 
     private void syncOverlay() {
@@ -866,16 +890,19 @@ public class TimerForegroundService extends Service {
 
     private void syncCountdownTicker() {
         countdownTickHandler.removeCallbacks(countdownTickRunnable);
-        if (timerActive && isRunning && countdownMode && countdownTargetSeconds > 0) {
-            int remaining = Math.max(0, countdownTargetSeconds - getCurrentElapsedSeconds());
-            if (remaining > 0) {
-                long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
-                long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
-                if (delayMs < 120L) {
-                    delayMs += 1000L;
-                }
-                countdownTickHandler.postDelayed(countdownTickRunnable, delayMs);
+        boolean isCountdownActive = countdownMode && countdownTargetSeconds > 0;
+        if (!timerActive || !isRunning) {
+            return;
+        }
+        boolean shouldTick = (isCountdownActive && countdownTargetSeconds - getCurrentElapsedSeconds() > 0)
+            || canUsePromotedLiveUpdate();
+        if (shouldTick) {
+            long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
+            long delayMs = 1000L - (elapsedSinceStartMs % 1000L);
+            if (delayMs < 120L) {
+                delayMs += 1000L;
             }
+            countdownTickHandler.postDelayed(countdownTickRunnable, delayMs);
         }
     }
 
@@ -951,6 +978,71 @@ public class TimerForegroundService extends Service {
             }
         } else {
             contentTitle = (isCountdownActive ? "Hitung Mundur Dijeda • " : "Timer Dijeda • ") + pausedTime;
+        }
+
+        // On Android 16 (API 36+), promoted Live Updates with a status bar chip MUST use a standard
+        // notification template (no custom RemoteViews / DecoratedCustomViewStyle).
+        // If promotion permission is not granted, fall back to the rich custom RemoteViews timer.
+        if (canUsePromotedLiveUpdate()) {
+            int displaySeconds = isCountdownActive ? currentRemaining : currentElapsed;
+            String liveTime = formatSeconds(displaySeconds);
+            String shortChipText;
+            String liveTitle;
+            if (!isRunning) {
+                shortChipText = "Dijeda";
+                liveTitle = liveTime + " • " + (isCountdownActive ? "Hitung Mundur Dijeda" : "Timer Dijeda");
+            } else if (isCountdownActive && currentRemaining <= 0) {
+                shortChipText = "Selesai";
+                liveTitle = "00:00 • Hitung Mundur Selesai";
+            } else {
+                shortChipText = formatCompactChipTime(displaySeconds);
+                liveTitle = liveTime + " • " + (isCountdownActive ? "Hitung Mundur" : "Timer Berjalan");
+            }
+
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_timer)
+                .setColor(Color.parseColor("#38BDF8"))
+                .setContentTitle(liveTitle)
+                .setContentText(currentLabel)
+                .setSubText(isRunning ? (isCountdownActive ? "Hitung Mundur" : "Berjalan") : "Dijeda")
+                .setContentIntent(openIntent)
+                .setOngoing(true)
+                .setAutoCancel(false)
+                .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+                .setRequestPromotedOngoing(true)
+                .setShortCriticalText(shortChipText)
+                .setOnlyAlertOnce(true)
+                .setCategory(
+                    isCountdownActive
+                        ? NotificationCompat.CATEGORY_PROGRESS
+                        : NotificationCompat.CATEGORY_STOPWATCH
+                )
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .addAction(0, toggleLabel, togglePendingIntent)
+                .addAction(0, "Reset", resetPendingIntent)
+                .addAction(0, "Simpan", savePendingIntent);
+
+            if (isRunning) {
+                builder.setShowWhen(true).setUsesChronometer(true);
+                if (isCountdownActive) {
+                    builder
+                        .setChronometerCountDown(true)
+                        .setWhen(System.currentTimeMillis() + (long) currentRemaining * 1000L)
+                        .setProgress(
+                            countdownTargetSeconds,
+                            Math.min(currentElapsed, countdownTargetSeconds),
+                            false
+                        );
+                } else {
+                    builder
+                        .setChronometerCountDown(false)
+                        .setWhen(System.currentTimeMillis() - (long) currentElapsed * 1000L);
+                }
+            } else {
+                builder.setUsesChronometer(false).setShowWhen(false);
+            }
+
+            return builder.build();
         }
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
@@ -1048,6 +1140,17 @@ public class TimerForegroundService extends Service {
                 manager.createNotificationChannel(channel);
             }
         }
+    }
+
+    private static String formatCompactChipTime(int totalSeconds) {
+        int safe = Math.max(0, totalSeconds);
+        int hours = safe / 3600;
+        int minutes = (safe % 3600) / 60;
+        int seconds = safe % 60;
+        if (hours > 0) {
+            return String.format(Locale.US, "%dj%02dm", hours, minutes);
+        }
+        return String.format(Locale.US, "%02d:%02d", minutes, seconds);
     }
 
     private static String formatSeconds(int totalSeconds) {

@@ -140,7 +140,9 @@ android {
             if (project.hasProperty('releaseSigningStoreFile') || keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             }
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
@@ -166,6 +168,15 @@ dependencies {
 
     // Anti-root (includes native C++ checks)
     implementation 'com.scottyab:rootbeer-lib:0.1.1'
+
+    // High-performance native C++ mmap key-value storage (16KB page-size ready)
+    implementation 'com.tencent:mmkv:2.0.2'
+
+    // Native Google Sign-In via Android Credential Manager (no browser / firebaseapp.com)
+    implementation 'androidx.credentials:credentials:1.5.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1'
 
     // Firebase (auto-configured per flavor via android/app/src/<flavor>/google-services.json)
     implementation platform('com.google.firebase:firebase-bom:33.12.0')

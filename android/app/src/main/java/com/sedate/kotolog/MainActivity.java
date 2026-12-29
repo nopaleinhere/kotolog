@@ -54,6 +54,7 @@ import com.lynx.tasm.TemplateData;
 import com.lynx.xelement.XElementBehaviors;
 import com.sedate.kotolog.security.DeviceIntegrityChecker;
 import com.sedate.kotolog.security.DeviceIntegrityReport;
+import com.sedate.kotolog.storage.KotoLogStorage;
 import com.sedate.kotolog.ui.host.KotoLogHostBridge;
 import com.sedate.kotolog.ui.host.KotoLogHostController;
 import java.io.BufferedReader;
@@ -173,7 +174,7 @@ public class MainActivity extends AppCompatActivity
             integrityReport,
             this::finishAffinity
         );
-        String savedState = getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, MODE_PRIVATE)
+        String savedState = KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
             .getString(KotoLogNavigationModule.STATE_KEY, "");
         String activeTimerSnapshot = TimerForegroundService.getActiveTimerSnapshotJson(this);
         if (activeTimerSnapshot != null && !activeTimerSnapshot.isEmpty()) {
@@ -282,7 +283,7 @@ public class MainActivity extends AppCompatActivity
                 return;
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                boolean askedBefore = getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, MODE_PRIVATE)
+                boolean askedBefore = KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
                     .getBoolean(KEY_NOTIF_PERM_ASKED, false);
                 if (askedBefore && !ActivityCompat.shouldShowRequestPermissionRationale(
                     this,
@@ -290,7 +291,7 @@ public class MainActivity extends AppCompatActivity
                 )) {
                     openAppNotificationSettings();
                 } else {
-                    getSharedPreferences(KotoLogNavigationModule.PREFS_NAME, MODE_PRIVATE)
+                    KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
                         .edit()
                         .putBoolean(KEY_NOTIF_PERM_ASKED, true)
                         .apply();
