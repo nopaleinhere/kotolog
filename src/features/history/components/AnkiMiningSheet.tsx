@@ -1,5 +1,6 @@
 import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
+import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { Icon } from '../../../shared/components/Icon';
 import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
 import { ANKI_CARD_ACCENTS } from '../logic/ankiMining';
@@ -254,6 +255,11 @@ export function AnkiMiningSheet({
                         ? STRINGS.history.anki.advanced.hide
                         : STRINGS.history.anki.advanced.show}
                     </text>
+                    <ExpandChevron
+                      expanded={showAdvanced}
+                      size={12}
+                      color={theme === 'light' ? '#0284c7' : '#38bdf8'}
+                    />
                   </view>
 
                   {showAdvanced && (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import { COUNTDOWN_INCREMENT_OPTIONS } from '../../../shared/constants/immersion';
+import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { resolveCategoryMeta, resolveMediaMeta } from '../../catalogs/logic/catalogManager';
 import {
   type AmbientSoundType,
@@ -344,7 +345,11 @@ export function FocusModeOverlay({
             <view className="Badge__dot" style={{ backgroundColor: category.color }} />
             <text className="FocusMetaPill__text">{`${category.label} • ${mediaLabel}`}</text>
             {canChangeCategory && (
-              <text className="FocusMetaPill__chevron">{categoryDropdownOpen ? '▴' : '▾'}</text>
+              <ExpandChevron
+                expanded={categoryDropdownOpen}
+                size={12}
+                color="#cbd5e1"
+              />
             )}
           </view>
         </view>

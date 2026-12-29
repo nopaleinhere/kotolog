@@ -1,5 +1,6 @@
 import { AppButton } from '../../../shared/components/AppButton';
 import { CategoryBadge } from '../../../shared/components/CategoryBadge';
+import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { mapDetectedMediaToImmersion } from '../logic/mediaAutoDetect';
@@ -411,7 +412,11 @@ export function TrackScreen({
                   >
                     {store.sessionActivity || STRINGS.track.labels.selectActivity}
                   </text>
-                  <text className="InlineDropdownRow__chevron">▾</text>
+                  <ExpandChevron
+                    expanded={activityDropdownOpen}
+                    size={14}
+                    theme={store.settings.theme}
+                  />
                 </view>
               </view>
 

@@ -4,6 +4,7 @@ import './App.css';
 import avatarDefault from './assets/avatar-default.png';
 import {
   BottomTabBar,
+  ExpandChevron,
   Icon,
   OnboardingDialogs,
   PageTransitionLayer,
@@ -406,7 +407,11 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           >
             <image src={activeLanguage.flag} mode="aspectFit" className="LanguagePill__flag" />
             <text className="LanguagePill__label">{activeLanguage.label}</text>
-            <text className="LanguagePill__chevron">▾</text>
+            <ExpandChevron
+              expanded={languageModalOpen}
+              size={12}
+              theme={store.settings.theme}
+            />
           </view>
         </view>
 

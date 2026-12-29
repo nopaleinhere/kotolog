@@ -118,6 +118,26 @@
 .AnkiAdvancedToggle {
   margin-top: 0;
   padding: 2px 2px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.ExpandChevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.ExpandChevron--down {
+  transform: rotate(-90deg);
+}
+
+.ExpandChevron--up {
+  transform: rotate(90deg);
 }
 
 .InputWithSuffix {

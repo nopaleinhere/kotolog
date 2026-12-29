@@ -5,6 +5,7 @@ import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { CategoryBadge } from '../../../shared/components/CategoryBadge';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { IconButton } from '../../../shared/components/IconButton';
 import { VirtualizedList, type VirtualListEntry } from '../../../shared/components/VirtualizedList';
 import {
@@ -232,9 +233,11 @@ export function HistoryScreen({
                           {formatDuration(group.totalMinutes)}
                         </text>
                       </view>
-                      <text className="HistoryDateCard__chevron">
-                        {isDateExpanded ? '▴' : '▾'}
-                      </text>
+                      <ExpandChevron
+                        expanded={isDateExpanded}
+                        size={15}
+                        theme={store.settings.theme}
+                      />
                     </view>
                   </view>
 
@@ -289,9 +292,11 @@ export function HistoryScreen({
                                 >
                                   <view className="HistorySessionItem__timeRow">
                                     <text className="HistorySessionItem__clock">{clockTime}</text>
-                                    <text className="HistorySessionItem__chevron">
-                                      {itemExpanded ? '▴' : '▾'}
-                                    </text>
+                                    <ExpandChevron
+                                      expanded={itemExpanded}
+                                      size={13}
+                                      theme={store.settings.theme}
+                                    />
                                   </view>
                                   <text className="HistorySessionItem__title">{primaryTitle}</text>
                                   {subtitleLine.length > 0 && (
@@ -865,9 +870,11 @@ export function HistoryScreen({
                         <text className="EditLogPickerRow__value">
                           {editActivity || STRINGS.history.filters.unspecified}
                         </text>
-                        <text className="EditLogPickerRow__chevron">
-                          {editOpenPicker === 'activity' ? '▴' : '▾'}
-                        </text>
+                        <ExpandChevron
+                          expanded={editOpenPicker === 'activity'}
+                          size={14}
+                          theme={store.settings.theme}
+                        />
                       </view>
                     </view>
 

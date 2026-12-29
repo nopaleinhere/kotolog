@@ -9,6 +9,8 @@ export { ConfirmDialog } from './ConfirmDialog';
 export type { ConfirmDialogProps } from './ConfirmDialog';
 export { EmptyStateCard } from './EmptyStateCard';
 export type { EmptyStateCardProps } from './EmptyStateCard';
+export { ExpandChevron } from './ExpandChevron';
+export type { ExpandChevronProps } from './ExpandChevron';
 export { FormField } from './FormField';
 export type { FormFieldProps } from './FormField';
 export { HorizontalIndicator } from './HorizontalIndicator';

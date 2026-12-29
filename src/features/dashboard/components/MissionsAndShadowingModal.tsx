@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from '@lynx-js/react';
 
 import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
+import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { resolveCategoryMeta } from '../../catalogs/logic/catalogManager';
 import {
   checkShadowingStatus,
@@ -367,9 +368,16 @@ export function MissionsAndShadowingModal({
                           {isTranscribing
                             ? 'Mentranskrip suara...'
                             : showTranscript
-                              ? 'Sembunyikan Transkrip ▴'
-                              : 'Lihat Transkrip Suara ▾'}
+                              ? 'Sembunyikan Transkrip'
+                              : 'Lihat Transkrip Suara'}
                         </text>
+                        {!isTranscribing && (
+                          <ExpandChevron
+                            expanded={showTranscript}
+                            size={12}
+                            color="#38bdf8"
+                          />
+                        )}
                       </view>
 
                       {showTranscript && (

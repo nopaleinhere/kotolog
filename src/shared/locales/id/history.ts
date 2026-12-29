@@ -70,8 +70,8 @@ export const historyStrings = {
         'Kartumu sudah tersimpan rapi di deck AnkiDroid. Buka Anki sekarang atau lanjut kirim kosakata lain.',
     },
     advanced: {
-      hide: 'Sembunyikan Opsi Lanjutan ▴',
-      show: 'Opsi Lanjutan (Deck & Audio) ▾',
+      hide: 'Sembunyikan Opsi Lanjutan',
+      show: 'Opsi Lanjutan (Deck & Audio)',
     },
   },
 } as const;
