@@ -2967,3 +2967,119 @@
   width: 100%;
   background-color: var(--border-subtle);
 }
+
+/* KTL-045: Stats Layout Customization */
+.StatsLayoutBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 0 2px;
+  gap: 8px;
+}
+
+.StatsLayoutBar__meta {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.AppShell--light .StatsLayoutBar__meta {
+  color: #64748b;
+}
+
+.StatsLayoutHint {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  margin-bottom: 12px;
+}
+
+.AppShell--midnight .StatsLayoutHint {
+  background-color: rgba(56, 189, 248, 0.1);
+}
+
+.AppShell--light .StatsLayoutHint {
+  background-color: rgba(2, 132, 199, 0.08);
+  border-color: rgba(2, 132, 199, 0.22);
+}
+
+.StatsLayoutList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.StatsLayoutRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border-subtle);
+}
+
+.AppShell--midnight .StatsLayoutRow {
+  background-color: #10182b;
+}
+
+.AppShell--light .StatsLayoutRow {
+  background-color: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.StatsLayoutRow--hidden {
+  opacity: 0.62;
+}
+
+.StatsLayoutRow__move {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.StatsLayoutMoveBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: rgba(148, 163, 184, 0.14);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--midnight .StatsLayoutMoveBtn {
+  background-color: #1a2640;
+}
+
+.AppShell--light .StatsLayoutMoveBtn {
+  background-color: #e2e8f0;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.StatsLayoutMoveBtn--disabled {
+  opacity: 0.35;
+}
+
+.StatsLayoutRow__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.StatsLayoutRow__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.AppShell--light .StatsLayoutRow__title {
+  color: #0f172a;
+}

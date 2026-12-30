@@ -49,6 +49,10 @@ export const profileStrings = {
     midnight: 'Midnight',
     light: 'Light',
   },
+  uiLanguage: {
+    label: 'Bahasa Aplikasi',
+    desc: 'Terpisah dari bahasa target imersi yang dipelajari.',
+  },
   appIcons: {
     default: 'Default',
     light: 'Light',

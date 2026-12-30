@@ -53,7 +53,7 @@ import { StatsScreen } from './features/stats';
 import { FocusModeOverlay, TrackScreen } from './features/track';
 import { timerStore, useAppFacade } from './state/useKotoLogStore';
 import type { AchievementProgress, TabId } from './shared/types/immersion';
-import { STRINGS } from './shared/locales';
+import { setActiveLocale, STRINGS } from './shared/locales';
 
 const TAB_ORDER: Record<TabId, number> = {
   dashboard: 0,
@@ -294,6 +294,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   });
 
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
+  setActiveLocale(store.settings.uiLocale ?? 'id');
   const achievements = useMemo(
     () => evaluateAchievements(store.logs, todayKey, store.dailyGoalMinutes),
     [store.logs, todayKey, store.dailyGoalMinutes],

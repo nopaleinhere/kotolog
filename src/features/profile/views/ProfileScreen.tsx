@@ -20,7 +20,7 @@ import {
 } from '../logic/useProfileController';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
 import type { AchievementProgress, AppTheme } from '../../../shared/types/immersion';
-import { formatString, STRINGS } from '../../../shared/locales';
+import { APP_LOCALES, formatString, STRINGS } from '../../../shared/locales';
 
 interface ProfileScreenProps {
   store: KotoLogStore;
@@ -36,12 +36,6 @@ interface ProfileScreenProps {
 }
 
 const NOTIFICATION_TIMES = ['19:00', '20:00', '21:00', '22:00'] as const;
-
-const THEME_OPTIONS: readonly { id: AppTheme; label: string }[] = [
-  { id: 'dark', label: STRINGS.profile.themes.dark },
-  { id: 'midnight', label: STRINGS.profile.themes.midnight },
-  { id: 'light', label: STRINGS.profile.themes.light },
-] as const;
 
 const END_OF_DAY_OPTIONS = [
   { hour: 0, label: '00:00' },
@@ -476,7 +470,13 @@ export function ProfileScreen({
                 <text className="MutedText">{STRINGS.profile.ui.nuansaWarnaTampilanAplikasi}</text>
               </view>
               <view className="SoftSegment">
-                {THEME_OPTIONS.map((opt) => {
+                {(
+                  [
+                    { id: 'dark', label: STRINGS.profile.themes.dark },
+                    { id: 'midnight', label: STRINGS.profile.themes.midnight },
+                    { id: 'light', label: STRINGS.profile.themes.light },
+                  ] as const
+                ).map((opt) => {
                   const selected = settings.theme === opt.id;
                   return (
                     <view
@@ -494,6 +494,38 @@ export function ProfileScreen({
                         }
                       >
                         {opt.label}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            </view>
+
+            <view className="SettingBlock">
+              <view className="SettingBlock__text">
+                <text className="SettingBlock__label">{STRINGS.profile.uiLanguage.label}</text>
+                <text className="MutedText">{STRINGS.profile.uiLanguage.desc}</text>
+              </view>
+              <view className="SoftSegment">
+                {APP_LOCALES.map((loc) => {
+                  const selected = (settings.uiLocale ?? 'id') === loc.id;
+                  return (
+                    <view
+                      key={loc.id}
+                      data-testid={`ui-locale-${loc.id}`}
+                      className={
+                        selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
+                      }
+                      bindtap={() => updateSettings({ uiLocale: loc.id })}
+                    >
+                      <text
+                        className={
+                          selected
+                            ? 'SoftSegment__text SoftSegment__text--active'
+                            : 'SoftSegment__text'
+                        }
+                      >
+                        {loc.label}
                       </text>
                     </view>
                   );
