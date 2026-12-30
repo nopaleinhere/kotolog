@@ -43,7 +43,7 @@ describe('statsLayout (KTL-045)', () => {
     expect(moveStatsCard(base, 'pace_goals', 'up').order).toEqual(base.order);
 
     const movedDown = moveStatsCard(base, 'pace_goals', 'down');
-    expect(movedDown.order[0]).toBe('smart_insights');
+    expect(movedDown.order[0]).toBe('language_roadmap');
     expect(movedDown.order[1]).toBe('pace_goals');
 
     const movedUp = moveStatsCard(movedDown, 'pace_goals', 'up');

@@ -3083,3 +3083,238 @@
 .AppShell--light .StatsLayoutRow__title {
   color: #0f172a;
 }
+
+/* ===== KTL-049 & KTL-050: Reading Speed & Language Roadmap ===== */
+.ReadingSpeed__delta {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.ReadingSpeed__delta--up {
+  color: #34D399;
+  background-color: rgba(52, 211, 153, 0.14);
+}
+
+.ReadingSpeed__delta--down {
+  color: #F87171;
+  background-color: rgba(248, 113, 113, 0.14);
+}
+
+.ReadingSpeed__metrics {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.ReadingSpeed__metric {
+  flex: 1;
+  padding: 10px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.AppShell--midnight .ReadingSpeed__metric {
+  background-color: rgba(148, 163, 184, 0.06);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+.AppShell--light .ReadingSpeed__metric {
+  background-color: #F1F5F9;
+  border-color: #E2E8F0;
+}
+
+.ReadingSpeed__metricVal {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+
+.AppShell--light .ReadingSpeed__metricVal {
+  color: #0F172A;
+}
+
+.ReadingSpeed__metricVal--accent {
+  color: #38BDF8;
+}
+
+.AppShell--light .ReadingSpeed__metricVal--accent {
+  color: #0284C7;
+}
+
+.ReadingSpeed__bars {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 6px;
+  height: 112px;
+}
+
+.ReadingSpeed__barCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.ReadingSpeed__barVal {
+  font-size: 9px;
+  color: #94A3B8;
+}
+
+.AppShell--light .ReadingSpeed__barVal {
+  color: #475569;
+}
+
+.ReadingSpeed__barTrack {
+  width: 100%;
+  max-width: 28px;
+  height: 70px;
+  border-radius: 6px;
+  background-color: rgba(148, 163, 184, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.AppShell--light .ReadingSpeed__barTrack {
+  background-color: #E2E8F0;
+}
+
+.ReadingSpeed__barFill {
+  width: 100%;
+  border-radius: 6px;
+  background-color: #38BDF8;
+}
+
+.ReadingSpeed__barDate {
+  font-size: 9px;
+  color: #64748B;
+}
+
+.RoadmapCard__badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #38BDF8;
+  background-color: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.AppShell--light .RoadmapCard__badge {
+  color: #0284C7;
+  background-color: rgba(2, 132, 199, 0.1);
+  border-color: rgba(2, 132, 199, 0.25);
+}
+
+.RoadmapCard__tier {
+  font-size: 18px;
+  font-weight: 800;
+  color: #F8FAFC;
+  margin-top: 2px;
+}
+
+.AppShell--light .RoadmapCard__tier {
+  color: #0F172A;
+}
+
+.RoadmapCard__tier--next {
+  color: #38BDF8;
+}
+
+.AppShell--light .RoadmapCard__tier--next {
+  color: #0284C7;
+}
+
+.RoadmapCard__nextCol {
+  align-items: flex-end;
+}
+
+.RoadmapCard__maxText {
+  font-size: 12px;
+  font-weight: 700;
+  color: #34D399;
+}
+
+.RoadmapRail {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+}
+
+.RoadmapRail__step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background-color: rgba(148, 163, 184, 0.08);
+}
+
+.AppShell--light .RoadmapRail__step {
+  background-color: #F8FAFC;
+  border-color: #E2E8F0;
+}
+
+.RoadmapRail__step--done {
+  border-color: rgba(52, 211, 153, 0.45);
+  background-color: rgba(52, 211, 153, 0.14);
+}
+
+.RoadmapRail__step--current {
+  border-color: rgba(56, 189, 248, 0.6);
+  background-color: rgba(56, 189, 248, 0.16);
+}
+
+.RoadmapRail__code {
+  font-size: 11px;
+  font-weight: 800;
+  color: #94A3B8;
+}
+
+.AppShell--light .RoadmapRail__code {
+  color: #64748B;
+}
+
+.RoadmapRail__code--done {
+  color: #34D399;
+}
+
+.RoadmapRail__code--current {
+  color: #38BDF8;
+}
+
+.AppShell--light .RoadmapRail__code--current {
+  color: #0284C7;
+}
+
+.RoadmapRail__hours {
+  font-size: 9px;
+  color: #64748B;
+  margin-top: 2px;
+}
+
+.RoadmapCard__metaBox {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.AppShell--light .RoadmapCard__metaBox {
+  background-color: #F1F5F9;
+  border-color: #E2E8F0;
+}

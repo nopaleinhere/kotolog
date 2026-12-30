@@ -10,7 +10,7 @@ import {
   playSystemTimerSound,
 } from '../shared/hooks/useAndroidBackHandler';
 import { trackDatadogAction } from '../shared/services/datadogRum';
-import type { ImmersionCategory, MediaType, TimerMode } from '../shared/types/immersion';
+import type { ImmersionCategory, MediaType, ReadingUnit, TimerMode } from '../shared/types/immersion';
 import { useStoreSelector } from './createLynxStore';
 import {
   clampCountdownMinutes,
@@ -25,6 +25,8 @@ export interface TimerStoreState {
   sessionActivity: string;
   sessionNotes: string;
   sessionComprehension: number | null;
+  sessionReadingAmount: number | null;
+  sessionReadingUnit: ReadingUnit;
   timerMode: TimerMode;
   timerSeconds: number;
   countdownTargetSeconds: number;
@@ -39,6 +41,8 @@ export interface TimerStoreState {
   setSessionActivity: (activity: string) => void;
   setSessionNotes: (notes: string) => void;
   setSessionComprehension: (score: number | null) => void;
+  setSessionReadingAmount: (amount: number | null) => void;
+  setSessionReadingUnit: (unit: ReadingUnit) => void;
   clearSessionMeta: () => void;
   setTimerMode: (mode: TimerMode) => void;
   setCountdownMinutes: (minutes: number) => void;
@@ -77,6 +81,8 @@ function deriveInitialTimerFields(liveSnapshot: ActiveLiveTimerSnapshot | null) 
     sessionActivity: liveSnapshot?.activity ?? '',
     sessionNotes: liveSnapshot?.notes ?? '',
     sessionComprehension: null as number | null,
+    sessionReadingAmount: null as number | null,
+    sessionReadingUnit: 'pages' as ReadingUnit,
     timerMode: initialMode,
     timerSeconds: clampedElapsed,
     countdownTargetSeconds: initialTargetSec,
@@ -100,12 +106,15 @@ export const timerStore = createStore<TimerStoreState>()((set, get) => ({
   setSessionActivity: (sessionActivity) => set({ sessionActivity }),
   setSessionNotes: (sessionNotes) => set({ sessionNotes }),
   setSessionComprehension: (sessionComprehension) => set({ sessionComprehension }),
+  setSessionReadingAmount: (sessionReadingAmount) => set({ sessionReadingAmount }),
+  setSessionReadingUnit: (sessionReadingUnit) => set({ sessionReadingUnit }),
   clearSessionMeta: () =>
     set({
       sessionTitle: '',
       sessionActivity: '',
       sessionNotes: '',
       sessionComprehension: null,
+      sessionReadingAmount: null,
     }),
 
   setTimerMode: (mode) => {

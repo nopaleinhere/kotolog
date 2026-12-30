@@ -2,6 +2,7 @@ import { useState } from '@lynx-js/react';
 
 import { AppButton } from '../../../shared/components/AppButton';
 import { ChallengeSprintCard } from '../components/ChallengeSprintCard';
+import { RoutinePlannerCard } from '../components/RoutinePlannerCard';
 import { MissionsAndShadowingModal } from '../components/MissionsAndShadowingModal';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { resolveCategoryMeta, resolveMediaMeta } from '../../catalogs/logic/catalogManager';
@@ -227,6 +228,9 @@ export function DashboardScreen({
             <text className="MutedText">{STRINGS.dashboard.hub.phrasebookDesc}</text>
           </view>
         </view>
+
+        {/* Rutinitas Imersi Harian (KTL-051) */}
+        <RoutinePlannerCard store={store} todayKey={todayKey} />
 
         {/* Tantangan Bulanan & Immersion Sprint (KTL-038) */}
         <ChallengeSprintCard store={store} todayKey={todayKey} />

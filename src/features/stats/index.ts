@@ -1,4 +1,6 @@
 export { StatsScreen } from './views/StatsScreen';
+export { LanguageRoadmapCard } from './components/LanguageRoadmapCard';
+export { ReadingSpeedCard } from './components/ReadingSpeedCard';
 export { MonthlyTrendsCard } from './components/MonthlyTrendsCard';
 export { ReflectionTimelineCard } from './components/ReflectionTimelineCard';
 export { PaceGoalsCard } from './components/PaceGoalsCard';
@@ -7,6 +9,8 @@ export { StreakProtectionSheet } from './components/StreakProtectionSheet';
 export { StatsLayoutSheet } from './components/StatsLayoutSheet';
 export { WrappedModal } from './components/WrappedModal';
 export { RuleInfoDialog } from './components/RuleInfoDialog';
+export * from './logic/languageRoadmap';
+export * from './logic/readingSpeed';
 export * from './logic/monthlyTrends';
 export * from './logic/reflectionTimeline';
 export * from './logic/pacePredictor';

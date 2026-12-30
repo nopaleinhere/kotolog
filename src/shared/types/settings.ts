@@ -6,6 +6,8 @@ export type AppLocale = 'id' | 'en' | 'ja';
 
 export type StatsCardId =
   | 'pace_goals'
+  | 'language_roadmap'
+  | 'reading_speed'
   | 'smart_insights'
   | 'monthly_trends'
   | 'reflection_timeline'
