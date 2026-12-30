@@ -562,7 +562,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         />
       </PageTransitionLayer>
 
-      <PageTransitionLayer visible={catalogPicker?.screen === 'refold-categories'} zIndex={60}>
+      <PageTransitionLayer visible={catalogPicker?.screen === 'refold-categories'} zIndex={75}>
         <RefoldCategoryListScreen
           items={store.refoldCategories}
           selectedId={catalogPicker?.selectedId ?? store.selectedCategory}
@@ -580,7 +580,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         />
       </PageTransitionLayer>
 
-      <PageTransitionLayer visible={catalogPicker?.screen === 'media-types'} zIndex={60}>
+      <PageTransitionLayer visible={catalogPicker?.screen === 'media-types'} zIndex={75}>
         <MediaTypeListScreen
           items={store.mediaTypes}
           selectedId={catalogPicker?.selectedId ?? store.selectedMedia}

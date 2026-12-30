@@ -16,6 +16,7 @@ export interface FormScreenProps {
   backTestId?: string;
   elevated?: boolean;
   hidden?: boolean;
+  disableBack?: boolean;
   scrollable?: boolean;
   footer?: ReactNode;
   children: ReactNode;
@@ -32,12 +33,13 @@ export function FormScreen({
   backTestId,
   elevated = false,
   hidden = false,
+  disableBack = false,
   scrollable = true,
   footer,
   children,
 }: FormScreenProps) {
   const theme = useAppStore((s) => s.settings.theme);
-  useBackDismissable(visible && !hidden, onClose);
+  useBackDismissable(visible && !hidden && !disableBack, onClose);
 
   if (!visible) return null;
 

@@ -610,11 +610,10 @@ export function HistoryScreen({
         return (
           <FormScreen
             visible
-            hidden={catalogPickerOpen}
+            disableBack={catalogPickerOpen}
             onClose={() => setEditingLog(null)}
             title={STRINGS.history.ui.editSesiImersi}
             subtitle={`${formatReadableDate(editingLog.dateKey, todayKey)} • ${formatLogClockTime(editingLog.createdAt)}`}
-            headerAccentColor={editCatMeta.color}
             scrollable
             footer={
               <AppButton
