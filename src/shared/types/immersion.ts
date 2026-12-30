@@ -5,6 +5,7 @@ export * from './features';
 import type { ImmersionCategory, MediaType, MediaTypeItem, RefoldCategoryItem } from './catalog';
 import type {
   ChallengeSprintItem,
+  DailyRoutineItem,
   MediaLibraryItem,
   PaceGoalsConfig,
   PhrasebookEntry,
@@ -26,6 +27,8 @@ export interface LanguageMeta {
 export type TimerMode = 'stopwatch' | 'countdown';
 
 export type LogSource = 'live_timer' | 'quick_log';
+
+export type ReadingUnit = 'chars' | 'words' | 'pages';
 
 export type TabId = 'dashboard' | 'track' | 'history' | 'stats';
 
@@ -51,15 +54,22 @@ export interface ImmersionLog {
   verifiedLiveMinutes?: number;
   /** Optional comprehension pulse score (1-5 -> 20%-100%) */
   comprehension?: number;
+  /** Optional reading volume for reading speed tracking (KTL-049) */
+  readingAmount?: number;
+  /** Unit of readingAmount */
+  readingUnit?: ReadingUnit;
 }
 
 export interface SessionMetaInput {
+  id?: string;
   title?: string;
   activity?: string;
   notes?: string;
   language?: LanguageCode;
   source?: LogSource;
   comprehension?: number | null;
+  readingAmount?: number | null;
+  readingUnit?: ReadingUnit | null;
 }
 
 export interface Milestone {
@@ -122,4 +132,6 @@ export interface PersistedState {
   streakProtection?: StreakProtectionConfig;
   challenges?: ChallengeSprintItem[];
   weeklyReflections?: WeeklyReflectionEntry[];
+  dailyRoutines?: DailyRoutineItem[];
+  completedRoutinesByDate?: Record<string, string[]>;
 }

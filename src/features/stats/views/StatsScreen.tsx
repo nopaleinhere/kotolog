@@ -3,7 +3,9 @@ import { useState } from '@lynx-js/react';
 import { AppButton } from '../../../shared/components/AppButton';
 import { Icon } from '../../../shared/components/Icon';
 import { getStreakFlameTier, StreakFlame } from '../../../shared/components/StreakFlame';
+import { LanguageRoadmapCard } from '../components/LanguageRoadmapCard';
 import { MonthlyTrendsCard } from '../components/MonthlyTrendsCard';
+import { ReadingSpeedCard } from '../components/ReadingSpeedCard';
 import { ReflectionTimelineCard } from '../components/ReflectionTimelineCard';
 import { PaceGoalsCard } from '../components/PaceGoalsCard';
 import { SmartInsightsCard } from '../components/SmartInsightsCard';
@@ -126,6 +128,23 @@ export function StatsScreen({ store }: StatsScreenProps) {
     switch (cardId) {
       case 'pace_goals':
         return <PaceGoalsCard key={cardId} store={store} todayKey={todayKey} />;
+      case 'language_roadmap':
+        return (
+          <LanguageRoadmapCard
+            key={cardId}
+            logs={store.logs}
+            language={store.selectedLanguage}
+            todayKey={todayKey}
+          />
+        );
+      case 'reading_speed':
+        return (
+          <ReadingSpeedCard
+            key={cardId}
+            logs={store.logs}
+            language={store.selectedLanguage}
+          />
+        );
       case 'smart_insights':
         return <SmartInsightsCard key={cardId} store={store} />;
       case 'monthly_trends':

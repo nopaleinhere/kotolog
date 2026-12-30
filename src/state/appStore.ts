@@ -19,6 +19,15 @@ import {
   deleteChallengeSprint,
   sanitizeChallenges,
 } from '../features/dashboard/logic/challenges';
+import {
+  createDailyRoutineItem,
+  type CreateDailyRoutineInput,
+  deleteDailyRoutineItem,
+  sanitizeCompletedRoutinesByDate,
+  sanitizeDailyRoutines,
+  toggleRoutineAutoLogInList,
+  toggleRoutineCompletedInMap,
+} from '../features/dashboard/logic/routinePlanner';
 import type { ImmersionMission } from '../features/dashboard/logic/missionsAndShadowing';
 import {
   createLibraryItem,
@@ -66,6 +75,7 @@ import type {
   ChallengeSprintItem,
   CustomGoalItem,
   DailyGoalByLanguage,
+  DailyRoutineItem,
   ImmersionCategory,
   ImmersionLog,
   LanguageCode,
@@ -104,6 +114,8 @@ export interface AppDataState {
   streakProtection: StreakProtectionConfig;
   challenges: ChallengeSprintItem[];
   weeklyReflections: WeeklyReflectionEntry[];
+  dailyRoutines: DailyRoutineItem[];
+  completedRoutinesByDate: Record<string, string[]>;
 }
 
 export interface AppStoreState extends AppDataState {
@@ -180,6 +192,11 @@ export interface AppStoreState extends AppDataState {
   deleteChallenge: (id: string) => void;
   saveWeeklyReflection: (input: SaveWeeklyReflectionInput) => void;
   deleteWeeklyReflection: (id: string) => void;
+  addDailyRoutine: (input: CreateDailyRoutineInput) => void;
+  deleteDailyRoutine: (id: string) => void;
+  toggleDailyRoutineAutoLog: (dateKey: string, routineId: string) => void;
+  toggleDailyRoutineCompleted: (dateKey: string, routineId: string) => void;
+  completeRoutineAndLog: (dateKey: string, routine: DailyRoutineItem) => void;
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -212,6 +229,8 @@ function toAppDataState(initial: PersistedState, languageOverride?: LanguageCode
     streakProtection: sanitizeStreakProtection(initial.streakProtection ?? DEFAULT_STREAK_PROTECTION),
     challenges: sanitizeChallenges(initial.challenges),
     weeklyReflections: sanitizeWeeklyReflections(initial.weeklyReflections),
+    dailyRoutines: sanitizeDailyRoutines(initial.dailyRoutines),
+    completedRoutinesByDate: sanitizeCompletedRoutinesByDate(initial.completedRoutinesByDate),
   };
 }
 
@@ -237,6 +256,8 @@ function toPersistedSnapshot(state: AppDataState): PersistedState {
     streakProtection: state.streakProtection,
     challenges: state.challenges,
     weeklyReflections: state.weeklyReflections,
+    dailyRoutines: state.dailyRoutines,
+    completedRoutinesByDate: state.completedRoutinesByDate,
   };
 }
 
@@ -260,6 +281,7 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
     const s = get();
     const t = timerStore.getState();
     const entry = createImmersionLogEntry({
+      id: meta?.id,
       category,
       media,
       durationMinutes,
@@ -271,6 +293,10 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
       source: meta?.source,
       comprehension:
         meta?.comprehension !== undefined ? meta.comprehension : t.sessionComprehension,
+      readingAmount:
+        meta?.readingAmount !== undefined ? meta.readingAmount : t.sessionReadingAmount,
+      readingUnit:
+        meta?.readingUnit !== undefined ? meta.readingUnit : t.sessionReadingUnit,
     });
     set({ logs: [entry, ...s.logs] });
     t.clearSessionMeta();
@@ -528,6 +554,69 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
   },
   deleteWeeklyReflection: (id) => {
     set((s) => ({ weeklyReflections: deleteWeeklyReflectionInList(s.weeklyReflections, id) }));
+  },
+  addDailyRoutine: (input) => {
+    if (!input.title.trim()) return;
+    set((s) => ({ dailyRoutines: [...s.dailyRoutines, createDailyRoutineItem(input)] }));
+  },
+  deleteDailyRoutine: (id) => {
+    set((s) => ({ dailyRoutines: deleteDailyRoutineItem(s.dailyRoutines, id) }));
+  },
+  toggleDailyRoutineAutoLog: (dateKey, routineId) => {
+    const s = get();
+    const isChecked = (s.completedRoutinesByDate[dateKey] ?? []).includes(routineId);
+    if (isChecked) return; // Locked while routine is checked
+    set({ dailyRoutines: toggleRoutineAutoLogInList(s.dailyRoutines, routineId) });
+  },
+  toggleDailyRoutineCompleted: (dateKey, routineId) => {
+    const s = get();
+    const alreadyDone = (s.completedRoutinesByDate[dateKey] ?? []).includes(routineId);
+    const nextMap = toggleRoutineCompletedInMap(
+      s.completedRoutinesByDate,
+      dateKey,
+      routineId,
+    );
+    const deterministicId = `rtnlog-${dateKey}-${routineId}`;
+
+    if (alreadyDone) {
+      // Unchecking removes the linked routine log from History
+      set({
+        completedRoutinesByDate: nextMap,
+        logs: s.logs.filter((l) => l.id !== deterministicId),
+      });
+      return;
+    }
+
+    set({ completedRoutinesByDate: nextMap });
+    const routine = s.dailyRoutines.find((r) => r.id === routineId);
+    if (!routine || routine.autoLog === false) return;
+    if (!get().logs.some((l) => l.id === deterministicId)) {
+      const targetLang = routine.language === 'all' ? s.selectedLanguage : routine.language;
+      get().addLog(routine.category, routine.media, routine.durationMinutes, {
+        id: deterministicId,
+        title: routine.title,
+        language: targetLang,
+        source: 'quick_log',
+      });
+    }
+  },
+  completeRoutineAndLog: (dateKey, routine) => {
+    const s = get();
+    const alreadyDone = (s.completedRoutinesByDate[dateKey] ?? []).includes(routine.id);
+    if (!alreadyDone) {
+      s.toggleDailyRoutineCompleted(dateKey, routine.id);
+      return;
+    }
+    const deterministicId = `rtnlog-${dateKey}-${routine.id}`;
+    if (!s.logs.some((l) => l.id === deterministicId)) {
+      const targetLang = routine.language === 'all' ? s.selectedLanguage : routine.language;
+      s.addLog(routine.category, routine.media, routine.durationMinutes, {
+        id: deterministicId,
+        title: routine.title,
+        language: targetLang,
+        source: 'quick_log',
+      });
+    }
   },
 
   getPersistedStateSnapshot: () => toPersistedSnapshot(get()),
