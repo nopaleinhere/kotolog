@@ -220,19 +220,12 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
         scrollable
         onClose={() => setSheetOpen(false)}
         footer={
-          <view className="ButtonRow">
-            <AppButton
-              variant="secondary"
-              label={STRINGS.common.actions.cancel}
-              onPress={() => setSheetOpen(false)}
-            />
-            <AppButton
-              variant="primary"
-              label={STRINGS.dashboard.challenges.submitBtn}
-              testId="save-challenge-btn"
-              onPress={handleSave}
-            />
-          </view>
+          <AppButton
+            variant="primary"
+            label={STRINGS.dashboard.challenges.submitBtn}
+            testId="save-challenge-btn"
+            onPress={handleSave}
+          />
         }
       >
         <view className="FilterBottomSheet__content">

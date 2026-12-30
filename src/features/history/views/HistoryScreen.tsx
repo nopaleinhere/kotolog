@@ -617,19 +617,12 @@ export function HistoryScreen({
             headerAccentColor={editCatMeta.color}
             scrollable
             footer={
-              <>
-                <AppButton
-                  variant="secondary"
-                  label={STRINGS.history.ui.batal}
-                  onPress={() => setEditingLog(null)}
-                />
-                <AppButton
-                  variant="primary"
-                  testId="edit-log-save-btn"
-                  label={STRINGS.history.ui.simpanPerubahan}
-                  onPress={handleSaveEdit}
-                />
-              </>
+              <AppButton
+                variant="primary"
+                testId="edit-log-save-btn"
+                label={STRINGS.history.ui.simpanPerubahan}
+                onPress={handleSaveEdit}
+              />
             }
           >
                 <view className="EditLogSheet__content">

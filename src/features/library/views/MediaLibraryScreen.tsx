@@ -439,19 +439,12 @@ export function MediaLibraryScreen({
         elevated
         scrollable
         footer={
-          <>
-            <AppButton
-              variant="secondary"
-              label={STRINGS.library.ui.batal}
-              onPress={() => setFormOpen(false)}
-            />
-            <AppButton
-              variant="primary"
-              testId="library-form-save"
-              label={editingItem ? STRINGS.library.form.saveEdit : STRINGS.library.form.saveAdd}
-              onPress={handleSave}
-            />
-          </>
+          <AppButton
+            variant="primary"
+            testId="library-form-save"
+            label={editingItem ? STRINGS.library.form.saveEdit : STRINGS.library.form.saveAdd}
+            onPress={handleSave}
+          />
         }
       >
         <view className="EditLogSheet__content">

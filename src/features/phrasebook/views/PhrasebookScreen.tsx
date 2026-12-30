@@ -454,19 +454,12 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         elevated
         scrollable
         footer={
-          <>
-            <AppButton
-              variant="secondary"
-              label={STRINGS.phrasebook.ui.batal}
-              onPress={() => setFormOpen(false)}
-            />
-            <AppButton
-              variant="primary"
-              testId="phrasebook-form-save"
-              label={editingEntry ? STRINGS.phrasebook.screen.saveEdit : STRINGS.phrasebook.screen.saveAdd}
-              onPress={handleSave}
-            />
-          </>
+          <AppButton
+            variant="primary"
+            testId="phrasebook-form-save"
+            label={editingEntry ? STRINGS.phrasebook.screen.saveEdit : STRINGS.phrasebook.screen.saveAdd}
+            onPress={handleSave}
+          />
         }
       >
         <view className="EditLogSheet__content">

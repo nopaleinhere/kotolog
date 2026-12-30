@@ -333,19 +333,12 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
         elevated
         scrollable
         footer={
-          <>
-            <AppButton
-              variant="secondary"
-              label={STRINGS.stats.ui.batal}
-              onPress={() => setSheetOpen(false)}
-            />
-            <AppButton
-              variant="primary"
-              testId="pace-goals-save-btn"
-              label={STRINGS.stats.ui.simpan}
-              onPress={handleSaveTargets}
-            />
-          </>
+          <AppButton
+            variant="primary"
+            testId="pace-goals-save-btn"
+            label={STRINGS.stats.ui.simpan}
+            onPress={handleSaveTargets}
+          />
         }
       >
         <view className="EditLogSheet__content">

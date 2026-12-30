@@ -45,7 +45,7 @@ export function FormScreen({
   const overlayClasses = [
     'FormScreenOverlay',
     elevated ? 'FormScreenOverlay--elevated' : '',
-    hidden ? 'FormScreenOverlay--hidden' : '',
+    hidden ? 'FormScreenOverlay--hidden' : 'FormScreenOverlay--enter',
   ]
     .filter(Boolean)
     .join(' ');
@@ -69,11 +69,11 @@ export function FormScreen({
             />
           )}
           <view className="FormScreen__titles">
-            <text className="SectionTitle">{title}</text>
-            {subtitle && <text className="MutedText">{subtitle}</text>}
+            <text className="FormScreen__title">{title}</text>
+            {subtitle && <text className="FormScreen__subtitle">{subtitle}</text>}
           </view>
         </view>
-        {headerRight ?? <view className="SubHeader__spacer" />}
+        {headerRight}
       </view>
 
       {scrollable ? (
