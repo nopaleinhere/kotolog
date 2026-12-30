@@ -478,8 +478,12 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
                 <text className="SectionTitle">{STRINGS.navigation.ui.pilihBahasa}</text>
                 <text className="MutedText">{STRINGS.navigation.ui.berandaCatatDanRiwayat}</text>
               </view>
-              <view className="ModalCloseBtn" bindtap={() => setLanguageModalOpen(false)}>
-                <text className="ModalCloseBtn__text">{STRINGS.navigation.ui.tutup}</text>
+              <view
+                className="FilterCloseIconBtn"
+                data-testid="lang-modal-close-btn"
+                bindtap={() => setLanguageModalOpen(false)}
+              >
+                <text className="FilterCloseIconBtn__text">✕</text>
               </view>
             </view>
 
