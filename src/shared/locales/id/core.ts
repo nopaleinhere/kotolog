@@ -154,6 +154,11 @@ export const idCore = {
       scopeLabel: 'Bahasa',
       scopeCurrent: 'Bahasa Aktif',
       scopeAll: 'Semua Bahasa',
+      groupDetails: 'Detail Rutinitas',
+      groupSchedule: 'Jadwal & Durasi',
+      groupScope: 'Cakupan Bahasa',
+      errorNameRequired: 'Nama rutinitas wajib diisi.',
+      errorDurationInvalid: 'Durasi harus antara 5 hingga 240 menit.',
       cancelBtn: 'Batal',
       saveBtn: 'Simpan',
       slots: {

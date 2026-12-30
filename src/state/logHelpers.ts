@@ -20,6 +20,7 @@ export interface UpdateLogInput {
 }
 
 export interface CreateLogEntryParams {
+  id?: string;
   category: ImmersionCategory;
   media: MediaType;
   durationMinutes: number;
@@ -69,7 +70,7 @@ export function createImmersionLogEntry(params: CreateLogEntryParams): Immersion
   const readingUnit = readingAmount ? normalizeReadingUnit(params.readingUnit) ?? 'pages' : undefined;
 
   return {
-    id: createId(),
+    id: params.id && params.id.trim().length > 0 ? params.id.trim() : createId(),
     category: params.category,
     media: params.media,
     durationMinutes: safeDuration,

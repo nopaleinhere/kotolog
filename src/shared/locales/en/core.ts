@@ -154,6 +154,11 @@ export const enCore = {
       scopeLabel: 'Language',
       scopeCurrent: 'Active Language',
       scopeAll: 'All Languages',
+      groupDetails: 'Routine Details',
+      groupSchedule: 'Schedule & Duration',
+      groupScope: 'Language Scope',
+      errorNameRequired: 'Routine name is required.',
+      errorDurationInvalid: 'Duration must be between 5 and 240 minutes.',
       cancelBtn: 'Cancel',
       saveBtn: 'Save',
       slots: {

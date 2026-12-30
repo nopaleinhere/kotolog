@@ -1,9 +1,10 @@
 import { useMemo, useState } from '@lynx-js/react';
 
 import { AppButton } from '../../../shared/components/AppButton';
-import { BottomSheet } from '../../../shared/components/BottomSheet';
+import { AppCard } from '../../../shared/components/AppCard';
 import { EmptyStateCard } from '../../../shared/components/EmptyStateCard';
 import { FormField } from '../../../shared/components/FormField';
+import { FormScreen } from '../../../shared/components/FormScreen';
 import { IconButton } from '../../../shared/components/IconButton';
 import { OptionChips } from '../../../shared/components/OptionChips';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
@@ -20,6 +21,8 @@ interface RoutinePlannerCardProps {
   todayKey: string;
 }
 
+const DURATION_PRESETS = [10, 15, 20, 30, 45, 60] as const;
+
 export function RoutinePlannerCard({ store, todayKey }: RoutinePlannerCardProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -27,6 +30,9 @@ export function RoutinePlannerCard({ store, todayKey }: RoutinePlannerCardProps)
   const [slot, setSlot] = useState<RoutineSlot>('morning');
   const [scope, setScope] = useState<'active' | 'all'>('active');
   const [formKey, setFormKey] = useState(0);
+  const [formError, setFormError] = useState('');
+
+  const deleteIconColor = store.settings.theme === 'light' ? '#dc2626' : '#f87171';
 
   const routines = useMemo(
     () => getRoutinesForLanguage(store.dailyRoutines, store.selectedLanguage),
@@ -43,14 +49,22 @@ export function RoutinePlannerCard({ store, todayKey }: RoutinePlannerCardProps)
     setDurationText('15');
     setSlot('morning');
     setScope('active');
+    setFormError('');
     setFormKey((k) => k + 1);
     setSheetOpen(true);
   };
 
   const handleSave = () => {
     const trimmed = title.trim();
-    const minutes = parseInt(durationText, 10);
-    if (!trimmed || Number.isNaN(minutes) || minutes <= 0) return;
+    if (!trimmed) {
+      setFormError(STRINGS.dashboard.routine.errorNameRequired);
+      return;
+    }
+    const minutes = Math.round(Number(durationText.replace(',', '.')));
+    if (!Number.isFinite(minutes) || minutes < 5 || minutes > 240) {
+      setFormError(STRINGS.dashboard.routine.errorDurationInvalid);
+      return;
+    }
     store.addDailyRoutine({
       title: trimmed,
       slot,
@@ -59,6 +73,7 @@ export function RoutinePlannerCard({ store, todayKey }: RoutinePlannerCardProps)
       category: store.selectedCategory,
       media: store.selectedMedia,
     });
+    setFormError('');
     setSheetOpen(false);
   };
 
@@ -115,6 +130,7 @@ export function RoutinePlannerCard({ store, todayKey }: RoutinePlannerCardProps)
               >
                 <view
                   className={done ? 'RoutineCheck RoutineCheck--done' : 'RoutineCheck'}
+                  data-testid={`routine-check-${item.id}`}
                   bindtap={() => store.toggleDailyRoutineCompleted(todayKey, item.id)}
                 >
                   {done && <text className="RoutineCheck__mark">✓</text>}
@@ -124,104 +140,123 @@ export function RoutinePlannerCard({ store, todayKey }: RoutinePlannerCardProps)
                   className="RoutineRow__info"
                   bindtap={() => store.toggleDailyRoutineCompleted(todayKey, item.id)}
                 >
-                  <text className={done ? 'RoutineRow__title RoutineRow__title--done' : 'RoutineRow__title'}>
+                  <text
+                    className={
+                      done ? 'RoutineRow__title RoutineRow__title--done' : 'RoutineRow__title'
+                    }
+                  >
                     {item.title}
                   </text>
-                  <text className="MutedText">{`${slotLabel} • ${item.durationMinutes}m`}</text>
+                  <view className="RoutineRow__metaRow">
+                    <text className={`RoutineSlotBadge RoutineSlotBadge--${item.slot}`}>
+                      {slotLabel}
+                    </text>
+                    <text className="MutedText">{`${item.durationMinutes}m`}</text>
+                  </view>
                 </view>
 
-                <view className="RoutineRow__actions">
-                  {!done && (
-                    <AppButton
-                      variant="secondary"
-                      size="sm"
-                      label={STRINGS.dashboard.routine.logBtn}
-                      onPress={() => store.completeRoutineAndLog(todayKey, item)}
-                    />
-                  )}
-                  <IconButton
-                    variant="delete"
-                    icon="trash"
-                    iconSize={14}
-                    stopPropagation
-                    onPress={() => store.deleteDailyRoutine(item.id)}
-                  />
-                </view>
+                <IconButton
+                  variant="delete"
+                  icon="trash"
+                  iconSize={14}
+                  iconColor={deleteIconColor}
+                  stopPropagation
+                  testId={`routine-delete-${item.id}`}
+                  onPress={() => store.deleteDailyRoutine(item.id)}
+                />
               </view>
             );
           })}
         </view>
       )}
 
-      <BottomSheet
+      <FormScreen
         visible={sheetOpen}
-        onClose={() => setSheetOpen(false)}
         title={STRINGS.dashboard.routine.sheetTitle}
         subtitle={STRINGS.dashboard.routine.sheetSubtitle}
-        hideCloseButton
+        elevated
         scrollable
+        onClose={() => setSheetOpen(false)}
         footer={
-          <>
-            <AppButton
-              variant="secondary"
-              flex
-              label={STRINGS.dashboard.routine.cancelBtn}
-              onPress={() => setSheetOpen(false)}
-            />
-            <AppButton
-              variant="primary"
-              flex
-              testId="routine-save-btn"
-              disabled={!title.trim()}
-              label={STRINGS.dashboard.routine.saveBtn}
-              onPress={handleSave}
-            />
-          </>
+          <AppButton
+            variant="primary"
+            testId="routine-save-btn"
+            label={STRINGS.dashboard.routine.saveBtn}
+            onPress={handleSave}
+          />
         }
       >
-        <FormField
-          inputKey={`rtn-title-${formKey}`}
-          label={STRINGS.dashboard.routine.nameLabel}
-          placeholder={STRINGS.dashboard.routine.namePlaceholder}
-          defaultValue={title}
-          onInput={setTitle}
-        />
+        <view className="FilterBottomSheet__content">
+          <AppCard variant="group" title={STRINGS.dashboard.routine.groupDetails}>
+            <FormField
+              inputKey={`rtn-title-${formKey}`}
+              label={STRINGS.dashboard.routine.nameLabel}
+              placeholder={STRINGS.dashboard.routine.namePlaceholder}
+              maxLength={60}
+              defaultValue={title}
+              onInput={(val) => {
+                setTitle(val);
+                if (formError) setFormError('');
+              }}
+            />
+          </AppCard>
 
-        <view className="SpacerMd" />
-        <FormField
-          inputKey={`rtn-dur-${formKey}`}
-          label={STRINGS.dashboard.routine.durationLabel}
-          type="digit"
-          defaultValue={durationText}
-          onInput={setDurationText}
-        />
+          <AppCard variant="group" title={STRINGS.dashboard.routine.groupSchedule}>
+            <view className="ChallengeFormSection">
+              <text className="CardLabel">{STRINGS.dashboard.routine.slotLabel}</text>
+              <OptionChips
+                value={slot}
+                onChange={(next) => setSlot(next as RoutineSlot)}
+                options={[
+                  { id: 'morning', label: STRINGS.dashboard.routine.slots.morning },
+                  { id: 'afternoon', label: STRINGS.dashboard.routine.slots.afternoon },
+                  { id: 'evening', label: STRINGS.dashboard.routine.slots.evening },
+                  { id: 'night', label: STRINGS.dashboard.routine.slots.night },
+                ]}
+              />
+            </view>
 
-        <view className="SpacerMd" />
-        <text className="CardLabel">{STRINGS.dashboard.routine.slotLabel}</text>
-        <view className="SpacerXs" />
-        <OptionChips
-          value={slot}
-          onChange={(next) => setSlot(next as RoutineSlot)}
-          options={[
-            { id: 'morning', label: STRINGS.dashboard.routine.slots.morning },
-            { id: 'afternoon', label: STRINGS.dashboard.routine.slots.afternoon },
-            { id: 'evening', label: STRINGS.dashboard.routine.slots.evening },
-            { id: 'night', label: STRINGS.dashboard.routine.slots.night },
-          ]}
-        />
+            <view className="ChallengeFormSection">
+              <FormField
+                inputKey={`rtn-dur-${formKey}`}
+                label={STRINGS.dashboard.routine.durationLabel}
+                type="digit"
+                defaultValue={durationText}
+                onInput={(val) => {
+                  setDurationText(val);
+                  if (formError) setFormError('');
+                }}
+              />
+              <OptionChips
+                value={DURATION_PRESETS.includes(Number(durationText) as (typeof DURATION_PRESETS)[number]) ? durationText : null}
+                onChange={(next) => {
+                  setDurationText(next);
+                  setFormKey((k) => k + 1);
+                  if (formError) setFormError('');
+                }}
+                options={DURATION_PRESETS.map((m) => ({ id: String(m), label: `${m}m` }))}
+              />
+            </view>
+          </AppCard>
 
-        <view className="SpacerMd" />
-        <text className="CardLabel">{STRINGS.dashboard.routine.scopeLabel}</text>
-        <view className="SpacerXs" />
-        <OptionChips
-          value={scope}
-          onChange={(next) => setScope(next as 'active' | 'all')}
-          options={[
-            { id: 'active', label: STRINGS.dashboard.routine.scopeCurrent },
-            { id: 'all', label: STRINGS.dashboard.routine.scopeAll },
-          ]}
-        />
-      </BottomSheet>
+          <AppCard variant="group" title={STRINGS.dashboard.routine.groupScope}>
+            <OptionChips
+              value={scope}
+              onChange={(next) => setScope(next as 'active' | 'all')}
+              options={[
+                { id: 'active', label: STRINGS.dashboard.routine.scopeCurrent },
+                { id: 'all', label: STRINGS.dashboard.routine.scopeAll },
+              ]}
+            />
+          </AppCard>
+
+          {formError ? (
+            <view className="RoutineFormError">
+              <text className="RoutineFormError__text">{formError}</text>
+            </view>
+          ) : null}
+        </view>
+      </FormScreen>
     </view>
   );
 }

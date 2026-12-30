@@ -153,6 +153,11 @@ export const jaCore = {
       scopeLabel: '言語',
       scopeCurrent: '選択中の言語',
       scopeAll: 'すべての言語',
+      groupDetails: 'ルーティンの詳細',
+      groupSchedule: '時間帯 & 時間',
+      groupScope: '対象言語',
+      errorNameRequired: 'ルーティン名を入力してください。',
+      errorDurationInvalid: '時間は5〜240分で入力してください。',
       cancelBtn: 'キャンセル',
       saveBtn: '保存',
       slots: {

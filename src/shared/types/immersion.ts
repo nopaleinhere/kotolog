@@ -61,6 +61,7 @@ export interface ImmersionLog {
 }
 
 export interface SessionMetaInput {
+  id?: string;
   title?: string;
   activity?: string;
   notes?: string;

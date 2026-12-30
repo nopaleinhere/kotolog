@@ -279,6 +279,7 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
     const s = get();
     const t = timerStore.getState();
     const entry = createImmersionLogEntry({
+      id: meta?.id,
       category,
       media,
       durationMinutes,
@@ -560,26 +561,49 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
     set((s) => ({ dailyRoutines: deleteDailyRoutineItem(s.dailyRoutines, id) }));
   },
   toggleDailyRoutineCompleted: (dateKey, routineId) => {
-    set((s) => ({
-      completedRoutinesByDate: toggleRoutineCompletedInMap(
-        s.completedRoutinesByDate,
-        dateKey,
-        routineId,
-      ),
-    }));
+    const s = get();
+    const alreadyDone = (s.completedRoutinesByDate[dateKey] ?? []).includes(routineId);
+    const nextMap = toggleRoutineCompletedInMap(
+      s.completedRoutinesByDate,
+      dateKey,
+      routineId,
+    );
+    set({ completedRoutinesByDate: nextMap });
+
+    if (!alreadyDone) {
+      const routine = s.dailyRoutines.find((r) => r.id === routineId);
+      if (!routine) return;
+      const deterministicId = `rtnlog-${dateKey}-${routine.id}`;
+      const latestLogs = get().logs;
+      const alreadyLogged = latestLogs.some((l) => l.id === deterministicId);
+      if (!alreadyLogged) {
+        const targetLang = routine.language === 'all' ? s.selectedLanguage : routine.language;
+        get().addLog(routine.category, routine.media, routine.durationMinutes, {
+          id: deterministicId,
+          title: routine.title,
+          language: targetLang,
+          source: 'quick_log',
+        });
+      }
+    }
   },
   completeRoutineAndLog: (dateKey, routine) => {
     const s = get();
     const alreadyDone = (s.completedRoutinesByDate[dateKey] ?? []).includes(routine.id);
     if (!alreadyDone) {
       s.toggleDailyRoutineCompleted(dateKey, routine.id);
+      return;
     }
-    const targetLang = routine.language === 'all' ? s.selectedLanguage : routine.language;
-    s.addLog(routine.category, routine.media, routine.durationMinutes, {
-      title: routine.title,
-      language: targetLang,
-      source: 'quick_log',
-    });
+    const deterministicId = `rtnlog-${dateKey}-${routine.id}`;
+    if (!s.logs.some((l) => l.id === deterministicId)) {
+      const targetLang = routine.language === 'all' ? s.selectedLanguage : routine.language;
+      s.addLog(routine.category, routine.media, routine.durationMinutes, {
+        id: deterministicId,
+        title: routine.title,
+        language: targetLang,
+        source: 'quick_log',
+      });
+    }
   },
 
   getPersistedStateSnapshot: () => toPersistedSnapshot(get()),
