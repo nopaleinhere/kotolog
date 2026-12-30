@@ -146,8 +146,10 @@ export function StatsScreen({ store }: StatsScreenProps) {
               <text className="SectionTitle">{STRINGS.stats.ui.distribusiBahasa}</text>
               <text className="CardInfoMeta">
                 {languageBreakdown.length > 0
-                  ? `${languageBreakdown.length} bahasa dipelajari`
-                  : 'Semua bahasa'}
+                  ? formatString(STRINGS.stats.overview.languagesLearned, {
+                      count: languageBreakdown.length,
+                    })
+                  : STRINGS.stats.overview.allLanguagesLabel}
               </text>
             </view>
 
@@ -163,7 +165,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
                         <text className="BreakdownItem__label">{item.label}</text>
                       </view>
                       <text className="MutedText">
-                        {`${formatDuration(item.minutes)} • ${item.sessions} sesi (${item.percentage}%)`}
+                        {formatString(STRINGS.stats.overview.sessionsInline, {
+                          duration: formatDuration(item.minutes),
+                          sessions: item.sessions,
+                          percent: item.percentage,
+                        })}
                       </text>
                     </view>
                     <ProgressBar percentage={item.percentage} color={item.color} />
@@ -178,7 +184,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view key={cardId} className="Card">
             <view className="RowBetween">
               <text className="SectionTitle">{STRINGS.stats.ui.grafik7HariTerakhir}</text>
-              <text className="CardInfoMeta">{`Total ${formatDuration(habit.totalMinutes7d)}`}</text>
+              <text className="CardInfoMeta">
+                {formatString(STRINGS.stats.overview.totalPrefix, {
+                  duration: formatDuration(habit.totalMinutes7d),
+                })}
+              </text>
             </view>
             <view className="BarChart">
               {last7Days.map((day) => {
@@ -217,7 +227,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view key={cardId} className="Card">
             <view className="RowBetween">
               <text className="SectionTitle">{STRINGS.stats.ui.kalenderHabit28Hari}</text>
-              <text className="CardInfoMeta">{`${habit.goalHitDays30d} hari capai target`}</text>
+              <text className="CardInfoMeta">
+                {formatString(STRINGS.stats.overview.goalHitDays, {
+                  days: habit.goalHitDays30d,
+                })}
+              </text>
             </view>
             <view className="HeatmapGrid">
               {heatmapWeeks.map((week, wIdx) => (
@@ -372,12 +386,12 @@ export function StatsScreen({ store }: StatsScreenProps) {
                 <text className="AnnualCellDetail__date">{selectedAnnualCell.readableDate}</text>
                 <text className="AnnualCellDetail__value">
                   {selectedAnnualCell.minutes > 0
-                    ? `${formatDuration(selectedAnnualCell.minutes)} (${selectedAnnualCell.sessions} sesi)`
+                    ? `${formatDuration(selectedAnnualCell.minutes)} (${selectedAnnualCell.sessions})`
                     : selectedAnnualCell.protection === 'freeze'
-                      ? 'Dilindungi Streak Freeze'
+                      ? STRINGS.stats.overview.annualFreezeLabel
                       : selectedAnnualCell.protection === 'rest'
-                        ? 'Hari Istirahat (Rest Day)'
-                        : 'Belum ada sesi'}
+                        ? STRINGS.stats.overview.annualRestLabel
+                        : STRINGS.stats.overview.annualEmptyLabel}
                 </text>
               </view>
             )}
@@ -406,7 +420,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
                 <text className="CardInfoMeta">
                   {comprehensionPulse.ratedSessions > 0
                     ? `${comprehensionPulse.avgPercent}%`
-                    : 'Belum ada'}
+                    : STRINGS.stats.overview.noneYet}
                 </text>
               </view>
               <view className="StatsSegmentBar">
@@ -455,7 +469,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
                   <view className="PulseHeroBox__left">
                     <text className="CardLabel">{STRINGS.stats.ui.rataRataPemahaman}</text>
                     <text className="PulseHeroBox__value">{`${comprehensionPulse.avgPercent}%`}</text>
-                    <text className="MutedText">{`${comprehensionPulse.ratedSessions} sesi dinilai`}</text>
+                    <text className="MutedText">
+                      {formatString(STRINGS.stats.overview.ratedSessions, {
+                        count: comprehensionPulse.ratedSessions,
+                      })}
+                    </text>
                   </view>
                   {comprehensionPulse.deltaPercent !== null && (() => {
                     const isLight = store.settings.theme === 'light';
@@ -474,7 +492,7 @@ export function StatsScreen({ store }: StatsScreenProps) {
                         ? `+${comprehensionPulse.deltaPercent}%`
                         : comprehensionPulse.deltaPercent < 0
                           ? `${comprehensionPulse.deltaPercent}%`
-                          : 'Stabil';
+                          : STRINGS.stats.overview.trendStable;
                     return (
                       <view className="PulseTrendIndicator">
                         {comprehensionPulse.deltaPercent > 0 && (
@@ -554,7 +572,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
                     <view className="RowBetween">
                       <text className="BreakdownItem__label">{item.label}</text>
                       <text className="MutedText">
-                        {`${formatDuration(item.minutes)} • ${item.sessions} sesi (${item.percentage}%)`}
+                        {formatString(STRINGS.stats.overview.sessionsInline, {
+                          duration: formatDuration(item.minutes),
+                          sessions: item.sessions,
+                          percent: item.percentage,
+                        })}
                       </text>
                     </view>
                     <ProgressBar percentage={item.percentage} color={item.color} />
@@ -570,7 +592,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view key={cardId} className="Card">
             <view className="RowBetween">
               <text className="SectionTitle">{STRINGS.stats.ui.distribusiJenisMedia}</text>
-              <text className="CardInfoMeta">{`${mediaBreakdown.length} jenis media`}</text>
+              <text className="CardInfoMeta">
+                {formatString(STRINGS.stats.overview.mediaTypeCount, {
+                  count: mediaBreakdown.length,
+                })}
+              </text>
             </view>
             <view className="BreakdownList">
               {mediaBreakdown.map((item) => (
@@ -616,7 +642,10 @@ export function StatsScreen({ store }: StatsScreenProps) {
                           reached ? 'MilestoneTitle MilestoneTitle--done' : 'MilestoneTitle'
                         }
                       >
-                        {`${item.hours} Jam — ${item.title}`}
+                        {formatString(STRINGS.stats.overview.milestoneHourTitle, {
+                          hours: item.hours,
+                          title: item.title,
+                        })}
                       </text>
                       <text className="MutedText">{item.stage}</text>
                     </view>
@@ -656,7 +685,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
                     onPress={() => setShowRuleInfo(true)}
                   />
                 </view>
-                <text className="StatsStreakHero__value">{`${habit.currentStreak} hari`}</text>
+                <text className="StatsStreakHero__value">
+                  {formatString(STRINGS.stats.overview.daysValue, {
+                    days: habit.currentStreak,
+                  })}
+                </text>
               </view>
             </view>
 
@@ -676,11 +709,19 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view className="StatsStreakHero__pills">
             <view className="StatsMiniStat">
               <text className="StatsMiniStat__label">{STRINGS.stats.ui.rekorTerbaik}</text>
-              <text className="StatsMiniStat__value">{`${habit.longestStreak} hari`}</text>
+              <text className="StatsMiniStat__value">
+                {formatString(STRINGS.stats.overview.daysValue, {
+                  days: habit.longestStreak,
+                })}
+              </text>
             </view>
             <view className="StatsMiniStat">
               <text className="StatsMiniStat__label">{STRINGS.stats.ui.hariAktif}</text>
-              <text className="StatsMiniStat__value">{`${habit.totalActiveDays} hari`}</text>
+              <text className="StatsMiniStat__value">
+                {formatString(STRINGS.stats.overview.daysValue, {
+                  days: habit.totalActiveDays,
+                })}
+              </text>
             </view>
             <view className="StatsMiniStat">
               <text className="StatsMiniStat__label">{STRINGS.stats.ui.konsistensi}</text>
@@ -691,10 +732,12 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view className="StatsProtectionRow">
             <text className="StatsProtectionRow__meta">
               {habit.todayProtection === 'freeze'
-                ? 'Hari ini dilindungi Freeze'
+                ? STRINGS.stats.overview.protectedFreezeToday
                 : habit.todayProtection === 'rest'
-                  ? 'Hari ini adalah Rest Day'
-                  : `Freeze tersisa: ${habit.freezesRemainingThisMonth}`}
+                  ? STRINGS.stats.overview.protectedRestToday
+                  : formatString(STRINGS.stats.overview.freezesRemaining, {
+                      count: habit.freezesRemainingThisMonth,
+                    })}
             </text>
             <view
               data-testid="open-streak-protection-btn"
@@ -827,7 +870,11 @@ export function StatsScreen({ store }: StatsScreenProps) {
           <view className="Card MetricCard">
             <text className="CardLabel">{STRINGS.stats.ui.totalLintasBahasa}</text>
             <text className="MetricValue">{formatDuration(totalMinutes)}</text>
-            <text className="MutedText">{`${store.logs.length} total sesi`}</text>
+            <text className="MutedText">
+              {formatString(STRINGS.stats.overview.totalSessionsValue, {
+                count: store.logs.length,
+              })}
+            </text>
           </view>
           <view className="Card MetricCard">
             <text className="CardLabel">{STRINGS.stats.ui.rataRataHarian}</text>

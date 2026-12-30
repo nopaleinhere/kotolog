@@ -321,6 +321,9 @@ export const enFeatures = {
         emptyMaintenanceDesc: 'All your media types are currently active.',
         emptyDefaultDesc: 'Add your first media type to keep session logs organized.',
         addAction: '+ Add Media',
+        editTitle: 'Edit Media Type',
+        addTitle: 'Add Media Type',
+        deleteError: 'Unable to delete media type.',
         deleteConfirmDesc:
           'Media "{title}" will be removed. Past session logs stay safe.',
       },
@@ -336,6 +339,8 @@ export const enFeatures = {
         emptyMaintenanceDesc: 'All your Refold categories are currently active.',
         emptyDefaultDesc: 'Add your first Refold category to organize logs.',
         addAction: '+ Add Category',
+        editTitle: 'Edit Refold Category',
+        addTitle: 'Add Refold Category',
         deleteConfirmDesc:
           'Category "{title}" will be removed. Past session logs stay safe.',
       },

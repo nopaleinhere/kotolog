@@ -515,7 +515,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
     setPendingDelete(null);
     setSwipedId(null);
     if (!res.ok) {
-      showNotice(res.error ?? 'Tidak dapat menghapus jenis media.', 'error');
+      showNotice(res.error ?? STRINGS.catalogs.list.media.deleteError, 'error');
     } else {
       setNotice(null);
     }
@@ -903,7 +903,11 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
       <BottomSheet
         visible={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editingItem ? 'Ubah Jenis Media' : 'Tambah Jenis Media'}
+        title={
+          editingItem
+            ? STRINGS.catalogs.list.media.editTitle
+            : STRINGS.catalogs.list.media.addTitle
+        }
         subtitle={STRINGS.catalogs.ui.aturJudulDeskripsiDan}
         testId="media-form-sheet"
         hideCloseButton

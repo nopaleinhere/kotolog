@@ -345,6 +345,9 @@ export const idFeatures = {
         emptyMaintenanceDesc: 'Semua jenis media kamu saat ini berstatus aktif dan siap digunakan.',
         emptyDefaultDesc: 'Tambahkan jenis media pertamamu agar pencatatan sesi makin rapi.',
         addAction: '+ Tambah Media',
+        editTitle: 'Ubah Jenis Media',
+        addTitle: 'Tambah Jenis Media',
+        deleteError: 'Tidak dapat menghapus jenis media.',
         deleteConfirmDesc:
           'Media "{title}" akan dihapus dari daftar. Riwayat sesi lama tetap tersimpan aman.',
       },
@@ -360,6 +363,8 @@ export const idFeatures = {
         emptyMaintenanceDesc: 'Semua kategori Refold kamu saat ini berstatus aktif dan siap digunakan.',
         emptyDefaultDesc: 'Tambahkan kategori Refold pertamamu agar pencatatan sesi makin rapi.',
         addAction: '+ Tambah Kategori',
+        editTitle: 'Ubah Kategori Refold',
+        addTitle: 'Tambah Kategori Refold',
         deleteConfirmDesc:
           'Kategori "{title}" akan dihapus dari daftar. Riwayat sesi lama tetap tersimpan aman.',
       },

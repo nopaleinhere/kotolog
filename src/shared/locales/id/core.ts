@@ -104,6 +104,11 @@ export const idCore = {
       recordStart: 'Rekam Suara',
       playStop: 'Hentikan',
       playReplay: 'Putar Ulang',
+      recorderAndroidOnly: 'Perekam shadowing hanya tersedia di aplikasi Android.',
+      remainingReplay: 'SISA PUTAR ULANG',
+      transcribing: 'Mentranskrip suara...',
+      hideTranscript: 'Sembunyikan Transkrip',
+      showTranscript: 'Lihat Transkrip Suara',
     },
     challenges: {
       title: 'Tantangan & Sprint',

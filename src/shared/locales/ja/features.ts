@@ -316,6 +316,9 @@ export const jaFeatures = {
         emptyMaintenanceDesc: 'すべてのメディア種別が現在有効です。',
         emptyDefaultDesc: '最初のメディア種別を追加しましょう。',
         addAction: '+ メディア追加',
+        editTitle: 'メディア種別を編集',
+        addTitle: 'メディア種別を追加',
+        deleteError: 'メディア種別を削除できません。',
         deleteConfirmDesc: '「{title}」を削除します。過去の履歴は残ります。',
       },
       category: {
@@ -330,6 +333,8 @@ export const jaFeatures = {
         emptyMaintenanceDesc: 'すべてのRefoldカテゴリが現在有効です。',
         emptyDefaultDesc: '最初のRefoldカテゴリを追加しましょう。',
         addAction: '+ カテゴリ追加',
+        editTitle: 'Refoldカテゴリを編集',
+        addTitle: 'Refoldカテゴリを追加',
         deleteConfirmDesc: '「{title}」を削除します。過去の履歴は残ります。',
       },
     },

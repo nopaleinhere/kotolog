@@ -194,8 +194,10 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
             </text>
             <text className="MutedText">
               {weekly.remainingMinutes === 0
-                ? 'Target tercapai!'
-                : `Sisa ${formatDuration(weekly.remainingMinutes)}`}
+                ? STRINGS.stats.overview.goalReachedShort
+                : formatString(STRINGS.stats.overview.remainingShort, {
+                    duration: formatDuration(weekly.remainingMinutes),
+                  })}
             </text>
           </view>
         </view>
@@ -221,8 +223,10 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
             </text>
             <text className="MutedText">
               {monthly.remainingMinutes === 0
-                ? 'Target tercapai!'
-                : `Sisa ${formatDuration(monthly.remainingMinutes)}`}
+                ? STRINGS.stats.overview.goalReachedShort
+                : formatString(STRINGS.stats.overview.remainingShort, {
+                    duration: formatDuration(monthly.remainingMinutes),
+                  })}
             </text>
           </view>
         </view>
@@ -231,7 +235,11 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
       <view className="PaceCustomSection">
         <view className="RowBetween">
           <text className="CardLabel">{STRINGS.stats.ui.targetKustomPrediksi}</text>
-          <text className="MutedText">{`${evaluatedCustomGoals.length} target`}</text>
+          <text className="MutedText">
+            {formatString(STRINGS.stats.overview.goalCount, {
+              count: evaluatedCustomGoals.length,
+            })}
+          </text>
         </view>
 
         {evaluatedCustomGoals.length === 0 ? (
@@ -240,7 +248,9 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
           <view className="PaceCustomList">
             {evaluatedCustomGoals.map(({ goal, currentMinutes, percent, prediction }) => {
               const langLabel =
-                goal.language === 'all' ? 'Semua' : LANGUAGE_MAP[goal.language].label;
+                goal.language === 'all'
+                  ? STRINGS.common.scope.all
+                  : LANGUAGE_MAP[goal.language].label;
               const statusTextClass =
                 prediction.status === 'completed'
                   ? 'PaceStatusText PaceStatusText--done'
@@ -249,14 +259,18 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                     : 'PaceStatusText PaceStatusText--track';
               const statusText =
                 prediction.status === 'completed'
-                  ? 'Tercapai'
+                  ? STRINGS.stats.overview.reached
                   : prediction.status === 'no_pace'
-                    ? 'Butuh data 14h'
+                    ? STRINGS.stats.overview.needData14d
                     : prediction.status === 'behind' && prediction.requiredDailyMinutesForDeadline
-                      ? `Perlu ${formatDuration(prediction.requiredDailyMinutesForDeadline)}/hari`
+                      ? formatString(STRINGS.stats.overview.needDailyPace, {
+                          duration: formatDuration(prediction.requiredDailyMinutesForDeadline),
+                        })
                       : prediction.estimatedDateKey
-                        ? `Est. ${formatShortDateId(prediction.estimatedDateKey)}`
-                        : 'Berjalan';
+                        ? formatString(STRINGS.stats.overview.estimatedDate, {
+                            date: formatShortDateId(prediction.estimatedDateKey),
+                          })
+                        : STRINGS.stats.overview.ongoingShort;
 
               return (
                 <view key={goal.id} className="PaceCustomItem">
@@ -264,7 +278,13 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                     <view className="PaceCustomItem__info">
                       <text className="PaceCustomItem__title">{goal.title}</text>
                       <text className="MutedText">
-                        {`${langLabel}${goal.deadlineDateKey ? ` • Target ${formatShortDateId(goal.deadlineDateKey)}` : ''}`}
+                        {`${langLabel}${
+                          goal.deadlineDateKey
+                            ? ` • ${formatString(STRINGS.stats.overview.targetDate, {
+                                date: formatShortDateId(goal.deadlineDateKey),
+                              })}`
+                            : ''
+                        }`}
                       </text>
                     </view>
                     <view className="PaceCustomItem__actions">

@@ -6,7 +6,7 @@ export interface ToggleSwitchProps {
   disabled?: boolean;
   locked?: boolean;
   size?: 'sm' | 'md';
-  tone?: 'emerald' | 'sky';
+  tone?: 'sky' | 'emerald';
   testId?: string;
 }
 
@@ -18,7 +18,7 @@ export function ToggleSwitch({
   disabled = false,
   locked = false,
   size = 'md',
-  tone = 'emerald',
+  tone = 'sky',
   testId,
 }: ToggleSwitchProps) {
   const handleToggle = () => {
@@ -29,7 +29,7 @@ export function ToggleSwitch({
     'SwitchTrack',
     size === 'sm' ? 'SwitchTrack--sm' : '',
     checked ? 'SwitchTrack--on' : '',
-    checked && tone === 'sky' ? 'SwitchTrack--sky' : '',
+    checked && tone === 'emerald' ? 'SwitchTrack--emerald' : '',
     locked ? 'SwitchTrack--locked' : '',
     disabled ? 'SwitchTrack--disabled' : '',
   ]
@@ -48,7 +48,7 @@ export function ToggleSwitch({
     'SwitchThumb__dot',
     size === 'sm' ? 'SwitchThumb__dot--sm' : '',
     checked ? 'SwitchThumb__dot--on' : '',
-    checked && tone === 'sky' ? 'SwitchThumb__dot--sky' : '',
+    checked && tone === 'emerald' ? 'SwitchThumb__dot--emerald' : '',
   ]
     .filter(Boolean)
     .join(' ');

@@ -103,6 +103,11 @@ export const jaCore = {
       recordStart: '録音開始',
       playStop: '停止',
       playReplay: '再生',
+      recorderAndroidOnly: 'シャドーイング録音はAndroid版のみ対応しています。',
+      remainingReplay: '再生残り時間',
+      transcribing: '音声を文字起こし中...',
+      hideTranscript: '文字起こしを隠す',
+      showTranscript: '文字起こしを表示',
     },
     challenges: {
       title: 'チャレンジ & スプリント',

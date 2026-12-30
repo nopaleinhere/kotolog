@@ -104,6 +104,11 @@ export const enCore = {
       recordStart: 'Record Voice',
       playStop: 'Stop',
       playReplay: 'Replay',
+      recorderAndroidOnly: 'Shadowing recorder is only available on Android.',
+      remainingReplay: 'REMAINING PLAYBACK',
+      transcribing: 'Transcribing audio...',
+      hideTranscript: 'Hide Transcript',
+      showTranscript: 'Show Audio Transcript',
     },
     challenges: {
       title: 'Challenges & Sprints',

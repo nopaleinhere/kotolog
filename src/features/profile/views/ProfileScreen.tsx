@@ -271,8 +271,8 @@ export function ProfileScreen({
                   <text className="SettingBlock__label">{STRINGS.profile.ui.notifikasi}</text>
                   <text className="MutedText">
                     {permissionGranted
-                      ? 'Timer latar belakang & pengingat aktif'
-                      : 'Aktifkan izin untuk timer latar belakang & pengingat'}
+                      ? STRINGS.profile.extra.notifActive
+                      : STRINGS.profile.extra.notifInactive}
                   </text>
                 </view>
                 <ToggleSwitch
@@ -337,7 +337,7 @@ export function ProfileScreen({
                             setPermissionNotice('Notifikasi tes pengingat dikirim!');
                           } else {
                             setPermissionNotice(
-                              'Tes notifikasi pengingat hanya tersedia di perangkat Android.',
+                              STRINGS.profile.extra.testReminderAndroidOnly,
                             );
                           }
                         }}
@@ -355,7 +355,7 @@ export function ProfileScreen({
                   <text className="SettingBlock__label">{STRINGS.profile.ui.kapsulTimerMengambang}</text>
                   <text className="MutedText">
                     {overlayGranted
-                      ? 'Aktif • Tampilkan pil timer mengambang saat aplikasi diminimize'
+                      ? STRINGS.profile.extra.overlayActive
                       : 'Tampilkan pil timer mengambang saat aplikasi diminimize'}
                   </text>
                 </view>
@@ -377,7 +377,7 @@ export function ProfileScreen({
                   <text className="SettingBlock__label">{STRINGS.profile.ui.jalankanDiLatarBelakang}</text>
                   <text className="MutedText">
                     {batteryExempt
-                      ? 'Aktif • Notifikasi timer tetap berjalan meski ditutup dari Recent Apps'
+                      ? STRINGS.profile.extra.bgActive
                       : 'Bebaskan pembatasan baterai agar timer tetap hidup saat ditutup dari Recent Apps'}
                   </text>
                 </view>
@@ -412,9 +412,9 @@ export function ProfileScreen({
                   <text className="MutedText">
                     {settings.focusDndEnabled
                       ? dndGranted
-                        ? 'Aktif • Notifikasi disenyapkan selama Mode Fokus'
-                        : 'Aktif • Memerlukan izin Jangan Ganggu Android'
-                      : 'Nonaktif • Notifikasi tetap berbunyi saat Mode Fokus'}
+                        ? STRINGS.profile.extra.dndActiveGranted
+                        : STRINGS.profile.extra.dndActiveDenied
+                      : STRINGS.profile.extra.dndOff}
                   </text>
                 </view>
                 <ToggleSwitch
@@ -611,8 +611,8 @@ export function ProfileScreen({
                 <text className="SettingBlock__label">{STRINGS.profile.ui.akunSinkronisasiCloud}</text>
                 <text className="MutedText">
                   {cloudSignedIn
-                    ? 'Cadangkan dan sinkronkan progres imersi kamu antar perangkat.'
-                    : 'Mode Offline aktif • Cadangkan data dengan akun cloud'}
+                    ? STRINGS.profile.extra.cloudSubtitleOnline
+                    : STRINGS.profile.extra.cloudSubtitleOffline}
                 </text>
               </view>
 
@@ -636,14 +636,21 @@ export function ProfileScreen({
                   <view className="CloudConnectedInfo">
                     <view className="CloudConnectedDot" />
                     <text className="CloudConnectedInfo__text">
-                      {`Terhubung: ${cloudEmail} • ${formatSyncTimestamp(settings.lastCloudSyncAt)}`}
+                      {formatString(STRINGS.profile.extra.cloudConnectedEmail, {
+                        email: cloudEmail,
+                        time: formatSyncTimestamp(settings.lastCloudSyncAt),
+                      })}
                     </text>
                   </view>
                   <AppButton
                     variant="primary"
                     className="CloudSyncSingleBtn"
                     testId="cloud-sync-btn"
-                    label={cloudBusy ? 'Menyinkron...' : 'Sync Sekarang'}
+                    label={
+                      cloudBusy
+                        ? STRINGS.profile.extra.cloudSyncing
+                        : STRINGS.profile.extra.cloudSyncNow
+                    }
                     onPress={handleCloudSyncNow}
                   />
                 </>
@@ -668,7 +675,9 @@ export function ProfileScreen({
               <view className="SettingBlock__info">
                 <text className="SettingBlock__label">{STRINGS.profile.ui.backupRestoreData}</text>
                 <text className="MutedText">
-                  {`${store.logs.length} sesi tersimpan • Ekspor JSON/CSV atau pulihkan cadangan lokal`}
+                  {formatString(STRINGS.profile.extra.backupSummary, {
+                    count: store.logs.length,
+                  })}
                 </text>
               </view>
               <view className="BackupActionRow">
@@ -720,13 +729,21 @@ export function ProfileScreen({
               <view className="RowBetween">
                 <view className="SettingBlock__info">
                   <text className="SettingBlock__label">{STRINGS.profile.ui.pembaruanAplikasi}</text>
-                  <text className="MutedText">{`Versi terpasang: v${installedAppVersion}`}</text>
+                  <text className="MutedText">
+                    {formatString(STRINGS.profile.extra.installedVersion, {
+                      version: installedAppVersion,
+                    })}
+                  </text>
                 </view>
                 <AppButton
                   variant="secondary"
                   className="UpdateCheckBtn"
                   testId="check-update-btn"
-                  label={updateStatus === 'checking' ? 'Memeriksa...' : 'Cek Update'}
+                  label={
+                    updateStatus === 'checking'
+                      ? STRINGS.profile.extra.checkingUpdate
+                      : STRINGS.profile.extra.checkUpdate
+                  }
                   onPress={handleCheckUpdate}
                 />
               </view>

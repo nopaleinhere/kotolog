@@ -932,7 +932,11 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
       <BottomSheet
         visible={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editingItem ? 'Ubah Kategori Refold' : 'Tambah Kategori Refold'}
+        title={
+          editingItem
+            ? STRINGS.catalogs.list.category.editTitle
+            : STRINGS.catalogs.list.category.addTitle
+        }
         subtitle={STRINGS.catalogs.ui.aturJudulDeskripsiWarna}
         testId="refold-form-sheet"
         hideCloseButton
