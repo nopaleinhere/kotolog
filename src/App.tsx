@@ -25,6 +25,7 @@ import {
   syncTimerNotification,
   useAndroidBackHandler,
   useHasBackOverlay,
+  useNativeLogsAddedListener,
   useNetworkStatusListener,
   useSharedContentListener,
   useShortcutActionListener,
@@ -32,6 +33,7 @@ import {
   useTimerNotificationActionListener,
 } from './shared/hooks/useAndroidBackHandler';
 import { getLocalDateKey } from './shared/services/analytics';
+import { sanitizeImmersionLog } from './shared/services/storageMigration';
 import { trackDatadogView, type DatadogView } from './shared/services/datadogRum';
 import {
   MediaTypeListScreen,
@@ -55,7 +57,7 @@ import {
 } from './features/profile';
 import { StatsScreen } from './features/stats';
 import { FocusModeOverlay, TrackScreen } from './features/track';
-import { timerStore, useAppFacade } from './state/useKotoLogStore';
+import { appStore, timerStore, useAppFacade } from './state/useKotoLogStore';
 import type { AchievementProgress, TabId } from './shared/types/immersion';
 import { setActiveLocale, STRINGS } from './shared/locales';
 
@@ -94,6 +96,21 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
 
   useSharedContentListener((payload) => {
     setSharedCapture(payload);
+  });
+
+  useNativeLogsAddedListener((logsJson) => {
+    try {
+      const parsed: unknown = JSON.parse(logsJson);
+      if (!Array.isArray(parsed)) return;
+      const validLogs = parsed
+        .map((item) => sanitizeImmersionLog(item))
+        .filter((item): item is NonNullable<typeof item> => item !== null);
+      if (validLogs.length > 0) {
+        appStore.getState().mergeNativeLogs(validLogs);
+      }
+    } catch {
+      // Ignore malformed native log payload
+    }
   });
   const [catalogPicker, setCatalogPicker] = useState<{
     screen: 'refold-categories' | 'media-types';

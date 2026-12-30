@@ -308,6 +308,32 @@ export function useSharedContentListener(
   }, []);
 }
 
+export function useNativeLogsAddedListener(
+  onLogsAdded: (logsJson: string) => void,
+): void {
+  const ref = useRef(onLogsAdded);
+  ref.current = onLogsAdded;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      const raw = typeof args[0] === 'string' ? args[0] : '';
+      if (!raw) return;
+      ref.current(raw);
+    };
+    emitter.addListener('onNativeLogsAdded', listener);
+    return () => {
+      emitter.removeListener('onNativeLogsAdded', listener);
+    };
+  }, []);
+}
+
 /* =====================================================================
  * Global LIFO Back-Overlay Stack (BottomSheets & Dialogs)
  * ===================================================================== */

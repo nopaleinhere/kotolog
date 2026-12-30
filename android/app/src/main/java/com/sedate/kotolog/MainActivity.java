@@ -184,6 +184,9 @@ public class MainActivity extends AppCompatActivity
         }
         String savedState = KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
             .getString(KotoLogNavigationModule.STATE_KEY, "");
+        // Cold start already loads the latest savedState via persistedState global prop,
+        // so clear any queued widget quick-logs to avoid duplicate delivery.
+        KotoLogWidgetProvider.consumePendingWidgetLogsJson(this);
         String activeTimerSnapshot = TimerForegroundService.getActiveTimerSnapshotJson(this);
         if (activeTimerSnapshot != null && !activeTimerSnapshot.isEmpty()) {
             timerActive = true;
@@ -1723,6 +1726,12 @@ public class MainActivity extends AppCompatActivity
             sendOverlayPermissionEvent(isOverlayPermissionGranted());
             sendBatteryOptimizationEvent(isBatteryOptimizationIgnored());
             sendDndPermissionEvent(isDndPermissionGranted());
+            String pendingLogsJson = KotoLogWidgetProvider.consumePendingWidgetLogsJson(this);
+            if (pendingLogsJson != null && !pendingLogsJson.isEmpty()) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushString(pendingLogsJson);
+                lynxView.sendGlobalEvent("onNativeLogsAdded", args);
+            }
         }
         if (awaitingMediaDetectSettings) {
             awaitingMediaDetectSettings = false;

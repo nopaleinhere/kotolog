@@ -114,6 +114,7 @@ export interface AppStoreState extends AppDataState {
     durationMinutes: number,
     meta?: SessionMetaInput,
   ) => void;
+  mergeNativeLogs: (incomingLogs: ImmersionLog[]) => number;
   updateLog: (id: string, patch: UpdateLogInput) => void;
   deleteLog: (id: string) => void;
   setSelectedLanguage: (language: LanguageCode) => void;
@@ -274,6 +275,16 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
     set({ logs: [entry, ...s.logs] });
     t.clearSessionMeta();
     trackDatadogAction('immersion_save');
+  },
+
+  mergeNativeLogs: (incomingLogs) => {
+    if (!Array.isArray(incomingLogs) || incomingLogs.length === 0) return 0;
+    const currentLogs = get().logs;
+    const existingIds = new Set(currentLogs.map((l) => l.id));
+    const uniqueNew = incomingLogs.filter((l) => l && l.id && !existingIds.has(l.id));
+    if (uniqueNew.length === 0) return 0;
+    set({ logs: [...uniqueNew, ...currentLogs] });
+    return uniqueNew.length;
   },
 
   updateLog: (id, patch) => {
