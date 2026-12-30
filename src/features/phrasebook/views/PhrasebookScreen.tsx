@@ -1,6 +1,7 @@
 import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { FormScreen } from '../../../shared/components/FormScreen';
 import { IconButton } from '../../../shared/components/IconButton';
 import { ToastBanner } from '../../../shared/components/ToastBanner';
 import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
@@ -444,13 +445,12 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         </view>
       </BottomSheet>
 
-      <BottomSheet
+      <FormScreen
         visible={formOpen}
         onClose={() => setFormOpen(false)}
         title={editingEntry ? STRINGS.phrasebook.screen.editTitle : STRINGS.phrasebook.screen.addTitle}
         subtitle={STRINGS.phrasebook.ui.simpanFrasaPutarPelafalan}
         testId="phrasebook-form-sheet"
-        hideCloseButton
         elevated
         scrollable
         footer={
@@ -614,7 +614,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             <text className="AuthFieldError">{formError}</text>
           )}
         </view>
-      </BottomSheet>
+      </FormScreen>
 
       <ConfirmDialog
         visible={Boolean(pendingDelete)}

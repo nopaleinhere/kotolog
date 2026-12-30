@@ -3,9 +3,9 @@ import { useMemo, useState } from '@lynx-js/react';
 import {
   AppButton,
   AppCard,
-  BottomSheet,
   EmptyStateCard,
   FormField,
+  FormScreen,
   HorizontalIndicator,
   IconButton,
   OptionChips,
@@ -212,11 +212,10 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
         </view>
       )}
 
-      <BottomSheet
+      <FormScreen
         visible={sheetOpen}
         title={STRINGS.dashboard.challenges.sheetTitle}
         subtitle={STRINGS.dashboard.challenges.sheetSubtitle}
-        hideCloseButton
         elevated
         scrollable
         onClose={() => setSheetOpen(false)}
@@ -362,7 +361,7 @@ export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProp
 
           {formError.length > 0 && <text className="FormErrorText">{formError}</text>}
         </view>
-      </BottomSheet>
+      </FormScreen>
     </AppCard>
   );
 }

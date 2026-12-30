@@ -6,6 +6,7 @@ import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { CategoryBadge } from '../../../shared/components/CategoryBadge';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { ExpandChevron } from '../../../shared/components/ExpandChevron';
+import { FormScreen } from '../../../shared/components/FormScreen';
 import { IconButton } from '../../../shared/components/IconButton';
 import { VirtualizedList, type VirtualListEntry } from '../../../shared/components/VirtualizedList';
 import {
@@ -607,14 +608,13 @@ export function HistoryScreen({
         };
 
         return (
-          <BottomSheet
+          <FormScreen
             visible
             hidden={catalogPickerOpen}
             onClose={() => setEditingLog(null)}
             title={STRINGS.history.ui.editSesiImersi}
             subtitle={`${formatReadableDate(editingLog.dateKey, todayKey)} • ${formatLogClockTime(editingLog.createdAt)}`}
             headerAccentColor={editCatMeta.color}
-            hideCloseButton
             scrollable
             footer={
               <>
@@ -930,7 +930,7 @@ export function HistoryScreen({
                     )}
                   </view>
                 </view>
-          </BottomSheet>
+          </FormScreen>
         );
       })()}
 

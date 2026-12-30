@@ -1,6 +1,7 @@
 import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { FormScreen } from '../../../shared/components/FormScreen';
 import { IconButton } from '../../../shared/components/IconButton';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { VirtualizedList, type VirtualListEntry } from '../../../shared/components/VirtualizedList';
@@ -429,13 +430,12 @@ export function MediaLibraryScreen({
         </view>
       </BottomSheet>
 
-      <BottomSheet
+      <FormScreen
         visible={formOpen}
         onClose={() => setFormOpen(false)}
         title={editingItem ? STRINGS.library.form.editTitle : STRINGS.library.form.addTitle}
         subtitle={STRINGS.library.ui.judulDicocokkanOtomatisDengan}
         testId="library-form-sheet"
-        hideCloseButton
         elevated
         scrollable
         footer={
@@ -548,9 +548,9 @@ export function MediaLibraryScreen({
 
           {/* Card 3: Progres Unit & Catatan */}
           <view className="EditLogCard">
-            <view className="ButtonRow">
+            <view className="ButtonRow LibraryUnitRow">
               <view className="EditLogField ButtonFlex">
-                <text className="CardLabel">{STRINGS.library.ui.labelEpBab}</text>
+                <text className="CardLabel LibraryUnitRow__label">{STRINGS.library.ui.labelEpBab}</text>
                 <input
                   key={`lib-unitlabel-${formKey}`}
                   className="TextInput"
@@ -561,7 +561,7 @@ export function MediaLibraryScreen({
                 />
               </view>
               <view className="EditLogField ButtonFlex">
-                <text className="CardLabel">{STRINGS.library.ui.selesai}</text>
+                <text className="CardLabel LibraryUnitRow__label">{STRINGS.library.ui.selesai}</text>
                 <input
                   key={`lib-done-${formKey}`}
                   className="TextInput"
@@ -572,7 +572,7 @@ export function MediaLibraryScreen({
                 />
               </view>
               <view className="EditLogField ButtonFlex">
-                <text className="CardLabel">{STRINGS.library.ui.total}</text>
+                <text className="CardLabel LibraryUnitRow__label">{STRINGS.library.ui.total}</text>
                 <input
                   key={`lib-total-${formKey}`}
                   className="TextInput"
@@ -604,7 +604,7 @@ export function MediaLibraryScreen({
             <text className="AuthFieldError">{formError}</text>
           )}
         </view>
-      </BottomSheet>
+      </FormScreen>
 
       <ConfirmDialog
         visible={Boolean(pendingDelete)}

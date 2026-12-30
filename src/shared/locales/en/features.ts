@@ -167,7 +167,7 @@ export const enFeatures = {
       judulSeriKonten: 'Series / Content Title',
       status: 'Status',
       kategoriRefold: 'Refold Category',
-      labelEpBab: 'Unit Label (Ep/Ch)',
+      labelEpBab: 'Unit (Ep/Ch)',
       selesai: 'Done',
       total: 'Total',
       catatanOpsional: 'Notes (Optional)',

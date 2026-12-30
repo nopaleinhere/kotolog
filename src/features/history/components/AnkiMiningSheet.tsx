@@ -1,6 +1,6 @@
 import { AppButton } from '../../../shared/components/AppButton';
-import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ExpandChevron } from '../../../shared/components/ExpandChevron';
+import { FormScreen } from '../../../shared/components/FormScreen';
 import { Icon } from '../../../shared/components/Icon';
 import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
 import { ANKI_CARD_ACCENTS } from '../logic/ankiMining';
@@ -67,13 +67,13 @@ export function AnkiMiningSheet({
   if (!log) return null;
 
   return (
-    <BottomSheet
+    <FormScreen
       visible
       onClose={onClose}
       title={STRINGS.history.ui.kirimKeAnkidroid}
       subtitle={STRINGS.history.ui.simpanKalimatAtauKosakata}
       testId="anki-mining-sheet"
-      closeTestId="anki-sheet-close-btn"
+      backTestId="anki-sheet-close-btn"
       scrollable={!sentResult}
       footer={
         sentResult ? (
@@ -353,6 +353,6 @@ export function AnkiMiningSheet({
               </view>
           </>
         )}
-    </BottomSheet>
+    </FormScreen>
   );
 }

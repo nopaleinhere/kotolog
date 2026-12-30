@@ -13,6 +13,8 @@ export { ExpandChevron } from './ExpandChevron';
 export type { ExpandChevronProps } from './ExpandChevron';
 export { FormField } from './FormField';
 export type { FormFieldProps } from './FormField';
+export { FormScreen } from './FormScreen';
+export type { FormScreenProps } from './FormScreen';
 export { HorizontalIndicator } from './HorizontalIndicator';
 export type { HorizontalIndicatorProps, HorizontalSegment } from './HorizontalIndicator';
 export { Icon } from './Icon';

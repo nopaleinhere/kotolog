@@ -2,6 +2,7 @@ import { useMemo, useState } from '@lynx-js/react';
 
 import { LANGUAGE_MAP } from '../../../shared/constants/immersion';
 import { formatDuration } from '../../../shared/services/analytics';
+import { formatCompactHours } from '../../../shared/services/dateUtils';
 import {
   evaluateCustomGoal,
   formatShortDateId,
@@ -12,7 +13,7 @@ import {
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
 import type { LanguageCode } from '../../../shared/types/immersion';
 import { AppButton } from '../../../shared/components/AppButton';
-import { BottomSheet } from '../../../shared/components/BottomSheet';
+import { FormScreen } from '../../../shared/components/FormScreen';
 import { IconButton } from '../../../shared/components/IconButton';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { formatString, STRINGS } from '../../../shared/locales';
@@ -323,13 +324,12 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
         )}
       </view>
 
-      <BottomSheet
+      <FormScreen
         visible={sheetOpen}
         onClose={() => setSheetOpen(false)}
         title={STRINGS.stats.ui.aturTargetPrediksi}
         subtitle={STRINGS.stats.ui.sesuaikanTargetMingguanBulanan}
         testId="pace-goals-sheet"
-        hideCloseButton
         elevated
         scrollable
         footer={
@@ -368,7 +368,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                         weeklyHoursInput === String(h) ? 'Chip__text Chip__text--active' : 'Chip__text'
                       }
                     >
-                      {`${h}j`}
+                      {formatCompactHours(h * 60)}
                     </text>
                   </view>
                 ))}
@@ -405,7 +405,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
                         monthlyHoursInput === String(h) ? 'Chip__text Chip__text--active' : 'Chip__text'
                       }
                     >
-                      {`${h}j`}
+                      {formatCompactHours(h * 60)}
                     </text>
                   </view>
                 ))}
@@ -500,7 +500,7 @@ export function PaceGoalsCard({ store, todayKey }: PaceGoalsCardProps) {
             <text className="AuthFieldError">{formError}</text>
           )}
         </view>
-      </BottomSheet>
+      </FormScreen>
     </view>
   );
 }
