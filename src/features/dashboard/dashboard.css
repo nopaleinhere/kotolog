@@ -466,3 +466,95 @@
 .ChallengeFormSection .CardLabel {
   margin-bottom: 0;
 }
+
+/* ===== KTL-051: Daily Routine Planner ===== */
+.RoutineList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.RoutineRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.AppShell--midnight .RoutineRow {
+  background-color: rgba(148, 163, 184, 0.06);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+.AppShell--light .RoutineRow {
+  background-color: #F8FAFC;
+  border-color: #E2E8F0;
+}
+
+.RoutineRow--done {
+  border-color: rgba(52, 211, 153, 0.35);
+  background-color: rgba(52, 211, 153, 0.08);
+}
+
+.AppShell--light .RoutineRow--done {
+  background-color: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.RoutineCheck {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--light .RoutineCheck {
+  border-color: #94A3B8;
+}
+
+.RoutineCheck--done {
+  background-color: #34D399;
+  border-color: #34D399;
+}
+
+.RoutineCheck__mark {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0B1220;
+}
+
+.RoutineRow__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.RoutineRow__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+
+.AppShell--light .RoutineRow__title {
+  color: #0F172A;
+}
+
+.RoutineRow__title--done {
+  color: #94A3B8;
+  text-decoration: line-through;
+}
+
+.RoutineRow__actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}

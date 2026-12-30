@@ -1,6 +1,10 @@
 import { AppButton } from '../../../shared/components/AppButton';
 import { CategoryBadge } from '../../../shared/components/CategoryBadge';
 import { ExpandChevron } from '../../../shared/components/ExpandChevron';
+import { FormField } from '../../../shared/components/FormField';
+import { OptionChips } from '../../../shared/components/OptionChips';
+import { isReadingSession } from '../../stats/logic/readingSpeed';
+import type { ReadingUnit } from '../../../shared/types/immersion';
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { mapDetectedMediaToImmersion } from '../logic/mediaAutoDetect';
@@ -42,6 +46,8 @@ export function TrackScreen({
     sessionActivity: liveTimer.sessionActivity,
     sessionNotes: liveTimer.sessionNotes,
     sessionComprehension: liveTimer.sessionComprehension,
+    sessionReadingAmount: liveTimer.sessionReadingAmount,
+    sessionReadingUnit: liveTimer.sessionReadingUnit,
     timerMode: liveTimer.timerMode,
     timerSeconds: liveTimer.timerSeconds,
     countdownTargetSeconds: liveTimer.countdownTargetSeconds,
@@ -471,6 +477,34 @@ export function TrackScreen({
                   })}
                 </view>
               </view>
+
+              {isReadingSession(store.selectedCategory, store.selectedMedia) && (
+                <view className="ComprehensionBlock" data-testid="reading-volume-block">
+                  <FormField
+                    inputKey={`reading-amount-${store.sessionReadingAmount === null ? 'empty' : 'filled'}`}
+                    label={STRINGS.stats.readingSpeed.inputLabel}
+                    placeholder={STRINGS.stats.readingSpeed.inputPlaceholder}
+                    type="digit"
+                    defaultValue={
+                      store.sessionReadingAmount ? String(store.sessionReadingAmount) : ''
+                    }
+                    onInput={(val) => {
+                      const n = parseInt(val, 10);
+                      store.setSessionReadingAmount(!Number.isNaN(n) && n > 0 ? n : null);
+                    }}
+                  />
+                  <view className="SpacerXs" />
+                  <OptionChips
+                    value={store.sessionReadingUnit}
+                    onChange={(next) => store.setSessionReadingUnit(next as ReadingUnit)}
+                    options={[
+                      { id: 'pages', label: STRINGS.stats.readingSpeed.unitPages },
+                      { id: 'chars', label: STRINGS.stats.readingSpeed.unitChars },
+                      { id: 'words', label: STRINGS.stats.readingSpeed.unitWords },
+                    ]}
+                  />
+                </view>
+              )}
             </view>
 
             {mode === 'timer' ? (

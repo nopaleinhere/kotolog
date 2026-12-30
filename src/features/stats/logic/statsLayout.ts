@@ -2,6 +2,8 @@ import type { StatsCardId, StatsLayoutConfig } from '../../../shared/types/setti
 
 export const DEFAULT_STATS_CARD_ORDER: readonly StatsCardId[] = [
   'pace_goals',
+  'language_roadmap',
+  'reading_speed',
   'smart_insights',
   'monthly_trends',
   'reflection_timeline',

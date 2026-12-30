@@ -12,6 +12,10 @@ import {
 import { sanitizeMediaLibrary } from '../../features/library/logic/mediaLibrary';
 import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../../features/stats/logic/pacePredictor';
 import { sanitizePhrasebook } from '../../features/phrasebook/logic/phrasebook';
+import {
+  sanitizeCompletedRoutinesByDate,
+  sanitizeDailyRoutines,
+} from '../../features/dashboard/logic/routinePlanner';
 import { sanitizeChallenges } from '../../features/dashboard/logic/challenges';
 import { sanitizeWeeklyReflections } from '../../features/stats/logic/reflectionTimeline';
 import {
@@ -127,6 +131,8 @@ export function createDefaultPersistedState(): PersistedState {
     streakProtection: { ...DEFAULT_STREAK_PROTECTION, restWeekdays: [], frozenDateKeys: [] },
     challenges: [],
     weeklyReflections: [],
+    dailyRoutines: [],
+    completedRoutinesByDate: {},
   };
 }
 
@@ -189,6 +195,22 @@ export function sanitizeImmersionLog(raw: unknown): ImmersionLog | null {
         })()
       : undefined;
 
+  const rawReadingAmount = item.readingAmount;
+  const readingAmount =
+    typeof rawReadingAmount === 'number' &&
+    Number.isFinite(rawReadingAmount) &&
+    rawReadingAmount > 0
+      ? Math.max(1, Math.round(rawReadingAmount))
+      : undefined;
+  const readingUnit: 'chars' | 'words' | 'pages' | undefined =
+    readingAmount !== undefined
+      ? item.readingUnit === 'chars' ||
+        item.readingUnit === 'words' ||
+        item.readingUnit === 'pages'
+        ? item.readingUnit
+        : 'pages'
+      : undefined;
+
   return {
     id,
     category,
@@ -203,6 +225,7 @@ export function sanitizeImmersionLog(raw: unknown): ImmersionLog | null {
     ...(source ? { source } : {}),
     ...(verifiedLiveMinutes !== undefined ? { verifiedLiveMinutes } : {}),
     ...(comprehension !== undefined ? { comprehension } : {}),
+    ...(readingAmount !== undefined ? { readingAmount, readingUnit } : {}),
   };
 }
 
@@ -347,6 +370,8 @@ export function migratePersistedState(raw: unknown): PersistedState {
   const streakProtection = sanitizeStreakProtection(parsed.streakProtection);
   const challenges = sanitizeChallenges(parsed.challenges);
   const weeklyReflections = sanitizeWeeklyReflections(parsed.weeklyReflections);
+  const dailyRoutines = sanitizeDailyRoutines(parsed.dailyRoutines);
+  const completedRoutinesByDate = sanitizeCompletedRoutinesByDate(parsed.completedRoutinesByDate);
 
   return {
     schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
@@ -369,5 +394,7 @@ export function migratePersistedState(raw: unknown): PersistedState {
     streakProtection,
     challenges,
     weeklyReflections,
+    dailyRoutines,
+    completedRoutinesByDate,
   };
 }

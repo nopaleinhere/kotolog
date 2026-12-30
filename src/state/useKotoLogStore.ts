@@ -4,6 +4,7 @@ import type { ImmersionMission } from '../features/dashboard/logic/missionsAndSh
 import type { CreateLibraryItemInput, LibraryItemPatch } from '../features/library/logic/mediaLibrary';
 import type { CreatePhraseEntryInput, PhraseEntryPatch } from '../features/phrasebook/logic/phrasebook';
 import type { CreateChallengeInput } from '../features/dashboard/logic/challenges';
+import type { CreateDailyRoutineInput } from '../features/dashboard/logic/routinePlanner';
 import type { SaveWeeklyReflectionInput } from '../features/stats/logic/reflectionTimeline';
 import { getInitialActiveLiveTimer } from '../shared/hooks/useAndroidBackHandler';
 import { playSystemTimerSound } from '../shared/hooks/useTimerBridge';
@@ -15,6 +16,7 @@ import type {
   ChallengeSprintItem,
   CustomGoalItem,
   DailyGoalByLanguage,
+  DailyRoutineItem,
   ImmersionCategory,
   ImmersionLog,
   LanguageCode,
@@ -24,6 +26,7 @@ import type {
   PaceGoalsConfig,
   PersistedState,
   PhrasebookEntry,
+  ReadingUnit,
   RefoldCategoryItem,
   SessionMetaInput,
   StreakProtectionConfig,
@@ -57,12 +60,16 @@ export interface KotoLogStore {
   streakProtection: StreakProtectionConfig;
   challenges: ChallengeSprintItem[];
   weeklyReflections: WeeklyReflectionEntry[];
+  dailyRoutines: DailyRoutineItem[];
+  completedRoutinesByDate: Record<string, string[]>;
   selectedCategory: ImmersionCategory;
   selectedMedia: MediaType;
   sessionTitle: string;
   sessionActivity: string;
   sessionNotes: string;
   sessionComprehension: number | null;
+  sessionReadingAmount: number | null;
+  sessionReadingUnit: ReadingUnit;
   timerMode: TimerMode;
   timerSeconds: number;
   countdownTargetSeconds: number;
@@ -76,6 +83,8 @@ export interface KotoLogStore {
   setSessionActivity: (activity: string) => void;
   setSessionNotes: (notes: string) => void;
   setSessionComprehension: (score: number | null) => void;
+  setSessionReadingAmount: (amount: number | null) => void;
+  setSessionReadingUnit: (unit: ReadingUnit) => void;
   clearSessionMeta: () => void;
   setTimerMode: (mode: TimerMode) => void;
   setCountdownMinutes: (minutes: number) => void;
@@ -150,6 +159,10 @@ export interface KotoLogStore {
   deleteChallenge: (id: string) => void;
   saveWeeklyReflection: (input: SaveWeeklyReflectionInput) => void;
   deleteWeeklyReflection: (id: string) => void;
+  addDailyRoutine: (input: CreateDailyRoutineInput) => void;
+  deleteDailyRoutine: (id: string) => void;
+  toggleDailyRoutineCompleted: (dateKey: string, routineId: string) => void;
+  completeRoutineAndLog: (dateKey: string, routine: DailyRoutineItem) => void;
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -184,6 +197,8 @@ function useStoreFacadeInternal(subscribeToTimerTicks: boolean): KotoLogStore {
   const sessionActivity = useTimerStore((s) => s.sessionActivity);
   const sessionNotes = useTimerStore((s) => s.sessionNotes);
   const sessionComprehension = useTimerStore((s) => s.sessionComprehension);
+  const sessionReadingAmount = useTimerStore((s) => s.sessionReadingAmount);
+  const sessionReadingUnit = useTimerStore((s) => s.sessionReadingUnit);
   const timerMode = useTimerStore((s) => s.timerMode);
   const countdownTargetSeconds = useTimerStore((s) => s.countdownTargetSeconds);
   const countdownCompleted = useTimerStore((s) => s.countdownCompleted);
@@ -226,6 +241,8 @@ function useStoreFacadeInternal(subscribeToTimerTicks: boolean): KotoLogStore {
       activity: t.sessionActivity,
       notes: t.sessionNotes,
       comprehension: t.sessionComprehension,
+      readingAmount: t.sessionReadingAmount,
+      readingUnit: t.sessionReadingUnit,
       source: 'live_timer',
     });
     t.clearSessionMeta();
@@ -297,12 +314,16 @@ function useStoreFacadeInternal(subscribeToTimerTicks: boolean): KotoLogStore {
       streakProtection: app.streakProtection,
       challenges: app.challenges,
       weeklyReflections: app.weeklyReflections,
+      dailyRoutines: app.dailyRoutines,
+      completedRoutinesByDate: app.completedRoutinesByDate,
       selectedCategory,
       selectedMedia,
       sessionTitle,
       sessionActivity,
       sessionNotes,
       sessionComprehension,
+      sessionReadingAmount,
+      sessionReadingUnit,
       timerMode,
       timerSeconds,
       countdownTargetSeconds,
@@ -316,6 +337,8 @@ function useStoreFacadeInternal(subscribeToTimerTicks: boolean): KotoLogStore {
       setSessionActivity: timerActions.setSessionActivity,
       setSessionNotes: timerActions.setSessionNotes,
       setSessionComprehension: timerActions.setSessionComprehension,
+      setSessionReadingAmount: timerActions.setSessionReadingAmount,
+      setSessionReadingUnit: timerActions.setSessionReadingUnit,
       clearSessionMeta: timerActions.clearSessionMeta,
       setTimerMode: timerActions.setTimerMode,
       setCountdownMinutes: timerActions.setCountdownMinutes,
@@ -370,6 +393,10 @@ function useStoreFacadeInternal(subscribeToTimerTicks: boolean): KotoLogStore {
       deleteChallenge: app.deleteChallenge,
       saveWeeklyReflection: app.saveWeeklyReflection,
       deleteWeeklyReflection: app.deleteWeeklyReflection,
+      addDailyRoutine: app.addDailyRoutine,
+      deleteDailyRoutine: app.deleteDailyRoutine,
+      toggleDailyRoutineCompleted: app.toggleDailyRoutineCompleted,
+      completeRoutineAndLog: app.completeRoutineAndLog,
       getPersistedStateSnapshot: app.getPersistedStateSnapshot,
       importBackupState: app.importBackupState,
     }),
@@ -382,6 +409,8 @@ function useStoreFacadeInternal(subscribeToTimerTicks: boolean): KotoLogStore {
       sessionActivity,
       sessionNotes,
       sessionComprehension,
+      sessionReadingAmount,
+      sessionReadingUnit,
       timerMode,
       timerSeconds,
       countdownTargetSeconds,

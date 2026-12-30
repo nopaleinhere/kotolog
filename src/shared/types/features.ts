@@ -74,3 +74,16 @@ export interface PhrasebookEntry {
   createdAt: string;
   updatedAt: string;
 }
+
+export type RoutineSlot = 'morning' | 'afternoon' | 'evening' | 'night';
+
+export interface DailyRoutineItem {
+  id: string;
+  title: string;
+  slot: RoutineSlot;
+  durationMinutes: number;
+  language: LanguageCode | 'all';
+  category: ImmersionCategory;
+  media: MediaType;
+  createdAt: string;
+}
