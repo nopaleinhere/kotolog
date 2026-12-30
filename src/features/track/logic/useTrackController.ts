@@ -10,6 +10,7 @@ import {
   mapDetectedMediaToImmersion,
   type DetectedMediaSession,
 } from './mediaAutoDetect';
+import { evaluateSmartAutoPause } from './smartAutoPause';
 import { formatDuration } from '../../../shared/services/analytics';
 import { formatString, STRINGS } from '../../../shared/locales';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
@@ -35,6 +36,7 @@ export function useTrackController({ store, initialMode = 'timer' }: UseTrackCon
   const [mediaPermGranted, setMediaPermGranted] = useState<boolean | null>(null);
   const [detectedMedia, setDetectedMedia] = useState<DetectedMediaSession | null>(null);
   const manualScanRef = useRef(false);
+  const wasMediaPlayingRef = useRef(false);
 
   const [titleSyncKey, setTitleSyncKey] = useState(0);
   const [notesSyncKey, setNotesSyncKey] = useState(0);
@@ -101,6 +103,23 @@ export function useTrackController({ store, initialMode = 'timer' }: UseTrackCon
     },
     onDetected: (session) => {
       if (!mediaAutoDetectEnabled) return;
+      const decision = evaluateSmartAutoPause({
+        enabled: store.settings.smartAutoPauseEnabled === true,
+        timerRunning: store.isTimerRunning,
+        mediaWasPlaying: wasMediaPlayingRef.current,
+        mediaIsPlaying: session.active && session.isPlaying,
+        inPhoneCall: false,
+      });
+      wasMediaPlayingRef.current = session.active && session.isPlaying;
+      if (decision.shouldPause) {
+        store.toggleTimer();
+        showToast(
+          decision.reason === 'phone_call'
+            ? STRINGS.track.smartAutoPause.pausedByCall
+            : STRINGS.track.smartAutoPause.pausedByMedia,
+          'success',
+        );
+      }
       setDetectedMedia(session.active ? session : null);
       if (!session.active && manualScanRef.current) {
         showToast(STRINGS.track.toast.noActiveMedia, 'error');

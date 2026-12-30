@@ -101,6 +101,20 @@ export const jaCore = {
       berandaCatatDanRiwayat: 'ホーム・記録・履歴がこの言語に切り替わります',
       tutup: '閉じる',
     },
+    shareCapture: {
+      title: '共有からクイック保存',
+      subtitle: 'フレーズ帳へ保存するか、このタイトルでタイマーを開始できます。',
+      tabPhrasebook: 'フレーズ帳',
+      tabTimer: 'タイマー開始',
+      fieldSentence: '文 / 単語',
+      fieldTitle: '教材タイトル',
+      placeholderMain: 'テキストを編集...',
+      fieldMeaning: '意味 / メモ (任意)',
+      placeholderMeaning: '意味や文脈を入力...',
+      savePhraseBtn: 'フレーズ保存',
+      startTimerBtn: 'タイマー開始',
+      savedToast: 'フレーズ帳に保存しました！',
+    },
   },
   dashboard: {
     hero: {
@@ -216,6 +230,10 @@ export const jaCore = {
     },
   },
   track: {
+    smartAutoPause: {
+      pausedByMedia: 'メディア停止のためタイマーを自動一時停止しました。',
+      pausedByCall: '通話中のためタイマーを自動一時停止しました。',
+    },
     toast: {
       noActiveMedia: '再生中のメディアが検出されませんでした。',
       filledFromApp: '{app}から自動入力しました！',

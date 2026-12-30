@@ -72,6 +72,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity
     implements KotoLogNavigationModule.Listener, TimerForegroundService.ActionListener {
@@ -208,6 +209,10 @@ public class MainActivity extends AppCompatActivity
                 globalProps.put("initialShortcutAction", "start_countdown");
             } else if (ACTION_SHORTCUT_START_TIMER.equals(launchIntent.getAction())) {
                 globalProps.put("initialShortcutAction", "start_timer");
+            }
+            String sharedJson = extractSharedContentJson(launchIntent);
+            if (sharedJson != null && !sharedJson.isEmpty()) {
+                globalProps.put("initialSharedContent", sharedJson);
             }
         }
         if (savedState != null && !savedState.isEmpty()) {
@@ -1653,7 +1658,35 @@ public class MainActivity extends AppCompatActivity
                 JavaOnlyArray args = new JavaOnlyArray();
                 args.pushString("start_timer");
                 lynxView.sendGlobalEvent("onShortcutAction", args);
+            } else {
+                String sharedJson = extractSharedContentJson(intent);
+                if (sharedJson != null && !sharedJson.isEmpty()) {
+                    JavaOnlyArray args = new JavaOnlyArray();
+                    args.pushString(sharedJson);
+                    lynxView.sendGlobalEvent("onSharedContent", args);
+                }
             }
+        }
+    }
+
+    private String extractSharedContentJson(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) {
+            return null;
+        }
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+        String safeText = text != null ? text.trim() : "";
+        String safeSubject = subject != null ? subject.trim() : "";
+        if (safeText.isEmpty() && safeSubject.isEmpty()) {
+            return null;
+        }
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("text", safeText);
+            obj.put("subject", safeSubject);
+            return obj.toString();
+        } catch (Exception ignored) {
+            return null;
         }
     }
 

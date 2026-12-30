@@ -491,6 +491,11 @@ export const enStatsAndProfile = {
         descOn: 'On • Show YouTube / Spotify detection on Track tab',
         descOff: 'Off • Hide media detection bar from Track tab',
       },
+      smartAutoPause: {
+        label: 'Smart Auto-Pause',
+        descOn: 'On • Auto-pause timer when media pauses or during calls',
+        descOff: 'Off • Timer keeps running until paused manually',
+      },
       extra: {
         notifActive: 'Background timer & reminders active',
         notifInactive: 'Enable permission for background timer & reminders',

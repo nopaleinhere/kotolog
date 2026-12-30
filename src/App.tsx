@@ -8,6 +8,7 @@ import {
   Icon,
   OnboardingDialogs,
   PageTransitionLayer,
+  ShareCaptureSheet,
   SplashScreen,
 } from './shared/components';
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './shared/components/overlayTouchGuard';
@@ -16,13 +17,16 @@ import {
   consumeTopBackOverlay,
   getInitialActiveLiveTimer,
   getInitialNetworkOnline,
+  getInitialSharedContent,
   getInitialShortcutAction,
   type ProfileView,
   resolveBackStep,
+  type SharedContentPayload,
   syncTimerNotification,
   useAndroidBackHandler,
   useHasBackOverlay,
   useNetworkStatusListener,
+  useSharedContentListener,
   useShortcutActionListener,
   useSystemBars,
   useTimerNotificationActionListener,
@@ -83,7 +87,14 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   const [profileView, setProfileView] = useState<ProfileView>('none');
   const [showAuthFromProfile, setShowAuthFromProfile] = useState(false);
   const [isNetworkOnline, setIsNetworkOnline] = useState<boolean>(() => getInitialNetworkOnline());
+  const [sharedCapture, setSharedCapture] = useState<SharedContentPayload | null>(() =>
+    getInitialSharedContent(),
+  );
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
+
+  useSharedContentListener((payload) => {
+    setSharedCapture(payload);
+  });
   const [catalogPicker, setCatalogPicker] = useState<{
     screen: 'refold-categories' | 'media-types';
     selectedId: string;
@@ -677,6 +688,30 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           setUnlockQueue((q) => q.slice(1));
         }}
         onDismiss={() => setUnlockQueue((q) => q.slice(1))}
+      />
+
+      <ShareCaptureSheet
+        payload={splashPhase === 'done' ? sharedCapture : null}
+        onClose={() => setSharedCapture(null)}
+        onSavePhrase={(entry) => {
+          store.addPhraseEntry({
+            sentence: entry.sentence,
+            meaning: entry.meaning,
+            language: store.selectedLanguage,
+            media: entry.media,
+            sourceTitle: entry.sourceTitle,
+            status: 'new',
+          });
+          showAppToast(STRINGS.navigation.shareCapture.savedToast, 'success');
+        }}
+        onStartTimer={(entry) => {
+          store.setSessionTitle(entry.title);
+          store.setSelectedMedia(entry.media);
+          handleSelectTab('track', 'timer');
+          if (!store.isTimerRunning) {
+            store.toggleTimer();
+          }
+        }}
       />
 
       {appToast && (
