@@ -18,7 +18,7 @@ import { STRINGS } from '../../../shared/locales';
 export const RARITY_META: Record<
   AchievementRarity,
   {
-    label: string;
+    readonly label: string;
     tierCode: string;
     color: string;
     lightColor: string;
@@ -32,7 +32,7 @@ export const RARITY_META: Record<
   }
 > = {
   common: {
-    label: 'Common',
+    get label() { return STRINGS.profile.rarities.common; },
     tierCode: 'C',
     color: '#E2E8F0',
     lightColor: '#475569',
@@ -45,7 +45,7 @@ export const RARITY_META: Record<
     textGlow: '0 0 8px rgba(226, 232, 240, 0.45)',
   },
   rare: {
-    label: 'Rare',
+    get label() { return STRINGS.profile.rarities.rare; },
     tierCode: 'R',
     color: '#7DD3FC',
     lightColor: '#0284C7',
@@ -59,7 +59,7 @@ export const RARITY_META: Record<
     textGlow: '0 0 10px rgba(56, 189, 248, 0.65)',
   },
   epic: {
-    label: 'Epic',
+    get label() { return STRINGS.profile.rarities.epic; },
     tierCode: 'E',
     color: '#E9D5FF',
     lightColor: '#7E22CE',
@@ -73,7 +73,7 @@ export const RARITY_META: Record<
     textGlow: '0 0 10px rgba(192, 132, 252, 0.7)',
   },
   legendary: {
-    label: 'Legendary',
+    get label() { return STRINGS.profile.rarities.legendary; },
     tierCode: 'S',
     color: '#FDE68A',
     lightColor: '#B45309',
@@ -92,7 +92,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'starter_wanderer',
     get name() { return STRINGS.profile.achievements.starter_wanderer.name; },
-    title: 'Novice Wanderer',
+    get title() { return STRINGS.profile.achievements.starter_wanderer.title; },
     get description() { return STRINGS.profile.achievements.starter_wanderer.description; },
     rarity: 'common',
     icon: 'compass',
@@ -103,7 +103,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'first_step',
     get name() { return STRINGS.profile.achievements.first_step.name; },
-    title: 'Immersion Initiate',
+    get title() { return STRINGS.profile.achievements.first_step.title; },
     get description() { return STRINGS.profile.achievements.first_step.description; },
     rarity: 'common',
     icon: 'spark',
@@ -114,7 +114,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'streak_3',
     get name() { return STRINGS.profile.achievements.streak_3.name; },
-    title: 'Flame Keeper',
+    get title() { return STRINGS.profile.achievements.streak_3.title; },
     get description() { return STRINGS.profile.achievements.streak_3.description; },
     rarity: 'common',
     icon: 'flame',
@@ -125,7 +125,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'streak_7',
     get name() { return STRINGS.profile.achievements.streak_7.name; },
-    title: 'Iron Habit',
+    get title() { return STRINGS.profile.achievements.streak_7.title; },
     get description() { return STRINGS.profile.achievements.streak_7.description; },
     rarity: 'rare',
     icon: 'shield',
@@ -136,7 +136,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'marathon_day',
     get name() { return STRINGS.profile.achievements.marathon_day.name; },
-    title: 'Deep Diver',
+    get title() { return STRINGS.profile.achievements.marathon_day.title; },
     get description() { return STRINGS.profile.achievements.marathon_day.description; },
     rarity: 'rare',
     icon: 'trident',
@@ -147,7 +147,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'polymath_media',
     get name() { return STRINGS.profile.achievements.polymath_media.name; },
-    title: 'Media Explorer',
+    get title() { return STRINGS.profile.achievements.polymath_media.title; },
     get description() { return STRINGS.profile.achievements.polymath_media.description; },
     rarity: 'rare',
     icon: 'prism',
@@ -158,7 +158,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'hours_10',
     get name() { return STRINGS.profile.achievements.hours_10.name; },
-    title: 'Input Adept',
+    get title() { return STRINGS.profile.achievements.hours_10.title; },
     get description() { return STRINGS.profile.achievements.hours_10.description; },
     rarity: 'rare',
     icon: 'tome',
@@ -169,7 +169,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'balanced_refold',
     get name() { return STRINGS.profile.achievements.balanced_refold.name; },
-    title: 'Refold Alchemist',
+    get title() { return STRINGS.profile.achievements.balanced_refold.title; },
     get description() { return STRINGS.profile.achievements.balanced_refold.description; },
     rarity: 'epic',
     icon: 'flask',
@@ -180,7 +180,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'streak_30',
     get name() { return STRINGS.profile.achievements.streak_30.name; },
-    title: 'Unbroken Master',
+    get title() { return STRINGS.profile.achievements.streak_30.title; },
     get description() { return STRINGS.profile.achievements.streak_30.description; },
     rarity: 'epic',
     icon: 'wings',
@@ -191,7 +191,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'hours_50',
     get name() { return STRINGS.profile.achievements.hours_50.name; },
-    title: 'Immersion Veteran',
+    get title() { return STRINGS.profile.achievements.hours_50.title; },
     get description() { return STRINGS.profile.achievements.hours_50.description; },
     rarity: 'epic',
     icon: 'swords',
@@ -202,7 +202,7 @@ export const ACHIEVEMENT_DEFINITIONS: readonly AchievementDefinition[] = [
   {
     id: 'hours_100',
     get name() { return STRINGS.profile.achievements.hours_100.name; },
-    title: 'Immersion Sovereign',
+    get title() { return STRINGS.profile.achievements.hours_100.title; },
     get description() { return STRINGS.profile.achievements.hours_100.description; },
     rarity: 'legendary',
     icon: 'crown',

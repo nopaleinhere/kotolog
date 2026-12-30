@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from '@rstest/core';
 
+import { evaluateAchievements, RARITY_META } from '../features/profile/logic/achievements';
+import { buildMonthlyComparison } from '../features/stats/logic/monthlyTrends';
 import { getActiveLocale, setActiveLocale, STRINGS } from '../shared/locales';
+import { getWrappedSummary } from '../shared/services/analytics';
 import { formatDuration, formatReadableDate } from '../shared/services/dateUtils';
 import { migratePersistedState } from '../shared/services/storageMigration';
 
@@ -89,5 +92,40 @@ describe('i18n multi-language UI (KTL-044)', () => {
     expect(migratePersistedState({ settings: { uiLocale: 'ja' } }).settings.uiLocale).toBe('ja');
     expect(migratePersistedState({ settings: { uiLocale: 'fr' } }).settings.uiLocale).toBe('id');
     expect(migratePersistedState({}).settings.uiLocale).toBe('id');
+  });
+
+  it('localizes achievements, rarities, monthly trends, and wrapped summaries in Japanese', () => {
+    setActiveLocale('ja');
+
+    expect(RARITY_META.common.label).toBe('コモン');
+    expect(RARITY_META.legendary.label).toBe('レジェンダリー');
+
+    const achievements = evaluateAchievements([], '2026-12-30', 60);
+    expect(achievements[0].title).toBe('新米の旅人');
+    expect(achievements[0].name).toBe('最初の一歩');
+
+    const trends = buildMonthlyComparison(
+      [
+        {
+          id: 't1',
+          category: 'listening_active',
+          media: 'anime',
+          durationMinutes: 60,
+          createdAt: '2026-12-10T10:00:00.000Z',
+          dateKey: '2026-12-10',
+          language: 'ja',
+        },
+      ],
+      '2026-12-30',
+      6,
+      'ja',
+    );
+    expect(trends.current.label).toBe('12月');
+    expect(trends.current.fullLabel).toBe('2026年12月');
+    expect(trends.totalMinutesDelta.label).toBe('新規');
+
+    const wrapped = getWrappedSummary([], '2026-12-30', 60, 'weekly');
+    expect(wrapped.periodLabel).toBe('週間まとめ');
+    expect(wrapped.dateRangeLabel).toBe('12月24日〜12月30日 (2026年)');
   });
 });

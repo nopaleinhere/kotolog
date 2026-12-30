@@ -1,19 +1,6 @@
+import { getActiveLocale, STRINGS } from '../../../shared/locales';
+import { getShortMonthName } from '../../../shared/services/dateUtils';
 import type { ImmersionLog, LanguageCode } from '../../../shared/types/immersion';
-
-const SHORT_MONTH_ID = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'Mei',
-  'Jun',
-  'Jul',
-  'Agu',
-  'Sep',
-  'Okt',
-  'Nov',
-  'Des',
-] as const;
 
 export interface MonthMetrics {
   monthKey: string; // YYYY-MM
@@ -64,12 +51,16 @@ export function shiftMonthKey(monthKey: string, deltaMonths: number): string {
 export function formatMonthShort(monthKey: string): string {
   const [, mStr] = monthKey.split('-');
   const idx = Math.max(0, Math.min(11, (Number(mStr) || 1) - 1));
-  return SHORT_MONTH_ID[idx];
+  return getShortMonthName(idx);
 }
 
 export function formatMonthFull(monthKey: string): string {
   const [yStr] = monthKey.split('-');
-  return `${formatMonthShort(monthKey)} ${yStr || ''}`.trim();
+  const monthLabel = formatMonthShort(monthKey);
+  if (getActiveLocale() === 'ja') {
+    return `${yStr || ''}年${monthLabel}`.trim();
+  }
+  return `${monthLabel} ${yStr || ''}`.trim();
 }
 
 export function getDaysInMonth(monthKey: string): number {
@@ -84,7 +75,7 @@ function computeDelta(current: number, previous: number): MonthlyDelta {
     return { deltaPercent: 0, direction: 'flat', label: '0%' };
   }
   if (previous <= 0) {
-    return { deltaPercent: null, direction: 'up', label: 'Baru' };
+    return { deltaPercent: null, direction: 'up', label: STRINGS.stats.trends.newBadge };
   }
   const pct = Math.round(((current - previous) / previous) * 100);
   if (pct > 0) return { deltaPercent: pct, direction: 'up', label: `+${pct}%` };

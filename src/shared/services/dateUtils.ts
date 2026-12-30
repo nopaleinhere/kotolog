@@ -75,6 +75,29 @@ export function formatLogClockTime(isoString: string): string {
   return `${hh}:${mm}`;
 }
 
+export function getShortMonthName(monthIndex0To11: number): string {
+  const safeIdx = Math.max(0, Math.min(11, monthIndex0To11));
+  return SHORT_MONTHS_BY_LOCALE[getActiveLocale()][safeIdx];
+}
+
+export function getShortWeekdayName(weekdayIndex0To6: number): string {
+  const safeIdx = Math.max(0, Math.min(6, weekdayIndex0To6));
+  return WEEKDAYS_BY_LOCALE[getActiveLocale()][safeIdx];
+}
+
+export function getRelativeDayLabel(kind: 'today' | 'yesterday'): string {
+  return RELATIVE_DAY_BY_LOCALE[getActiveLocale()][kind];
+}
+
+export function formatCompactHours(totalMinutes: number): string {
+  if (totalMinutes <= 0) return '';
+  const units = DURATION_UNITS_BY_LOCALE[getActiveLocale()];
+  if (totalMinutes >= 60) {
+    return `${Math.round((totalMinutes / 60) * 10) / 10}${units.h}`;
+  }
+  return `${totalMinutes}${units.m}`;
+}
+
 export function formatDuration(totalMinutes: number): string {
   const units = DURATION_UNITS_BY_LOCALE[getActiveLocale()];
   const safe = Math.max(0, Math.round(totalMinutes));
