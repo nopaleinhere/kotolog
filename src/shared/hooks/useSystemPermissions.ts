@@ -1,6 +1,11 @@
 import { useEffect, useRef } from '@lynx-js/react';
 import { getNavigationModule } from './nativeBridge';
 
+let cachedOverlayGranted: boolean | null = null;
+let cachedBatteryExempt: boolean | null = null;
+let cachedDndGranted: boolean | null = null;
+let cachedAppIcon: AppIconKey | null = null;
+
 /**
  * Triggers Android's native system notification permission dialog when running in the Android host.
  * Returns true if the native call was dispatched, or false if unavailable (e.g. unit tests/web).
@@ -50,6 +55,9 @@ export function useNotificationPermissionListener(onResult: (granted: boolean) =
  * Reads initial overlay permission state injected via Lynx globalProps on launch.
  */
 export function getInitialOverlayPermission(): boolean {
+  if (cachedOverlayGranted !== null) {
+    return cachedOverlayGranted;
+  }
   try {
     if (typeof lynx !== 'undefined' && lynx.__globalProps) {
       return (lynx.__globalProps as Record<string, unknown>).overlayPermissionGranted === true;
@@ -94,7 +102,9 @@ export function useOverlayPermissionListener(onResult: (granted: boolean) => voi
     }
 
     const listener = (...args: unknown[]) => {
-      handlerRef.current(args[0] === 'granted');
+      const granted = args[0] === 'granted';
+      cachedOverlayGranted = granted;
+      handlerRef.current(granted);
     };
 
     emitter.addListener('onOverlayPermissionResult', listener);
@@ -108,6 +118,9 @@ export function useOverlayPermissionListener(onResult: (granted: boolean) => voi
  * Reads initial battery optimization exemption state injected via Lynx globalProps on launch.
  */
 export function getInitialBatteryOptimizationIgnored(): boolean {
+  if (cachedBatteryExempt !== null) {
+    return cachedBatteryExempt;
+  }
   try {
     if (typeof lynx !== 'undefined' && lynx.__globalProps) {
       return (lynx.__globalProps as Record<string, unknown>).batteryOptimizationIgnored === true;
@@ -152,7 +165,9 @@ export function useBatteryOptimizationListener(onResult: (granted: boolean) => v
     }
 
     const listener = (...args: unknown[]) => {
-      handlerRef.current(args[0] === 'granted');
+      const granted = args[0] === 'granted';
+      cachedBatteryExempt = granted;
+      handlerRef.current(granted);
     };
 
     emitter.addListener('onBatteryOptimizationResult', listener);
@@ -211,6 +226,9 @@ export function openSystemOemBackgroundSettings(appDetailsOnly = false): boolean
  * Reads initial Do Not Disturb (DND) policy access permission state injected via globalProps.
  */
 export function getInitialDndPermission(): boolean {
+  if (cachedDndGranted !== null) {
+    return cachedDndGranted;
+  }
   try {
     if (typeof lynx !== 'undefined' && lynx.__globalProps) {
       return (lynx.__globalProps as Record<string, unknown>).dndPermissionGranted === true;
@@ -255,7 +273,9 @@ export function useDndPermissionListener(onResult: (granted: boolean) => void): 
     }
 
     const listener = (...args: unknown[]) => {
-      handlerRef.current(args[0] === 'granted');
+      const granted = args[0] === 'granted';
+      cachedDndGranted = granted;
+      handlerRef.current(granted);
     };
 
     emitter.addListener('onDndPermissionResult', listener);
@@ -287,6 +307,9 @@ export type AppIconKey = 'default' | 'light' | 'midnight' | 'sakura';
  * Reads the active Android launcher icon alias key injected via globalProps.
  */
 export function getInitialAppIcon(): AppIconKey {
+  if (cachedAppIcon !== null) {
+    return cachedAppIcon;
+  }
   try {
     if (typeof lynx !== 'undefined' && lynx.__globalProps) {
       const value = (lynx.__globalProps as Record<string, unknown>).activeAppIcon;
@@ -308,6 +331,7 @@ export function setSystemAppIcon(iconKey: AppIconKey): boolean {
     const mod = getNavigationModule();
     if (mod && typeof mod.setAppIcon === 'function') {
       mod.setAppIcon(iconKey);
+      cachedAppIcon = iconKey;
       return true;
     }
   } catch {
