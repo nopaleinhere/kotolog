@@ -24,8 +24,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class KotoLogWidgetProvider extends AppWidgetProvider {
-    public static final String ACTION_WIDGET_QUICK_LOG_5M =
-        "com.sedate.kotolog.widget.QUICK_LOG_5M";
+    public static final String ACTION_WIDGET_QUICK_LOG_15M =
+        "com.sedate.kotolog.widget.QUICK_LOG_15M";
     public static final String PENDING_WIDGET_LOGS_KEY =
         "kotolog:pending_widget_logs:v1";
     private static final int DEFAULT_DAILY_GOAL_MINUTES = 60;
@@ -62,8 +62,8 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
-        if (context != null && intent != null && ACTION_WIDGET_QUICK_LOG_5M.equals(intent.getAction())) {
-            appendQuickLog5m(context.getApplicationContext());
+        if (context != null && intent != null && ACTION_WIDGET_QUICK_LOG_15M.equals(intent.getAction())) {
+            appendQuickLog15m(context.getApplicationContext());
             requestUpdate(context.getApplicationContext());
             Context resCtx = LocaleHelper.localizedContext(context.getApplicationContext());
             Toast.makeText(
@@ -97,7 +97,7 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
         }
     }
 
-    private static void appendQuickLog5m(Context context) {
+    private static void appendQuickLog15m(Context context) {
         try {
             SharedPreferences prefs = KotoLogStorage.prefs(
                 context,
@@ -140,7 +140,7 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
             entry.put("language", language);
             entry.put("category", category);
             entry.put("media", media);
-            entry.put("durationMinutes", 5);
+            entry.put("durationMinutes", 15);
             entry.put("dateKey", dateKey);
             entry.put("createdAt", createdAt);
             entry.put("source", "quick_log");
@@ -198,7 +198,7 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_kotolog);
         views.setTextViewText(R.id.widget_today_label, resCtx.getString(R.string.widget_today_label));
         views.setTextViewText(R.id.widget_cta_text, resCtx.getString(R.string.widget_cta_start));
-        views.setTextViewText(R.id.widget_quicklog_text, resCtx.getString(R.string.widget_quick_log_5m));
+        views.setTextViewText(R.id.widget_quicklog_text, resCtx.getString(R.string.widget_quick_log_15m));
         views.setTextViewText(
             R.id.widget_lang_badge,
             getLocalizedLanguageLabel(resCtx, summary.selectedLanguage)
@@ -283,7 +283,7 @@ public class KotoLogWidgetProvider extends AppWidgetProvider {
         );
 
         Intent quickLogIntent = new Intent(context, KotoLogWidgetProvider.class)
-            .setAction(ACTION_WIDGET_QUICK_LOG_5M);
+            .setAction(ACTION_WIDGET_QUICK_LOG_15M);
         PendingIntent quickLogPendingIntent = PendingIntent.getBroadcast(
             context,
             300 + widgetId,

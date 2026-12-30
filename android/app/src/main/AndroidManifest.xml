@@ -140,7 +140,7 @@
             android:label="KotoLog Imersi">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.sedate.kotolog.widget.QUICK_LOG_5M" />
+                <action android:name="com.sedate.kotolog.widget.QUICK_LOG_15M" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

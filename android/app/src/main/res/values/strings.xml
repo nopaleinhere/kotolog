@@ -60,10 +60,10 @@
 
     <string name="widget_today_label">IMERSI HARI INI</string>
     <string name="widget_cta_start">Mulai</string>
-    <string name="widget_quick_log_5m">+5m</string>
+    <string name="widget_quick_log_15m">+15m</string>
     <string name="widget_streak_days">%1$d hari</string>
     <string name="widget_total_prefix">Total %1$s</string>
-    <string name="widget_quick_log_toast">+5m tercatat di KotoLog</string>
+    <string name="widget_quick_log_toast">+15m tercatat di KotoLog</string>
     <string name="widget_duration_min">%1$dm</string>
     <string name="widget_duration_hr">%1$dj</string>
     <string name="widget_duration_hr_min">%1$dj %2$dm</string>

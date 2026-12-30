@@ -5,7 +5,7 @@ import { createDefaultPersistedState } from '../shared/services/storageMigration
 import { loadPersistedState, resetMemoryStorageForTest } from '../shared/services/storage';
 import type { ImmersionLog } from '../shared/types/immersion';
 
-function makeLog(id: string, durationMinutes = 5): ImmersionLog {
+function makeLog(id: string, durationMinutes = 15): ImmersionLog {
   return {
     id,
     language: 'ja',
@@ -32,25 +32,25 @@ describe('appStore.mergeNativeLogs', () => {
       logs: [existing],
     });
 
-    const added = appStore.getState().mergeNativeLogs([makeLog('wql-11111111', 5)]);
+    const added = appStore.getState().mergeNativeLogs([makeLog('wql-11111111', 15)]);
     expect(added).toBe(1);
     expect(appStore.getState().logs.map((l) => l.id)).toEqual(['wql-11111111', 'existing-1']);
-    expect(appStore.getState().logs[0].durationMinutes).toBe(5);
+    expect(appStore.getState().logs[0].durationMinutes).toBe(15);
 
     const persisted = loadPersistedState();
     expect(persisted.logs.map((l) => l.id)).toEqual(['wql-11111111', 'existing-1']);
   });
 
   it('deduplicates logs that already exist by id', () => {
-    const existing = makeLog('wql-dup', 5);
+    const existing = makeLog('wql-dup', 15);
     appStore.getState().hydrateFromPersisted({
       ...createDefaultPersistedState(),
       logs: [existing],
     });
 
     const added = appStore.getState().mergeNativeLogs([
-      makeLog('wql-dup', 5),
-      makeLog('wql-new', 5),
+      makeLog('wql-dup', 15),
+      makeLog('wql-new', 15),
     ]);
     expect(added).toBe(1);
     expect(appStore.getState().logs.map((l) => l.id)).toEqual(['wql-new', 'wql-dup']);
