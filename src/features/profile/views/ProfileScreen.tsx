@@ -20,7 +20,7 @@ import {
 } from '../logic/useProfileController';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
 import type { AchievementProgress, AppTheme } from '../../../shared/types/immersion';
-import { formatString, STRINGS } from '../../../shared/locales';
+import { APP_LOCALES, formatString, STRINGS } from '../../../shared/locales';
 
 interface ProfileScreenProps {
   store: KotoLogStore;
@@ -36,12 +36,6 @@ interface ProfileScreenProps {
 }
 
 const NOTIFICATION_TIMES = ['19:00', '20:00', '21:00', '22:00'] as const;
-
-const THEME_OPTIONS: readonly { id: AppTheme; label: string }[] = [
-  { id: 'dark', label: STRINGS.profile.themes.dark },
-  { id: 'midnight', label: STRINGS.profile.themes.midnight },
-  { id: 'light', label: STRINGS.profile.themes.light },
-] as const;
 
 const END_OF_DAY_OPTIONS = [
   { hour: 0, label: '00:00' },
@@ -277,8 +271,8 @@ export function ProfileScreen({
                   <text className="SettingBlock__label">{STRINGS.profile.ui.notifikasi}</text>
                   <text className="MutedText">
                     {permissionGranted
-                      ? 'Timer latar belakang & pengingat aktif'
-                      : 'Aktifkan izin untuk timer latar belakang & pengingat'}
+                      ? STRINGS.profile.extra.notifActive
+                      : STRINGS.profile.extra.notifInactive}
                   </text>
                 </view>
                 <ToggleSwitch
@@ -340,10 +334,10 @@ export function ProfileScreen({
                         label={STRINGS.profile.ui.kirimTesPengingat}
                         onPress={() => {
                           if (sendTestDailyReminder()) {
-                            setPermissionNotice('Notifikasi tes pengingat dikirim!');
+                            setPermissionNotice(STRINGS.profile.extra.testReminderSent);
                           } else {
                             setPermissionNotice(
-                              'Tes notifikasi pengingat hanya tersedia di perangkat Android.',
+                              STRINGS.profile.extra.testReminderAndroidOnly,
                             );
                           }
                         }}
@@ -361,8 +355,8 @@ export function ProfileScreen({
                   <text className="SettingBlock__label">{STRINGS.profile.ui.kapsulTimerMengambang}</text>
                   <text className="MutedText">
                     {overlayGranted
-                      ? 'Aktif • Tampilkan pil timer mengambang saat aplikasi diminimize'
-                      : 'Tampilkan pil timer mengambang saat aplikasi diminimize'}
+                      ? STRINGS.profile.extra.overlayActive
+                      : STRINGS.profile.extra.overlayInactive}
                   </text>
                 </view>
                 <ToggleSwitch
@@ -383,8 +377,8 @@ export function ProfileScreen({
                   <text className="SettingBlock__label">{STRINGS.profile.ui.jalankanDiLatarBelakang}</text>
                   <text className="MutedText">
                     {batteryExempt
-                      ? 'Aktif • Notifikasi timer tetap berjalan meski ditutup dari Recent Apps'
-                      : 'Bebaskan pembatasan baterai agar timer tetap hidup saat ditutup dari Recent Apps'}
+                      ? STRINGS.profile.extra.bgActive
+                      : STRINGS.profile.extra.bgInactive}
                   </text>
                 </view>
                 <ToggleSwitch
@@ -418,9 +412,9 @@ export function ProfileScreen({
                   <text className="MutedText">
                     {settings.focusDndEnabled
                       ? dndGranted
-                        ? 'Aktif • Notifikasi disenyapkan selama Mode Fokus'
-                        : 'Aktif • Memerlukan izin Jangan Ganggu Android'
-                      : 'Nonaktif • Notifikasi tetap berbunyi saat Mode Fokus'}
+                        ? STRINGS.profile.extra.dndActiveGranted
+                        : STRINGS.profile.extra.dndActiveDenied
+                      : STRINGS.profile.extra.dndOff}
                   </text>
                 </view>
                 <ToggleSwitch
@@ -476,7 +470,13 @@ export function ProfileScreen({
                 <text className="MutedText">{STRINGS.profile.ui.nuansaWarnaTampilanAplikasi}</text>
               </view>
               <view className="SoftSegment">
-                {THEME_OPTIONS.map((opt) => {
+                {(
+                  [
+                    { id: 'dark', label: STRINGS.profile.themes.dark },
+                    { id: 'midnight', label: STRINGS.profile.themes.midnight },
+                    { id: 'light', label: STRINGS.profile.themes.light },
+                  ] as const
+                ).map((opt) => {
                   const selected = settings.theme === opt.id;
                   return (
                     <view
@@ -494,6 +494,38 @@ export function ProfileScreen({
                         }
                       >
                         {opt.label}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            </view>
+
+            <view className="SettingBlock">
+              <view className="SettingBlock__text">
+                <text className="SettingBlock__label">{STRINGS.profile.uiLanguage.label}</text>
+                <text className="MutedText">{STRINGS.profile.uiLanguage.desc}</text>
+              </view>
+              <view className="SoftSegment">
+                {APP_LOCALES.map((loc) => {
+                  const selected = (settings.uiLocale ?? 'id') === loc.id;
+                  return (
+                    <view
+                      key={loc.id}
+                      data-testid={`ui-locale-${loc.id}`}
+                      className={
+                        selected ? 'SoftSegment__item SoftSegment__item--active' : 'SoftSegment__item'
+                      }
+                      bindtap={() => updateSettings({ uiLocale: loc.id })}
+                    >
+                      <text
+                        className={
+                          selected
+                            ? 'SoftSegment__text SoftSegment__text--active'
+                            : 'SoftSegment__text'
+                        }
+                      >
+                        {loc.label}
                       </text>
                     </view>
                   );
@@ -579,8 +611,8 @@ export function ProfileScreen({
                 <text className="SettingBlock__label">{STRINGS.profile.ui.akunSinkronisasiCloud}</text>
                 <text className="MutedText">
                   {cloudSignedIn
-                    ? 'Cadangkan dan sinkronkan progres imersi kamu antar perangkat.'
-                    : 'Mode Offline aktif • Cadangkan data dengan akun cloud'}
+                    ? STRINGS.profile.extra.cloudSubtitleOnline
+                    : STRINGS.profile.extra.cloudSubtitleOffline}
                 </text>
               </view>
 
@@ -604,14 +636,21 @@ export function ProfileScreen({
                   <view className="CloudConnectedInfo">
                     <view className="CloudConnectedDot" />
                     <text className="CloudConnectedInfo__text">
-                      {`Terhubung: ${cloudEmail} • ${formatSyncTimestamp(settings.lastCloudSyncAt)}`}
+                      {formatString(STRINGS.profile.extra.cloudConnectedEmail, {
+                        email: cloudEmail,
+                        time: formatSyncTimestamp(settings.lastCloudSyncAt),
+                      })}
                     </text>
                   </view>
                   <AppButton
                     variant="primary"
                     className="CloudSyncSingleBtn"
                     testId="cloud-sync-btn"
-                    label={cloudBusy ? 'Menyinkron...' : 'Sync Sekarang'}
+                    label={
+                      cloudBusy
+                        ? STRINGS.profile.extra.cloudSyncing
+                        : STRINGS.profile.extra.cloudSyncNow
+                    }
                     onPress={handleCloudSyncNow}
                   />
                 </>
@@ -636,7 +675,9 @@ export function ProfileScreen({
               <view className="SettingBlock__info">
                 <text className="SettingBlock__label">{STRINGS.profile.ui.backupRestoreData}</text>
                 <text className="MutedText">
-                  {`${store.logs.length} sesi tersimpan • Ekspor JSON/CSV atau pulihkan cadangan lokal`}
+                  {formatString(STRINGS.profile.extra.backupSummary, {
+                    count: store.logs.length,
+                  })}
                 </text>
               </view>
               <view className="BackupActionRow">
@@ -688,13 +729,21 @@ export function ProfileScreen({
               <view className="RowBetween">
                 <view className="SettingBlock__info">
                   <text className="SettingBlock__label">{STRINGS.profile.ui.pembaruanAplikasi}</text>
-                  <text className="MutedText">{`Versi terpasang: v${installedAppVersion}`}</text>
+                  <text className="MutedText">
+                    {formatString(STRINGS.profile.extra.installedVersion, {
+                      version: installedAppVersion,
+                    })}
+                  </text>
                 </view>
                 <AppButton
                   variant="secondary"
                   className="UpdateCheckBtn"
                   testId="check-update-btn"
-                  label={updateStatus === 'checking' ? 'Memeriksa...' : 'Cek Update'}
+                  label={
+                    updateStatus === 'checking'
+                      ? STRINGS.profile.extra.checkingUpdate
+                      : STRINGS.profile.extra.checkUpdate
+                  }
                   onPress={handleCheckUpdate}
                 />
               </view>

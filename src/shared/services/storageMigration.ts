@@ -14,7 +14,12 @@ import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../../features/stats/logi
 import { sanitizePhrasebook } from '../../features/phrasebook/logic/phrasebook';
 import { sanitizeChallenges } from '../../features/dashboard/logic/challenges';
 import { sanitizeWeeklyReflections } from '../../features/stats/logic/reflectionTimeline';
+import {
+  createDefaultStatsLayout,
+  sanitizeStatsLayout,
+} from '../../features/stats/logic/statsLayout';
 import type {
+  AppLocale,
   AppSettings,
   AppTheme,
   AuthMode,
@@ -79,13 +84,16 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dailyReminderEnabled: true,
   notificationTime: '20:00',
   theme: 'dark',
+  uiLocale: 'id',
   endOfDayHour: 4,
   focusDndEnabled: true,
   timerSoundEnabled: true,
   mediaAutoDetectEnabled: true,
+  statsLayout: createDefaultStatsLayout(),
 };
 
 const VALID_THEMES: readonly AppTheme[] = ['dark', 'midnight', 'light'];
+const VALID_LOCALES: readonly AppLocale[] = ['id', 'en', 'ja'];
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isValidLanguageCode(value: unknown): value is LanguageCode {
@@ -290,6 +298,9 @@ export function migratePersistedState(raw: unknown): PersistedState {
     theme: VALID_THEMES.includes(rawSettings.theme as AppTheme)
       ? (rawSettings.theme as AppTheme)
       : DEFAULT_SETTINGS.theme,
+    uiLocale: VALID_LOCALES.includes(rawSettings.uiLocale as AppLocale)
+      ? (rawSettings.uiLocale as AppLocale)
+      : DEFAULT_SETTINGS.uiLocale,
     endOfDayHour:
       typeof rawSettings.endOfDayHour === 'number' &&
       rawSettings.endOfDayHour >= 0 &&
@@ -308,6 +319,7 @@ export function migratePersistedState(raw: unknown): PersistedState {
       typeof rawSettings.mediaAutoDetectEnabled === 'boolean'
         ? rawSettings.mediaAutoDetectEnabled
         : DEFAULT_SETTINGS.mediaAutoDetectEnabled,
+    statsLayout: sanitizeStatsLayout(rawSettings.statsLayout),
     ...(typeof rawSettings.lastCloudSyncAt === 'string' && rawSettings.lastCloudSyncAt.trim().length > 0
       ? { lastCloudSyncAt: rawSettings.lastCloudSyncAt.trim() }
       : {}),

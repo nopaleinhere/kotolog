@@ -9,6 +9,8 @@ import { useBackDismissable } from '../../../shared/hooks/useAndroidBackHandler'
 import {
   type CatalogFilter,
   filterCatalogItems,
+  getLocalizedMediaDescription,
+  getLocalizedMediaTitle,
 } from '../logic/catalogManager';
 import type {
   AppTheme,
@@ -42,13 +44,6 @@ interface MediaTypeListScreenProps {
   onMoveUp: (id: string) => void;
   onMoveDown: (id: string) => void;
 }
-
-const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
-  { id: 'all', label: STRINGS.catalogs.list.filters.all },
-  { id: 'starred', label: STRINGS.catalogs.list.filters.starred },
-  { id: 'active', label: STRINGS.catalogs.list.filters.active },
-  { id: 'maintenance', label: STRINGS.catalogs.list.filters.maintenance },
-];
 
 const SWIPE_OPEN_X = -92;
 const SWIPE_THRESHOLD_X = -42;
@@ -522,7 +517,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
     setPendingDelete(null);
     setSwipedId(null);
     if (!res.ok) {
-      showNotice(res.error ?? 'Tidak dapat menghapus jenis media.', 'error');
+      showNotice(res.error ?? STRINGS.catalogs.list.media.deleteError, 'error');
     } else {
       setNotice(null);
     }
@@ -585,7 +580,14 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
         </view>
 
         <view className="CatalogFilterBar">
-          {FILTER_OPTIONS.map((opt) => {
+          {(
+            [
+              { id: 'all', label: STRINGS.catalogs.list.filters.all },
+              { id: 'starred', label: STRINGS.catalogs.list.filters.starred },
+              { id: 'active', label: STRINGS.catalogs.list.filters.active },
+              { id: 'maintenance', label: STRINGS.catalogs.list.filters.maintenance },
+            ] as const
+          ).map((opt) => {
             const active = filter === opt.id;
             return (
               <view
@@ -770,7 +772,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                     <view className="CatalogCard__mainRow">
                       <view className="CatalogCard__texts">
                         <view className="CatalogCard__nameLine">
-                          <text className="CatalogCard__title">{item.title}</text>
+                          <text className="CatalogCard__title">{getLocalizedMediaTitle(item)}</text>
                           <view
                             className={
                               isMaintenance
@@ -793,7 +795,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                         </view>
 
                         {item.description.length > 0 && (
-                          <text className="CatalogCard__desc">{item.description}</text>
+                          <text className="CatalogCard__desc">{getLocalizedMediaDescription(item)}</text>
                         )}
                       </view>
 
@@ -848,7 +850,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
             <view className="CatalogCard__mainRow">
               <view className="CatalogCard__texts">
                 <view className="CatalogCard__nameLine">
-                  <text className="CatalogCard__title">{draggingItem.title}</text>
+                  <text className="CatalogCard__title">{getLocalizedMediaTitle(draggingItem)}</text>
                   <view
                     className={
                       draggingItem.status === 'maintenance'
@@ -870,7 +872,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                   </view>
                 </view>
                 {draggingItem.description.length > 0 && (
-                  <text className="CatalogCard__desc">{draggingItem.description}</text>
+                  <text className="CatalogCard__desc">{getLocalizedMediaDescription(draggingItem)}</text>
                 )}
               </view>
               <view className="CatalogCardTrailing">
@@ -903,7 +905,11 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
       <BottomSheet
         visible={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editingItem ? 'Ubah Jenis Media' : 'Tambah Jenis Media'}
+        title={
+          editingItem
+            ? STRINGS.catalogs.list.media.editTitle
+            : STRINGS.catalogs.list.media.addTitle
+        }
         subtitle={STRINGS.catalogs.ui.aturJudulDeskripsiDan}
         testId="media-form-sheet"
         hideCloseButton

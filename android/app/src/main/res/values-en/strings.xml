@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_start_timer_short">Start Timer</string>
+    <string name="shortcut_start_timer_long">Start Immersion Timer</string>
+    <string name="shortcut_start_countdown_short">Countdown</string>
+    <string name="shortcut_start_countdown_long">Start Countdown</string>
+    <string name="stopwatch_siap">Stopwatch • Ready</string>
+    <string name="_5m">-5m</string>
+    <string name="__5m">+5m</string>
+    <string name="_00_00">00:00</string>
+    <string name="stopwatch">Stopwatch</string>
+    <string name="hitung_mundur">Countdown</string>
+
+    <string name="lang_ja">Japanese</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ko">Korean</string>
+    <string name="lang_zh">Chinese</string>
+    <string name="lang_de">German</string>
+    <string name="lang_fr">French</string>
+    <string name="lang_es">Spanish</string>
+    <string name="lang_id">Indonesian</string>
+    <string name="lang_default">Target Language</string>
+
+    <string name="notif_channel_daily_name">Daily Immersion Reminder</string>
+    <string name="notif_channel_daily_desc">Structured daily summary &amp; quick action to start the timer.</string>
+    <string name="notif_channel_random_name">Adaptive Immersion Nudges</string>
+    <string name="notif_channel_random_desc">Light adaptive reminders matched to your study rhythm.</string>
+    <string name="notif_channel_timer_name">Immersion Timer</string>
+    <string name="notif_channel_timer_desc">Shows the active immersion timer in the status bar &amp; notification shade.</string>
+
+    <string name="notif_action_start_timer">Start Timer</string>
+    <string name="notif_default_user_name">Immersion Learner</string>
+    <string name="notif_test_prefix">[Test] </string>
+    <string name="notif_title_streak">Time to Immerse • %1$d-Day Streak</string>
+    <string name="notif_title_welcome">Time to Immerse, %1$s</string>
+    <string name="notif_body_progress">%1$d/%2$d min of %3$s logged today. %4$s</string>
+    <string name="notif_body_target">Today\'s %1$s goal is %2$d min. %3$s</string>
+
+    <string name="timer_action_pause">Pause</string>
+    <string name="timer_action_resume">Resume</string>
+    <string name="timer_action_reset">Reset</string>
+    <string name="timer_action_save">Save</string>
+
+    <string name="timer_status_countdown">● COUNTDOWN</string>
+    <string name="timer_status_done">● DONE</string>
+    <string name="timer_status_running">● RUNNING</string>
+    <string name="timer_status_paused">● PAUSED</string>
+
+    <string name="timer_title_countdown_running">Countdown Running</string>
+    <string name="timer_title_countdown_done">Countdown Finished</string>
+    <string name="timer_title_running">Timer Running</string>
+    <string name="timer_title_countdown_paused">Countdown Paused</string>
+    <string name="timer_title_paused">Timer Paused</string>
+
+    <string name="timer_chip_paused">Paused</string>
+    <string name="timer_chip_done">Done</string>
+    <string name="timer_sub_countdown">Countdown</string>
+    <string name="timer_sub_running">Running</string>
+    <string name="timer_sub_paused">Paused</string>
+</resources>

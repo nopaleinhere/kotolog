@@ -9,25 +9,24 @@ interface BottomTabBarProps {
   theme?: AppTheme;
 }
 
-const TABS: readonly { id: TabId; label: string; icon: IconName }[] = [
-  { id: 'dashboard', label: STRINGS.navigation.tabs.dashboard, icon: 'home' },
-  { id: 'track', label: STRINGS.navigation.tabs.track, icon: 'timer' },
-  { id: 'history', label: STRINGS.navigation.tabs.history, icon: 'history' },
-  { id: 'stats', label: STRINGS.navigation.tabs.stats, icon: 'stats' },
-] as const;
-
 export function BottomTabBar({
   activeTab,
   onSelectTab,
   isTimerRunning,
   theme = 'dark',
 }: BottomTabBarProps) {
+  const tabs: readonly { id: TabId; label: string; icon: IconName }[] = [
+    { id: 'dashboard', label: STRINGS.navigation.tabs.dashboard, icon: 'home' },
+    { id: 'track', label: STRINGS.navigation.tabs.track, icon: 'timer' },
+    { id: 'history', label: STRINGS.navigation.tabs.history, icon: 'history' },
+    { id: 'stats', label: STRINGS.navigation.tabs.stats, icon: 'stats' },
+  ];
   const activeColor = theme === 'light' ? '#0284c7' : '#38bdf8';
   const inactiveColor = theme === 'light' ? '#64748b' : '#94a3b8';
 
   return (
     <view className="TabBar">
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const active = tab.id === activeTab;
         const showLiveDot = tab.id === 'track' && isTimerRunning;
         return (

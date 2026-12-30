@@ -799,29 +799,63 @@
 
 /* Dedicated AuthScreen */
 .AuthScreen {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 60;
-  background-color: var(--bg-primary);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: #0b0f17;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+.AppShell--midnight .AuthScreen {
+  background-color: #050811;
 }
 
 .AppShell--light .AuthScreen {
   background-color: #f1f5f9;
 }
 
-.AuthScreen__topBar {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  padding: 12px 16px 4px 16px;
+.AuthScreen__orb {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.AuthScreen__orb--sky {
+  top: -72px;
+  right: -56px;
+  width: 240px;
+  height: 240px;
+  background-image: linear-gradient(135deg, rgba(14, 165, 233, 0.24) 0%, rgba(56, 189, 248, 0.04) 100%);
+}
+
+.AppShell--light .AuthScreen__orb--sky {
+  background-image: linear-gradient(135deg, rgba(14, 165, 233, 0.16) 0%, rgba(56, 189, 248, 0.02) 100%);
+}
+
+.AuthScreen__orb--indigo {
+  top: 40px;
+  left: -96px;
+  width: 220px;
+  height: 220px;
+  background-image: linear-gradient(135deg, rgba(129, 140, 248, 0.18) 0%, rgba(99, 102, 241, 0.02) 100%);
+}
+
+.AppShell--light .AuthScreen__orb--indigo {
+  background-image: linear-gradient(135deg, rgba(129, 140, 248, 0.12) 0%, rgba(99, 102, 241, 0.01) 100%);
+}
+
+.AuthScreen__header {
+  position: relative;
+  z-index: 2;
+  background-color: transparent;
+  border-bottom-color: transparent;
 }
 
 .AuthScreen__scroll {
+  position: relative;
+  z-index: 1;
   flex: 1;
   width: 100%;
 }
@@ -830,8 +864,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 28px 20px 36px 20px;
+  padding: 12px 20px calc(32px + env(safe-area-inset-bottom)) 20px;
   gap: 18px;
+  box-sizing: border-box;
+}
+
+.AuthScreen__content--standalone {
+  padding-top: calc(40px + env(safe-area-inset-top));
 }
 
 .AuthHero {
@@ -839,28 +878,59 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
-.AuthHero__logo {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background-color: #0ea5e9;
+.AuthHero__logoHalo {
+  width: 84px;
+  height: 84px;
+  border-radius: 26px;
+  background-image: linear-gradient(135deg, rgba(56, 189, 248, 0.24) 0%, rgba(129, 140, 248, 0.18) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.34);
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  margin-bottom: 4px;
 }
 
-.AuthHero__logoText {
-  font-size: 30px;
-  font-weight: 800;
-  color: #ffffff;
+.AppShell--light .AuthHero__logoHalo {
+  background-image: linear-gradient(135deg, rgba(14, 165, 233, 0.14) 0%, rgba(99, 102, 241, 0.1) 100%);
+  border-color: rgba(2, 132, 199, 0.24);
+}
+
+.AuthHero__logoBox {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background-color: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .AuthHero__logoBox {
+  background-color: #0c1425;
+}
+
+.AppShell--light .AuthHero__logoBox {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.AuthHero__logoImg {
+  width: 46px;
+  height: 46px;
 }
 
 .AuthHero__title {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 800;
+  letter-spacing: -0.4px;
   color: var(--text-primary);
 }
 
@@ -873,7 +943,7 @@
   line-height: 19px;
   color: #94a3b8;
   text-align: center;
-  max-width: 280px;
+  max-width: 290px;
 }
 
 .AppShell--light .AuthHero__subtitle {
@@ -884,18 +954,103 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 12px;
+  border-radius: 22px;
+  padding: 20px;
+  gap: 16px;
+  background-color: #111827;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-sizing: border-box;
+}
+
+.AppShell--midnight .AuthCard {
+  background-color: #0c1425;
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+.AppShell--light .AuthCard {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+}
+
+.AuthModeTabs {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 42px;
+  padding: 4px;
+  border-radius: 13px;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-sizing: border-box;
+  gap: 4px;
+}
+
+.AppShell--light .AuthModeTabs {
+  background-color: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.AuthModeTabs__item {
+  flex: 1;
+  height: 100%;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AuthModeTabs__item--active {
+  background-color: #1e293b;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.AppShell--midnight .AuthModeTabs__item--active {
+  background-color: #17233b;
+}
+
+.AppShell--light .AuthModeTabs__item--active {
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.AuthModeTabs__text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.AppShell--light .AuthModeTabs__text {
+  color: #64748b;
+}
+
+.AuthModeTabs__text--active {
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.AppShell--light .AuthModeTabs__text--active {
+  color: #0f172a;
 }
 
 .AuthFieldGroup {
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 8px;
+  gap: 12px;
+}
+
+.AuthCard .TextInput {
+  height: 46px;
+  border-radius: 13px;
+  font-size: 14.5px;
 }
 
 .AuthSubmitBtn {
   width: 100%;
+  height: 48px;
+  border-radius: 14px;
 }
 
 .AuthDividerRow {
@@ -903,31 +1058,41 @@
   flex-direction: row;
   align-items: center;
   width: 100%;
-  gap: 10px;
-  margin: 2px 0;
+  gap: 12px;
+  margin: 0;
 }
 
 .AuthDividerLine {
   flex: 1;
   height: 1px;
-  background-color: rgba(148, 163, 184, 0.22);
+  background-color: rgba(148, 163, 184, 0.2);
+}
+
+.AppShell--light .AuthDividerLine {
+  background-color: rgba(15, 23, 42, 0.1);
 }
 
 .AuthDividerText {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #94a3b8;
 }
 
-.AuthProviderStack {
+.AppShell--light .AuthDividerText {
+  color: #64748b;
+}
+
+.AuthProviderRow {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   width: 100%;
-  gap: 8px;
+  gap: 10px;
 }
 
 .AuthProviderBtn {
-  width: 100%;
+  flex: 1;
+  height: 46px;
+  border-radius: 13px;
 }
 
 .AuthOfflineBox {
@@ -935,17 +1100,25 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  gap: 6px;
+  gap: 8px;
 }
 
 .AuthOfflineBtn {
   width: 100%;
+  height: 44px;
+  border-radius: 13px;
 }
 
 .AuthOfflineHint {
   font-size: 11.5px;
+  line-height: 16px;
   color: #94a3b8;
   text-align: center;
+  max-width: 280px;
+}
+
+.AppShell--light .AuthOfflineHint {
+  color: #64748b;
 }
 
 /* Profile Offline Warning Banner */
@@ -1032,23 +1205,6 @@
 .ProfileStatusDot--offline,
 .AppShell--light .ProfileStatusDot--offline {
   background-color: #ef4444;
-}
-
-.AuthScreen {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  background-color: #0b0f17;
-  display: flex;
-  flex-direction: column;
-}
-
-.AppShell--midnight .AuthScreen {
-  background-color: #050811;
-}
-
-.AppShell--light .AuthScreen {
-  background-color: #f1f5f9;
 }
 
 .AuthProviderBtn__inner {

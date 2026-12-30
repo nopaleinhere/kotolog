@@ -6,9 +6,9 @@ import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { mapDetectedMediaToImmersion } from '../logic/mediaAutoDetect';
 import { useTrackController } from '../logic/useTrackController';
 import {
-  ACTIVITY_PRESETS,
   COMPREHENSION_LEVELS,
   COUNTDOWN_INCREMENT_OPTIONS,
+  getActivityPresets,
   COUNTDOWN_PRESETS,
   QUICK_DURATION_PRESETS,
 } from '../../../shared/constants/immersion';
@@ -618,7 +618,7 @@ export function TrackScreen({
                   {store.sessionActivity === '' && <text className="PickerOption__check">✓</text>}
                 </view>
 
-                {ACTIVITY_PRESETS.map((preset) => {
+                {getActivityPresets().map((preset) => {
                   const selected = store.sessionActivity === preset;
                   return (
                     <view

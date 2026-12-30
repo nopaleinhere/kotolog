@@ -46,7 +46,7 @@ export function EditProfileScreen({
     setAvatarSheetOpen(false);
     const launched = pickSystemAvatar(source);
     if (!launched) {
-      setAvatarNotice('Fitur ganti foto hanya tersedia pada aplikasi Android.');
+      setAvatarNotice(STRINGS.profile.extra.avatarAndroidOnly);
     }
   };
 

@@ -53,7 +53,7 @@ import { StatsScreen } from './features/stats';
 import { FocusModeOverlay, TrackScreen } from './features/track';
 import { timerStore, useAppFacade } from './state/useKotoLogStore';
 import type { AchievementProgress, TabId } from './shared/types/immersion';
-import { STRINGS } from './shared/locales';
+import { setActiveLocale, STRINGS } from './shared/locales';
 
 const TAB_ORDER: Record<TabId, number> = {
   dashboard: 0,
@@ -294,6 +294,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   });
 
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
+  setActiveLocale(store.settings.uiLocale ?? 'id');
   const achievements = useMemo(
     () => evaluateAchievements(store.logs, todayKey, store.dailyGoalMinutes),
     [store.logs, todayKey, store.dailyGoalMinutes],
@@ -477,8 +478,12 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
                 <text className="SectionTitle">{STRINGS.navigation.ui.pilihBahasa}</text>
                 <text className="MutedText">{STRINGS.navigation.ui.berandaCatatDanRiwayat}</text>
               </view>
-              <view className="ModalCloseBtn" bindtap={() => setLanguageModalOpen(false)}>
-                <text className="ModalCloseBtn__text">{STRINGS.navigation.ui.tutup}</text>
+              <view
+                className="FilterCloseIconBtn"
+                data-testid="lang-modal-close-btn"
+                bindtap={() => setLanguageModalOpen(false)}
+              >
+                <text className="FilterCloseIconBtn__text">✕</text>
               </view>
             </view>
 
@@ -557,7 +562,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         />
       </PageTransitionLayer>
 
-      <PageTransitionLayer visible={catalogPicker?.screen === 'refold-categories'} zIndex={60}>
+      <PageTransitionLayer visible={catalogPicker?.screen === 'refold-categories'} zIndex={75}>
         <RefoldCategoryListScreen
           items={store.refoldCategories}
           selectedId={catalogPicker?.selectedId ?? store.selectedCategory}
@@ -575,7 +580,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
         />
       </PageTransitionLayer>
 
-      <PageTransitionLayer visible={catalogPicker?.screen === 'media-types'} zIndex={60}>
+      <PageTransitionLayer visible={catalogPicker?.screen === 'media-types'} zIndex={75}>
         <MediaTypeListScreen
           items={store.mediaTypes}
           selectedId={catalogPicker?.selectedId ?? store.selectedMedia}

@@ -2,6 +2,27 @@ import type { LanguageCode } from './immersion';
 
 export type AppTheme = 'dark' | 'midnight' | 'light';
 
+export type AppLocale = 'id' | 'en' | 'ja';
+
+export type StatsCardId =
+  | 'pace_goals'
+  | 'smart_insights'
+  | 'monthly_trends'
+  | 'reflection_timeline'
+  | 'language_breakdown'
+  | 'last_7_days'
+  | 'habit_calendar'
+  | 'annual_heatmap'
+  | 'comprehension_pulse'
+  | 'category_breakdown'
+  | 'media_breakdown'
+  | 'refold_milestones';
+
+export interface StatsLayoutConfig {
+  order: StatsCardId[];
+  hidden: StatsCardId[];
+}
+
 export type NotificationPermissionState = 'granted' | 'denied';
 
 export interface AppSettings {
@@ -9,10 +30,12 @@ export interface AppSettings {
   dailyReminderEnabled: boolean;
   notificationTime: string;
   theme: AppTheme;
+  uiLocale?: AppLocale;
   endOfDayHour: number;
   focusDndEnabled: boolean;
   timerSoundEnabled: boolean;
   mediaAutoDetectEnabled?: boolean;
+  statsLayout?: StatsLayoutConfig;
   lastCloudSyncAt?: string | null;
 }
 

@@ -27,28 +27,6 @@ import {
 } from '../logic/pomodoro';
 import { formatString, STRINGS } from '../../../shared/locales';
 
-const AMBIENT_OPTIONS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
-  { id: 'off', ...STRINGS.track.focus.ambient.off },
-  { id: 'claude_fm', ...STRINGS.track.focus.ambient.claudeFm },
-  { id: 'lofi', ...STRINGS.track.focus.ambient.lofi },
-  { id: 'rain', ...STRINGS.track.focus.ambient.rain },
-  { id: 'cafe', ...STRINGS.track.focus.ambient.cafe },
-  { id: 'brown', ...STRINGS.track.focus.ambient.brown },
-];
-
-const LOCAL_AMBIENT_CARDS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
-  { id: 'lofi', ...STRINGS.track.focus.ambient.lofi },
-  { id: 'rain', ...STRINGS.track.focus.ambient.rain },
-  { id: 'cafe', ...STRINGS.track.focus.ambient.cafe },
-  { id: 'brown', ...STRINGS.track.focus.ambient.brown },
-];
-
-const POMODORO_PRESET_SUB: Record<string, string> = {
-  classic: STRINGS.track.focus.pomodoroPresetSub.classic,
-  deep: STRINGS.track.focus.pomodoroPresetSub.deep,
-  immersion: STRINGS.track.focus.pomodoroPresetSub.immersion,
-};
-
 const DEFAULT_AMBIENT_VOLUME = 0.65;
 
 interface FocusModeOverlayProps {
@@ -88,6 +66,28 @@ export function FocusModeOverlay({
     countdownCompleted: liveTimer.countdownCompleted,
     isTimerRunning: liveTimer.isTimerRunning,
   };
+  const AMBIENT_OPTIONS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
+    { id: 'off', ...STRINGS.track.focus.ambient.off },
+    { id: 'claude_fm', ...STRINGS.track.focus.ambient.claudeFm },
+    { id: 'lofi', ...STRINGS.track.focus.ambient.lofi },
+    { id: 'rain', ...STRINGS.track.focus.ambient.rain },
+    { id: 'cafe', ...STRINGS.track.focus.ambient.cafe },
+    { id: 'brown', ...STRINGS.track.focus.ambient.brown },
+  ];
+
+  const LOCAL_AMBIENT_CARDS: readonly { id: AmbientSoundType; label: string; sub: string }[] = [
+    { id: 'lofi', ...STRINGS.track.focus.ambient.lofi },
+    { id: 'rain', ...STRINGS.track.focus.ambient.rain },
+    { id: 'cafe', ...STRINGS.track.focus.ambient.cafe },
+    { id: 'brown', ...STRINGS.track.focus.ambient.brown },
+  ];
+
+  const POMODORO_PRESET_SUB: Record<string, string> = {
+    classic: STRINGS.track.focus.pomodoroPresetSub.classic,
+    deep: STRINGS.track.focus.pomodoroPresetSub.deep,
+    immersion: STRINGS.track.focus.pomodoroPresetSub.immersion,
+  };
+
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [activeToolPanel, setActiveToolPanel] = useState<'none' | 'pomodoro' | 'ambient'>('none');
   const [pomodoro, setPomodoro] = useState<PomodoroConfig>(DEFAULT_POMODORO_CONFIG);

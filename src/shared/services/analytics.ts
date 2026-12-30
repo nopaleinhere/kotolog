@@ -17,12 +17,16 @@ import type {
   StreakProtectionKind,
 } from '../types/immersion';
 
+import { getActiveLocale, STRINGS } from '../locales';
 import {
   formatDuration,
   formatLogClockTime,
   formatReadableDate,
   formatTimer,
   getLocalDateKey,
+  getRelativeDayLabel,
+  getShortMonthName,
+  getShortWeekdayName,
   shiftDateKey,
   SHORT_WEEKDAYS,
 } from './dateUtils';
@@ -244,7 +248,7 @@ export function getLast7DaysSummary(
     const dt = new Date(y, (m ?? 1) - 1, d ?? 1);
     result.push({
       dateKey,
-      shortLabel: offset === 0 ? 'Hari Ini' : SHORT_WEEKDAYS[dt.getDay()],
+      shortLabel: offset === 0 ? getRelativeDayLabel('today') : getShortWeekdayName(dt.getDay()),
       minutes: dayTotals.get(dateKey) ?? 0,
     });
   }
@@ -849,15 +853,17 @@ export function getWrappedSummary(
   }
 
   const habit = getHabitStats(logs, todayKey, dailyGoalMinutes);
-  const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   const startParts = startKey.split('-');
   const endParts = todayKey.split('-');
   const sDay = Number(startParts[2] ?? 1);
-  const sMonth = MONTH_SHORT_ID[Math.max(0, Math.min(11, Number(startParts[1] ?? 1) - 1))];
+  const sMonth = getShortMonthName(Math.max(0, Math.min(11, Number(startParts[1] ?? 1) - 1)));
   const eDay = Number(endParts[2] ?? 1);
-  const eMonth = MONTH_SHORT_ID[Math.max(0, Math.min(11, Number(endParts[1] ?? 1) - 1))];
+  const eMonth = getShortMonthName(Math.max(0, Math.min(11, Number(endParts[1] ?? 1) - 1)));
   const eYear = endParts[0] ?? '';
-  const dateRangeLabel = `${sDay} ${sMonth} – ${eDay} ${eMonth} ${eYear}`.trim();
+  const dateRangeLabel =
+    getActiveLocale() === 'ja'
+      ? `${sMonth}${sDay}日〜${eMonth}${eDay}日 (${eYear}年)`
+      : `${sDay} ${sMonth} – ${eDay} ${eMonth} ${eYear}`.trim();
 
   const langMeta = topLang ? LANGUAGE_MAP[topLang] : undefined;
   const mediaMeta = topMedia ? MEDIA_MAP[topMedia] : undefined;
@@ -865,7 +871,10 @@ export function getWrappedSummary(
 
   return {
     period,
-    periodLabel: period === 'weekly' ? 'WEEKLY WRAPPED' : 'MONTHLY WRAPPED',
+    periodLabel:
+      period === 'weekly'
+        ? STRINGS.stats.wrapped.weeklyPeriodPill
+        : STRINGS.stats.wrapped.monthlyPeriodPill,
     dateRangeLabel,
     totalMinutes,
     totalSessions: inWindow.length,

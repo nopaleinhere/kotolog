@@ -6,11 +6,12 @@ import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { CategoryBadge } from '../../../shared/components/CategoryBadge';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { ExpandChevron } from '../../../shared/components/ExpandChevron';
+import { FormScreen } from '../../../shared/components/FormScreen';
 import { IconButton } from '../../../shared/components/IconButton';
 import { VirtualizedList, type VirtualListEntry } from '../../../shared/components/VirtualizedList';
 import {
-  ACTIVITY_PRESETS,
   COMPREHENSION_LEVELS,
+  getActivityPresets,
   getComprehensionMeta,
   QUICK_DURATION_PRESETS,
 } from '../../../shared/constants/immersion';
@@ -607,29 +608,20 @@ export function HistoryScreen({
         };
 
         return (
-          <BottomSheet
+          <FormScreen
             visible
-            hidden={catalogPickerOpen}
+            disableBack={catalogPickerOpen}
             onClose={() => setEditingLog(null)}
             title={STRINGS.history.ui.editSesiImersi}
             subtitle={`${formatReadableDate(editingLog.dateKey, todayKey)} • ${formatLogClockTime(editingLog.createdAt)}`}
-            headerAccentColor={editCatMeta.color}
-            hideCloseButton
             scrollable
             footer={
-              <>
-                <AppButton
-                  variant="secondary"
-                  label={STRINGS.history.ui.batal}
-                  onPress={() => setEditingLog(null)}
-                />
-                <AppButton
-                  variant="primary"
-                  testId="edit-log-save-btn"
-                  label={STRINGS.history.ui.simpanPerubahan}
-                  onPress={handleSaveEdit}
-                />
-              </>
+              <AppButton
+                variant="primary"
+                testId="edit-log-save-btn"
+                label={STRINGS.history.ui.simpanPerubahan}
+                onPress={handleSaveEdit}
+              />
             }
           >
                 <view className="EditLogSheet__content">
@@ -829,7 +821,9 @@ export function HistoryScreen({
                         ) : null}
                       </view>
                       <view className="EditSelectorRow__right">
-                        <text className="EditSelectorRow__chevron">›</text>
+                        <view className="EditSelectorRow__chevronBox">
+                          <text className="EditSelectorRow__chevron">›</text>
+                        </view>
                       </view>
                     </view>
 
@@ -851,7 +845,9 @@ export function HistoryScreen({
                         ) : null}
                       </view>
                       <view className="EditSelectorRow__right">
-                        <text className="EditSelectorRow__chevron">›</text>
+                        <view className="EditSelectorRow__chevronBox">
+                          <text className="EditSelectorRow__chevron">›</text>
+                        </view>
                       </view>
                     </view>
 
@@ -860,21 +856,31 @@ export function HistoryScreen({
                     {/* Picker 3: Aktivitas */}
                     <view
                       data-testid="edit-picker-activity"
-                      className="EditLogPickerRow"
+                      className="EditSelectorRow"
                       bindtap={() =>
                         setEditOpenPicker(editOpenPicker === 'activity' ? null : 'activity')
                       }
                     >
-                      <text className="EditLogPickerRow__label">{STRINGS.history.ui.aktivitas}</text>
-                      <view className="EditLogPickerRow__right">
-                        <text className="EditLogPickerRow__value">
+                      <view className="EditSelectorRow__left">
+                        <text className="EditSelectorRow__label">{STRINGS.history.ui.aktivitas}</text>
+                        <text
+                          className={
+                            editActivity
+                              ? 'EditSelectorRow__mediaValue'
+                              : 'EditSelectorRow__placeholder'
+                          }
+                        >
                           {editActivity || STRINGS.history.filters.unspecified}
                         </text>
-                        <ExpandChevron
-                          expanded={editOpenPicker === 'activity'}
-                          size={14}
-                          theme={store.settings.theme}
-                        />
+                      </view>
+                      <view className="EditSelectorRow__right">
+                        <view className="EditSelectorRow__chevronBox">
+                          <ExpandChevron
+                            expanded={editOpenPicker === 'activity'}
+                            size={13}
+                            theme={store.settings.theme}
+                          />
+                        </view>
                       </view>
                     </view>
 
@@ -899,7 +905,7 @@ export function HistoryScreen({
                             }
                           >{STRINGS.history.ui.tanpaAktivitas}</text>
                         </view>
-                        {ACTIVITY_PRESETS.map((act) => {
+                        {getActivityPresets().map((act) => {
                           const active = editActivity === act;
                           return (
                             <view
@@ -930,7 +936,7 @@ export function HistoryScreen({
                     )}
                   </view>
                 </view>
-          </BottomSheet>
+          </FormScreen>
         );
       })()}
 

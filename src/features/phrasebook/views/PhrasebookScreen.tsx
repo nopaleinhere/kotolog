@@ -1,6 +1,7 @@
 import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { FormScreen } from '../../../shared/components/FormScreen';
 import { IconButton } from '../../../shared/components/IconButton';
 import { ToastBanner } from '../../../shared/components/ToastBanner';
 import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
@@ -21,14 +22,13 @@ interface PhrasebookScreenProps {
   onBack: () => void;
 }
 
-const STATUS_FILTERS: readonly { id: 'all' | PhraseMasteryStatus; label: string }[] = [
-  { id: 'all', label: STRINGS.phrasebook.screen.filters.all },
-  { id: 'new', label: STRINGS.phrasebook.screen.filters.new },
-  { id: 'review', label: STRINGS.phrasebook.screen.filters.review },
-  { id: 'mastered', label: STRINGS.phrasebook.screen.filters.mastered },
-];
-
 export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
+  const STATUS_FILTERS: readonly { id: 'all' | PhraseMasteryStatus; label: string }[] = [
+    { id: 'all', label: STRINGS.phrasebook.screen.filters.all },
+    { id: 'new', label: STRINGS.phrasebook.screen.filters.new },
+    { id: 'review', label: STRINGS.phrasebook.screen.filters.review },
+    { id: 'mastered', label: STRINGS.phrasebook.screen.filters.mastered },
+  ];
   const {
     statusFilter,
     setStatusFilter,
@@ -445,29 +445,21 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         </view>
       </BottomSheet>
 
-      <BottomSheet
+      <FormScreen
         visible={formOpen}
         onClose={() => setFormOpen(false)}
         title={editingEntry ? STRINGS.phrasebook.screen.editTitle : STRINGS.phrasebook.screen.addTitle}
         subtitle={STRINGS.phrasebook.ui.simpanFrasaPutarPelafalan}
         testId="phrasebook-form-sheet"
-        hideCloseButton
         elevated
         scrollable
         footer={
-          <>
-            <AppButton
-              variant="secondary"
-              label={STRINGS.phrasebook.ui.batal}
-              onPress={() => setFormOpen(false)}
-            />
-            <AppButton
-              variant="primary"
-              testId="phrasebook-form-save"
-              label={editingEntry ? STRINGS.phrasebook.screen.saveEdit : STRINGS.phrasebook.screen.saveAdd}
-              onPress={handleSave}
-            />
-          </>
+          <AppButton
+            variant="primary"
+            testId="phrasebook-form-save"
+            label={editingEntry ? STRINGS.phrasebook.screen.saveEdit : STRINGS.phrasebook.screen.saveAdd}
+            onPress={handleSave}
+          />
         }
       >
         <view className="EditLogSheet__content">
@@ -615,7 +607,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             <text className="AuthFieldError">{formError}</text>
           )}
         </view>
-      </BottomSheet>
+      </FormScreen>
 
       <ConfirmDialog
         visible={Boolean(pendingDelete)}

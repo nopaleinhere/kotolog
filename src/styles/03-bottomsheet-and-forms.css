@@ -608,3 +608,211 @@ textarea::placeholder,
 .AppShell--light .FieldErrorText {
   color: #dc2626;
 }
+
+/* =====================================================================
+ * Global Full-Screen FormScreen Component
+ * ===================================================================== */
+
+@keyframes formScreenIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.FormScreenOverlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-root);
+}
+
+.FormScreenOverlay--enter {
+  animation: formScreenIn 0.22s ease-out forwards;
+}
+
+.FormScreenOverlay--elevated {
+  z-index: 85;
+}
+
+.FormScreenOverlay--hidden {
+  display: none;
+}
+
+.FormScreen__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: calc(12px + env(safe-area-inset-top)) 14px 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-root);
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.AppShell--midnight .FormScreen__header {
+  background-color: var(--bg-root);
+  border-bottom-color: var(--border-subtle);
+}
+
+.AppShell--light .FormScreen__header {
+  background-color: var(--bg-root);
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+.FormScreen__headerCenter {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.FormScreen__title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.FormScreen__intro {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.FormScreen__subtitle {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+.FormScreen__scroll {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.FormScreen__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 18px 16px 32px 16px;
+  box-sizing: border-box;
+}
+
+.FormScreen__body--static {
+  flex: 1;
+}
+
+.FormScreenOverlay .EditLogSheet__content,
+.FormScreenOverlay .FilterBottomSheet__content,
+.FormScreenOverlay .AnkiSheet__content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.FormScreenOverlay .EditLogCard,
+.FormScreenOverlay .AnkiCardSection,
+.FormScreenOverlay .AppCard--group {
+  border-radius: 18px;
+  padding: 16px;
+  gap: 16px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+}
+
+.FormScreenOverlay .EditLogPickerCard {
+  padding: 4px 16px;
+  gap: 0px;
+}
+
+.AppShell--midnight .FormScreenOverlay .EditLogCard,
+.AppShell--midnight .FormScreenOverlay .AnkiCardSection,
+.AppShell--midnight .FormScreenOverlay .AppCard--group {
+  background-color: #0e172a;
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+.AppShell--light .FormScreenOverlay .EditLogCard,
+.AppShell--light .FormScreenOverlay .AnkiCardSection,
+.AppShell--light .FormScreenOverlay .AppCard--group {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+}
+
+.FormScreenOverlay .TextInput,
+.FormScreenOverlay .EditLogTitleField,
+.FormScreenOverlay .InputWithSuffix {
+  height: 46px;
+  border-radius: 13px;
+  font-size: 14.5px;
+}
+
+.FormScreenOverlay .FormStatusPill {
+  height: 40px;
+  border-radius: 12px;
+}
+
+.FormScreenOverlay .EditLogDivider {
+  height: 1px;
+  background-color: rgba(148, 163, 184, 0.14);
+}
+
+.AppShell--light .FormScreenOverlay .EditLogDivider {
+  background-color: rgba(15, 23, 42, 0.07);
+}
+
+.FormScreen__footer {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom)) 16px;
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--bg-root);
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.AppShell--midnight .FormScreen__footer {
+  background-color: var(--bg-root);
+  border-top-color: var(--border-subtle);
+}
+
+.AppShell--light .FormScreen__footer {
+  background-color: var(--bg-root);
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.FormScreen__footer > .AppBtn {
+  flex: 1;
+  height: 48px;
+  border-radius: 14px;
+}
