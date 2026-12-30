@@ -30,15 +30,14 @@ interface ChallengeSprintCardProps {
   todayKey: string;
 }
 
-const CATEGORY_OPTIONS: readonly { id: ImmersionCategory | 'all'; label: string }[] = [
-  { id: 'all', label: STRINGS.dashboard.challenges.categories.all },
-  { id: 'listening_active', label: STRINGS.dashboard.challenges.categories.listening },
-  { id: 'reading', label: STRINGS.dashboard.challenges.categories.reading },
-  { id: 'shadowing', label: STRINGS.dashboard.challenges.categories.shadowing },
-  { id: 'anki', label: STRINGS.dashboard.challenges.categories.anki },
-];
-
 export function ChallengeSprintCard({ store, todayKey }: ChallengeSprintCardProps) {
+  const CATEGORY_OPTIONS: readonly { id: ImmersionCategory | 'all'; label: string }[] = [
+    { id: 'all', label: STRINGS.dashboard.challenges.categories.all },
+    { id: 'listening_active', label: STRINGS.dashboard.challenges.categories.listening },
+    { id: 'reading', label: STRINGS.dashboard.challenges.categories.reading },
+    { id: 'shadowing', label: STRINGS.dashboard.challenges.categories.shadowing },
+    { id: 'anki', label: STRINGS.dashboard.challenges.categories.anki },
+  ];
   const [sheetOpen, setSheetOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);

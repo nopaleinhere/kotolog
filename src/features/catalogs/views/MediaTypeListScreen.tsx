@@ -43,13 +43,6 @@ interface MediaTypeListScreenProps {
   onMoveDown: (id: string) => void;
 }
 
-const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
-  { id: 'all', label: STRINGS.catalogs.list.filters.all },
-  { id: 'starred', label: STRINGS.catalogs.list.filters.starred },
-  { id: 'active', label: STRINGS.catalogs.list.filters.active },
-  { id: 'maintenance', label: STRINGS.catalogs.list.filters.maintenance },
-];
-
 const SWIPE_OPEN_X = -92;
 const SWIPE_THRESHOLD_X = -42;
 const DEFAULT_CARD_SLOT_HEIGHT = 95;
@@ -585,7 +578,14 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
         </view>
 
         <view className="CatalogFilterBar">
-          {FILTER_OPTIONS.map((opt) => {
+          {(
+            [
+              { id: 'all', label: STRINGS.catalogs.list.filters.all },
+              { id: 'starred', label: STRINGS.catalogs.list.filters.starred },
+              { id: 'active', label: STRINGS.catalogs.list.filters.active },
+              { id: 'maintenance', label: STRINGS.catalogs.list.filters.maintenance },
+            ] as const
+          ).map((opt) => {
             const active = filter === opt.id;
             return (
               <view

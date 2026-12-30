@@ -9,29 +9,66 @@ describe('i18n multi-language UI (KTL-044)', () => {
     setActiveLocale('id');
   });
 
-  it('defaults to Indonesian and switches dynamically to English and Japanese', () => {
+  it('defaults to Indonesian and switches dynamically to English and Japanese across all domains', () => {
     expect(getActiveLocale()).toBe('id');
     expect(STRINGS.navigation.tabs.dashboard).toBe('Beranda');
+    expect(STRINGS.dashboard.hero.startTimer).toBe('+ Mulai Timer');
+    expect(STRINGS.track.ui.liveTimer).toBe('Live Timer');
+    expect(STRINGS.history.ui.riwayatMasihKosong).toBe('Riwayat Masih Kosong');
+    expect(STRINGS.library.ui.pustakaKonten).toBe('Pustaka Konten');
+    expect(STRINGS.phrasebook.screen.title).toBe('Bank Kalimat');
+    expect(STRINGS.catalogs.ui.kategoriRefold).toBe('Kategori Refold');
     expect(STRINGS.stats.layout.manageBtn).toBe('Atur Card');
+    expect(STRINGS.profile.ui.pengaturanAplikasi).toBe('Pengaturan Aplikasi');
 
     setActiveLocale('en');
     expect(getActiveLocale()).toBe('en');
     expect(STRINGS.navigation.tabs.dashboard).toBe('Home');
+    expect(STRINGS.dashboard.hero.startTimer).toBe('+ Start Timer');
+    expect(STRINGS.history.ui.riwayatMasihKosong).toBe('History Is Empty');
+    expect(STRINGS.library.ui.pustakaKonten).toBe('Media Library');
+    expect(STRINGS.phrasebook.screen.title).toBe('Phrasebook');
+    expect(STRINGS.catalogs.ui.kategoriRefold).toBe('Refold Categories');
     expect(STRINGS.stats.layout.manageBtn).toBe('Customize');
+    expect(STRINGS.profile.ui.pengaturanAplikasi).toBe('App Settings');
     expect(STRINGS.profile.uiLanguage.label).toBe('App Language');
 
     setActiveLocale('ja');
     expect(getActiveLocale()).toBe('ja');
     expect(STRINGS.navigation.tabs.dashboard).toBe('ホーム');
+    expect(STRINGS.dashboard.hero.startTimer).toBe('+ タイマー開始');
+    expect(STRINGS.history.ui.riwayatMasihKosong).toBe('履歴がありません');
+    expect(STRINGS.library.ui.pustakaKonten).toBe('コンテンツライブラリ');
+    expect(STRINGS.phrasebook.screen.title).toBe('フレーズ帳');
+    expect(STRINGS.catalogs.ui.kategoriRefold).toBe('Refoldカテゴリ');
     expect(STRINGS.stats.layout.manageBtn).toBe('カード設定');
+    expect(STRINGS.profile.ui.pengaturanAplikasi).toBe('アプリ設定');
     expect(STRINGS.profile.uiLanguage.label).toBe('アプリ言語');
   });
 
-  it('falls back safely to Indonesian for untranslated nested keys', () => {
-    setActiveLocale('en');
-    expect(typeof STRINGS.history.ui.filterRiwayat).toBe('string');
-    expect(STRINGS.history.ui.filterRiwayat).toBe('Filter History');
-    expect(STRINGS.catalogs.ui.aturJudulDeskripsiDan.length).toBeGreaterThan(0);
+  it('preserves key template placeholders across locales', () => {
+    const extractVars = (s: string) =>
+      Array.from(new Set(s.match(/\{\w+\}/g) ?? [])).sort();
+
+    const samples = [
+      () => STRINGS.dashboard.hero.dailyTarget,
+      () => STRINGS.dashboard.hub.libraryCount,
+      () => STRINGS.history.filters.applyWithCount,
+      () => STRINGS.library.header.summary,
+      () => STRINGS.phrasebook.screen.subtitle,
+      () => STRINGS.stats.layout.hiddenCount,
+      () => STRINGS.stats.streakProtection.freezeQuota,
+      () => STRINGS.profile.youtubeImport.sheetSubtitle,
+    ];
+
+    for (const getter of samples) {
+      setActiveLocale('id');
+      const idVars = extractVars(getter());
+      setActiveLocale('en');
+      expect(extractVars(getter())).toEqual(idVars);
+      setActiveLocale('ja');
+      expect(extractVars(getter())).toEqual(idVars);
+    }
   });
 
   it('formats durations and dates according to the active locale', () => {

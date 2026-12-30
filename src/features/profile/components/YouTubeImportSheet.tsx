@@ -29,14 +29,6 @@ interface YouTubeImportSheetProps {
   onConfirmImport: (logs: ImmersionLog[]) => void;
 }
 
-const SCRIPT_FILTERS: readonly { id: YouTubeScriptFilter; label: string }[] = [
-  { id: 'all', label: STRINGS.profile.youtubeImport.scripts.all },
-  { id: 'ja', label: STRINGS.profile.youtubeImport.scripts.ja },
-  { id: 'ko', label: STRINGS.profile.youtubeImport.scripts.ko },
-  { id: 'zh', label: STRINGS.profile.youtubeImport.scripts.zh },
-  { id: 'ar', label: STRINGS.profile.youtubeImport.scripts.ar },
-];
-
 const DURATION_PRESETS = [5, 10, 15, 20, 30] as const;
 
 export function YouTubeImportSheet({
@@ -49,6 +41,13 @@ export function YouTubeImportSheet({
   onClose,
   onConfirmImport,
 }: YouTubeImportSheetProps) {
+  const SCRIPT_FILTERS: readonly { id: YouTubeScriptFilter; label: string }[] = [
+    { id: 'all', label: STRINGS.profile.youtubeImport.scripts.all },
+    { id: 'ja', label: STRINGS.profile.youtubeImport.scripts.ja },
+    { id: 'ko', label: STRINGS.profile.youtubeImport.scripts.ko },
+    { id: 'zh', label: STRINGS.profile.youtubeImport.scripts.zh },
+    { id: 'ar', label: STRINGS.profile.youtubeImport.scripts.ar },
+  ];
   const [scriptFilter, setScriptFilter] = useState<YouTubeScriptFilter>('all');
   const [channelQuery, setChannelQuery] = useState('');
   const [selectedChannels, setSelectedChannels] = useState<string[]>([]);

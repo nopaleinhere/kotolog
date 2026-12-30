@@ -21,14 +21,13 @@ interface PhrasebookScreenProps {
   onBack: () => void;
 }
 
-const STATUS_FILTERS: readonly { id: 'all' | PhraseMasteryStatus; label: string }[] = [
-  { id: 'all', label: STRINGS.phrasebook.screen.filters.all },
-  { id: 'new', label: STRINGS.phrasebook.screen.filters.new },
-  { id: 'review', label: STRINGS.phrasebook.screen.filters.review },
-  { id: 'mastered', label: STRINGS.phrasebook.screen.filters.mastered },
-];
-
 export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
+  const STATUS_FILTERS: readonly { id: 'all' | PhraseMasteryStatus; label: string }[] = [
+    { id: 'all', label: STRINGS.phrasebook.screen.filters.all },
+    { id: 'new', label: STRINGS.phrasebook.screen.filters.new },
+    { id: 'review', label: STRINGS.phrasebook.screen.filters.review },
+    { id: 'mastered', label: STRINGS.phrasebook.screen.filters.mastered },
+  ];
   const {
     statusFilter,
     setStatusFilter,

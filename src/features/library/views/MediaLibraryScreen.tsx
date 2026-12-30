@@ -22,18 +22,17 @@ interface MediaLibraryScreenProps {
   onStartTimerForItem: (item: MediaLibraryItem) => void;
 }
 
-const STATUS_FILTERS: readonly { id: 'all' | LibraryItemStatus; label: string }[] = [
-  { id: 'all', label: STRINGS.library.filters.all },
-  { id: 'ongoing', label: STRINGS.library.filters.ongoing },
-  { id: 'completed', label: STRINGS.library.filters.completed },
-  { id: 'paused', label: STRINGS.library.filters.paused },
-];
-
 export function MediaLibraryScreen({
   store,
   onBack,
   onStartTimerForItem,
 }: MediaLibraryScreenProps) {
+  const STATUS_FILTERS: readonly { id: 'all' | LibraryItemStatus; label: string }[] = [
+    { id: 'all', label: STRINGS.library.filters.all },
+    { id: 'ongoing', label: STRINGS.library.filters.ongoing },
+    { id: 'completed', label: STRINGS.library.filters.completed },
+    { id: 'paused', label: STRINGS.library.filters.paused },
+  ];
   const {
     statusFilter,
     setStatusFilter,
