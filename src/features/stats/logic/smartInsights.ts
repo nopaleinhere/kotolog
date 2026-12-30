@@ -1,4 +1,5 @@
 import { MEDIA_MAP } from '../../../shared/constants/immersion';
+import { formatString, STRINGS } from '../../../shared/locales';
 import { filterLogsByLanguage } from '../../../shared/services/analytics';
 import type {
   ImmersionLog,
@@ -55,7 +56,7 @@ function resolveRefoldStage(totalHours: number): RefoldStageInfo {
   if (totalHours < 30) {
     return {
       code: 'Stage 1A',
-      title: 'Pondasi Kebiasaan',
+      title: STRINGS.stats.smartInsights.stages.s1a,
       targetActivePct: 50,
       targetPassivePct: 50,
     };
@@ -63,7 +64,7 @@ function resolveRefoldStage(totalHours: number): RefoldStageInfo {
   if (totalHours < 100) {
     return {
       code: 'Stage 1B',
-      title: 'Bangun Kosakata Inti',
+      title: STRINGS.stats.smartInsights.stages.s1b,
       targetActivePct: 55,
       targetPassivePct: 45,
     };
@@ -71,7 +72,7 @@ function resolveRefoldStage(totalHours: number): RefoldStageInfo {
   if (totalHours < 300) {
     return {
       code: 'Stage 2A',
-      title: 'Transisi Konten Asli',
+      title: STRINGS.stats.smartInsights.stages.s2a,
       targetActivePct: 60,
       targetPassivePct: 40,
     };
@@ -79,7 +80,7 @@ function resolveRefoldStage(totalHours: number): RefoldStageInfo {
   if (totalHours < 600) {
     return {
       code: 'Stage 2B',
-      title: 'Mining & Pendalaman',
+      title: STRINGS.stats.smartInsights.stages.s2b,
       targetActivePct: 65,
       targetPassivePct: 35,
     };
@@ -87,14 +88,14 @@ function resolveRefoldStage(totalHours: number): RefoldStageInfo {
   if (totalHours < 1000) {
     return {
       code: 'Stage 2C',
-      title: 'Kefasihan Pemahaman',
+      title: STRINGS.stats.smartInsights.stages.s2c,
       targetActivePct: 65,
       targetPassivePct: 35,
     };
   }
   return {
     code: 'Stage 3+',
-    title: 'Aktivasi & Output',
+    title: STRINGS.stats.smartInsights.stages.s3p,
     targetActivePct: 70,
     targetPassivePct: 30,
   };
@@ -111,10 +112,10 @@ const HOUR_BLOCK_META: Record<
   'morning' | 'afternoon' | 'evening' | 'night',
   { label: string; rangeLabel: string }
 > = {
-  morning: { label: 'Pagi', rangeLabel: '05–11' },
-  afternoon: { label: 'Siang', rangeLabel: '11–15' },
-  evening: { label: 'Sore', rangeLabel: '15–19' },
-  night: { label: 'Malam', rangeLabel: '19–05' },
+  morning: { get label() { return STRINGS.stats.smartInsights.hourBlocks.morning; }, rangeLabel: '05–11' },
+  afternoon: { get label() { return STRINGS.stats.smartInsights.hourBlocks.afternoon; }, rangeLabel: '11–15' },
+  evening: { get label() { return STRINGS.stats.smartInsights.hourBlocks.evening; }, rangeLabel: '15–19' },
+  night: { get label() { return STRINGS.stats.smartInsights.hourBlocks.night; }, rangeLabel: '19–05' },
 };
 
 export function computeSmartInsights(
@@ -144,8 +145,8 @@ export function computeSmartInsights(
         passivePercent: 0,
       },
       recommendations: [
-        'Mulai dengan 1 sesi Active Listening singkat (15–25 menit) hari ini untuk membaca pola jam produktifmu.',
-        'Isi skor Comprehension Pulse (20%–100%) di akhir sesi agar rekomendasi media makin akurat.',
+        STRINGS.stats.smartInsights.recs.empty1,
+        STRINGS.stats.smartInsights.recs.empty2,
       ],
     };
   }
@@ -234,43 +235,67 @@ export function computeSmartInsights(
 
   if (peakHourBlock) {
     recommendations.push(
-      `Waktu paling produktifmu ada di ${peakHourBlock.label} (${peakHourBlock.rangeLabel}) dengan porsi ${peakHourBlock.sharePercent}% total durasi. Jadwalkan sesi Active Immersion di jam ini.`,
+      formatString(STRINGS.stats.smartInsights.recs.peakHour, {
+        label: peakHourBlock.label,
+        range: peakHourBlock.rangeLabel,
+        share: peakHourBlock.sharePercent,
+      }),
     );
   }
 
   const diffFromTarget = activePercent - refoldStage.targetActivePct;
   if (diffFromTarget < -15) {
     recommendations.push(
-      `Imersi aktifmu (${activePercent}%) masih di bawah target ${refoldStage.code} (${refoldStage.targetActivePct}%). Tambah 1 sesi fokus tanpa gangguan (Active Listening / Intensive Reading).`,
+      formatString(STRINGS.stats.smartInsights.recs.activeLow, {
+        active: activePercent,
+        code: refoldStage.code,
+        target: refoldStage.targetActivePct,
+      }),
     );
   } else if (diffFromTarget > 20 && totalMinutes >= 120) {
     recommendations.push(
-      `Rasio aktifmu sangat tinggi (${activePercent}%). Selipkan Passive Listening saat aktivitas santai agar telinga tetap terpapar bahasa secara ringan.`,
+      formatString(STRINGS.stats.smartInsights.recs.activeHigh, {
+        active: activePercent,
+      }),
     );
   } else {
     recommendations.push(
-      `Keseimbangan Active (${activePercent}%) vs Passive (${passivePercent}%) sudah selaras dengan target ${refoldStage.code} (${refoldStage.title}). Pertahankan ritme ini!`,
+      formatString(STRINGS.stats.smartInsights.recs.activeBalanced, {
+        active: activePercent,
+        passive: passivePercent,
+        code: refoldStage.code,
+        title: refoldStage.title,
+      }),
     );
   }
 
   if (topComprehensionMedia) {
     if (topComprehensionMedia.avgPercent >= 75) {
       recommendations.push(
-        `Pemahaman tertinggi ada di ${topComprehensionMedia.label} (${topComprehensionMedia.avgPercent}%). Media ini cocok untuk Sentence Mining i+1 atau naikkan sedikit tingkat tantangannya.`,
+        formatString(STRINGS.stats.smartInsights.recs.mediaTop, {
+          media: topComprehensionMedia.label,
+          percent: topComprehensionMedia.avgPercent,
+        }),
       );
     } else if (challengingMedia && challengingMedia.avgPercent < 50) {
       recommendations.push(
-        `${challengingMedia.label} masih terasa menantang (${challengingMedia.avgPercent}%). Gunakan ${topComprehensionMedia.label} (${topComprehensionMedia.avgPercent}%) untuk sesi utama agar tetap nyaman.`,
+        formatString(STRINGS.stats.smartInsights.recs.mediaChallenge, {
+          challenging: challengingMedia.label,
+          challengingPct: challengingMedia.avgPercent,
+          top: topComprehensionMedia.label,
+          topPct: topComprehensionMedia.avgPercent,
+        }),
       );
     } else {
       recommendations.push(
-        `Fokuskan sebagian besar sesi pada ${topComprehensionMedia.label} (${topComprehensionMedia.avgPercent}%) karena tingkat pemahamannya paling optimal saat ini.`,
+        formatString(STRINGS.stats.smartInsights.recs.mediaFocus, {
+          media: topComprehensionMedia.label,
+          percent: topComprehensionMedia.avgPercent,
+        }),
       );
     }
   } else {
-    recommendations.push(
-      'Catat skor Comprehension Pulse setelah selesai sesi agar KotoLog bisa merekomendasikan media yang paling pas untuk levelmu.',
-    );
+    recommendations.push(STRINGS.stats.smartInsights.recs.needPulse);
   }
 
   return {

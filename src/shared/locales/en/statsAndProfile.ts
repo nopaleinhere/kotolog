@@ -76,6 +76,42 @@ export const enStatsAndProfile = {
       activeLegend: 'Active {percent}% ({duration})',
       passiveLegend: 'Passive {percent}% ({duration})',
       recTitle: 'Refold Recommendation',
+      stages: {
+        s1a: 'Habit Foundation',
+        s1b: 'Core Vocabulary',
+        s2a: 'Native Content Transition',
+        s2b: 'Mining & Depth',
+        s2c: 'Comprehension Fluency',
+        s3p: 'Activation & Output',
+      },
+      hourBlocks: {
+        morning: 'Morning',
+        afternoon: 'Afternoon',
+        evening: 'Evening',
+        night: 'Night',
+      },
+      recs: {
+        empty1:
+          'Start with one short Active Listening session (15–25 min) today to discover your peak hour.',
+        empty2:
+          'Log a Comprehension Pulse score (20%–100%) after sessions for sharper media recommendations.',
+        peakHour:
+          'Your most productive time is {label} ({range}) at {share}% of total duration. Schedule Active Immersion then.',
+        activeLow:
+          'Your active immersion ({active}%) is below the {code} target ({target}%). Add one focused session.',
+        activeHigh:
+          'Your active ratio is very high ({active}%). Add light Passive Listening during daily chores.',
+        activeBalanced:
+          'Your Active ({active}%) vs Passive ({passive}%) balance matches {code} ({title}). Keep this rhythm!',
+        mediaTop:
+          'Highest comprehension is in {media} ({percent}%). Great for i+1 Sentence Mining or slightly harder content.',
+        mediaChallenge:
+          '{challenging} feels challenging ({challengingPct}%). Lean on {top} ({topPct}%) for comfortable core sessions.',
+        mediaFocus:
+          'Focus most sessions on {media} ({percent}%) since your comprehension is strongest there.',
+        needPulse:
+          'Rate Comprehension Pulse after sessions so KotoLog can recommend the best media for your level.',
+      },
     },
     streakProtection: {
       sheetTitle: 'Streak Protection',
@@ -340,7 +376,35 @@ export const enStatsAndProfile = {
         checkingUpdate: 'Checking...',
         checkUpdate: 'Check Update',
         avatarAndroidOnly: 'Changing profile photo is only available on Android.',
+        overlayInactive: 'Show floating timer pill when app is minimized',
+        bgInactive: 'Disable battery restrictions so timer stays alive when swiped away',
+        testReminderSent: 'Test reminder notification sent!',
+        neverSynced: 'Never synced',
+        authEmailInvalid: 'Enter a valid email address.',
+        authPasswordRequired: 'Password is required.',
+        authPasswordMin: 'Password must be at least 6 characters.',
       },
+      update: {
+        githubUnreachable: 'Unable to reach GitHub. Check your internet connection.',
+        httpError: 'Failed to check updates (HTTP {status}).',
+        invalidPayload: 'Invalid GitHub release data format.',
+        upToDateShort: 'Version v{version} is up to date.',
+        available: 'New version v{version} is available!',
+        upToDate: 'KotoLog v{version} is the latest version.',
+      },
+      achievements: {
+        starter_wanderer: { name: 'First Step', description: 'Begin your language immersion journey in KotoLog.', unit: 'account' },
+        first_step: { name: 'First Session', description: 'Log at least 1 immersion session.', unit: 'sessions' },
+        streak_3: { name: 'Early Spark', description: 'Maintain a 3-day streak.', unit: 'days' },
+        streak_7: { name: 'Iron Habit', description: 'Maintain a 7-day streak.', unit: 'days' },
+        marathon_day: { name: 'Deep Diver', description: 'Reach 120 minutes of immersion in 1 day.', unit: 'min' },
+        polymath_media: { name: 'Media Explorer', description: 'Use at least 4 different media types.', unit: 'media' },
+        hours_10: { name: 'Input Adept', description: 'Reach 10 cumulative hours of immersion.', unit: 'hrs' },
+        balanced_refold: { name: 'Refold Alchemist', description: 'Log at least 5 different Refold categories.', unit: 'categories' },
+        streak_30: { name: 'Unbroken Master', description: 'Maintain a 30-day streak.', unit: 'days' },
+        hours_50: { name: 'Immersion Veteran', description: 'Reach 50 cumulative hours of immersion.', unit: 'hrs' },
+        hours_100: { name: 'Immersion Sovereign', description: 'Reach 100 cumulative hours of immersion.', unit: 'hrs' },
+      } as Record<string, { name: string; description: string; unit: string }>,
     notices: {
       cloudConnected: 'Connected',
       cloudPullFailed: 'Failed to pull cloud data.',

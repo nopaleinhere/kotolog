@@ -72,6 +72,42 @@ export const jaStatsAndProfile = {
       activeLegend: 'Active {percent}% ({duration})',
       passiveLegend: 'Passive {percent}% ({duration})',
       recTitle: 'Refoldおすすめ',
+      stages: {
+        s1a: '習慣の土台づくり',
+        s1b: '基礎語彙の構築',
+        s2a: 'ネイティブ教材へ移行',
+        s2b: 'マイニング & 深化',
+        s2c: '理解の流暢さ',
+        s3p: 'アウトプット & 活性化',
+      },
+      hourBlocks: {
+        morning: '朝',
+        afternoon: '昼',
+        evening: '夕方',
+        night: '夜',
+      },
+      recs: {
+        empty1:
+          'まずは今日15〜25分のActive Listeningを記録して、集中しやすい時間帯を見つけましょう。',
+        empty2:
+          'セッション後に理解度パルス(20%〜100%)を入力すると、より的確な提案が表示されます。',
+        peakHour:
+          '最も集中できている時間帯は{label} ({range})で全体の{share}%を占めています。この時間に集中視聴を入れましょう。',
+        activeLow:
+          '能動学習 ({active}%) が {code} の目標 ({target}%) を下回っています。集中リスニングや精読を1回増やしましょう。',
+        activeHigh:
+          '能動学習の比率が非常に高いです ({active}%)。スキマ時間にPassive Listeningも取り入れましょう。',
+        activeBalanced:
+          'Active ({active}%) と Passive ({passive}%) のバランスは {code} ({title}) に最適です。このペースを維持しましょう！',
+        mediaTop:
+          '理解度が最も高いのは {media} ({percent}%) です。i+1マイニングや少し難しめの作品に挑戦するのに最適です。',
+        mediaChallenge:
+          '{challenging} はやや難しめです ({challengingPct}%)。メインは快適な {top} ({topPct}%) を中心にしましょう。',
+        mediaFocus:
+          '現在は {media} ({percent}%) の理解度が最も良好なため、中心に据えて進めるのがおすすめです。',
+        needPulse:
+          'セッション後に理解度パルスを記録すると、レベルに合ったメディアをおすすめできます。',
+      },
     },
     streakProtection: {
       sheetTitle: 'ストリーク保護',
@@ -329,7 +365,35 @@ export const jaStatsAndProfile = {
         checkingUpdate: '確認中...',
         checkUpdate: '更新確認',
         avatarAndroidOnly: 'プロフィール写真変更はAndroid版のみ対応しています。',
+        overlayInactive: 'アプリ最小化時にフローティングタイマーを表示',
+        bgInactive: 'タスク終了後もタイマーが止まらないようバッテリー制限を解除',
+        testReminderSent: 'テスト通知を送信しました！',
+        neverSynced: '未同期',
+        authEmailInvalid: '有効なメールアドレスを入力してください。',
+        authPasswordRequired: 'パスワードを入力してください。',
+        authPasswordMin: 'パスワードは6文字以上にしてください。',
       },
+      update: {
+        githubUnreachable: 'GitHubに接続できませんでした。通信状態を確認してください。',
+        httpError: '更新確認に失敗しました (HTTP {status})。',
+        invalidPayload: 'GitHubリリースデータの形式が無効です。',
+        upToDateShort: 'v{version} は最新バージョンです。',
+        available: '新バージョン v{version} が利用可能です！',
+        upToDate: 'KotoLog v{version} は最新バージョンです。',
+      },
+      achievements: {
+        starter_wanderer: { name: '最初の一歩', description: 'KotoLogで言語イマージョンの旅を開始。', unit: 'アカウント' },
+        first_step: { name: '初セッション', description: 'イマージョンを1回以上記録。', unit: '回' },
+        streak_3: { name: 'はじまりの炎', description: '3日連続ストリークを達成。', unit: '日' },
+        streak_7: { name: '鉄の習慣', description: '7日連続ストリークを達成。', unit: '日' },
+        marathon_day: { name: 'ディープダイバー', description: '1日に120分以上のイマージョンを達成。', unit: '分' },
+        polymath_media: { name: 'メディア探検家', description: '4種類以上のメディアを使用。', unit: '種類' },
+        hours_10: { name: 'インプット熟練者', description: '累計10時間のイマージョンを達成。', unit: '時間' },
+        balanced_refold: { name: 'Refold錬金術師', description: '5種類以上のRefoldカテゴリを記録。', unit: 'カテゴリ' },
+        streak_30: { name: '不滅のマスター', description: '30日連続ストリークを達成。', unit: '日' },
+        hours_50: { name: 'ベテラン', description: '累計50時間のイマージョンを達成。', unit: '時間' },
+        hours_100: { name: 'イマージョン覇者', description: '累計100時間のイマージョンを達成。', unit: '時間' },
+      } as Record<string, { name: string; description: string; unit: string }>,
     notices: {
       cloudConnected: '接続済み',
       cloudPullFailed: 'クラウドデータの取得に失敗しました。',

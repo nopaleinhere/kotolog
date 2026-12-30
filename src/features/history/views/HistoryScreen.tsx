@@ -9,8 +9,8 @@ import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { IconButton } from '../../../shared/components/IconButton';
 import { VirtualizedList, type VirtualListEntry } from '../../../shared/components/VirtualizedList';
 import {
-  ACTIVITY_PRESETS,
   COMPREHENSION_LEVELS,
+  getActivityPresets,
   getComprehensionMeta,
   QUICK_DURATION_PRESETS,
 } from '../../../shared/constants/immersion';
@@ -899,7 +899,7 @@ export function HistoryScreen({
                             }
                           >{STRINGS.history.ui.tanpaAktivitas}</text>
                         </view>
-                        {ACTIVITY_PRESETS.map((act) => {
+                        {getActivityPresets().map((act) => {
                           const active = editActivity === act;
                           return (
                             <view

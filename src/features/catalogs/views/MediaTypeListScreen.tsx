@@ -9,6 +9,8 @@ import { useBackDismissable } from '../../../shared/hooks/useAndroidBackHandler'
 import {
   type CatalogFilter,
   filterCatalogItems,
+  getLocalizedMediaDescription,
+  getLocalizedMediaTitle,
 } from '../logic/catalogManager';
 import type {
   AppTheme,
@@ -770,7 +772,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                     <view className="CatalogCard__mainRow">
                       <view className="CatalogCard__texts">
                         <view className="CatalogCard__nameLine">
-                          <text className="CatalogCard__title">{item.title}</text>
+                          <text className="CatalogCard__title">{getLocalizedMediaTitle(item)}</text>
                           <view
                             className={
                               isMaintenance
@@ -793,7 +795,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                         </view>
 
                         {item.description.length > 0 && (
-                          <text className="CatalogCard__desc">{item.description}</text>
+                          <text className="CatalogCard__desc">{getLocalizedMediaDescription(item)}</text>
                         )}
                       </view>
 
@@ -848,7 +850,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
             <view className="CatalogCard__mainRow">
               <view className="CatalogCard__texts">
                 <view className="CatalogCard__nameLine">
-                  <text className="CatalogCard__title">{draggingItem.title}</text>
+                  <text className="CatalogCard__title">{getLocalizedMediaTitle(draggingItem)}</text>
                   <view
                     className={
                       draggingItem.status === 'maintenance'
@@ -870,7 +872,7 @@ export const MediaTypeListScreen = memo(function MediaTypeListScreen({
                   </view>
                 </view>
                 {draggingItem.description.length > 0 && (
-                  <text className="CatalogCard__desc">{draggingItem.description}</text>
+                  <text className="CatalogCard__desc">{getLocalizedMediaDescription(draggingItem)}</text>
                 )}
               </view>
               <view className="CatalogCardTrailing">

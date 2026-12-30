@@ -10,6 +10,7 @@ import {
   CATEGORY_COLOR_PALETTE,
   type CatalogFilter,
   filterCatalogItems,
+  getLocalizedCategoryDescription,
 } from '../logic/catalogManager';
 import type {
   AppTheme,
@@ -811,7 +812,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                         </view>
 
                         {item.description.length > 0 && (
-                          <text className="CatalogCard__desc">{item.description}</text>
+                          <text className="CatalogCard__desc">{getLocalizedCategoryDescription(item)}</text>
                         )}
                       </view>
 
@@ -899,7 +900,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                   </view>
                 </view>
                 {draggingItem.description.length > 0 && (
-                  <text className="CatalogCard__desc">{draggingItem.description}</text>
+                  <text className="CatalogCard__desc">{getLocalizedCategoryDescription(draggingItem)}</text>
                 )}
               </view>
               <view className="CatalogCardTrailing">

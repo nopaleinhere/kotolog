@@ -33,8 +33,74 @@ export const CATEGORY_COLOR_PALETTE: readonly string[] = [
   '#94A3B8',
 ] as const;
 
-const DEFAULT_CATEGORY_DESCRIPTIONS = STRINGS.catalogs.defaultCategoryDescriptions;
-const DEFAULT_MEDIA_DESCRIPTIONS = STRINGS.catalogs.defaultMediaDescriptions;
+const ID_DEFAULT_CATEGORY_DESCRIPTIONS = { ...STRINGS.catalogs.defaultCategoryDescriptions };
+const ID_DEFAULT_MEDIA_DESCRIPTIONS = { ...STRINGS.catalogs.defaultMediaDescriptions };
+
+const ID_DEFAULT_MEDIA_TITLES: Record<string, string> = {
+  anime: 'Anime',
+  drama_movie: 'Drama / Film',
+  youtube: 'YouTube',
+  livestream: 'Livestream / VTuber',
+  podcast: 'Podcast',
+  audiobook: 'Audiobook',
+  music: 'Musik / Lirik',
+  manga: 'Manga / Webtoon',
+  novel: 'Novel / Light Novel',
+  article: 'Artikel / Berita',
+  visual_novel: 'Visual Novel',
+  game: 'Video Game',
+  srs: 'Anki Deck',
+  conversation: 'Percakapan / Chat',
+  other: 'Lainnya',
+};
+
+export function getLocalizedCategoryDescription(item: {
+  id: string;
+  description: string;
+  isBuiltIn?: boolean;
+}): string {
+  const localized = STRINGS.catalogs.defaultCategoryDescriptions[item.id];
+  if (
+    item.isBuiltIn &&
+    localized &&
+    (!item.description || item.description === ID_DEFAULT_CATEGORY_DESCRIPTIONS[item.id])
+  ) {
+    return localized;
+  }
+  return item.description;
+}
+
+export function getLocalizedMediaDescription(item: {
+  id: string;
+  description: string;
+  isBuiltIn?: boolean;
+}): string {
+  const localized = STRINGS.catalogs.defaultMediaDescriptions[item.id];
+  if (
+    item.isBuiltIn &&
+    localized &&
+    (!item.description || item.description === ID_DEFAULT_MEDIA_DESCRIPTIONS[item.id])
+  ) {
+    return localized;
+  }
+  return item.description;
+}
+
+export function getLocalizedMediaTitle(item: {
+  id: string;
+  title: string;
+  isBuiltIn?: boolean;
+}): string {
+  const localized = (STRINGS.common.mediaLabels as Record<string, string>)[item.id];
+  if (
+    item.isBuiltIn &&
+    localized &&
+    (!item.title || item.title === ID_DEFAULT_MEDIA_TITLES[item.id])
+  ) {
+    return localized;
+  }
+  return item.title;
+}
 
 export function hexToSoftBg(hex: string, alpha = 0.16): string {
   const cleaned = hex.trim().replace('#', '');
@@ -73,7 +139,7 @@ export function createDefaultRefoldCategories(): RefoldCategoryItem[] {
     id: cat.id,
     title: cat.label,
     shortLabel: cat.shortLabel,
-    description: DEFAULT_CATEGORY_DESCRIPTIONS[cat.id] ?? '',
+    description: STRINGS.catalogs.defaultCategoryDescriptions[cat.id] ?? '',
     color: cat.color,
     softBg: cat.softBg,
     status: 'active',
@@ -87,7 +153,7 @@ export function createDefaultMediaTypes(): MediaTypeItem[] {
   return MEDIA_TYPES.map((media, index) => ({
     id: media.id,
     title: media.label,
-    description: DEFAULT_MEDIA_DESCRIPTIONS[media.id] ?? '',
+    description: STRINGS.catalogs.defaultMediaDescriptions[media.id] ?? '',
     status: 'active',
     starred: false,
     order: index,
@@ -394,7 +460,7 @@ export function resolveCategoryMeta(
       shortLabel: found.shortLabel,
       color: found.color,
       softBg: found.softBg,
-      description: found.description,
+      description: getLocalizedCategoryDescription(found),
       status: found.status,
     };
   }
@@ -402,7 +468,7 @@ export function resolveCategoryMeta(
   if (builtIn) {
     return {
       ...builtIn,
-      description: DEFAULT_CATEGORY_DESCRIPTIONS[id] ?? '',
+      description: STRINGS.catalogs.defaultCategoryDescriptions[id] ?? '',
       status: 'active',
     };
   }
@@ -425,8 +491,8 @@ export function resolveMediaMeta(
   if (found) {
     return {
       id: found.id,
-      label: found.title,
-      description: found.description,
+      label: getLocalizedMediaTitle(found),
+      description: getLocalizedMediaDescription(found),
       status: found.status,
     };
   }
@@ -434,7 +500,7 @@ export function resolveMediaMeta(
   if (builtIn) {
     return {
       ...builtIn,
-      description: DEFAULT_MEDIA_DESCRIPTIONS[id] ?? '',
+      description: STRINGS.catalogs.defaultMediaDescriptions[id] ?? '',
       status: 'active',
     };
   }

@@ -7,13 +7,14 @@ import flagJa from '../../assets/flags/flag-ja.png';
 import flagKo from '../../assets/flags/flag-ko.png';
 import flagZh from '../../assets/flags/flag-zh.png';
 import type { LanguageCode, LanguageMeta } from '../types/immersion';
+import { STRINGS } from '../locales';
 
 export const DEFAULT_LANGUAGE: LanguageCode = 'ja';
 
 export const LANGUAGES: readonly LanguageMeta[] = [
   {
     id: 'ja',
-    label: 'Jepang',
+    get label() { return STRINGS.common.languages.ja; },
     flag: flagJa,
     nativeLabel: '日本語',
     color: '#38BDF8',
@@ -21,7 +22,7 @@ export const LANGUAGES: readonly LanguageMeta[] = [
   },
   {
     id: 'en',
-    label: 'Inggris',
+    get label() { return STRINGS.common.languages.en; },
     flag: flagEn,
     nativeLabel: 'English',
     color: '#60A5FA',
@@ -29,7 +30,7 @@ export const LANGUAGES: readonly LanguageMeta[] = [
   },
   {
     id: 'ko',
-    label: 'Korea',
+    get label() { return STRINGS.common.languages.ko; },
     flag: flagKo,
     nativeLabel: '한국어',
     color: '#A78BFA',
@@ -37,7 +38,7 @@ export const LANGUAGES: readonly LanguageMeta[] = [
   },
   {
     id: 'zh',
-    label: 'Mandarin',
+    get label() { return STRINGS.common.languages.zh; },
     flag: flagZh,
     nativeLabel: '中文',
     color: '#F87171',
@@ -45,7 +46,7 @@ export const LANGUAGES: readonly LanguageMeta[] = [
   },
   {
     id: 'es',
-    label: 'Spanyol',
+    get label() { return STRINGS.common.languages.es; },
     flag: flagEs,
     nativeLabel: 'Español',
     color: '#FBBF24',
@@ -53,7 +54,7 @@ export const LANGUAGES: readonly LanguageMeta[] = [
   },
   {
     id: 'de',
-    label: 'Jerman',
+    get label() { return STRINGS.common.languages.de; },
     flag: flagDe,
     nativeLabel: 'Deutsch',
     color: '#34D399',
@@ -61,7 +62,7 @@ export const LANGUAGES: readonly LanguageMeta[] = [
   },
   {
     id: 'fr',
-    label: 'Prancis',
+    get label() { return STRINGS.common.languages.fr; },
     flag: flagFr,
     nativeLabel: 'Français',
     color: '#F472B6',
@@ -69,7 +70,7 @@ export const LANGUAGES: readonly LanguageMeta[] = [
   },
   {
     id: 'ar',
-    label: 'Arab',
+    get label() { return STRINGS.common.languages.ar; },
     flag: flagAr,
     nativeLabel: 'العربية',
     color: '#2DD4BF',

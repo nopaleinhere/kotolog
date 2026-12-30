@@ -334,7 +334,7 @@ export function ProfileScreen({
                         label={STRINGS.profile.ui.kirimTesPengingat}
                         onPress={() => {
                           if (sendTestDailyReminder()) {
-                            setPermissionNotice('Notifikasi tes pengingat dikirim!');
+                            setPermissionNotice(STRINGS.profile.extra.testReminderSent);
                           } else {
                             setPermissionNotice(
                               STRINGS.profile.extra.testReminderAndroidOnly,
@@ -356,7 +356,7 @@ export function ProfileScreen({
                   <text className="MutedText">
                     {overlayGranted
                       ? STRINGS.profile.extra.overlayActive
-                      : 'Tampilkan pil timer mengambang saat aplikasi diminimize'}
+                      : STRINGS.profile.extra.overlayInactive}
                   </text>
                 </view>
                 <ToggleSwitch
@@ -378,7 +378,7 @@ export function ProfileScreen({
                   <text className="MutedText">
                     {batteryExempt
                       ? STRINGS.profile.extra.bgActive
-                      : 'Bebaskan pembatasan baterai agar timer tetap hidup saat ditutup dari Recent Apps'}
+                      : STRINGS.profile.extra.bgInactive}
                   </text>
                 </view>
                 <ToggleSwitch

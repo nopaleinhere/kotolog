@@ -77,6 +77,42 @@ export const idStatsAndProfile = {
       activeLegend: 'Active {percent}% ({duration})',
       passiveLegend: 'Passive {percent}% ({duration})',
       recTitle: 'Rekomendasi Refold',
+      stages: {
+        s1a: 'Pondasi Kebiasaan',
+        s1b: 'Bangun Kosakata Inti',
+        s2a: 'Transisi Konten Asli',
+        s2b: 'Mining & Pendalaman',
+        s2c: 'Kefasihan Pemahaman',
+        s3p: 'Aktivasi & Output',
+      },
+      hourBlocks: {
+        morning: 'Pagi',
+        afternoon: 'Siang',
+        evening: 'Sore',
+        night: 'Malam',
+      },
+      recs: {
+        empty1:
+          'Mulai dengan 1 sesi Active Listening singkat (15–25 menit) hari ini untuk membaca pola jam produktifmu.',
+        empty2:
+          'Isi skor Comprehension Pulse (20%–100%) di akhir sesi agar rekomendasi media makin akurat.',
+        peakHour:
+          'Waktu paling produktifmu ada di {label} ({range}) dengan porsi {share}% total durasi. Jadwalkan sesi Active Immersion di jam ini.',
+        activeLow:
+          'Imersi aktifmu ({active}%) masih di bawah target {code} ({target}%). Tambah 1 sesi fokus tanpa gangguan (Active Listening / Intensive Reading).',
+        activeHigh:
+          'Rasio aktifmu sangat tinggi ({active}%). Selipkan Passive Listening saat aktivitas santai agar telinga tetap terpapar bahasa secara ringan.',
+        activeBalanced:
+          'Keseimbangan Active ({active}%) vs Passive ({passive}%) sudah selaras dengan target {code} ({title}). Pertahankan ritme ini!',
+        mediaTop:
+          'Pemahaman tertinggi ada di {media} ({percent}%). Media ini cocok untuk Sentence Mining i+1 atau naikkan sedikit tingkat tantangannya.',
+        mediaChallenge:
+          '{challenging} masih terasa menantang ({challengingPct}%). Gunakan {top} ({topPct}%) untuk sesi utama agar tetap nyaman.',
+        mediaFocus:
+          'Fokuskan sebagian besar sesi pada {media} ({percent}%) karena tingkat pemahamannya paling optimal saat ini.',
+        needPulse:
+          'Catat skor Comprehension Pulse setelah selesai sesi agar KotoLog bisa merekomendasikan media yang paling pas untuk levelmu.',
+      },
     },
     streakProtection: {
       sheetTitle: 'Proteksi Streak',
@@ -359,7 +395,35 @@ export const idStatsAndProfile = {
         checkingUpdate: 'Memeriksa...',
         checkUpdate: 'Cek Update',
         avatarAndroidOnly: 'Fitur ganti foto hanya tersedia pada aplikasi Android.',
+        overlayInactive: 'Tampilkan pil timer mengambang saat aplikasi diminimize',
+        bgInactive: 'Bebaskan pembatasan baterai agar timer tetap hidup saat ditutup dari Recent Apps',
+        testReminderSent: 'Notifikasi tes pengingat dikirim!',
+        neverSynced: 'Belum pernah disinkronkan',
+        authEmailInvalid: 'Masukkan alamat email yang valid.',
+        authPasswordRequired: 'Kata sandi wajib diisi.',
+        authPasswordMin: 'Kata sandi minimal 6 karakter.',
       },
+      update: {
+        githubUnreachable: 'Tidak dapat terhubung ke GitHub. Periksa koneksi internetmu.',
+        httpError: 'Gagal memeriksa update (HTTP {status}).',
+        invalidPayload: 'Format data rilis GitHub tidak valid.',
+        upToDateShort: 'Versi v{version} sudah paling baru.',
+        available: 'Tersedia versi baru v{version}!',
+        upToDate: 'KotoLog v{version} sudah versi terbaru.',
+      },
+      achievements: {
+        starter_wanderer: { name: 'Langkah Pertama', description: 'Mulai perjalanan imersi bahasa di KotoLog.', unit: 'akun' },
+        first_step: { name: 'Sesi Perdana', description: 'Catat minimal 1 sesi imersi.', unit: 'sesi' },
+        streak_3: { name: 'Api Awal', description: 'Pertahankan streak minimal 3 hari berturut-turut.', unit: 'hari' },
+        streak_7: { name: 'Kebiasaan Baja', description: 'Pertahankan streak minimal 7 hari berturut-turut.', unit: 'hari' },
+        marathon_day: { name: 'Penyelam Dalam', description: 'Capai total 120 menit imersi dalam 1 hari.', unit: 'menit' },
+        polymath_media: { name: 'Penjelajah Media', description: 'Gunakan minimal 4 jenis media yang berbeda.', unit: 'media' },
+        hours_10: { name: 'Pengumpul Input', description: 'Kumpulkan total 10 jam imersi.', unit: 'jam' },
+        balanced_refold: { name: 'Alkemis Refold', description: 'Catat minimal 5 kategori imersi Refold yang berbeda.', unit: 'kategori' },
+        streak_30: { name: 'Konsistensi Abadi', description: 'Pertahankan streak minimal 30 hari berturut-turut.', unit: 'hari' },
+        hours_50: { name: 'Veteran Imersi', description: 'Kumpulkan total 50 jam imersi.', unit: 'jam' },
+        hours_100: { name: 'Penguasa Imersi', description: 'Kumpulkan total 100 jam imersi.', unit: 'jam' },
+      } as Record<string, { name: string; description: string; unit: string }>,
     notices: {
       cloudConnected: 'Terhubung',
       cloudPullFailed: 'Gagal menarik data cloud.',

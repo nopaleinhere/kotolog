@@ -1,5 +1,6 @@
 import { fetchGitHubReleasesNative } from '../../../shared/hooks/useAndroidBackHandler';
 import { APP_VERSION } from '../../../shared/constants/app';
+import { formatString, STRINGS } from '../../../shared/locales';
 
 export { APP_VERSION };
 export const GITHUB_RELEASES_API = 'https://api.github.com/repos/nopaleinhere/kotolog/releases?per_page=10';
@@ -124,7 +125,7 @@ export async function checkForAppUpdate(
           status: 'error',
           currentVersion,
           releaseUrl: GITHUB_RELEASES_PAGE,
-          message: 'Tidak dapat terhubung ke GitHub. Periksa koneksi internetmu.',
+          message: STRINGS.profile.update.githubUnreachable,
         };
       }
       if (nativeRes.status < 200 || nativeRes.status >= 300) {
@@ -132,7 +133,7 @@ export async function checkForAppUpdate(
           status: 'error',
           currentVersion,
           releaseUrl: GITHUB_RELEASES_PAGE,
-          message: `Gagal memeriksa update (HTTP ${nativeRes.status}).`,
+          message: formatString(STRINGS.profile.update.httpError, { status: nativeRes.status }),
         };
       }
       payload = JSON.parse(nativeRes.body) as GitHubReleaseItem[];
@@ -147,7 +148,7 @@ export async function checkForAppUpdate(
           status: 'error',
           currentVersion,
           releaseUrl: GITHUB_RELEASES_PAGE,
-          message: `Gagal memeriksa update (HTTP ${response.status}).`,
+          message: formatString(STRINGS.profile.update.httpError, { status: response.status }),
         };
       }
       payload = (await response.json()) as GitHubReleaseItem[];
@@ -158,7 +159,7 @@ export async function checkForAppUpdate(
         status: 'error',
         currentVersion,
         releaseUrl: GITHUB_RELEASES_PAGE,
-        message: 'Format data rilis GitHub tidak valid.',
+        message: STRINGS.profile.update.invalidPayload,
       };
     }
 
@@ -168,7 +169,7 @@ export async function checkForAppUpdate(
         status: 'up_to_date',
         currentVersion,
         releaseUrl: GITHUB_RELEASES_PAGE,
-        message: `Versi v${currentVersion} sudah paling baru.`,
+        message: formatString(STRINGS.profile.update.upToDateShort, { version: currentVersion }),
       };
     }
 
@@ -188,7 +189,7 @@ export async function checkForAppUpdate(
         downloadUrl,
         releaseUrl,
         isPrerelease: Boolean(latest.prerelease),
-        message: `Tersedia versi baru v${latestClean}!`,
+        message: formatString(STRINGS.profile.update.available, { version: latestClean }),
       };
     }
 
@@ -200,7 +201,7 @@ export async function checkForAppUpdate(
       downloadUrl,
       releaseUrl,
       isPrerelease: Boolean(latest.prerelease),
-      message: `KotoLog v${currentVersion} sudah versi terbaru.`,
+      message: formatString(STRINGS.profile.update.upToDate, { version: currentVersion }),
     };
   } catch {
     return {
