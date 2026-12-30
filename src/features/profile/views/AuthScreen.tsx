@@ -2,6 +2,7 @@ import { useEffect, useState } from '@lynx-js/react';
 
 import githubIcon from '../../../assets/icons/github.png';
 import googleIcon from '../../../assets/icons/google.png';
+import logoK from '../../../assets/logo-k.png';
 import { AppButton } from '../../../shared/components/AppButton';
 import { IconButton } from '../../../shared/components/IconButton';
 import { APP_NAME } from '../../../shared/constants/app';
@@ -109,8 +110,11 @@ export function AuthScreen({
 
   return (
     <view className="SubScreen AuthScreen" data-testid="auth-screen">
+      <view className="AuthScreen__orb AuthScreen__orb--sky" />
+      <view className="AuthScreen__orb AuthScreen__orb--indigo" />
+
       {hasBackHeader && onBack && (
-        <view className="SubHeader">
+        <view className="SubHeader AuthScreen__header">
           <IconButton
             variant="header"
             icon="back"
@@ -125,11 +129,19 @@ export function AuthScreen({
       )}
 
       <scroll-view scroll-orientation="vertical" className="AuthScreen__scroll">
-        <view className="AuthScreen__content">
+        <view
+          className={
+            hasBackHeader && onBack
+              ? 'AuthScreen__content'
+              : 'AuthScreen__content AuthScreen__content--standalone'
+          }
+        >
           {/* Brand Header */}
           <view className="AuthHero">
-            <view className="AuthHero__logo">
-              <text className="AuthHero__logoText">K</text>
+            <view className="AuthHero__logoHalo">
+              <view className="AuthHero__logoBox">
+                <image src={logoK} mode="aspectFit" className="AuthHero__logoImg" />
+              </view>
             </view>
             <text className="AuthHero__title">{APP_NAME}</text>
             <text className="AuthHero__subtitle">{STRINGS.profile.auth.heroSubtitle}</text>
@@ -137,13 +149,13 @@ export function AuthScreen({
 
           {/* Form Card */}
           <view className="Card AuthCard">
-            <view className="StatsSegmentBar">
+            <view className="AuthModeTabs">
               <view
                 data-testid="auth-tab-signin"
                 className={
                   mode === 'signin'
-                    ? 'StatsSegmentBar__item StatsSegmentBar__item--active'
-                    : 'StatsSegmentBar__item'
+                    ? 'AuthModeTabs__item AuthModeTabs__item--active'
+                    : 'AuthModeTabs__item'
                 }
                 bindtap={() => {
                   setMode('signin');
@@ -155,8 +167,8 @@ export function AuthScreen({
                 <text
                   className={
                     mode === 'signin'
-                      ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
-                      : 'StatsSegmentBar__text'
+                      ? 'AuthModeTabs__text AuthModeTabs__text--active'
+                      : 'AuthModeTabs__text'
                   }
                 >
                   {STRINGS.profile.auth.tabSignIn}
@@ -166,8 +178,8 @@ export function AuthScreen({
                 data-testid="auth-tab-signup"
                 className={
                   mode === 'signup'
-                    ? 'StatsSegmentBar__item StatsSegmentBar__item--active'
-                    : 'StatsSegmentBar__item'
+                    ? 'AuthModeTabs__item AuthModeTabs__item--active'
+                    : 'AuthModeTabs__item'
                 }
                 bindtap={() => {
                   setMode('signup');
@@ -179,8 +191,8 @@ export function AuthScreen({
                 <text
                   className={
                     mode === 'signup'
-                      ? 'StatsSegmentBar__text StatsSegmentBar__text--active'
-                      : 'StatsSegmentBar__text'
+                      ? 'AuthModeTabs__text AuthModeTabs__text--active'
+                      : 'AuthModeTabs__text'
                   }
                 >
                   {STRINGS.profile.auth.tabSignUp}
@@ -190,6 +202,7 @@ export function AuthScreen({
 
             <view className="AuthFieldGroup">
               <view className="AuthFieldItem">
+                <text className="CardLabel">{STRINGS.profile.auth.emailPlaceholder}</text>
                 <input
                   data-testid="auth-email-input"
                   className={emailError ? 'TextInput TextInput--error' : 'TextInput'}
@@ -208,6 +221,7 @@ export function AuthScreen({
                 )}
               </view>
               <view className="AuthFieldItem">
+                <text className="CardLabel">{STRINGS.profile.auth.passwordPlaceholder}</text>
                 <input
                   data-testid="auth-password-input"
                   className={passwordError ? 'TextInput TextInput--error' : 'TextInput'}
@@ -261,7 +275,7 @@ export function AuthScreen({
               <view className="AuthDividerLine" />
             </view>
 
-            <view className="AuthProviderStack">
+            <view className="AuthProviderRow">
               <view
                 data-testid="auth-google-btn"
                 className="SecondaryButton AuthProviderBtn"
