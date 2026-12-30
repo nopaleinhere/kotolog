@@ -28,6 +28,8 @@ export { PageTransitionLayer } from './PageTransitionLayer';
 export { ProgressBar } from './ProgressBar';
 export { SegmentedControl } from './SegmentedControl';
 export type { SegmentedControlProps, SegmentedOption, SegmentedTone } from './SegmentedControl';
+export { ShareCaptureSheet } from './ShareCaptureSheet';
+export type { ShareCaptureSheetProps } from './ShareCaptureSheet';
 export { SplashScreen } from './SplashScreen';
 export { StreakFlame, getStreakFlameTier } from './StreakFlame';
 export type { StreakFlameMeta, StreakFlameProps, StreakFlameTier } from './StreakFlame';

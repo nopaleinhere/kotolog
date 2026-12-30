@@ -512,6 +512,11 @@ export const idStatsAndProfile = {
         descOn: 'Aktif • Tampilkan deteksi YouTube / Spotify di tab Catat',
         descOff: 'Nonaktif • Bar deteksi media disembunyikan dari tab Catat',
       },
+      smartAutoPause: {
+        label: 'Auto-Pause Pintar',
+        descOn: 'Aktif • Jeda timer otomatis saat media pause atau ada panggilan',
+        descOff: 'Nonaktif • Timer tetap berjalan sampai dijeda manual',
+      },
       extra: {
         notifActive: 'Timer latar belakang & pengingat aktif',
         notifInactive: 'Aktifkan izin untuk timer latar belakang & pengingat',

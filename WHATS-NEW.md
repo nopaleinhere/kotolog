@@ -1,13 +1,11 @@
-### ✨ Update KotoLog v3.5.0!
+### ✨ Update KotoLog v3.6.0!
 
-Rilis baru yang menghadirkan **Multi-Bahasa UI (Indonesia / English / 日本語)** hingga ke seluruh notifikasi Android native, **Kustomisasi Tata Letak Card Statistik**, serta penyegaran besar UI/UX pada form layar penuh, toggle, layar login, dan stabilitas state izin sistem.
+Rilis yang menghadirkan integrasi sistem Android lebih dalam untuk mempercepat pencatatan imersi harian: **Home Screen Widget 1-tap**, **Android Share Sheet Quick Capture**, dan **Smart Auto-Pause Timer**.
 
-**Yang baru di v3.5.0:**
+**Yang baru di v3.6.0:**
 
-* 🌐 **Multi-Bahasa UI Penuh (KTL-044)** — Pilih bahasa aplikasi **Indonesia**, **English**, atau **日本語** secara terpisah dari bahasa target imersi. Berlaku menyeluruh pada seluruh layar ReactLynx, katalog Refold & media, achievement & rarity, perbandingan & tren, Wrapped Recap, panduan whitelist ROM, hingga seluruh notifikasi Android native (Pengingat Harian, Sapaan Acak Adaptif, & Live Timer).
-* 🧩 **Kustomisasi Tata Letak Card Statistik (KTL-045)** — Tampilkan, sembunyikan, dan atur ulang urutan kartu di halaman Statistik sesuai kebutuhanmu (*Streak Imersi*, *Wrapped Recap*, dan *Ringkasan Global* tetap tersemat di atas).
-* 📱 **Form Kompleks ke Layar Penuh (`FormScreen`)** — Edit Sesi Imersi, Tambah/Edit Seri, Tambah/Edit Frasa, Buat Tantangan & Sprint, Atur Target & Prediksi, dan Kirim ke AnkiDroid kini tampil di layar penuh yang lega, rapi, dengan AppBar seragam tanpa tombol Batal yang berlebihan.
-* 🎚️ **Redesain `ToggleSwitch` & Penyegaran Layar Login** — Toggle kini lebih ramping dan estetik sesuai tema aplikasi; `AuthScreen` kini menampilkan logo resmi KotoLog, tab `Masuk` / `Daftar` yang lebih rapi, tombol OAuth 2 kolom, serta menyembunyikan tombol Mode Offline saat dibuka dari Profil.
-* 🛠️ **Stabilitas State & Poles UI** — Memperbaiki state toggle izin overlay, optimasi baterai, DND, dan ikon aplikasi agar tidak ter-reset saat keluar dari Profil; memperbaiki transisi ke Kategori Refold / Jenis Media; mengganti tombol close dialog Pilih Bahasa dengan ikon `✕`; serta merapikan baris klasifikasi di Edit Sesi Imersi dan label unit Edit Series.
+* 📱 **Home Screen Widget Android (KTL-046)** — Pantau streak dan progres harian langsung dari layar utama HP. Dilengkapi tombol 1-tap **`+15m`** untuk catat cepat tanpa membuka aplikasi (otomatis tersinkronisasi ke tab Riwayat saat kembali ke KotoLog), tombol **`Mulai`** untuk langsung masuk ke Live Timer, serta lokalisasi penuh **Indonesia / English / 日本語**.
+* 🔗 **Android Share Sheet Integration (KTL-047)** — Ketuk **Bagikan → KotoLog** dari browser, YouTube, atau e-book reader untuk langsung menangkap teks/URL ke **Bank Kalimat** atau memulai **Live Timer** dengan judul materi terisi otomatis.
+* ⏸️ **Smart Auto-Pause Timer (KTL-048)** — Opsi menjeda Live Timer secara otomatis saat media dijeda atau ada panggilan telepon masuk agar catatan durasi *Active Immersion* lebih akurat. Aktifkan melalui halaman **Profil**.
 
 > **Cara pasang:** Download APK di bagian **Assets** di bawah, buka di HP Android kamu, dan lanjutkan sesi imersimu.

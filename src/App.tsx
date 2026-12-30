@@ -8,6 +8,7 @@ import {
   Icon,
   OnboardingDialogs,
   PageTransitionLayer,
+  ShareCaptureSheet,
   SplashScreen,
 } from './shared/components';
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './shared/components/overlayTouchGuard';
@@ -16,18 +17,23 @@ import {
   consumeTopBackOverlay,
   getInitialActiveLiveTimer,
   getInitialNetworkOnline,
+  getInitialSharedContent,
   getInitialShortcutAction,
   type ProfileView,
   resolveBackStep,
+  type SharedContentPayload,
   syncTimerNotification,
   useAndroidBackHandler,
   useHasBackOverlay,
+  useNativeLogsAddedListener,
   useNetworkStatusListener,
+  useSharedContentListener,
   useShortcutActionListener,
   useSystemBars,
   useTimerNotificationActionListener,
 } from './shared/hooks/useAndroidBackHandler';
 import { getLocalDateKey } from './shared/services/analytics';
+import { sanitizeImmersionLog } from './shared/services/storageMigration';
 import { trackDatadogView, type DatadogView } from './shared/services/datadogRum';
 import {
   MediaTypeListScreen,
@@ -51,7 +57,7 @@ import {
 } from './features/profile';
 import { StatsScreen } from './features/stats';
 import { FocusModeOverlay, TrackScreen } from './features/track';
-import { timerStore, useAppFacade } from './state/useKotoLogStore';
+import { appStore, timerStore, useAppFacade } from './state/useKotoLogStore';
 import type { AchievementProgress, TabId } from './shared/types/immersion';
 import { setActiveLocale, STRINGS } from './shared/locales';
 
@@ -83,7 +89,29 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   const [profileView, setProfileView] = useState<ProfileView>('none');
   const [showAuthFromProfile, setShowAuthFromProfile] = useState(false);
   const [isNetworkOnline, setIsNetworkOnline] = useState<boolean>(() => getInitialNetworkOnline());
+  const [sharedCapture, setSharedCapture] = useState<SharedContentPayload | null>(() =>
+    getInitialSharedContent(),
+  );
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
+
+  useSharedContentListener((payload) => {
+    setSharedCapture(payload);
+  });
+
+  useNativeLogsAddedListener((logsJson) => {
+    try {
+      const parsed: unknown = JSON.parse(logsJson);
+      if (!Array.isArray(parsed)) return;
+      const validLogs = parsed
+        .map((item) => sanitizeImmersionLog(item))
+        .filter((item): item is NonNullable<typeof item> => item !== null);
+      if (validLogs.length > 0) {
+        appStore.getState().mergeNativeLogs(validLogs);
+      }
+    } catch {
+      // Ignore malformed native log payload
+    }
+  });
   const [catalogPicker, setCatalogPicker] = useState<{
     screen: 'refold-categories' | 'media-types';
     selectedId: string;
@@ -677,6 +705,30 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
           setUnlockQueue((q) => q.slice(1));
         }}
         onDismiss={() => setUnlockQueue((q) => q.slice(1))}
+      />
+
+      <ShareCaptureSheet
+        payload={splashPhase === 'done' ? sharedCapture : null}
+        onClose={() => setSharedCapture(null)}
+        onSavePhrase={(entry) => {
+          store.addPhraseEntry({
+            sentence: entry.sentence,
+            meaning: entry.meaning,
+            language: store.selectedLanguage,
+            media: entry.media,
+            sourceTitle: entry.sourceTitle,
+            status: 'new',
+          });
+          showAppToast(STRINGS.navigation.shareCapture.savedToast, 'success');
+        }}
+        onStartTimer={(entry) => {
+          store.setSessionTitle(entry.title);
+          store.setSelectedMedia(entry.media);
+          handleSelectTab('track', 'timer');
+          if (!store.isTimerRunning) {
+            store.toggleTimer();
+          }
+        }}
       />
 
       {appToast && (

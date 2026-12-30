@@ -102,6 +102,20 @@ export const idCore = {
       berandaCatatDanRiwayat: 'Beranda, Catat, dan Riwayat mengikuti bahasa ini',
       tutup: 'Tutup',
     },
+    shareCapture: {
+      title: 'Simpan Cepat dari Share',
+      subtitle: 'Langsung simpan ke Bank Kalimat atau mulai timer dengan judul ini.',
+      tabPhrasebook: 'Bank Kalimat',
+      tabTimer: 'Mulai Timer',
+      fieldSentence: 'Kalimat / Kosakata',
+      fieldTitle: 'Judul Materi',
+      placeholderMain: 'Tulis atau sunting teks...',
+      fieldMeaning: 'Arti / Catatan (Opsional)',
+      placeholderMeaning: 'Tambahkan arti atau konteks...',
+      savePhraseBtn: 'Simpan Frasa',
+      startTimerBtn: 'Mulai Timer',
+      savedToast: 'Kalimat ditambahkan ke Bank Kalimat!',
+    },
   },
   dashboard: {
     hero: {
@@ -217,6 +231,10 @@ export const idCore = {
     },
   },
   track: {
+    smartAutoPause: {
+      pausedByMedia: 'Timer dijeda otomatis karena media berhenti.',
+      pausedByCall: 'Timer dijeda otomatis karena panggilan masuk.',
+    },
     toast: {
       noActiveMedia: 'Tidak ada media aktif yang terdeteksi.',
       filledFromApp: 'Terisi dari {app}!',
