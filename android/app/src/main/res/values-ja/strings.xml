@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_start_timer_short">タイマー開始</string>
+    <string name="shortcut_start_timer_long">イマージョンタイマー開始</string>
+    <string name="shortcut_start_countdown_short">カウントダウン</string>
+    <string name="shortcut_start_countdown_long">カウントダウン開始</string>
+    <string name="stopwatch_siap">ストップウォッチ • 準備完了</string>
+    <string name="_5m">-5分</string>
+    <string name="__5m">+5分</string>
+    <string name="_00_00">00:00</string>
+    <string name="stopwatch">ストップウォッチ</string>
+    <string name="hitung_mundur">カウントダウン</string>
+
+    <string name="lang_ja">日本語</string>
+    <string name="lang_en">英語</string>
+    <string name="lang_ko">韓国語</string>
+    <string name="lang_zh">中国語</string>
+    <string name="lang_de">ドイツ語</string>
+    <string name="lang_fr">フランス語</string>
+    <string name="lang_es">スペイン語</string>
+    <string name="lang_id">インドネシア語</string>
+    <string name="lang_default">学習言語</string>
+
+    <string name="notif_channel_daily_name">毎日のイマージョン通知</string>
+    <string name="notif_channel_daily_desc">毎日の進捗サマリーとタイマー開始のクイック操作。</string>
+    <string name="notif_channel_random_name">ランダムリマインダー</string>
+    <string name="notif_channel_random_desc">学習リズムに合わせた軽いリマインダー通知。</string>
+    <string name="notif_channel_timer_name">イマージョンタイマー</string>
+    <string name="notif_channel_timer_desc">実行中のタイマーをステータスバーと通知領域に表示します。</string>
+
+    <string name="notif_action_start_timer">タイマー開始</string>
+    <string name="notif_default_user_name">学習者</string>
+    <string name="notif_test_prefix">[テスト] </string>
+    <string name="notif_title_streak">イマージョンの時間 • %1$d日連続</string>
+    <string name="notif_title_welcome">イマージョンの時間です、%1$sさん</string>
+    <string name="notif_body_progress">本日の%3$s: %1$d/%2$d分。%4$s</string>
+    <string name="notif_body_target">本日の%1$s目標は%2$d分です。%3$s</string>
+
+    <string name="timer_action_pause">一時停止</string>
+    <string name="timer_action_resume">再開</string>
+    <string name="timer_action_reset">リセット</string>
+    <string name="timer_action_save">保存</string>
+
+    <string name="timer_status_countdown">● カウントダウン</string>
+    <string name="timer_status_done">● 完了</string>
+    <string name="timer_status_running">● 計測中</string>
+    <string name="timer_status_paused">● 一時停止</string>
+
+    <string name="timer_title_countdown_running">カウントダウン中</string>
+    <string name="timer_title_countdown_done">カウントダウン完了</string>
+    <string name="timer_title_running">タイマー計測中</string>
+    <string name="timer_title_countdown_paused">カウントダウン停止中</string>
+    <string name="timer_title_paused">タイマー停止中</string>
+
+    <string name="timer_chip_paused">停止</string>
+    <string name="timer_chip_done">完了</string>
+    <string name="timer_sub_countdown">カウントダウン</string>
+    <string name="timer_sub_running">計測中</string>
+    <string name="timer_sub_paused">停止中</string>
+</resources>

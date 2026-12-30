@@ -834,7 +834,8 @@ public class TimerForegroundService extends Service {
         PendingIntent togglePendingIntent = buildServiceActionIntent(ACTION_TOGGLE_PAUSE, 1);
         PendingIntent resetPendingIntent = buildServiceActionIntent(ACTION_RESET, 2);
         PendingIntent savePendingIntent = buildServiceActionIntent(ACTION_SAVE, 3);
-        String toggleLabel = isRunning ? "Jeda" : "Lanjut";
+        Context resCtx = LocaleHelper.localizedContext(this);
+        String toggleLabel = resCtx.getString(isRunning ? R.string.timer_action_pause : R.string.timer_action_resume);
 
         Notification notification = buildTimerNotification(
             openIntent,
@@ -873,7 +874,8 @@ public class TimerForegroundService extends Service {
             PendingIntent togglePendingIntent = buildServiceActionIntent(ACTION_TOGGLE_PAUSE, 1);
             PendingIntent resetPendingIntent = buildServiceActionIntent(ACTION_RESET, 2);
             PendingIntent savePendingIntent = buildServiceActionIntent(ACTION_SAVE, 3);
-            String toggleLabel = isRunning ? "Jeda" : "Lanjut";
+            Context resCtx = LocaleHelper.localizedContext(this);
+            String toggleLabel = resCtx.getString(isRunning ? R.string.timer_action_pause : R.string.timer_action_resume);
 
             Notification notification = buildTimerNotification(
                 openIntent,
@@ -917,6 +919,9 @@ public class TimerForegroundService extends Service {
         PendingIntent resetPendingIntent,
         PendingIntent savePendingIntent
     ) {
+        Context resCtx = LocaleHelper.localizedContext(this);
+        String actionResetLabel = resCtx.getString(R.string.timer_action_reset);
+        String actionSaveLabel = resCtx.getString(R.string.timer_action_save);
         int currentElapsed = getCurrentElapsedSeconds();
         boolean isCountdownActive = countdownMode && countdownTargetSeconds > 0;
         int remainingAtStart = Math.max(0, countdownTargetSeconds - accumulatedSeconds);
@@ -940,10 +945,10 @@ public class TimerForegroundService extends Service {
                 views.setViewVisibility(R.id.notification_timer_paused, View.VISIBLE);
                 views.setTextViewText(R.id.notification_timer_paused, formatSeconds(currentRemaining));
                 if (currentRemaining > 0) {
-                    views.setTextViewText(R.id.notification_timer_status, "● HITUNG MUNDUR");
+                    views.setTextViewText(R.id.notification_timer_status, resCtx.getString(R.string.timer_status_countdown));
                     views.setTextColor(R.id.notification_timer_status, Color.parseColor("#10B981"));
                 } else {
-                    views.setTextViewText(R.id.notification_timer_status, "● SELESAI");
+                    views.setTextViewText(R.id.notification_timer_status, resCtx.getString(R.string.timer_status_done));
                     views.setTextColor(R.id.notification_timer_status, Color.parseColor("#38BDF8"));
                 }
             } else {
@@ -952,7 +957,7 @@ public class TimerForegroundService extends Service {
                 views.setChronometer(R.id.notification_timer_chronometer, base, null, true);
                 views.setViewVisibility(R.id.notification_timer_chronometer, View.VISIBLE);
                 views.setViewVisibility(R.id.notification_timer_paused, View.GONE);
-                views.setTextViewText(R.id.notification_timer_status, "● BERJALAN");
+                views.setTextViewText(R.id.notification_timer_status, resCtx.getString(R.string.timer_status_running));
                 views.setTextColor(R.id.notification_timer_status, Color.parseColor("#10B981"));
             }
         } else {
@@ -965,19 +970,25 @@ public class TimerForegroundService extends Service {
             views.setViewVisibility(R.id.notification_timer_chronometer, View.GONE);
             views.setViewVisibility(R.id.notification_timer_paused, View.VISIBLE);
             views.setTextViewText(R.id.notification_timer_paused, pausedTime);
-            views.setTextViewText(R.id.notification_timer_status, "● DIJEDA");
+            views.setTextViewText(R.id.notification_timer_status, resCtx.getString(R.string.timer_status_paused));
             views.setTextColor(R.id.notification_timer_status, Color.parseColor("#F59E0B"));
         }
 
         String contentTitle;
         if (isRunning) {
             if (isCountdownActive) {
-                contentTitle = currentRemaining > 0 ? "Hitung Mundur Berjalan" : "Hitung Mundur Selesai";
+                contentTitle = resCtx.getString(
+                    currentRemaining > 0
+                        ? R.string.timer_title_countdown_running
+                        : R.string.timer_title_countdown_done
+                );
             } else {
-                contentTitle = "Timer Berjalan";
+                contentTitle = resCtx.getString(R.string.timer_title_running);
             }
         } else {
-            contentTitle = (isCountdownActive ? "Hitung Mundur Dijeda • " : "Timer Dijeda • ") + pausedTime;
+            contentTitle = resCtx.getString(
+                isCountdownActive ? R.string.timer_title_countdown_paused : R.string.timer_title_paused
+            ) + " • " + pausedTime;
         }
 
         // On Android 16 (API 36+), promoted Live Updates with a status bar chip MUST use a standard
@@ -989,14 +1000,18 @@ public class TimerForegroundService extends Service {
             String shortChipText;
             String liveTitle;
             if (!isRunning) {
-                shortChipText = "Dijeda";
-                liveTitle = liveTime + " • " + (isCountdownActive ? "Hitung Mundur Dijeda" : "Timer Dijeda");
+                shortChipText = resCtx.getString(R.string.timer_chip_paused);
+                liveTitle = liveTime + " • " + resCtx.getString(
+                    isCountdownActive ? R.string.timer_title_countdown_paused : R.string.timer_title_paused
+                );
             } else if (isCountdownActive && currentRemaining <= 0) {
-                shortChipText = "Selesai";
-                liveTitle = "00:00 • Hitung Mundur Selesai";
+                shortChipText = resCtx.getString(R.string.timer_chip_done);
+                liveTitle = "00:00 • " + resCtx.getString(R.string.timer_title_countdown_done);
             } else {
                 shortChipText = formatCompactChipTime(displaySeconds);
-                liveTitle = liveTime + " • " + (isCountdownActive ? "Hitung Mundur" : "Timer Berjalan");
+                liveTitle = liveTime + " • " + resCtx.getString(
+                    isCountdownActive ? R.string.timer_sub_countdown : R.string.timer_title_running
+                );
             }
 
             NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
@@ -1004,7 +1019,13 @@ public class TimerForegroundService extends Service {
                 .setColor(Color.parseColor("#38BDF8"))
                 .setContentTitle(liveTitle)
                 .setContentText(currentLabel)
-                .setSubText(isRunning ? (isCountdownActive ? "Hitung Mundur" : "Berjalan") : "Dijeda")
+                .setSubText(
+                    resCtx.getString(
+                        isRunning
+                            ? (isCountdownActive ? R.string.timer_sub_countdown : R.string.timer_sub_running)
+                            : R.string.timer_sub_paused
+                    )
+                )
                 .setContentIntent(openIntent)
                 .setOngoing(true)
                 .setAutoCancel(false)
@@ -1019,8 +1040,8 @@ public class TimerForegroundService extends Service {
                 )
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .addAction(0, toggleLabel, togglePendingIntent)
-                .addAction(0, "Reset", resetPendingIntent)
-                .addAction(0, "Simpan", savePendingIntent);
+                .addAction(0, actionResetLabel, resetPendingIntent)
+                .addAction(0, actionSaveLabel, savePendingIntent);
 
             if (isRunning) {
                 builder.setShowWhen(true).setUsesChronometer(true);
@@ -1066,8 +1087,8 @@ public class TimerForegroundService extends Service {
             )
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(0, toggleLabel, togglePendingIntent)
-            .addAction(0, "Reset", resetPendingIntent)
-            .addAction(0, "Simpan", savePendingIntent);
+            .addAction(0, actionResetLabel, resetPendingIntent)
+            .addAction(0, actionSaveLabel, savePendingIntent);
 
         builder
             .setUsesChronometer(false)
@@ -1124,12 +1145,13 @@ public class TimerForegroundService extends Service {
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Context resCtx = LocaleHelper.localizedContext(this);
             NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
-                "Timer Imersi",
+                resCtx.getString(R.string.notif_channel_timer_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             );
-            channel.setDescription("Menampilkan timer imersi yang sedang berjalan di status bar & notification bar.");
+            channel.setDescription(resCtx.getString(R.string.notif_channel_timer_desc));
             channel.setShowBadge(true);
             channel.enableVibration(false);
             channel.setSound(null, null);

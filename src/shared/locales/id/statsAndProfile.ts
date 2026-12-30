@@ -374,6 +374,139 @@ export const idStatsAndProfile = {
       restricted: 'Dibatasi',
       optional: 'Opsional',
     },
+    oemGuides: {
+      defaultDeviceName: 'Perangkat Android',
+      flyme: {
+        shortLabel: 'Flyme',
+        romName: 'Flyme OS (Meizu)',
+        summary:
+          'Flyme otomatis menghentikan service latar belakang saat aplikasi di-swipe dari Recent Apps kecuali diizinkan manual.',
+        steps: [
+          {
+            title: 'Izinkan Berjalan di Latar Belakang',
+            path: 'Security / Pengaturan → Aplikasi → KotoLog → Manajemen Daya',
+            detail:
+              'Pilih "Izinkan berjalan di latar belakang" (Allow background running), bukan Smart Background.',
+          },
+          {
+            title: 'Aktifkan Mulai Otomatis (Auto-Launch)',
+            path: 'Security → Izin (Permissions) → Manajemen Latar Belakang / Auto-launch',
+            detail: 'Aktifkan switch untuk KotoLog agar service timer tetap menyala otomatis.',
+          },
+          {
+            title: 'Kunci KotoLog di Recent Apps',
+            path: 'Buka Recent Apps → Tekan lama kartu KotoLog → Pilih Ikon Gembok (Lock)',
+            detail: 'Mencegah tombol "Bersihkan Semua" mematikan notifikasi timer yang sedang berjalan.',
+          },
+        ],
+      },
+      miui: {
+        shortLabel: 'HyperOS / MIUI',
+        romName: 'HyperOS & MIUI (Xiaomi / POCO / Redmi)',
+        summary:
+          'HyperOS & MIUI memutus Foreground Service saat swipe Recents jika Mulai Otomatis (Autostart) belum aktif.',
+        steps: [
+          {
+            title: 'Aktifkan Mulai Otomatis (Autostart)',
+            path: 'Setelan → Aplikasi → Kelola Aplikasi → KotoLog → Mulai Otomatis',
+            detail: 'Nyalakan switch "Mulai otomatis di latar belakang" (Background autostart).',
+          },
+          {
+            title: 'Penghemat Baterai: Tanpa Pembatasan',
+            path: 'Info Aplikasi KotoLog → Penghemat Baterai (Battery Saver)',
+            detail: 'Pilih opsi paling atas "Tanpa pembatasan" (No restrictions).',
+          },
+          {
+            title: 'Kunci di Recent Apps',
+            path: 'Buka Recent Apps → Tekan lama KotoLog → Ketuk Ikon Gembok',
+            detail: 'Menjaga timer tetap hidup meski kamu membersihkan daftar Recent Apps.',
+          },
+        ],
+      },
+      coloros: {
+        shortLabel: 'ColorOS / Realme',
+        romName: 'ColorOS, Realme UI & OxygenOS (OPPO / Realme / OnePlus)',
+        summary:
+          'ColorOS & Realme UI membekukan aplikasi latar belakang secara agresif jika aktivitas latar belakang dibatasi.',
+        steps: [
+          {
+            title: 'Izinkan Aktivitas Latar Belakang',
+            path: 'Info Aplikasi KotoLog → Penggunaan Baterai',
+            detail:
+              'Aktifkan "Izinkan aktivitas latar belakang" (Allow background activity) dan "Izinkan mulai otomatis".',
+          },
+          {
+            title: 'Matikan Optimasi Cepat / App Freeze',
+            path: 'Pengaturan → Baterai → Pengaturan Lainnya → Optimalkan Penggunaan Baterai',
+            detail: 'Cari KotoLog lalu pilih "Jangan optimalkan" (Don\'t optimize).',
+          },
+          {
+            title: 'Kunci Kartu di Recent Apps',
+            path: 'Recent Apps → Ketuk ikon titik tiga (⋮) di KotoLog → Kunci (Lock)',
+            detail: 'Supaya notifikasi timer tidak hilang saat menekan tombol Close All.',
+          },
+        ],
+      },
+      vivo: {
+        shortLabel: 'Vivo / iQOO',
+        romName: 'Funtouch OS & OriginOS (Vivo / iQOO)',
+        summary:
+          'Funtouch OS & OriginOS membutuhkan izin konsumsi daya latar belakang tinggi agar timer tidak dihentikan.',
+        steps: [
+          {
+            title: 'Penggunaan Baterai Tidak Dibatasi',
+            path: 'Info Aplikasi KotoLog → Baterai → Penggunaan Baterai Latar Belakang',
+            detail: 'Pilih "Tidak dibatasi" (Unrestricted / High background power usage).',
+          },
+          {
+            title: 'Aktifkan Autostart',
+            path: 'Pengaturan → Aplikasi → Autostart → KotoLog',
+            detail: 'Nyalakan izin Autostart untuk KotoLog.',
+          },
+          {
+            title: 'Kunci di Recent Apps',
+            path: 'Recent Apps → Ketuk panah kecil di atas KotoLog → Kunci (Lock)',
+            detail: 'Menjaga sesi timer aman dari pembersihan memori.',
+          },
+        ],
+      },
+      samsung: {
+        shortLabel: 'One UI',
+        romName: 'One UI (Samsung)',
+        summary:
+          'One UI bisa memasukkan aplikasi yang jarang dibuka ke daftar Tidur Pulas (Deep Sleeping Apps).',
+        steps: [
+          {
+            title: 'Set Baterai ke Tidak Dibatasi',
+            path: 'Info Aplikasi KotoLog → Baterai',
+            detail: 'Pilih "Tidak dibatasi" (Unrestricted), bukan Dioptimalkan.',
+          },
+          {
+            title: 'Masukkan ke Aplikasi Tidak Pernah Tidur',
+            path: 'Pengaturan → Perawatan Perangkat → Baterai → Batas Penggunaan Latar Belakang',
+            detail: 'Tambahkan KotoLog ke daftar "Aplikasi yang tidak pernah tidur" (Never sleeping apps).',
+          },
+        ],
+      },
+      generic: {
+        shortLabel: 'Standar',
+        romName: 'Android Standar (Pixel / AOSP / Lainnya)',
+        summary:
+          'Pada Android standar, cukup pastikan izin Notifikasi aktif dan penggunaan baterai diset Tidak Dibatasi.',
+        steps: [
+          {
+            title: 'Penggunaan Baterai Tidak Dibatasi',
+            path: 'Info Aplikasi KotoLog → Penggunaan Baterai Aplikasi',
+            detail: 'Pilih "Tidak dibatasi" (Unrestricted) agar timer akurat di latar belakang.',
+          },
+          {
+            title: 'Pastikan Notifikasi Timer Aktif',
+            path: 'Info Aplikasi KotoLog → Notifikasi',
+            detail: 'Pastikan kategori notifikasi Live Timer menyala.',
+          },
+        ],
+      },
+    },
       mediaAutoDetect: {
         label: 'Auto-Detect Media',
         descOn: 'Aktif • Tampilkan deteksi YouTube / Spotify di tab Catat',

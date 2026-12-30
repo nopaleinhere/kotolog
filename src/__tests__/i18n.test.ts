@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from '@rstest/core';
 
 import { evaluateAchievements, RARITY_META } from '../features/profile/logic/achievements';
+import { formatDetectedDeviceName, OEM_ROM_GUIDE_MAP } from '../features/profile/logic/oemGuide';
 import { buildMonthlyComparison } from '../features/stats/logic/monthlyTrends';
 import { getActiveLocale, setActiveLocale, STRINGS } from '../shared/locales';
 import { getWrappedSummary } from '../shared/services/analytics';
@@ -127,5 +128,14 @@ describe('i18n multi-language UI (KTL-044)', () => {
     const wrapped = getWrappedSummary([], '2026-12-30', 60, 'weekly');
     expect(wrapped.periodLabel).toBe('週間まとめ');
     expect(wrapped.dateRangeLabel).toBe('12月24日〜12月30日 (2026年)');
+
+    expect(formatDetectedDeviceName({})).toBe('Android端末');
+    expect(OEM_ROM_GUIDE_MAP.generic.shortLabel).toBe('標準');
+    expect(OEM_ROM_GUIDE_MAP.flyme.steps[0].title).toBe('バックグラウンド実行を許可');
+
+    setActiveLocale('en');
+    expect(formatDetectedDeviceName({})).toBe('Android Device');
+    expect(OEM_ROM_GUIDE_MAP.generic.shortLabel).toBe('Standard');
+    expect(OEM_ROM_GUIDE_MAP.flyme.steps[0].title).toBe('Allow Background Running');
   });
 });

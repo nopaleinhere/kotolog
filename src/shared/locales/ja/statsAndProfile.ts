@@ -344,6 +344,137 @@ export const jaStatsAndProfile = {
       restricted: '制限あり',
       optional: '任意',
     },
+    oemGuides: {
+      defaultDeviceName: 'Android端末',
+      flyme: {
+        shortLabel: 'Flyme',
+        romName: 'Flyme OS (Meizu)',
+        summary:
+          'Flymeは手動で許可しない限り、履歴画面からスワイプ終了するとバックグラウンド処理を自動停止します。',
+        steps: [
+          {
+            title: 'バックグラウンド実行を許可',
+            path: 'セキュリティ / 設定 → アプリ → KotoLog → 電源管理',
+            detail: '「スマートバックグラウンド」ではなく「バックグラウンド実行を許可」を選択してください。',
+          },
+          {
+            title: '自動起動 (Auto-Launch) を有効化',
+            path: 'セキュリティ → 権限 → バックグラウンド管理 / 自動起動',
+            detail: 'KotoLogの自動起動をオンにしてタイマーサービスを維持します。',
+          },
+          {
+            title: 'タスク一覧でKotoLogをロック',
+            path: '履歴画面を開く → KotoLogを長押し → 鍵アイコンを選択',
+            detail: '「すべて消去」で実行中のタイマー通知が消えるのを防ぎます。',
+          },
+        ],
+      },
+      miui: {
+        shortLabel: 'HyperOS / MIUI',
+        romName: 'HyperOS & MIUI (Xiaomi / POCO / Redmi)',
+        summary:
+          '自動起動がオフの場合、HyperOS & MIUIはタスク消去時にフォアグラウンドサービスを停止します。',
+        steps: [
+          {
+            title: '自動起動 (Autostart) を有効化',
+            path: '設定 → アプリ → アプリを管理 → KotoLog → 自動起動',
+            detail: '「バックグラウンドで自動起動」スイッチをオンにしてください。',
+          },
+          {
+            title: 'バッテリーセーバー: 制限なし',
+            path: 'KotoLogアプリ情報 → バッテリーセーバー',
+            detail: '一番上の「制限なし」を選択してください。',
+          },
+          {
+            title: 'タスク一覧でロック',
+            path: '履歴画面を開く → KotoLogを長押し → 鍵アイコンをタップ',
+            detail: 'タスク消去後もタイマーが動作し続けます。',
+          },
+        ],
+      },
+      coloros: {
+        shortLabel: 'ColorOS / Realme',
+        romName: 'ColorOS, Realme UI & OxygenOS (OPPO / Realme / OnePlus)',
+        summary:
+          'バックグラウンド活動が制限されていると、ColorOS & Realme UIはアプリを積極的に凍結します。',
+        steps: [
+          {
+            title: 'バックグラウンド活動を許可',
+            path: 'KotoLogアプリ情報 → バッテリー使用量',
+            detail: '「バックグラウンド活動を許可」と「自動起動を許可」をオンにしてください。',
+          },
+          {
+            title: 'バッテリー最適化 / 凍結をオフ',
+            path: '設定 → バッテリー → その他の設定 → バッテリー使用量の最適化',
+            detail: 'KotoLogを選び「最適化しない」を選択してください。',
+          },
+          {
+            title: 'タスクカードをロック',
+            path: '履歴画面 → KotoLogの(⋮)をタップ → ロック',
+            detail: '「すべて閉じる」時にタイマー通知が消えるのを防ぎます。',
+          },
+        ],
+      },
+      vivo: {
+        shortLabel: 'Vivo / iQOO',
+        romName: 'Funtouch OS & OriginOS (Vivo / iQOO)',
+        summary:
+          'タイマーが強制終了されないよう、高いバックグラウンド電力消費の許可が必要です。',
+        steps: [
+          {
+            title: 'バッテリー使用量を制限なしに設定',
+            path: 'KotoLogアプリ情報 → バッテリー → バックグラウンド電力消費管理',
+            detail: '「制限なし」(バックグラウンドでの高い電力消費) を選択してください。',
+          },
+          {
+            title: '自動起動を有効化',
+            path: '設定 → アプリ → 自動起動 → KotoLog',
+            detail: 'KotoLogの自動起動権限をオンにしてください。',
+          },
+          {
+            title: 'タスク一覧でロック',
+            path: '履歴画面 → KotoLog上の矢印をタップ → ロック',
+            detail: 'メモリ解放からタイマーセッションを保護します。',
+          },
+        ],
+      },
+      samsung: {
+        shortLabel: 'One UI',
+        romName: 'One UI (Samsung)',
+        summary:
+          'One UIは使用頻度の低いアプリを「ディープスリープ」に自動移行させる場合があります。',
+        steps: [
+          {
+            title: 'バッテリーを制限なしに設定',
+            path: 'KotoLogアプリ情報 → バッテリー',
+            detail: '「最適化」ではなく「制限なし」を選択してください。',
+          },
+          {
+            title: 'スリープしないアプリに追加',
+            path: '設定 → デバイスケア → バッテリー → バックグラウンド使用の制限',
+            detail: 'KotoLogを「スリープさせないアプリ」に追加してください。',
+          },
+        ],
+      },
+      generic: {
+        shortLabel: '標準',
+        romName: '標準Android (Pixel / AOSP / その他)',
+        summary:
+          '標準Androidでは通知権限を有効にし、バッテリー使用量を「制限なし」に設定してください。',
+        steps: [
+          {
+            title: 'バッテリー使用量を制限なしに設定',
+            path: 'KotoLogアプリ情報 → アプリのバッテリー使用量',
+            detail: '正確なバックグラウンド計測のため「制限なし」を選択してください。',
+          },
+          {
+            title: 'タイマー通知を確認',
+            path: 'KotoLogアプリ情報 → 通知',
+            detail: 'タイマー通知チャンネルが有効になっていることを確認してください。',
+          },
+        ],
+      },
+    },
       mediaAutoDetect: {
         label: 'メディア自動検出',
         descOn: 'オン • 記録タブにYouTube / Spotify検出を表示',

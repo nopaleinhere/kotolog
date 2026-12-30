@@ -355,6 +355,137 @@ export const enStatsAndProfile = {
       restricted: 'Restricted',
       optional: 'Optional',
     },
+    oemGuides: {
+      defaultDeviceName: 'Android Device',
+      flyme: {
+        shortLabel: 'Flyme',
+        romName: 'Flyme OS (Meizu)',
+        summary:
+          'Flyme automatically stops background services when you swipe an app from Recent Apps unless manually allowed.',
+        steps: [
+          {
+            title: 'Allow Background Running',
+            path: 'Security / Settings → Apps → KotoLog → Power Management',
+            detail: 'Select "Allow background running" instead of Smart Background.',
+          },
+          {
+            title: 'Enable Auto-Launch',
+            path: 'Security → Permissions → Background Management / Auto-launch',
+            detail: 'Turn on the toggle for KotoLog so the timer service keeps running automatically.',
+          },
+          {
+            title: 'Lock KotoLog in Recent Apps',
+            path: 'Open Recent Apps → Long-press KotoLog card → Tap Lock icon',
+            detail: 'Prevents "Clear All" from closing the running timer notification.',
+          },
+        ],
+      },
+      miui: {
+        shortLabel: 'HyperOS / MIUI',
+        romName: 'HyperOS & MIUI (Xiaomi / POCO / Redmi)',
+        summary:
+          'HyperOS & MIUI stop Foreground Services when swiping Recents if Autostart is disabled.',
+        steps: [
+          {
+            title: 'Enable Autostart',
+            path: 'Settings → Apps → Manage Apps → KotoLog → Autostart',
+            detail: 'Enable "Background autostart" for KotoLog.',
+          },
+          {
+            title: 'Battery Saver: No Restrictions',
+            path: 'KotoLog App Info → Battery Saver',
+            detail: 'Choose the top option: "No restrictions".',
+          },
+          {
+            title: 'Lock in Recent Apps',
+            path: 'Open Recent Apps → Long-press KotoLog → Tap Lock icon',
+            detail: 'Keeps the timer alive even when clearing Recent Apps.',
+          },
+        ],
+      },
+      coloros: {
+        shortLabel: 'ColorOS / Realme',
+        romName: 'ColorOS, Realme UI & OxygenOS (OPPO / Realme / OnePlus)',
+        summary:
+          'ColorOS & Realme UI aggressively freeze background apps when background activity is restricted.',
+        steps: [
+          {
+            title: 'Allow Background Activity',
+            path: 'KotoLog App Info → Battery Usage',
+            detail: 'Enable "Allow background activity" and "Allow auto-launch".',
+          },
+          {
+            title: 'Disable Battery Optimization / App Freeze',
+            path: 'Settings → Battery → More Settings → Optimize Battery Usage',
+            detail: 'Find KotoLog and select "Don\'t optimize".',
+          },
+          {
+            title: 'Lock Card in Recent Apps',
+            path: 'Recent Apps → Tap (⋮) on KotoLog → Lock',
+            detail: 'Prevents the timer notification from disappearing on Close All.',
+          },
+        ],
+      },
+      vivo: {
+        shortLabel: 'Vivo / iQOO',
+        romName: 'Funtouch OS & OriginOS (Vivo / iQOO)',
+        summary:
+          'Funtouch OS & OriginOS require unrestricted background power usage so the timer is not killed.',
+        steps: [
+          {
+            title: 'Unrestricted Battery Usage',
+            path: 'KotoLog App Info → Battery → Background Power Consumption',
+            detail: 'Select "Unrestricted" (High background power usage).',
+          },
+          {
+            title: 'Enable Autostart',
+            path: 'Settings → Apps → Autostart → KotoLog',
+            detail: 'Turn on Autostart permission for KotoLog.',
+          },
+          {
+            title: 'Lock in Recent Apps',
+            path: 'Recent Apps → Tap the arrow above KotoLog → Lock',
+            detail: 'Keeps the timer session safe from memory cleanup.',
+          },
+        ],
+      },
+      samsung: {
+        shortLabel: 'One UI',
+        romName: 'One UI (Samsung)',
+        summary:
+          'One UI may put infrequently opened apps into Deep Sleeping Apps.',
+        steps: [
+          {
+            title: 'Set Battery to Unrestricted',
+            path: 'KotoLog App Info → Battery',
+            detail: 'Select "Unrestricted" instead of Optimized.',
+          },
+          {
+            title: 'Add to Never Sleeping Apps',
+            path: 'Settings → Device Care → Battery → Background Usage Limits',
+            detail: 'Add KotoLog to "Never sleeping apps".',
+          },
+        ],
+      },
+      generic: {
+        shortLabel: 'Standard',
+        romName: 'Standard Android (Pixel / AOSP / Other)',
+        summary:
+          'On standard Android, make sure Notifications are allowed and battery usage is set to Unrestricted.',
+        steps: [
+          {
+            title: 'Unrestricted Battery Usage',
+            path: 'KotoLog App Info → App Battery Usage',
+            detail: 'Choose "Unrestricted" for accurate background timing.',
+          },
+          {
+            title: 'Verify Timer Notifications',
+            path: 'KotoLog App Info → Notifications',
+            detail: 'Ensure the Live Timer notification channel is enabled.',
+          },
+        ],
+      },
+    },
       mediaAutoDetect: {
         label: 'Auto-Detect Media',
         descOn: 'On • Show YouTube / Spotify detection on Track tab',
