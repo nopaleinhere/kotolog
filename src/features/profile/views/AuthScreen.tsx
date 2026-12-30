@@ -304,20 +304,22 @@ export function AuthScreen({
             </view>
           </view>
 
-          {/* Offline Mode Entry */}
-          <view className="AuthOfflineBox">
-            <AppButton
-              variant="secondary"
-              className="AuthOfflineBtn"
-              testId="auth-offline-btn"
-              label={STRINGS.profile.auth.offlineBtn}
-              onPress={() => {
-                store.setAuthMode('offline');
-                onContinueOffline();
-              }}
-            />
-            <text className="AuthOfflineHint">{STRINGS.profile.auth.offlineHint}</text>
-          </view>
+          {/* Offline Mode Entry (only on initial launch, hidden when opened from Profile) */}
+          {!hasBackHeader && (
+            <view className="AuthOfflineBox">
+              <AppButton
+                variant="secondary"
+                className="AuthOfflineBtn"
+                testId="auth-offline-btn"
+                label={STRINGS.profile.auth.offlineBtn}
+                onPress={() => {
+                  store.setAuthMode('offline');
+                  onContinueOffline();
+                }}
+              />
+              <text className="AuthOfflineHint">{STRINGS.profile.auth.offlineHint}</text>
+            </view>
+          )}
         </view>
       </scroll-view>
     </view>

@@ -822,7 +822,9 @@ export function HistoryScreen({
                         ) : null}
                       </view>
                       <view className="EditSelectorRow__right">
-                        <text className="EditSelectorRow__chevron">›</text>
+                        <view className="EditSelectorRow__chevronBox">
+                          <text className="EditSelectorRow__chevron">›</text>
+                        </view>
                       </view>
                     </view>
 
@@ -844,7 +846,9 @@ export function HistoryScreen({
                         ) : null}
                       </view>
                       <view className="EditSelectorRow__right">
-                        <text className="EditSelectorRow__chevron">›</text>
+                        <view className="EditSelectorRow__chevronBox">
+                          <text className="EditSelectorRow__chevron">›</text>
+                        </view>
                       </view>
                     </view>
 
@@ -853,21 +857,31 @@ export function HistoryScreen({
                     {/* Picker 3: Aktivitas */}
                     <view
                       data-testid="edit-picker-activity"
-                      className="EditLogPickerRow"
+                      className="EditSelectorRow"
                       bindtap={() =>
                         setEditOpenPicker(editOpenPicker === 'activity' ? null : 'activity')
                       }
                     >
-                      <text className="EditLogPickerRow__label">{STRINGS.history.ui.aktivitas}</text>
-                      <view className="EditLogPickerRow__right">
-                        <text className="EditLogPickerRow__value">
+                      <view className="EditSelectorRow__left">
+                        <text className="EditSelectorRow__label">{STRINGS.history.ui.aktivitas}</text>
+                        <text
+                          className={
+                            editActivity
+                              ? 'EditSelectorRow__mediaValue'
+                              : 'EditSelectorRow__placeholder'
+                          }
+                        >
                           {editActivity || STRINGS.history.filters.unspecified}
                         </text>
-                        <ExpandChevron
-                          expanded={editOpenPicker === 'activity'}
-                          size={14}
-                          theme={store.settings.theme}
-                        />
+                      </view>
+                      <view className="EditSelectorRow__right">
+                        <view className="EditSelectorRow__chevronBox">
+                          <ExpandChevron
+                            expanded={editOpenPicker === 'activity'}
+                            size={13}
+                            theme={store.settings.theme}
+                          />
+                        </view>
                       </view>
                     </view>
 

@@ -107,7 +107,7 @@
   justify-content: space-between;
   width: 100%;
   gap: 12px;
-  padding: 12px 0;
+  padding: 14px 0;
   box-sizing: border-box;
 }
 
@@ -195,6 +195,27 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--text-primary);
+}
+
+.EditSelectorRow__chevronBox {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.AppShell--light .EditSelectorRow__chevronBox {
+  background-color: #f1f5f9;
+}
+
+.EditSelectorRow__placeholder {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .EditSelectorRow__chevron {

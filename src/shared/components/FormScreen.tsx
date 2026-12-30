@@ -68,12 +68,9 @@ export function FormScreen({
               style={{ backgroundColor: headerAccentColor }}
             />
           )}
-          <view className="FormScreen__titles">
-            <text className="FormScreen__title">{title}</text>
-            {subtitle && <text className="FormScreen__subtitle">{subtitle}</text>}
-          </view>
+          <text className="FormScreen__title">{title}</text>
         </view>
-        {headerRight}
+        {headerRight ?? <view className="SubHeader__spacer" />}
       </view>
 
       {scrollable ? (
@@ -82,10 +79,24 @@ export function FormScreen({
           enable-scroll={true}
           className="FormScreen__scroll"
         >
-          <view className="FormScreen__body">{children}</view>
+          <view className="FormScreen__body">
+            {subtitle && (
+              <view className="FormScreen__intro">
+                <text className="FormScreen__subtitle">{subtitle}</text>
+              </view>
+            )}
+            {children}
+          </view>
         </scroll-view>
       ) : (
-        <view className="FormScreen__body FormScreen__body--static">{children}</view>
+        <view className="FormScreen__body FormScreen__body--static">
+          {subtitle && (
+            <view className="FormScreen__intro">
+              <text className="FormScreen__subtitle">{subtitle}</text>
+            </view>
+          )}
+          {children}
+        </view>
       )}
 
       {footer && <view className="FormScreen__footer">{footer}</view>}
