@@ -148,22 +148,50 @@ export function RoutinePlannerCard({ store, todayKey }: RoutinePlannerCardProps)
                     {item.title}
                   </text>
                   <view className="RoutineRow__metaRow">
-                    <text className={`RoutineSlotBadge RoutineSlotBadge--${item.slot}`}>
-                      {slotLabel}
-                    </text>
-                    <text className="MutedText">{`${item.durationMinutes}m`}</text>
+                    <text className="MutedText">{`${slotLabel} • ${item.durationMinutes}m`}</text>
                   </view>
                 </view>
 
-                <IconButton
-                  variant="delete"
-                  icon="trash"
-                  iconSize={14}
-                  iconColor={deleteIconColor}
-                  stopPropagation
-                  testId={`routine-delete-${item.id}`}
-                  onPress={() => store.deleteDailyRoutine(item.id)}
-                />
+                <view className="RoutineRow__actions">
+                  <view
+                    className={
+                      done
+                        ? 'RoutineLogToggle RoutineLogToggle--locked'
+                        : 'RoutineLogToggle'
+                    }
+                    data-testid={`routine-autolog-${item.id}`}
+                    catchtap={() => {
+                      if (!done) {
+                        store.toggleDailyRoutineAutoLog(todayKey, item.id);
+                      }
+                    }}
+                  >
+                    <view
+                      className={
+                        item.autoLog !== false
+                          ? 'RoutineLogBox RoutineLogBox--checked'
+                          : 'RoutineLogBox'
+                      }
+                    >
+                      {item.autoLog !== false && (
+                        <text className="RoutineLogBox__mark">✓</text>
+                      )}
+                    </view>
+                    <text className="RoutineLogToggle__label">
+                      {STRINGS.dashboard.routine.logToggleLabel}
+                    </text>
+                  </view>
+
+                  <IconButton
+                    variant="delete"
+                    icon="trash"
+                    iconSize={14}
+                    iconColor={deleteIconColor}
+                    stopPropagation
+                    testId={`routine-delete-${item.id}`}
+                    onPress={() => store.deleteDailyRoutine(item.id)}
+                  />
+                </view>
               </view>
             );
           })}

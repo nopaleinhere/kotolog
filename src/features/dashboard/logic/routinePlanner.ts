@@ -23,6 +23,7 @@ export interface CreateDailyRoutineInput {
   language: LanguageCode | 'all';
   category?: ImmersionCategory;
   media?: MediaType;
+  autoLog?: boolean;
 }
 
 export function sanitizeDailyRoutines(raw: unknown): DailyRoutineItem[] {
@@ -55,7 +56,8 @@ export function sanitizeDailyRoutines(raw: unknown): DailyRoutineItem[] {
       typeof obj.createdAt === 'string' && obj.createdAt.trim().length > 0
         ? obj.createdAt
         : new Date().toISOString();
-    items.push({ id, title, slot, durationMinutes, language, category, media, createdAt });
+    const autoLog = obj.autoLog !== false;
+    items.push({ id, title, slot, durationMinutes, language, category, media, autoLog, createdAt });
   }
   return items;
 }
@@ -83,6 +85,7 @@ export function createDailyRoutineItem(input: CreateDailyRoutineInput): DailyRou
     language: input.language,
     category: input.category ?? 'listening_active',
     media: input.media ?? 'podcast',
+    autoLog: input.autoLog !== false,
     createdAt: new Date().toISOString(),
   };
 }
@@ -92,6 +95,15 @@ export function deleteDailyRoutineItem(
   id: string,
 ): DailyRoutineItem[] {
   return list.filter((item) => item.id !== id);
+}
+
+export function toggleRoutineAutoLogInList(
+  list: DailyRoutineItem[],
+  id: string,
+): DailyRoutineItem[] {
+  return list.map((item) =>
+    item.id === id ? { ...item, autoLog: item.autoLog === false } : item,
+  );
 }
 
 export function toggleRoutineCompletedInMap(

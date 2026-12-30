@@ -144,6 +144,7 @@ export const jaCore = {
       emptyTitle: 'ルーティンがまだありません',
       emptyDesc: '朝・昼・夜のブロックを作って毎日の習慣にしましょう。',
       logBtn: '+ 記録',
+      logToggleLabel: '記録',
       sheetTitle: 'ルーティンを追加',
       sheetSubtitle: 'ホームからチェックできる毎日の学習ブロックを作成します。',
       nameLabel: 'ルーティン名',

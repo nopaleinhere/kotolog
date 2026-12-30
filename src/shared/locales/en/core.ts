@@ -145,6 +145,7 @@ export const enCore = {
       emptyTitle: 'No routine blocks yet',
       emptyDesc: 'Plan morning, afternoon, or night blocks to build a daily habit.',
       logBtn: '+ Log',
+      logToggleLabel: 'Log',
       sheetTitle: 'Add Routine',
       sheetSubtitle: 'Create a daily immersion block to check off from Home.',
       nameLabel: 'Routine Name',

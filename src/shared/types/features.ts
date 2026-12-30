@@ -85,5 +85,6 @@ export interface DailyRoutineItem {
   language: LanguageCode | 'all';
   category: ImmersionCategory;
   media: MediaType;
+  autoLog?: boolean;
   createdAt: string;
 }

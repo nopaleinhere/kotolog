@@ -25,6 +25,7 @@ import {
   deleteDailyRoutineItem,
   sanitizeCompletedRoutinesByDate,
   sanitizeDailyRoutines,
+  toggleRoutineAutoLogInList,
   toggleRoutineCompletedInMap,
 } from '../features/dashboard/logic/routinePlanner';
 import type { ImmersionMission } from '../features/dashboard/logic/missionsAndShadowing';
@@ -193,6 +194,7 @@ export interface AppStoreState extends AppDataState {
   deleteWeeklyReflection: (id: string) => void;
   addDailyRoutine: (input: CreateDailyRoutineInput) => void;
   deleteDailyRoutine: (id: string) => void;
+  toggleDailyRoutineAutoLog: (dateKey: string, routineId: string) => void;
   toggleDailyRoutineCompleted: (dateKey: string, routineId: string) => void;
   completeRoutineAndLog: (dateKey: string, routine: DailyRoutineItem) => void;
   getPersistedStateSnapshot: () => PersistedState;
@@ -560,6 +562,12 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
   deleteDailyRoutine: (id) => {
     set((s) => ({ dailyRoutines: deleteDailyRoutineItem(s.dailyRoutines, id) }));
   },
+  toggleDailyRoutineAutoLog: (dateKey, routineId) => {
+    const s = get();
+    const isChecked = (s.completedRoutinesByDate[dateKey] ?? []).includes(routineId);
+    if (isChecked) return; // Locked while routine is checked
+    set({ dailyRoutines: toggleRoutineAutoLogInList(s.dailyRoutines, routineId) });
+  },
   toggleDailyRoutineCompleted: (dateKey, routineId) => {
     const s = get();
     const alreadyDone = (s.completedRoutinesByDate[dateKey] ?? []).includes(routineId);
@@ -568,23 +576,28 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
       dateKey,
       routineId,
     );
-    set({ completedRoutinesByDate: nextMap });
+    const deterministicId = `rtnlog-${dateKey}-${routineId}`;
 
-    if (!alreadyDone) {
-      const routine = s.dailyRoutines.find((r) => r.id === routineId);
-      if (!routine) return;
-      const deterministicId = `rtnlog-${dateKey}-${routine.id}`;
-      const latestLogs = get().logs;
-      const alreadyLogged = latestLogs.some((l) => l.id === deterministicId);
-      if (!alreadyLogged) {
-        const targetLang = routine.language === 'all' ? s.selectedLanguage : routine.language;
-        get().addLog(routine.category, routine.media, routine.durationMinutes, {
-          id: deterministicId,
-          title: routine.title,
-          language: targetLang,
-          source: 'quick_log',
-        });
-      }
+    if (alreadyDone) {
+      // Unchecking removes the linked routine log from History
+      set({
+        completedRoutinesByDate: nextMap,
+        logs: s.logs.filter((l) => l.id !== deterministicId),
+      });
+      return;
+    }
+
+    set({ completedRoutinesByDate: nextMap });
+    const routine = s.dailyRoutines.find((r) => r.id === routineId);
+    if (!routine || routine.autoLog === false) return;
+    if (!get().logs.some((l) => l.id === deterministicId)) {
+      const targetLang = routine.language === 'all' ? s.selectedLanguage : routine.language;
+      get().addLog(routine.category, routine.media, routine.durationMinutes, {
+        id: deterministicId,
+        title: routine.title,
+        language: targetLang,
+        source: 'quick_log',
+      });
     }
   },
   completeRoutineAndLog: (dateKey, routine) => {

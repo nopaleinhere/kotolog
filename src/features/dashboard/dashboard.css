@@ -636,5 +636,69 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+}
+
+.RoutineLogToggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background-color: rgba(148, 163, 184, 0.1);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.AppShell--light .RoutineLogToggle {
+  background-color: #F1F5F9;
+  border-color: #CBD5E1;
+}
+
+.RoutineLogToggle--locked {
+  opacity: 0.45;
+}
+
+.RoutineLogBox {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid #64748B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.AppShell--light .RoutineLogBox {
+  border-color: #64748B;
+}
+
+.RoutineLogBox--checked {
+  background-color: #38BDF8;
+  border-color: #38BDF8;
+}
+
+.AppShell--light .RoutineLogBox--checked {
+  background-color: #0284C7;
+  border-color: #0284C7;
+}
+
+.RoutineLogBox__mark {
+  font-size: 10px;
+  font-weight: 800;
+  color: #0B1220;
+}
+
+.AppShell--light .RoutineLogBox__mark {
+  color: #FFFFFF;
+}
+
+.RoutineLogToggle__label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #CBD5E1;
+}
+
+.AppShell--light .RoutineLogToggle__label {
+  color: #334155;
 }

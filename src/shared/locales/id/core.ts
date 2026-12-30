@@ -145,6 +145,7 @@ export const idCore = {
       emptyTitle: 'Belum ada jadwal rutinitas',
       emptyDesc: 'Susun blok pagi, siang, atau malam agar konsisten setiap hari.',
       logBtn: '+ Log',
+      logToggleLabel: 'Log',
       sheetTitle: 'Tambah Rutinitas',
       sheetSubtitle: 'Buat blok imersi harian yang mudah dicentang dari Beranda.',
       nameLabel: 'Nama Rutinitas',

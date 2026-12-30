@@ -161,6 +161,7 @@ export interface KotoLogStore {
   deleteWeeklyReflection: (id: string) => void;
   addDailyRoutine: (input: CreateDailyRoutineInput) => void;
   deleteDailyRoutine: (id: string) => void;
+  toggleDailyRoutineAutoLog: (dateKey: string, routineId: string) => void;
   toggleDailyRoutineCompleted: (dateKey: string, routineId: string) => void;
   completeRoutineAndLog: (dateKey: string, routine: DailyRoutineItem) => void;
   getPersistedStateSnapshot: () => PersistedState;
@@ -395,6 +396,7 @@ function useStoreFacadeInternal(subscribeToTimerTicks: boolean): KotoLogStore {
       deleteWeeklyReflection: app.deleteWeeklyReflection,
       addDailyRoutine: app.addDailyRoutine,
       deleteDailyRoutine: app.deleteDailyRoutine,
+      toggleDailyRoutineAutoLog: app.toggleDailyRoutineAutoLog,
       toggleDailyRoutineCompleted: app.toggleDailyRoutineCompleted,
       completeRoutineAndLog: app.completeRoutineAndLog,
       getPersistedStateSnapshot: app.getPersistedStateSnapshot,

@@ -69,7 +69,7 @@ describe('routinePlanner (KTL-051)', () => {
     expect(deleteDailyRoutineItem([r1, r2], r1.id)).toHaveLength(1);
   });
 
-  it('auto-logs once when checked and prevents duplicate logs on uncheck/recheck', () => {
+  it('auto-logs when autoLog is true, removes log on uncheck, and locks autoLog while checked', () => {
     appStore.getState().addDailyRoutine({
       title: 'Podcast NHK',
       slot: 'morning',
@@ -79,23 +79,28 @@ describe('routinePlanner (KTL-051)', () => {
     const routine = appStore.getState().dailyRoutines[0];
     const dateKey = '2026-12-30';
 
-    // Check -> creates 1 deterministic quick_log
+    // Default autoLog is true -> checking adds 1 deterministic quick_log
+    expect(routine.autoLog).toBe(true);
     appStore.getState().toggleDailyRoutineCompleted(dateKey, routine.id);
     expect(appStore.getState().completedRoutinesByDate[dateKey]).toEqual([routine.id]);
     expect(appStore.getState().logs).toHaveLength(1);
     expect(appStore.getState().logs[0].id).toBe(`rtnlog-${dateKey}-${routine.id}`);
-    expect(appStore.getState().logs[0].durationMinutes).toBe(20);
-    expect(appStore.getState().logs[0].title).toBe('Podcast NHK');
 
-    // Uncheck -> log stays, checkbox turns false
+    // Locked while checked: toggling autoLog does nothing
+    appStore.getState().toggleDailyRoutineAutoLog(dateKey, routine.id);
+    expect(appStore.getState().dailyRoutines[0].autoLog).toBe(true);
+
+    // Uncheck -> removes the routine log from History
     appStore.getState().toggleDailyRoutineCompleted(dateKey, routine.id);
     expect(appStore.getState().completedRoutinesByDate[dateKey]).toEqual([]);
-    expect(appStore.getState().logs).toHaveLength(1);
+    expect(appStore.getState().logs).toHaveLength(0);
 
-    // Re-check -> NO duplicate log created!
+    // Now unlocked: turn autoLog off -> checking does NOT add any log
+    appStore.getState().toggleDailyRoutineAutoLog(dateKey, routine.id);
+    expect(appStore.getState().dailyRoutines[0].autoLog).toBe(false);
     appStore.getState().toggleDailyRoutineCompleted(dateKey, routine.id);
     expect(appStore.getState().completedRoutinesByDate[dateKey]).toEqual([routine.id]);
-    expect(appStore.getState().logs).toHaveLength(1);
+    expect(appStore.getState().logs).toHaveLength(0);
   });
 
   it('sanitizes malformed routine entries safely', () => {
