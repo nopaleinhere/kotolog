@@ -164,7 +164,9 @@ export function WrappedModal({
             <text className="WrappedPreview__heroLabel">{STRINGS.stats.ui.totalImersi}</text>
             <text className="WrappedPreview__heroValue">{formatDuration(summary.totalMinutes)}</text>
             <text className="WrappedPreview__sessions" style={{ color: summary.topLanguageColor }}>
-              {`${summary.totalSessions} sesi tercatat`}
+              {formatString(STRINGS.stats.wrapped.sessionsRecorded, {
+                count: summary.totalSessions,
+              })}
             </text>
             {period === 'monthly' && (
               <text className="WrappedPreview__monthlyHighlight">
@@ -179,13 +181,13 @@ export function WrappedModal({
             <view className="WrappedPreview__tile">
               <text className="WrappedPreview__tileLabel">{STRINGS.stats.ui.streak2}</text>
               <text className="WrappedPreview__tileVal" style={{ color: '#FBBF24' }}>
-                {`${summary.currentStreak} hari`}
+                {formatString(STRINGS.stats.overview.daysValue, { days: summary.currentStreak })}
               </text>
             </view>
             <view className="WrappedPreview__tile">
               <text className="WrappedPreview__tileLabel">{STRINGS.stats.ui.hariAktif2}</text>
               <text className="WrappedPreview__tileVal" style={{ color: '#34D399' }}>
-                {`${summary.activeDays} hari`}
+                {formatString(STRINGS.stats.overview.daysValue, { days: summary.activeDays })}
               </text>
             </view>
           </view>

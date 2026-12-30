@@ -114,16 +114,16 @@ public class DailyReminderReceiver extends BroadcastReceiver {
         return cal;
     }
 
-    private static String getLanguageLabel(String code) {
-        if ("ja".equals(code)) return "Jepang";
-        if ("en".equals(code)) return "Inggris";
-        if ("ko".equals(code)) return "Korea";
-        if ("zh".equals(code)) return "Mandarin";
-        if ("de".equals(code)) return "Jerman";
-        if ("fr".equals(code)) return "Prancis";
-        if ("es".equals(code)) return "Spanyol";
-        if ("id".equals(code)) return "Indonesia";
-        return "Bahasa Target";
+    private static String getLanguageLabel(Context resCtx, String code) {
+        if ("ja".equals(code)) return resCtx.getString(R.string.lang_ja);
+        if ("en".equals(code)) return resCtx.getString(R.string.lang_en);
+        if ("ko".equals(code)) return resCtx.getString(R.string.lang_ko);
+        if ("zh".equals(code)) return resCtx.getString(R.string.lang_zh);
+        if ("de".equals(code)) return resCtx.getString(R.string.lang_de);
+        if ("fr".equals(code)) return resCtx.getString(R.string.lang_fr);
+        if ("es".equals(code)) return resCtx.getString(R.string.lang_es);
+        if ("id".equals(code)) return resCtx.getString(R.string.lang_id);
+        return resCtx.getString(R.string.lang_default);
     }
 
     private static String pickDailyClosingLine(Context context) {
@@ -317,28 +317,25 @@ public class DailyReminderReceiver extends BroadcastReceiver {
             if (nm.getNotificationChannel(LEGACY_CHANNEL_ID) != null) {
                 nm.deleteNotificationChannel(LEGACY_CHANNEL_ID);
             }
-            if (nm.getNotificationChannel(CHANNEL_ID) == null) {
-                NotificationChannel daily = new NotificationChannel(
-                    CHANNEL_ID,
-                    context.getString(R.string.notif_channel_daily_name),
-                    NotificationManager.IMPORTANCE_HIGH
-                );
-                daily.setDescription(context.getString(R.string.notif_channel_daily_desc));
-                daily.enableVibration(true);
-                daily.setShowBadge(true);
-                nm.createNotificationChannel(daily);
-            }
-            if (nm.getNotificationChannel(CHANNEL_ID_RANDOM) == null) {
-                NotificationChannel random = new NotificationChannel(
-                    CHANNEL_ID_RANDOM,
-                    context.getString(R.string.notif_channel_random_name),
-                    NotificationManager.IMPORTANCE_DEFAULT
-                );
-                random.setDescription(context.getString(R.string.notif_channel_random_desc));
-                random.enableVibration(false);
-                random.setShowBadge(false);
-                nm.createNotificationChannel(random);
-            }
+            NotificationChannel daily = new NotificationChannel(
+                CHANNEL_ID,
+                context.getString(R.string.notif_channel_daily_name),
+                NotificationManager.IMPORTANCE_HIGH
+            );
+            daily.setDescription(context.getString(R.string.notif_channel_daily_desc));
+            daily.enableVibration(true);
+            daily.setShowBadge(true);
+            nm.createNotificationChannel(daily);
+
+            NotificationChannel random = new NotificationChannel(
+                CHANNEL_ID_RANDOM,
+                context.getString(R.string.notif_channel_random_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            );
+            random.setDescription(context.getString(R.string.notif_channel_random_desc));
+            random.enableVibration(false);
+            random.setShowBadge(false);
+            nm.createNotificationChannel(random);
         }
     }
 
@@ -363,10 +360,11 @@ public class DailyReminderReceiver extends BroadcastReceiver {
         if (!canPostNotifications(appContext)) {
             return;
         }
-        ensureChannels(appContext);
+        Context resCtx = LocaleHelper.localizedContext(appContext);
+        ensureChannels(resCtx);
 
         JSONObject state = readPersistedState(appContext);
-        String userName = appContext.getString(R.string.notif_default_user_name);
+        String userName = resCtx.getString(R.string.notif_default_user_name);
         String langCode = "ja";
         int dailyGoalMinutes = 30;
         if (state != null) {
@@ -384,19 +382,19 @@ public class DailyReminderReceiver extends BroadcastReceiver {
         String todayKey = getTodayDateKey(state);
         int todayMinutes = getTodayMinutes(state, todayKey);
         int streak = computeCurrentStreak(state);
-        String langLabel = getLanguageLabel(langCode);
+        String langLabel = getLanguageLabel(resCtx, langCode);
 
         String title = streak > 0
-            ? appContext.getString(R.string.notif_title_streak, streak)
-            : appContext.getString(R.string.notif_title_welcome, userName);
+            ? resCtx.getString(R.string.notif_title_streak, streak)
+            : resCtx.getString(R.string.notif_title_welcome, userName);
         if (isTest) {
-            title = "[Tes] " + title;
+            title = resCtx.getString(R.string.notif_test_prefix) + title;
         }
 
-        String closing = pickDailyClosingLine(appContext);
+        String closing = pickDailyClosingLine(resCtx);
         String body = todayMinutes > 0
-            ? appContext.getString(R.string.notif_body_progress, todayMinutes, dailyGoalMinutes, langLabel, closing)
-            : appContext.getString(R.string.notif_body_target, langLabel, dailyGoalMinutes, closing);
+            ? resCtx.getString(R.string.notif_body_progress, todayMinutes, dailyGoalMinutes, langLabel, closing)
+            : resCtx.getString(R.string.notif_body_target, langLabel, dailyGoalMinutes, closing);
 
         Intent launchIntent = new Intent(appContext, MainActivity.class);
         launchIntent.addFlags(
@@ -431,7 +429,7 @@ public class DailyReminderReceiver extends BroadcastReceiver {
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
-            .addAction(R.drawable.ic_stat_timer, appContext.getString(R.string.notif_action_start_timer), startTimerPi)
+            .addAction(R.drawable.ic_stat_timer, resCtx.getString(R.string.notif_action_start_timer), startTimerPi)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
@@ -454,7 +452,8 @@ public class DailyReminderReceiver extends BroadcastReceiver {
         if (!canPostNotifications(appContext)) {
             return;
         }
-        ensureChannels(appContext);
+        Context resCtx = LocaleHelper.localizedContext(appContext);
+        ensureChannels(resCtx);
 
         Intent launchIntent = new Intent(appContext, MainActivity.class);
         launchIntent.addFlags(
@@ -469,7 +468,7 @@ public class DailyReminderReceiver extends BroadcastReceiver {
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        String[] msg = AdaptiveNotificationScheduler.pickContextualNudge(appContext);
+        String[] msg = AdaptiveNotificationScheduler.pickContextualNudge(resCtx);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(appContext, CHANNEL_ID_RANDOM)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setColor(Color.parseColor("#38BDF8"))

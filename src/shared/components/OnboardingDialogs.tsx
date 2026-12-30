@@ -13,8 +13,6 @@ interface OnboardingDialogsProps {
   onFinish: () => void;
 }
 
-const GOAL_LABELS = STRINGS.navigation.onboarding.goalLabels;
-
 export function OnboardingDialogs({
   step,
   userName,
@@ -24,6 +22,7 @@ export function OnboardingDialogs({
   onNextToGoal,
   onFinish,
 }: OnboardingDialogsProps) {
+  const GOAL_LABELS = STRINGS.navigation.onboarding.goalLabels;
   return (
     <view className="ModalBackdrop ModalBackdrop--center" {...OVERLAY_TOUCH_GUARD}>
       {step === 'welcome' ? (

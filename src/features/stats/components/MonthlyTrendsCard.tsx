@@ -3,6 +3,7 @@ import { useMemo, useState } from '@lynx-js/react';
 import { AppCard, SegmentedControl } from '../../../shared/components';
 import { LANGUAGE_MAP } from '../../../shared/constants/immersion';
 import { formatDuration } from '../../../shared/services/analytics';
+import { formatCompactHours } from '../../../shared/services/dateUtils';
 import { buildMonthlyComparison } from '../logic/monthlyTrends';
 import { formatString, STRINGS } from '../../../shared/locales';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
@@ -24,7 +25,7 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
         monthsWindow,
         scope === 'active' ? store.selectedLanguage : undefined,
       ),
-    [store.logs, todayKey, monthsWindow, scope, store.selectedLanguage],
+    [store.logs, todayKey, monthsWindow, scope, store.selectedLanguage, store.settings.uiLocale],
   );
 
   const deltaClass = (dir: 'up' | 'down' | 'flat') =>
@@ -148,12 +149,7 @@ export function MonthlyTrendsCard({ store, todayKey }: MonthlyTrendsCardProps) {
             m.totalMinutes <= 0
               ? 4
               : Math.max(8, Math.round((m.totalMinutes / summary.maxMinutes) * 100));
-          const hoursLabel =
-            m.totalMinutes >= 60
-              ? `${Math.round((m.totalMinutes / 60) * 10) / 10}j`
-              : m.totalMinutes > 0
-                ? `${m.totalMinutes}m`
-                : '';
+          const hoursLabel = formatCompactHours(m.totalMinutes);
 
           return (
             <view key={m.monthKey} className="TrendsBarCol">

@@ -1679,14 +1679,16 @@ public class MainActivity extends AppCompatActivity
         }
         if (awaitingOverlaySettings) {
             awaitingOverlaySettings = false;
-            sendOverlayPermissionEvent(isOverlayPermissionGranted());
         }
         if (awaitingBatterySettings) {
             awaitingBatterySettings = false;
-            sendBatteryOptimizationEvent(isBatteryOptimizationIgnored());
         }
         if (awaitingDndSettings) {
             awaitingDndSettings = false;
+        }
+        if (lynxView != null) {
+            sendOverlayPermissionEvent(isOverlayPermissionGranted());
+            sendBatteryOptimizationEvent(isBatteryOptimizationIgnored());
             sendDndPermissionEvent(isDndPermissionGranted());
         }
         if (awaitingMediaDetectSettings) {

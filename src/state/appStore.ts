@@ -48,6 +48,7 @@ import {
   upsertWeeklyReflection,
 } from '../features/stats/logic/reflectionTimeline';
 import { LANGUAGE_MAP } from '../shared/constants/immersion';
+import { setActiveLocale } from '../shared/locales';
 import { trackDatadogAction } from '../shared/services/datadogRum';
 import {
   CURRENT_STORAGE_SCHEMA_VERSION,
@@ -246,7 +247,9 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
   hydrateFromPersisted: (initial, languageOverride) => {
     isHydrating = true;
     try {
-      set(toAppDataState(initial, languageOverride));
+      const next = toAppDataState(initial, languageOverride);
+      setActiveLocale(next.settings.uiLocale ?? 'id');
+      set(next);
     } finally {
       isHydrating = false;
     }
@@ -315,6 +318,9 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
   setEquippedTitleId: (equippedTitleId) => set({ equippedTitleId }),
 
   updateSettings: (patch) => {
+    if (patch.uiLocale) {
+      setActiveLocale(patch.uiLocale);
+    }
     set((s) => ({ settings: { ...s.settings, ...patch } }));
   },
 

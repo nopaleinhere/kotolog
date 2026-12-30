@@ -10,6 +10,7 @@ import {
   CATEGORY_COLOR_PALETTE,
   type CatalogFilter,
   filterCatalogItems,
+  getLocalizedCategoryDescription,
 } from '../logic/catalogManager';
 import type {
   AppTheme,
@@ -45,13 +46,6 @@ interface RefoldCategoryListScreenProps {
   onMoveUp: (id: string) => void;
   onMoveDown: (id: string) => void;
 }
-
-const FILTER_OPTIONS: readonly { id: CatalogFilter; label: string }[] = [
-  { id: 'all', label: STRINGS.catalogs.list.filters.all },
-  { id: 'starred', label: STRINGS.catalogs.list.filters.starred },
-  { id: 'active', label: STRINGS.catalogs.list.filters.active },
-  { id: 'maintenance', label: STRINGS.catalogs.list.filters.maintenance },
-];
 
 const SWIPE_OPEN_X = -92;
 const SWIPE_THRESHOLD_X = -42;
@@ -593,7 +587,14 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
         </view>
 
         <view className="CatalogFilterBar">
-          {FILTER_OPTIONS.map((opt) => {
+          {(
+            [
+              { id: 'all', label: STRINGS.catalogs.list.filters.all },
+              { id: 'starred', label: STRINGS.catalogs.list.filters.starred },
+              { id: 'active', label: STRINGS.catalogs.list.filters.active },
+              { id: 'maintenance', label: STRINGS.catalogs.list.filters.maintenance },
+            ] as const
+          ).map((opt) => {
             const active = filter === opt.id;
             return (
               <view
@@ -811,7 +812,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                         </view>
 
                         {item.description.length > 0 && (
-                          <text className="CatalogCard__desc">{item.description}</text>
+                          <text className="CatalogCard__desc">{getLocalizedCategoryDescription(item)}</text>
                         )}
                       </view>
 
@@ -899,7 +900,7 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
                   </view>
                 </view>
                 {draggingItem.description.length > 0 && (
-                  <text className="CatalogCard__desc">{draggingItem.description}</text>
+                  <text className="CatalogCard__desc">{getLocalizedCategoryDescription(draggingItem)}</text>
                 )}
               </view>
               <view className="CatalogCardTrailing">
@@ -932,7 +933,11 @@ export const RefoldCategoryListScreen = memo(function RefoldCategoryListScreen({
       <BottomSheet
         visible={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editingItem ? 'Ubah Kategori Refold' : 'Tambah Kategori Refold'}
+        title={
+          editingItem
+            ? STRINGS.catalogs.list.category.editTitle
+            : STRINGS.catalogs.list.category.addTitle
+        }
         subtitle={STRINGS.catalogs.ui.aturJudulDeskripsiWarna}
         testId="refold-form-sheet"
         hideCloseButton

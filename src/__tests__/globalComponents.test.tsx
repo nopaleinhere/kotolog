@@ -8,6 +8,7 @@ import {
   BottomSheet,
   ConfirmDialog,
   FormField,
+  FormScreen,
   HorizontalIndicator,
   IconButton,
   OptionChips,
@@ -130,5 +131,39 @@ describe('Global UI Primitives', () => {
 
     fireEvent.tap(getByTestId('guard-dialog-cancel'));
     expect(onDialogCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders FormScreen, calls onClose from back button, and hides when hidden prop is true', () => {
+    const onClose = rstest.fn();
+    const { getByTestId, rerender } = render(
+      <FormScreen
+        visible
+        title="Form Uji"
+        subtitle="Subjudul"
+        testId="test-form-screen"
+        backTestId="test-form-back"
+        onClose={onClose}
+      >
+        <text>Isi form</text>
+      </FormScreen>,
+    );
+
+    expect(getByTestId('test-form-screen')).toBeInTheDocument();
+    fireEvent.tap(getByTestId('test-form-back'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <FormScreen
+        visible
+        hidden
+        title="Form Uji"
+        testId="test-form-screen"
+        backTestId="test-form-back"
+        onClose={onClose}
+      >
+        <text>Isi form</text>
+      </FormScreen>,
+    );
+    expect(getByTestId('test-form-screen').className).toContain('FormScreenOverlay--hidden');
   });
 });

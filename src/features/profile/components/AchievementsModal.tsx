@@ -6,7 +6,7 @@ import { Icon } from '../../../shared/components/Icon';
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { RuleInfoButton, RuleInfoDialog } from '../../stats/components/RuleInfoDialog';
-import { STRINGS } from '../../../shared/locales';
+import { formatString, STRINGS } from '../../../shared/locales';
 
 const EXIT_ANIMATION_MS = 220;
 
@@ -92,7 +92,13 @@ export function AchievementsModal({
                 onPress={() => setShowRuleInfo(true)}
               />
             </view>
-            <text className="MutedText">{`${userName} • ${unlockedCount}/${achievements.length} terbuka`}</text>
+            <text className="MutedText">
+              {formatString(STRINGS.profile.extra.achievementsUnlockedMeta, {
+                name: userName,
+                unlocked: unlockedCount,
+                total: achievements.length,
+              })}
+            </text>
           </view>
           <view className="ModalCloseBtn" bindtap={handleClose}>
             <text className="ModalCloseBtn__text">{STRINGS.profile.ui.tutup}</text>

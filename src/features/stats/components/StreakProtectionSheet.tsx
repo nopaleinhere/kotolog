@@ -14,9 +14,6 @@ interface StreakProtectionSheetProps {
   onClose: () => void;
 }
 
-const WEEKDAY_OPTIONS: readonly { id: number; label: string }[] =
-  STRINGS.stats.streakProtection.weekdays.map((label, id) => ({ id, label }));
-
 export function StreakProtectionSheet({
   visible,
   store,
@@ -25,6 +22,8 @@ export function StreakProtectionSheet({
   loggedYesterday,
   onClose,
 }: StreakProtectionSheetProps) {
+  const WEEKDAY_OPTIONS: readonly { id: number; label: string }[] =
+    STRINGS.stats.streakProtection.weekdays.map((label, id) => ({ id, label }));
   const [feedback, setFeedback] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
 
   const protection = store.streakProtection;

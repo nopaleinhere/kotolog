@@ -143,20 +143,20 @@ export function MissionsAndShadowingModal({
     if (!hasMicPerm) {
       const ok = requestShadowingMicPermission();
       if (!ok) {
-        setAudioMsg('Perekam shadowing hanya tersedia di aplikasi Android.');
+        setAudioMsg(STRINGS.dashboard.missions.recorderAndroidOnly);
       }
       return;
     }
     const ok = startShadowingRecord(store.selectedLanguage);
     if (!ok) {
-      setAudioMsg('Perekam shadowing hanya tersedia di aplikasi Android.');
+      setAudioMsg(STRINGS.dashboard.missions.recorderAndroidOnly);
     }
   };
 
   const studioStatusLabel = isRecording
     ? 'SEDANG MEREKAM'
     : isPlaying
-      ? 'SISA PUTAR ULANG'
+      ? STRINGS.dashboard.missions.remainingReplay
       : hasRecording
         ? 'DURASI REKAMAN'
         : 'SIAP MEREKAM';
@@ -366,10 +366,10 @@ export function MissionsAndShadowingModal({
                       >
                         <text className="ShadowingTranscriptToggle__text">
                           {isTranscribing
-                            ? 'Mentranskrip suara...'
+                            ? STRINGS.dashboard.missions.transcribing
                             : showTranscript
-                              ? 'Sembunyikan Transkrip'
-                              : 'Lihat Transkrip Suara'}
+                              ? STRINGS.dashboard.missions.hideTranscript
+                              : STRINGS.dashboard.missions.showTranscript}
                         </text>
                         {!isTranscribing && (
                           <ExpandChevron

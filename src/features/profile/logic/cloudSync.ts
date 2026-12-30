@@ -1,4 +1,5 @@
 import type { PersistedState } from '../../../shared/types/immersion';
+import { getActiveLocale, STRINGS } from '../../../shared/locales';
 import { mergePersistedStates, parseBackupJson } from './backup';
 
 export interface CloudAuthValidationResult {
@@ -22,12 +23,12 @@ export function validateCloudAuthInput(
   let passwordError: string | undefined;
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    emailError = 'Masukkan alamat email yang valid.';
+    emailError = STRINGS.profile.extra.authEmailInvalid;
   }
   if (password.length === 0) {
-    passwordError = 'Kata sandi wajib diisi.';
+    passwordError = STRINGS.profile.extra.authPasswordRequired;
   } else if (mode === 'signup' && password.length < 6) {
-    passwordError = 'Kata sandi minimal 6 karakter.';
+    passwordError = STRINGS.profile.extra.authPasswordMin;
   }
 
   if (emailError || passwordError) {
@@ -86,29 +87,22 @@ export function resolveCloudSyncMerge(
   };
 }
 
-const SHORT_MONTHS_ID = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'Mei',
-  'Jun',
-  'Jul',
-  'Agu',
-  'Sep',
-  'Okt',
-  'Nov',
-  'Des',
-] as const;
+const SHORT_MONTHS_BY_LOCALE = {
+  id: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  ja: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+} as const;
 
 export function formatSyncTimestamp(iso: string | null | undefined): string {
-  if (!iso || iso.trim().length === 0) return 'Belum pernah disinkronkan';
+  if (!iso || iso.trim().length === 0) return STRINGS.profile.extra.neverSynced;
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return iso;
+  const locale = getActiveLocale();
   const hh = String(dt.getHours()).padStart(2, '0');
   const mm = String(dt.getMinutes()).padStart(2, '0');
   const dd = String(dt.getDate());
-  const mon = SHORT_MONTHS_ID[dt.getMonth()] ?? '';
+  const mon = SHORT_MONTHS_BY_LOCALE[locale][dt.getMonth()] ?? '';
   const yyyy = dt.getFullYear();
+  if (locale === 'ja') return `${yyyy}年${mon}${dd}日 • ${hh}:${mm}`;
   return `${dd} ${mon} ${yyyy} • ${hh}:${mm}`;
 }

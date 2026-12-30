@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="daily_closing_lines">
+        <item>A little every day builds lasting fluency.</item>
+        <item>Today\'s consistency is a gift to your future self.</item>
+        <item>Enjoy the process — pick content you genuinely love.</item>
+        <item>One short session beats an empty day.</item>
+        <item>The momentum you built is worth keeping alive.</item>
+    </string-array>
+
+    <string-array name="nudges_morning">
+        <item>Productive Morning!|Your mind is fresh — great time for 10 min of active listening or reading.</item>
+        <item>Morning Audio Routine|Play a podcast in your target language during breakfast or your commute.</item>
+        <item>Start with 1 Clip|Just 5 minutes this morning can spark momentum all day.</item>
+        <item>Clear Your Anki Reviews|Finishing SRS reviews early makes the rest of your day lighter.</item>
+        <item>Morning Micro-Immersion!|Read one short article or native post before diving into work.</item>
+        <item>Wake Up Your Ears|Watch one short video in your target language to prime your focus.</item>
+        <item>Set the Rhythm Early|Log one quick session this morning for a strong daily start.</item>
+        <item>3 Morning Sentences|Say today\'s plan out loud in your target language over coffee or tea.</item>
+    </string-array>
+
+    <string-array name="nudges_midday">
+        <item>Lunch Break Immersion!|Watch a short YouTube clip in your target language while you eat.</item>
+        <item>Quick Midday Review|5 minutes of flashcards or Phrasebook keeps new words fresh.</item>
+        <item>Scroll Smarter|Swap mindless feeds for native comments or memes in your target language.</item>
+        <item>Midday Micro-Session|Listen to one podcast segment before heading back to your day.</item>
+        <item>Collect 1 Cool Phrase|Find one new expression on your break and save it to your Phrasebook.</item>
+        <item>Refresh with Reading|Read a page of manga or a short story for a productive pause.</item>
+        <item>10-Minute Audio Break|Close your eyes and enjoy relaxed audio in your target language.</item>
+        <item>Check Real-World Missions!|You might be able to finish a quick mission during your break.</item>
+    </string-array>
+
+    <string-array name="nudges_afternoon">
+        <item>Great Time for Shadowing|Practice intonation and pronunciation with one quick take.</item>
+        <item>No-Subs Watch Time!|Open your favorite anime, drama, or YouTube video and log it in KotoLog.</item>
+        <item>Ears Warmed Up?|Afternoon is ideal for fast dialogue or revisiting familiar content.</item>
+        <item>Continue Your Series|Open Media Library and resume with 1-tap Start Timer.</item>
+        <item>Afternoon Consolidation|Review 3–5 saved phrases and play their TTS pronunciation.</item>
+        <item>Comprehension Check|Listen to one native clip without pausing and gauge how much you catch.</item>
+        <item>Relaxed Passive Audio|Play an audiobook or podcast while tidying up or working out.</item>
+        <item>One Step Closer to Goal!|Add 15 minutes now to move your daily &amp; weekly goals forward.</item>
+    </string-array>
+
+    <string-array name="nudges_evening">
+        <item>Calm Evening Session|Wrap up your day with 10–15 minutes of relaxed immersion.</item>
+        <item>Extensive Immersion Time|Enjoy anime, drama, or a book with zero pressure before sleep.</item>
+        <item>Keep Your Heatmap Alive|Log one short session now so today stays filled in.</item>
+        <item>Memory-Lock Review|Glance over today\'s new words — sleep helps lock them in.</item>
+        <item>Write 2 Reflection Lines|Jot down a highlight from today in your target language.</item>
+        <item>Bedtime Audiobook|Rest your eyes and let your ears work. Start a passive timer now!</item>
+        <item>Protect Your Streak|Just one short session left to keep your streak glowing.</item>
+        <item>Chill Evening Input|Pick light, fun content and absorb the language naturally.</item>
+    </string-array>
+
+    <string-array name="nudges_general">
+        <item>Keep Your Streak Going!|A few minutes of immersion is all it takes to keep your streak alive.</item>
+        <item>5 Minutes Counts!|Listen to one short clip or read a couple paragraphs right now.</item>
+        <item>Catch a Great Sentence?|Save i+1 words or phrases to your Phrasebook before you forget.</item>
+        <item>Time for Anki Reviews!|Checked your sentence-mined cards in AnkiDroid today?</item>
+        <item>Consistency &gt; Perfection|A little every day beats a once-a-week marathon.</item>
+        <item>Weekly Goal Calling|One quick session brings you closer to this week\'s target.</item>
+        <item>Focus Mode Ready|Turn on Focus Mode in KotoLog for deeper listening or reading.</item>
+        <item>Check Pace Predictor|Curious when you\'ll hit your target? Add a little progress today.</item>
+        <item>Read 1 Page|You don\'t have to finish today — just one page keeps momentum alive.</item>
+        <item>Momentum Is Key|You started strong. Keep the rhythm going today!</item>
+        <item>Gather New Words|Every word you save today is an investment for next month.</item>
+        <item>Fun Input Time!|Language learning shouldn\'t feel stiff — enjoy something you love.</item>
+        <item>Warm Up Your Intonation|Say 3 favorite sentences out loud to build speaking comfort.</item>
+        <item>Enjoy 1 Favorite Song|Listen while following the original lyrics — fun and effective.</item>
+        <item>Micro-Immersion Time!|Watch one short clip and notice how much you understand.</item>
+        <item>5 Spontaneous Thoughts|Try expressing what\'s on your mind right now in your target language.</item>
+    </string-array>
+</resources>
