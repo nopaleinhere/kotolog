@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.graphics.Color;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -259,12 +260,75 @@ public class TimerForegroundService extends Service {
         }
     }
 
+    private boolean wasBackgroundMediaPlaying = false;
+
+    private boolean isSmartAutoPauseEnabled() {
+        try {
+            String raw = KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
+                .getString(KotoLogNavigationModule.STATE_KEY, "");
+            if (raw != null && !raw.isEmpty()) {
+                JSONObject state = new JSONObject(raw);
+                JSONObject settings = state.optJSONObject("settings");
+                return settings != null && settings.optBoolean("smartAutoPauseEnabled", false);
+            }
+        } catch (Exception ignored) {
+            // Fall back to disabled
+        }
+        return false;
+    }
+
+    private boolean isDeviceInPhoneCall() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return false;
+            int mode = am.getMode();
+            return mode == AudioManager.MODE_IN_CALL
+                || mode == AudioManager.MODE_RINGTONE
+                || mode == AudioManager.MODE_IN_COMMUNICATION;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private boolean checkAndApplySmartAutoPause() {
+        if (!isRunning || !isSmartAutoPauseEnabled()) {
+            wasBackgroundMediaPlaying = false;
+            return false;
+        }
+        boolean shouldPause = isDeviceInPhoneCall();
+        if (!shouldPause) {
+            KotoLogMediaListenerService.DetectedSession session =
+                KotoLogMediaListenerService.queryActiveSession(this);
+            boolean playingNow = session != null && session.active && session.isPlaying;
+            if (wasBackgroundMediaPlaying && !playingNow) {
+                shouldPause = true;
+            }
+            wasBackgroundMediaPlaying = playingNow;
+        }
+        if (shouldPause) {
+            int elapsed = getCurrentElapsedSeconds();
+            accumulatedSeconds = elapsed;
+            isRunning = false;
+            wasBackgroundMediaPlaying = false;
+            persistLiveTimerToPrefs(true);
+            stopCountdownTicker();
+            refreshNotificationQuietly();
+            syncLiveSnapshotAndWidget();
+            notifyActionListener("toggle", elapsed);
+            return true;
+        }
+        return false;
+    }
+
     private final Runnable countdownTickRunnable = new Runnable() {
         @Override
         public void run() {
             boolean isCountdownActive = countdownMode && countdownTargetSeconds > 0;
-            boolean shouldTick = timerActive && isRunning && (isCountdownActive || canUsePromotedLiveUpdate());
+            boolean shouldTick = timerActive && isRunning && (isCountdownActive || canUsePromotedLiveUpdate() || isSmartAutoPauseEnabled());
             if (!shouldTick) {
+                return;
+            }
+            if (checkAndApplySmartAutoPause()) {
                 return;
             }
             if (isCountdownActive) {
@@ -897,7 +961,8 @@ public class TimerForegroundService extends Service {
             return;
         }
         boolean shouldTick = (isCountdownActive && countdownTargetSeconds - getCurrentElapsedSeconds() > 0)
-            || canUsePromotedLiveUpdate();
+            || canUsePromotedLiveUpdate()
+            || isSmartAutoPauseEnabled();
         if (shouldTick) {
             long elapsedSinceStartMs = Math.max(0L, SystemClock.elapsedRealtime() - startElapsedRealtimeMs);
             long delayMs = 1000L - (elapsedSinceStartMs % 1000L);

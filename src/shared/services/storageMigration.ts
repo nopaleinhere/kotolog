@@ -89,6 +89,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   focusDndEnabled: true,
   timerSoundEnabled: true,
   mediaAutoDetectEnabled: true,
+  smartAutoPauseEnabled: false,
   statsLayout: createDefaultStatsLayout(),
 };
 
@@ -319,6 +320,10 @@ export function migratePersistedState(raw: unknown): PersistedState {
       typeof rawSettings.mediaAutoDetectEnabled === 'boolean'
         ? rawSettings.mediaAutoDetectEnabled
         : DEFAULT_SETTINGS.mediaAutoDetectEnabled,
+    smartAutoPauseEnabled:
+      typeof rawSettings.smartAutoPauseEnabled === 'boolean'
+        ? rawSettings.smartAutoPauseEnabled
+        : DEFAULT_SETTINGS.smartAutoPauseEnabled,
     statsLayout: sanitizeStatsLayout(rawSettings.statsLayout),
     ...(typeof rawSettings.lastCloudSyncAt === 'string' && rawSettings.lastCloudSyncAt.trim().length > 0
       ? { lastCloudSyncAt: rawSettings.lastCloudSyncAt.trim() }

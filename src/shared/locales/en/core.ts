@@ -102,6 +102,20 @@ export const enCore = {
       berandaCatatDanRiwayat: 'Home, Track, and History follow this language',
       tutup: 'Close',
     },
+    shareCapture: {
+      title: 'Quick Share Capture',
+      subtitle: 'Save directly to Phrasebook or start a timer with this title.',
+      tabPhrasebook: 'Phrasebook',
+      tabTimer: 'Start Timer',
+      fieldSentence: 'Sentence / Vocab',
+      fieldTitle: 'Material Title',
+      placeholderMain: 'Type or edit text...',
+      fieldMeaning: 'Meaning / Notes (Optional)',
+      placeholderMeaning: 'Add meaning or context...',
+      savePhraseBtn: 'Save Phrase',
+      startTimerBtn: 'Start Timer',
+      savedToast: 'Saved to Phrasebook!',
+    },
   },
   dashboard: {
     hero: {
@@ -217,6 +231,10 @@ export const enCore = {
     },
   },
   track: {
+    smartAutoPause: {
+      pausedByMedia: 'Timer auto-paused because media stopped.',
+      pausedByCall: 'Timer auto-paused due to an active call.',
+    },
     toast: {
       noActiveMedia: 'No active media detected.',
       filledFromApp: 'Filled from {app}!',

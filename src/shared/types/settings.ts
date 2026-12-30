@@ -35,6 +35,7 @@ export interface AppSettings {
   focusDndEnabled: boolean;
   timerSoundEnabled: boolean;
   mediaAutoDetectEnabled?: boolean;
+  smartAutoPauseEnabled?: boolean;
   statsLayout?: StatsLayoutConfig;
   lastCloudSyncAt?: string | null;
 }

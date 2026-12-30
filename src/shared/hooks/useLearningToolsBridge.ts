@@ -249,6 +249,91 @@ export function useShadowingAudioListener(
   }, []);
 }
 
+export interface SharedContentPayload {
+  text: string;
+  subject: string;
+}
+
+export function getInitialSharedContent(): SharedContentPayload | null {
+  try {
+    if (typeof lynx !== 'undefined' && lynx.__globalProps) {
+      const raw = (lynx.__globalProps as Record<string, unknown>).initialSharedContent;
+      if (typeof raw === 'string' && raw.length > 0) {
+        const parsed = JSON.parse(raw) as Partial<SharedContentPayload>;
+        const text = typeof parsed?.text === 'string' ? parsed.text.trim() : '';
+        const subject = typeof parsed?.subject === 'string' ? parsed.subject.trim() : '';
+        if (text.length > 0 || subject.length > 0) {
+          return { text, subject };
+        }
+      }
+    }
+  } catch {
+    // No-op outside Android native host
+  }
+  return null;
+}
+
+export function useSharedContentListener(
+  onShared: (payload: SharedContentPayload) => void,
+): void {
+  const ref = useRef(onShared);
+  ref.current = onShared;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      try {
+        const raw = typeof args[0] === 'string' ? args[0] : '';
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as Partial<SharedContentPayload>;
+        const text = typeof parsed?.text === 'string' ? parsed.text.trim() : '';
+        const subject = typeof parsed?.subject === 'string' ? parsed.subject.trim() : '';
+        if (text.length > 0 || subject.length > 0) {
+          ref.current({ text, subject });
+        }
+      } catch {
+        // Ignore malformed share payload
+      }
+    };
+    emitter.addListener('onSharedContent', listener);
+    return () => {
+      emitter.removeListener('onSharedContent', listener);
+    };
+  }, []);
+}
+
+export function useNativeLogsAddedListener(
+  onLogsAdded: (logsJson: string) => void,
+): void {
+  const ref = useRef(onLogsAdded);
+  ref.current = onLogsAdded;
+
+  useEffect(() => {
+    if (typeof lynx === 'undefined' || typeof lynx.getJSModule !== 'function') {
+      return;
+    }
+    const emitter = lynx.getJSModule('GlobalEventEmitter');
+    if (!emitter || typeof emitter.addListener !== 'function') {
+      return;
+    }
+    const listener = (...args: unknown[]) => {
+      const raw = typeof args[0] === 'string' ? args[0] : '';
+      if (!raw) return;
+      ref.current(raw);
+    };
+    emitter.addListener('onNativeLogsAdded', listener);
+    return () => {
+      emitter.removeListener('onNativeLogsAdded', listener);
+    };
+  }, []);
+}
+
 /* =====================================================================
  * Global LIFO Back-Overlay Stack (BottomSheets & Dialogs)
  * ===================================================================== */

@@ -480,6 +480,11 @@ export const jaStatsAndProfile = {
         descOn: 'オン • 記録タブにYouTube / Spotify検出を表示',
         descOff: 'オフ • 記録タブのメディア検出バーを非表示',
       },
+      smartAutoPause: {
+        label: 'スマート自動一時停止',
+        descOn: 'オン • メディア停止や通話時にタイマーを自動で一時停止',
+        descOff: 'オフ • 手動で停止するまで計測を継続',
+      },
       extra: {
         notifActive: 'バックグラウンド通知・リマインダー有効',
         notifInactive: 'バックグラウンド通知とリマインダーの権限を有効化',

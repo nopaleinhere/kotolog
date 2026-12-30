@@ -463,6 +463,27 @@ export function ProfileScreen({
               </view>
             </view>
 
+            {/* Auto-Pause Pintar */}
+            <view className="SettingBlock">
+              <view className="RowBetween">
+                <view className="SettingBlock__info">
+                  <text className="SettingBlock__label">
+                    {STRINGS.profile.smartAutoPause.label}
+                  </text>
+                  <text className="MutedText">
+                    {settings.smartAutoPauseEnabled === true
+                      ? STRINGS.profile.smartAutoPause.descOn
+                      : STRINGS.profile.smartAutoPause.descOff}
+                  </text>
+                </view>
+                <ToggleSwitch
+                  testId="smart-auto-pause-switch"
+                  checked={settings.smartAutoPauseEnabled === true}
+                  onChange={(next) => updateSettings({ smartAutoPauseEnabled: next })}
+                />
+              </view>
+            </view>
+
             {/* Tema */}
             <view className="SettingBlock">
               <view className="SettingBlock__info">
