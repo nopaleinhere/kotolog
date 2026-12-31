@@ -51,6 +51,7 @@ import { ShareRecommendationSheet } from '../components/ShareRecommendationSheet
 import {
   type CommunityMediaRecommendation,
   filterMediaRecommendations,
+  filterUnsharedLibraryItems,
   inferDefaultCategoryForMedia,
   isAlreadyInLibrary,
   type RecommendationComprehensionFilter,
@@ -562,6 +563,11 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     }
     communityDeletePost(postId);
   };
+
+  const unsharedLibraryForRec = useMemo(
+    () => filterUnsharedLibraryItems(store.mediaLibrary, recommendations, currentUid),
+    [store.mediaLibrary, recommendations, currentUid],
+  );
 
   const visibleRecommendations = useMemo(
     () =>
@@ -2262,7 +2268,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         authorName={store.userName}
         defaultLanguage={store.selectedLanguage}
         mediaTypes={store.mediaTypes.map((m) => ({ id: m.id, label: m.title }))}
-        libraryItems={store.mediaLibrary}
+        libraryItems={unsharedLibraryForRec}
         logs={store.logs}
         submitting={submittingRec}
         onSubmit={(payloadJson) => {

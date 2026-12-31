@@ -4,6 +4,7 @@ import {
   buildMediaRecommendationPayload,
   computeLibraryItemAvgComprehension,
   filterMediaRecommendations,
+  filterUnsharedLibraryItems,
   inferDefaultCategoryForMedia,
   isAlreadyInLibrary,
   sanitizeMediaRecommendation,
@@ -158,5 +159,69 @@ describe('communityRecommendations (KTL-059)', () => {
       },
     ];
     expect(computeLibraryItemAvgComprehension(libItem, logs)).toBe(4.5);
+  });
+
+  it('hides library items already recommended by currentUid from Quick Pick', () => {
+    const library: MediaLibraryItem[] = [
+      {
+        id: 'lib_1',
+        title: 'Yotsuba&!',
+        language: 'ja',
+        media: 'manga',
+        category: 'reading',
+        status: 'ongoing',
+        completedUnits: 2,
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+      },
+      {
+        id: 'lib_2',
+        title: 'Shirobako',
+        language: 'ja',
+        media: 'anime',
+        category: 'listening_active',
+        status: 'ongoing',
+        completedUnits: 5,
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+      },
+    ];
+    const recs = [
+      sanitizeMediaRecommendation({
+        id: 'r1',
+        authorUid: 'me',
+        title: 'yotsuba&!',
+        language: 'ja',
+        media: 'manga',
+        avgComprehension: 4.5,
+      })!,
+      sanitizeMediaRecommendation({
+        id: 'r2',
+        authorUid: 'other',
+        title: 'Shirobako',
+        language: 'ja',
+        media: 'anime',
+        avgComprehension: 4,
+      })!,
+    ];
+
+    expect(filterUnsharedLibraryItems(library, recs, 'me').map((i) => i.id)).toEqual(['lib_2']);
+    expect(
+      filterUnsharedLibraryItems(
+        library,
+        [
+          ...recs,
+          sanitizeMediaRecommendation({
+            id: 'r3',
+            authorUid: 'me',
+            title: 'Shirobako',
+            language: 'ja',
+            media: 'anime',
+            avgComprehension: 4,
+          })!,
+        ],
+        'me',
+      ),
+    ).toEqual([]);
   });
 });

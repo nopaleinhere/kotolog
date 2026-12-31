@@ -148,6 +148,21 @@ export function isAlreadyInLibrary(
   );
 }
 
+export function filterUnsharedLibraryItems(
+  library: readonly MediaLibraryItem[],
+  recommendations: readonly CommunityMediaRecommendation[],
+  currentUid: string,
+): MediaLibraryItem[] {
+  if (!currentUid) return library.slice();
+  const shared = new Set<string>();
+  for (const rec of recommendations) {
+    if (rec.authorUid === currentUid) {
+      shared.add(`${rec.language}::${rec.title.trim().toLowerCase()}`);
+    }
+  }
+  return library.filter((item) => !shared.has(`${item.language}::${item.title.trim().toLowerCase()}`));
+}
+
 export function computeLibraryItemAvgComprehension(
   item: MediaLibraryItem,
   logs: readonly ImmersionLog[],
