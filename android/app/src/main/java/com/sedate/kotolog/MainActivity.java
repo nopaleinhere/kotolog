@@ -1485,6 +1485,68 @@ public class MainActivity extends AppCompatActivity
         CommunitySyncManager.submitReport(payloadJson, this::sendCommunityReportEvent);
     }
 
+    private void sendCommunitySquadsEvent(boolean ok, String squadsJson, String currentUid, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(squadsJson != null ? squadsJson : "[]");
+                args.pushString(currentUid != null ? currentUid : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCommunitySquadsResult", args);
+            }
+        });
+    }
+
+    private void sendCommunitySquadActionEvent(boolean ok, String action, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(action != null ? action : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCommunitySquadActionResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCommunityFetchSquads() {
+        CommunitySyncManager.fetchMySquads(this::sendCommunitySquadsEvent);
+    }
+
+    @Override
+    public void onCommunityCreateSquad(String payloadJson) {
+        CommunitySyncManager.createSquad(
+            payloadJson,
+            (ok, message) -> sendCommunitySquadActionEvent(ok, "create", message)
+        );
+    }
+
+    @Override
+    public void onCommunityJoinSquad(String inviteCode) {
+        CommunitySyncManager.joinSquadByCode(
+            inviteCode,
+            (ok, message) -> sendCommunitySquadActionEvent(ok, "join", message)
+        );
+    }
+
+    @Override
+    public void onCommunityLeaveSquad(String squadId) {
+        CommunitySyncManager.leaveSquad(
+            squadId,
+            (ok, message) -> sendCommunitySquadActionEvent(ok, "leave", message)
+        );
+    }
+
+    @Override
+    public void onCommunityDeleteSquad(String squadId) {
+        CommunitySyncManager.deleteSquad(
+            squadId,
+            (ok, message) -> sendCommunitySquadActionEvent(ok, "delete", message)
+        );
+    }
+
     private void sendAnkiStatusEvent(boolean installed, boolean permitted) {
         runOnUiThread(() -> {
             if (lynxView != null) {

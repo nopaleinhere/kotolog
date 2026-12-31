@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
 import avatarDefault from '../../../assets/avatar-default.png';
 import { AppButton } from '../../../shared/components/AppButton';
+import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { ExpandChevron } from '../../../shared/components/ExpandChevron';
+import { HorizontalIndicator } from '../../../shared/components/HorizontalIndicator';
 import { Icon } from '../../../shared/components/Icon';
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { TitleCrestBadge } from '../../../shared/components/TitleCrestBadge';
@@ -12,9 +14,14 @@ import { LANGUAGE_MAP, LANGUAGES } from '../../../shared/constants/immersion';
 import {
   cloudAuthGetUser,
   communityCreatePost,
+  communityCreateSquad,
   communityDeletePost,
+  communityDeleteSquad,
   communityFetchFeed,
   communityFetchLeaderboard,
+  communityFetchSquads,
+  communityJoinSquad,
+  communityLeaveSquad,
   communitySubmitReport,
   communitySyncPublicProfile,
   communityToggleCheer,
@@ -27,12 +34,19 @@ import { formatDuration, getLocalDateKey } from '../../../shared/services/analyt
 import type { LanguageCode } from '../../../shared/types/immersion';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
 import { evaluateAchievements, getActiveTitle, RARITY_META } from '../../profile';
+import { CreateSquadSheet } from '../components/CreateSquadSheet';
+import { JoinSquadSheet } from '../components/JoinSquadSheet';
 import {
   ModerationActionSheet,
   type ModerationTarget,
 } from '../components/ModerationActionSheet';
 import { ReportSheet } from '../components/ReportSheet';
 import { ShareMilestoneSheet } from '../components/ShareMilestoneSheet';
+import {
+  computeSquadCollectiveProgress,
+  sanitizeStudySquad,
+  type StudySquad,
+} from '../logic/communitySquad';
 import {
   applyOptimisticCheer,
   buildCommunityPostPayload,
@@ -44,6 +58,8 @@ import {
   detectShareableMilestones,
   filterBlockedPosts,
   filterBlockedProfiles,
+  filterUnsharedMilestones,
+  getMilestoneSignature,
   type ReportReason,
   sanitizeCommunityFeedPost,
   type ShareableMilestoneCandidate,
@@ -79,10 +95,20 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [privacyPopoverOpen, setPrivacyPopoverOpen] = useState(false);
   const [langDialogOpen, setLangDialogOpen] = useState(false);
   const [fairnessInfoOpen, setFairnessInfoOpen] = useState(false);
-  const [subTab, setSubTab] = useState<'leaderboard' | 'feed'>('leaderboard');
+  const [subTab, setSubTab] = useState<'leaderboard' | 'feed' | 'squads'>('leaderboard');
   const [feedPosts, setFeedPosts] = useState<CommunityFeedPost[]>([]);
   const [loadingFeed, setLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState('');
+  const [squads, setSquads] = useState<StudySquad[]>([]);
+  const [loadingSquads, setLoadingSquads] = useState(false);
+  const [squadError, setSquadError] = useState('');
+  const [createSquadOpen, setCreateSquadOpen] = useState(false);
+  const [joinSquadOpen, setJoinSquadOpen] = useState(false);
+  const [submittingSquad, setSubmittingSquad] = useState(false);
+  const [squadConfirm, setSquadConfirm] = useState<{
+    mode: 'leave' | 'delete';
+    squad: StudySquad;
+  } | null>(null);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [modTarget, setModTarget] = useState<ModerationTarget | null>(null);
   const [reportTarget, setReportTarget] = useState<ModerationTarget | null>(null);
@@ -90,25 +116,36 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [submittingReport, setSubmittingReport] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
   const [isPulling, setIsPulling] = useState(false);
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false);
+  const [sessionSharedKeys, setSessionSharedKeys] = useState<string[]>([]);
   const scrollTopRef = useRef(0);
   const pullStartYRef = useRef<number | null>(null);
+  const pendingShareKeyRef = useRef<string | null>(null);
   const lastAutoSyncedRef = useRef<string | null>(null);
   const silentSyncRef = useRef(false);
-  const isRefreshing = loadingBoard || loadingFeed;
+  const isRefreshing = loadingBoard || loadingFeed || loadingSquads;
   const PULL_THRESHOLD = 52;
   const PULL_MAX = 84;
   const REFRESHING_HEIGHT = 54;
-  const ptrHeight = isRefreshing ? REFRESHING_HEIGHT : pullDistance;
+  const ptrHeight = isPullRefreshing ? REFRESHING_HEIGHT : pullDistance;
   const pullProgress = Math.min(1, pullDistance / PULL_THRESHOLD);
-  const ptrReady = pullDistance >= PULL_THRESHOLD || isRefreshing;
-  const ptrOpacity = isRefreshing ? 1 : Math.min(1, Math.max(0, (pullDistance - 6) / 28));
-  const ptrScale = isRefreshing ? 1 : 0.84 + 0.16 * pullProgress;
+  const ptrReady = pullDistance >= PULL_THRESHOLD || isPullRefreshing;
+  const ptrOpacity = isPullRefreshing ? 1 : Math.min(1, Math.max(0, (pullDistance - 6) / 28));
+  const ptrScale = isPullRefreshing ? 1 : 0.84 + 0.16 * pullProgress;
   const ptrRotateDeg = Math.round(pullProgress * 220);
+
+  useEffect(() => {
+    if (isPullRefreshing && !loadingBoard && !loadingFeed && !loadingSquads) {
+      setIsPullRefreshing(false);
+    }
+  }, [isPullRefreshing, loadingBoard, loadingFeed, loadingSquads]);
 
   const handleRefreshAll = () => {
     if (!cloudSignedIn || !isOnline || isRefreshing) return;
+    setIsPullRefreshing(true);
     fetchBoard();
     fetchFeed();
+    fetchSquads();
   };
 
   const getTouchY = (e: unknown): number | null => {
@@ -239,7 +276,14 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     onPostActionResult: (ok, action, message) => {
       setSubmittingPost(false);
       if (action === 'create') {
+        const createdKey = pendingShareKeyRef.current;
+        pendingShareKeyRef.current = null;
         if (ok) {
+          if (createdKey) {
+            setSessionSharedKeys((prev) =>
+              prev.includes(createdKey) ? prev : [...prev, createdKey],
+            );
+          }
           setShareSheetOpen(false);
           showToast(STRINGS.community.shareSuccessToast, 'success');
           if (cloudSignedIn && isOnline) fetchFeed();
@@ -248,6 +292,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         }
       } else if (action === 'delete') {
         if (ok) {
+          setSessionSharedKeys([]);
           showToast(STRINGS.community.deletePostSuccessToast, 'success');
           if (cloudSignedIn && isOnline) fetchFeed();
         } else {
@@ -267,7 +312,72 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         showToast(message || STRINGS.community.feedError, 'error');
       }
     },
+    onSquadsResult: (ok, squadsJson, uid, message) => {
+      setLoadingSquads(false);
+      if (uid) setCurrentUid(uid);
+      if (!ok) {
+        setSquadError(message || STRINGS.community.squadError);
+        return;
+      }
+      setSquadError('');
+      try {
+        const parsed: unknown = JSON.parse(squadsJson);
+        if (!Array.isArray(parsed)) {
+          setSquads([]);
+          return;
+        }
+        const cleaned = parsed
+          .map((item) => sanitizeStudySquad(item))
+          .filter((item): item is StudySquad => item !== null);
+        setSquads(cleaned);
+      } catch {
+        setSquads([]);
+      }
+    },
+    onSquadActionResult: (ok, action, message) => {
+      setSubmittingSquad(false);
+      if (action === 'create') {
+        if (ok) {
+          setCreateSquadOpen(false);
+          showToast(STRINGS.community.squadCreateSuccessToast, 'success');
+          if (cloudSignedIn && isOnline) fetchSquads();
+        } else {
+          showToast(message || STRINGS.community.squadError, 'error');
+        }
+      } else if (action === 'join') {
+        if (ok) {
+          setJoinSquadOpen(false);
+          showToast(STRINGS.community.squadJoinSuccessToast, 'success');
+          if (cloudSignedIn && isOnline) fetchSquads();
+        } else {
+          showToast(message || STRINGS.community.squadError, 'error');
+        }
+      } else if (action === 'leave') {
+        if (ok) {
+          showToast(STRINGS.community.squadLeaveSuccessToast, 'success');
+          if (cloudSignedIn && isOnline) fetchSquads();
+        } else {
+          showToast(message || STRINGS.community.squadError, 'error');
+        }
+      } else if (action === 'delete') {
+        if (ok) {
+          showToast(STRINGS.community.squadDeleteSuccessToast, 'success');
+          if (cloudSignedIn && isOnline) fetchSquads();
+        } else {
+          showToast(message || STRINGS.community.squadError, 'error');
+        }
+      }
+    },
   });
+
+  const fetchSquads = () => {
+    setLoadingSquads(true);
+    setSquadError('');
+    const ok = communityFetchSquads();
+    if (!ok) {
+      setLoadingSquads(false);
+    }
+  };
 
   const fetchFeed = () => {
     setLoadingFeed(true);
@@ -298,6 +408,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     if (cloudSignedIn && isOnline) {
       fetchBoard();
       fetchFeed();
+      fetchSquads();
     }
   }, [cloudSignedIn, isOnline]);
 
@@ -320,9 +431,11 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
       subtitle: candidate.subtitle,
       language: candidate.language,
     });
+    pendingShareKeyRef.current = getMilestoneSignature(candidate);
     setSubmittingPost(true);
     const ok = communityCreatePost(JSON.stringify(payload));
     if (!ok) {
+      pendingShareKeyRef.current = null;
       setSubmittingPost(false);
     }
   };
@@ -368,7 +481,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     communityDeletePost(postId);
   };
 
-  const shareCandidates = useMemo(
+  const rawShareCandidates = useMemo(
     () =>
       detectShareableMilestones({
         logs: store.logs,
@@ -386,6 +499,11 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
       todayKey,
       store.streakProtection,
     ],
+  );
+
+  const shareCandidates = useMemo(
+    () => filterUnsharedMilestones(rawShareCandidates, feedPosts, currentUid, sessionSharedKeys),
+    [rawShareCandidates, feedPosts, currentUid, sessionSharedKeys],
   );
 
   const visibleFeedPosts = useMemo(
@@ -593,7 +711,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
           scrollTopRef.current = e.detail?.scrollTop ?? 0;
         }}
         bindtouchstart={(e) => {
-          if (scrollTopRef.current <= 2 && !isRefreshing && cloudSignedIn && isOnline) {
+          if (scrollTopRef.current <= 2 && !isPullRefreshing && cloudSignedIn && isOnline) {
             pullStartYRef.current = getTouchY(e);
             setIsPulling(true);
           } else {
@@ -653,11 +771,11 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
             >
               <view
                 className={
-                  isRefreshing
+                  isPullRefreshing
                     ? 'CommunityPullIconWrap CommunityPullIconWrap--spinning'
                     : 'CommunityPullIconWrap'
                 }
-                style={isRefreshing ? undefined : { transform: `rotate(${ptrRotateDeg}deg)` }}
+                style={isPullRefreshing ? undefined : { transform: `rotate(${ptrRotateDeg}deg)` }}
               >
                 <Icon name="reset" size={14} color={ptrReady ? '#38bdf8' : shieldColor} />
               </view>
@@ -668,7 +786,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                     : 'CommunityPullIndicator__text'
                 }
               >
-                {isRefreshing
+                {isPullRefreshing
                   ? STRINGS.community.refreshing
                   : ptrReady
                     ? STRINGS.community.releaseToRefresh
@@ -821,9 +939,274 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                   {STRINGS.community.tabFeed}
                 </text>
               </view>
+              <view
+                data-testid="community-subtab-squads"
+                className={
+                  subTab === 'squads'
+                    ? 'CommunitySubTabs__item CommunitySubTabs__item--active'
+                    : 'CommunitySubTabs__item'
+                }
+                bindtap={() => {
+                  setSubTab('squads');
+                  if (squads.length === 0 && !loadingSquads) fetchSquads();
+                }}
+              >
+                <text
+                  className={
+                    subTab === 'squads'
+                      ? 'CommunitySubTabs__text CommunitySubTabs__text--active'
+                      : 'CommunitySubTabs__text'
+                  }
+                >
+                  {STRINGS.community.tabSquads}
+                </text>
+              </view>
             </view>
 
-            {subTab === 'feed' ? (
+            {subTab === 'squads' ? (
+              <view className="Card CommunityFeedCard" data-testid="community-squads-card">
+                <view className="RowBetween CommunityBoardHeaderRow">
+                  <text className="SectionTitle">{STRINGS.community.squadTitle}</text>
+                  <view className="CommunityFeedHeaderActions">
+                    <AppButton
+                      variant="secondary"
+                      size="sm"
+                      testId="community-open-join-squad-btn"
+                      label={STRINGS.community.squadJoinBtn}
+                      onPress={() => setJoinSquadOpen(true)}
+                    />
+                    <AppButton
+                      variant="primary"
+                      size="sm"
+                      testId="community-open-create-squad-btn"
+                      label={STRINGS.community.squadCreateBtn}
+                      onPress={() => setCreateSquadOpen(true)}
+                    />
+                  </view>
+                </view>
+
+                {squadError ? (
+                  <view className="CommunityInlineState CommunityInlineState--error">
+                    <view className="CommunityErrorIconWrap">
+                      <Icon name="shield" size={20} color="#f87171" />
+                    </view>
+                    <text className="CommunityErrorText">{squadError}</text>
+                    <AppButton
+                      variant="secondary"
+                      size="sm"
+                      testId="community-squad-retry-btn"
+                      label={STRINGS.community.retryBtn}
+                      onPress={fetchSquads}
+                    />
+                  </view>
+                ) : loadingSquads ? (
+                  <view className="CommunityInlineState">
+                    <text className="MutedText">{STRINGS.community.squadLoading}</text>
+                  </view>
+                ) : squads.length === 0 ? (
+                  <view className="CommunityInlineState CommunityInlineState--empty">
+                    <view className="CommunityGateIconWrap CommunityGateIconWrap--sm">
+                      <Icon name="swords" size={20} color={shieldColor} />
+                    </view>
+                    <text className="CommunityEmptyTitle">
+                      {STRINGS.community.squadEmptyTitle}
+                    </text>
+                    <text className="CommunityEmptyDesc">
+                      {STRINGS.community.squadEmptyDesc}
+                    </text>
+                  </view>
+                ) : (
+                  <view className="CommunitySquadList">
+                    {squads.map((squad) => {
+                      const progress = computeSquadCollectiveProgress(squad);
+                      const isOwner = currentUid.length > 0 && squad.ownerUid === currentUid;
+                      const squadLangMeta =
+                        squad.language !== 'all' ? LANGUAGE_MAP[squad.language] : null;
+                      return (
+                        <view
+                          key={squad.id}
+                          className="CommunitySquadCard"
+                          data-testid={`community-squad-item-${squad.id}`}
+                        >
+                          <view className="CommunitySquadCard__top">
+                            <view className="CommunitySquadCard__titleWrap">
+                              <text className="CommunitySquadCard__name">{squad.name}</text>
+                              <view className="CommunitySquadCard__metaRow">
+                                <text className="MutedText">
+                                  {formatString(STRINGS.community.squadMembersCount, {
+                                    count: progress.memberCount,
+                                  })}
+                                </text>
+                                {squadLangMeta ? (
+                                  <view className="CommunityRow__langMeta">
+                                    <image
+                                      src={squadLangMeta.flag}
+                                      mode="aspectFit"
+                                      className="CommunityRow__langFlag"
+                                    />
+                                    <text className="MutedText">{squadLangMeta.label}</text>
+                                  </view>
+                                ) : (
+                                  <view className="CommunityRow__langMeta">
+                                    <Icon name="globe" size={12} color={shieldColor} />
+                                    <text className="MutedText">
+                                      {STRINGS.common.scope.allLanguages}
+                                    </text>
+                                  </view>
+                                )}
+                              </view>
+                            </view>
+
+                            <view
+                              data-testid={`community-squad-code-${squad.id}`}
+                              className="CommunityInvitePill"
+                              bindtap={() =>
+                                showToast(
+                                  formatString(STRINGS.community.squadInviteCopiedToast, {
+                                    code: squad.inviteCode,
+                                  }),
+                                  'success',
+                                )
+                              }
+                            >
+                              <text className="CommunityInvitePill__label">
+                                {STRINGS.community.squadInviteCodeLabel}
+                              </text>
+                              <text className="CommunityInvitePill__code">
+                                {squad.inviteCode}
+                              </text>
+                            </view>
+                          </view>
+
+                          <view className="CommunitySquadChallengeBox">
+                            <view className="RowBetween">
+                              <text className="CommunitySquadChallengeBox__title">
+                                {formatString(STRINGS.community.squadChallengeTitle, {
+                                  days: squad.challengeDays,
+                                  minutes: squad.dailyTargetMinutes,
+                                })}
+                              </text>
+                              <text className="CommunitySquadChallengeBox__pct">
+                                {`${progress.percent}%`}
+                              </text>
+                            </view>
+                            <HorizontalIndicator percentage={progress.percent} height={8} />
+                            <view className="RowBetween">
+                              <text className="MutedText">
+                                {formatString(STRINGS.community.squadProgressSummary, {
+                                  achieved: formatDuration(progress.totalAchievedMinutes),
+                                  target: formatDuration(progress.totalTargetMinutes),
+                                })}
+                              </text>
+                              <text className="MutedText">
+                                {formatString(STRINGS.community.squadActiveMembers, {
+                                  active: progress.activeMembersCount,
+                                  total: progress.memberCount,
+                                })}
+                              </text>
+                            </view>
+                          </view>
+
+                          <view className="CommunitySquadMembers">
+                            <text className="CommunitySquadMembers__title">
+                              {STRINGS.community.squadLeaderboardTitle}
+                            </text>
+                            {progress.rankedMembers.map((member, idx) => {
+                              const rMeta = RARITY_META[member.titleRarity] ?? RARITY_META.common;
+                              const isMe = currentUid.length > 0 && member.uid === currentUid;
+                              const isSquadOwner = member.uid === squad.ownerUid;
+                              const memberAvatar = isMe
+                                ? store.avatarUri || member.avatarUrl
+                                : member.avatarUrl;
+                              return (
+                                <view
+                                  key={member.uid}
+                                  className={
+                                    isMe
+                                      ? 'CommunitySquadMemberRow CommunitySquadMemberRow--me'
+                                      : 'CommunitySquadMemberRow'
+                                  }
+                                >
+                                  <text className="CommunitySquadMemberRow__rank">
+                                    {`#${idx + 1}`}
+                                  </text>
+                                  <view
+                                    className="CommunitySquadMemberRow__avatar"
+                                    style={{ borderColor: rMeta.color }}
+                                  >
+                                    {memberAvatar ? (
+                                      <image
+                                        src={memberAvatar}
+                                        mode="aspectFill"
+                                        className="CommunityAvatarPhoto"
+                                      />
+                                    ) : (
+                                      <text className="CommunitySquadMemberRow__avatarText">
+                                        {member.avatarInitials}
+                                      </text>
+                                    )}
+                                  </view>
+                                  <view className="CommunitySquadMemberRow__info">
+                                    <view className="CommunityRow__nameLine">
+                                      <text className="CommunitySquadMemberRow__name">
+                                        {member.displayName}
+                                      </text>
+                                      {isMe && (
+                                        <text className="CommunityYouText">
+                                          {`(${STRINGS.community.youBadge})`}
+                                        </text>
+                                      )}
+                                      {isSquadOwner && (
+                                        <view className="CommunityOwnerTag">
+                                          <text className="CommunityOwnerTag__text">
+                                            {STRINGS.community.squadOwnerBadge}
+                                          </text>
+                                        </view>
+                                      )}
+                                    </view>
+                                    <text className="MutedText">
+                                      {formatString(STRINGS.community.activeDaysValue, {
+                                        days: member.weeklyActiveDays,
+                                      })}
+                                    </text>
+                                  </view>
+                                  <text className="CommunitySquadMemberRow__stat">
+                                    {formatDuration(
+                                      squad.challengeDays <= 7
+                                        ? member.weeklyVerifiedMinutes
+                                        : member.monthlyVerifiedMinutes,
+                                    )}
+                                  </text>
+                                </view>
+                              );
+                            })}
+                          </view>
+
+                          <view className="CommunitySquadFooter">
+                            <AppButton
+                              variant={isOwner ? 'danger' : 'secondary'}
+                              size="sm"
+                              testId={`community-squad-action-${squad.id}`}
+                              label={
+                                isOwner
+                                  ? STRINGS.community.squadDeleteBtn
+                                  : STRINGS.community.squadLeaveBtn
+                              }
+                              onPress={() =>
+                                setSquadConfirm({
+                                  mode: isOwner ? 'delete' : 'leave',
+                                  squad,
+                                })
+                              }
+                            />
+                          </view>
+                        </view>
+                      );
+                    })}
+                  </view>
+                )}
+              </view>
+            ) : subTab === 'feed' ? (
               <view className="Card CommunityFeedCard" data-testid="community-feed-card">
                 <view className="RowBetween CommunityBoardHeaderRow">
                   <text className="SectionTitle">{STRINGS.community.feedTitle}</text>
@@ -1389,6 +1772,64 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         submitting={submittingReport}
         onSubmit={handleSubmitReport}
         onClose={() => setReportTarget(null)}
+      />
+
+      <CreateSquadSheet
+        visible={createSquadOpen}
+        defaultLanguage={languageFilter}
+        submitting={submittingSquad}
+        onSubmit={(payloadJson) => {
+          setSubmittingSquad(true);
+          if (!communityCreateSquad(payloadJson)) {
+            setSubmittingSquad(false);
+          }
+        }}
+        onClose={() => setCreateSquadOpen(false)}
+      />
+
+      <JoinSquadSheet
+        visible={joinSquadOpen}
+        submitting={submittingSquad}
+        onSubmit={(inviteCode) => {
+          setSubmittingSquad(true);
+          if (!communityJoinSquad(inviteCode)) {
+            setSubmittingSquad(false);
+          }
+        }}
+        onClose={() => setJoinSquadOpen(false)}
+      />
+
+      <ConfirmDialog
+        visible={squadConfirm !== null}
+        title={
+          squadConfirm?.mode === 'delete'
+            ? STRINGS.community.squadDeleteConfirmTitle
+            : STRINGS.community.squadLeaveConfirmTitle
+        }
+        description={
+          squadConfirm?.mode === 'delete'
+            ? STRINGS.community.squadDeleteConfirmDesc
+            : STRINGS.community.squadLeaveConfirmDesc
+        }
+        confirmLabel={
+          squadConfirm?.mode === 'delete'
+            ? STRINGS.community.squadDeleteBtn
+            : STRINGS.community.squadLeaveBtn
+        }
+        cancelLabel={STRINGS.common.actions.cancel}
+        destructive={squadConfirm?.mode === 'delete'}
+        onCancel={() => setSquadConfirm(null)}
+        onConfirm={() => {
+          if (!squadConfirm) return;
+          const target = squadConfirm;
+          setSquadConfirm(null);
+          setSubmittingSquad(true);
+          const ok =
+            target.mode === 'delete'
+              ? communityDeleteSquad(target.squad.id)
+              : communityLeaveSquad(target.squad.id);
+          if (!ok) setSubmittingSquad(false);
+        }}
       />
 
       {langDialogOpen && (

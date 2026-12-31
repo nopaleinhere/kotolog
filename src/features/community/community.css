@@ -1871,3 +1871,299 @@
 .AppShell--light .CommunityMoreBtn__text {
   color: #475569;
 }
+
+/* ===== KTL-058: Study Squad Styles (Dark, Midnight, Light) ===== */
+.CommunitySquadForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.CommunitySquadFieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.CommunitySquadPreview {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.CommunitySquadPreview__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.CommunitySquadList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.CommunitySquadCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background-color: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  box-sizing: border-box;
+}
+
+.CommunitySquadCard__top {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.CommunitySquadCard__titleWrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.CommunitySquadCard__name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.CommunitySquadCard__metaRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.CommunityInvitePill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  flex-shrink: 0;
+}
+
+.CommunityInvitePill__label {
+  font-size: 9px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.CommunityInvitePill__code {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #7dd3fc;
+}
+
+.CommunitySquadChallengeBox {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background-color: rgba(2, 6, 23, 0.48);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.CommunitySquadChallengeBox__title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  flex: 1;
+}
+
+.CommunitySquadChallengeBox__pct {
+  font-size: 12px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.CommunitySquadMembers {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.CommunitySquadMembers__title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.CommunitySquadMemberRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background-color: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.CommunitySquadMemberRow--me {
+  background-color: rgba(14, 165, 233, 0.12);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.CommunitySquadMemberRow__rank {
+  width: 22px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.CommunitySquadMemberRow__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  border: 1.5px solid #38bdf8;
+  background-color: rgba(15, 23, 42, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.CommunitySquadMemberRow__avatarText {
+  font-size: 11px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.CommunitySquadMemberRow__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.CommunitySquadMemberRow__name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.CommunitySquadMemberRow__stat {
+  font-size: 12px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.CommunityOwnerTag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background-color: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.CommunityOwnerTag__text {
+  font-size: 9px;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+.CommunitySquadFooter {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+/* Midnight overrides */
+.AppShell--midnight .CommunitySquadCard,
+.AppShell--midnight .CommunitySquadMemberRow {
+  background-color: rgba(2, 6, 23, 0.85);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+.AppShell--midnight .CommunitySquadChallengeBox {
+  background-color: #030712;
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+/* Light overrides */
+.AppShell--light .CommunitySquadPreview {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+.AppShell--light .CommunitySquadPreview__text {
+  color: #0369a1;
+}
+
+.AppShell--light .CommunitySquadCard {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunitySquadCard__name,
+.AppShell--light .CommunitySquadMemberRow__name,
+.AppShell--light .CommunitySquadMemberRow__avatarText {
+  color: #0f172a;
+}
+
+.AppShell--light .CommunityInvitePill {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+.AppShell--light .CommunityInvitePill__label {
+  color: #475569;
+}
+
+.AppShell--light .CommunityInvitePill__code {
+  color: #0369a1;
+}
+
+.AppShell--light .CommunitySquadChallengeBox {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.AppShell--light .CommunitySquadChallengeBox__title {
+  color: #1e293b;
+}
+
+.AppShell--light .CommunitySquadChallengeBox__pct,
+.AppShell--light .CommunitySquadMemberRow__stat {
+  color: #0284c7;
+}
+
+.AppShell--light .CommunitySquadMemberRow {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.AppShell--light .CommunitySquadMemberRow--me {
+  background-color: #e0f2fe;
+  border-color: #38bdf8;
+}
+
+.AppShell--light .CommunitySquadMemberRow__avatar {
+  background-color: #e2e8f0;
+}
+
+.AppShell--light .CommunityOwnerTag {
+  background-color: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.AppShell--light .CommunityOwnerTag__text {
+  color: #b45309;
+}

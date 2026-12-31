@@ -96,6 +96,71 @@ export function communitySubmitReport(payloadJson: string): boolean {
   return false;
 }
 
+export function communityFetchSquads(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.communityFetchSquads === 'function') {
+      mod.communityFetchSquads();
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function communityCreateSquad(payloadJson: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.communityCreateSquad === 'function') {
+      mod.communityCreateSquad(payloadJson);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function communityJoinSquad(inviteCode: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.communityJoinSquad === 'function') {
+      mod.communityJoinSquad(inviteCode);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function communityLeaveSquad(squadId: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.communityLeaveSquad === 'function') {
+      mod.communityLeaveSquad(squadId);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function communityDeleteSquad(squadId: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.communityDeleteSquad === 'function') {
+      mod.communityDeleteSquad(squadId);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
 export function useCommunityListeners(handlers: {
   onProfileSyncResult?: (ok: boolean, message: string) => void;
   onLeaderboardResult?: (
@@ -112,6 +177,13 @@ export function useCommunityListeners(handlers: {
   ) => void;
   onPostActionResult?: (ok: boolean, action: string, message: string) => void;
   onReportResult?: (ok: boolean, message: string) => void;
+  onSquadsResult?: (
+    ok: boolean,
+    squadsJson: string,
+    currentUid: string,
+    message: string,
+  ) => void;
+  onSquadActionResult?: (ok: boolean, action: string, message: string) => void;
 }): void {
   const ref = useRef(handlers);
   ref.current = handlers;
@@ -159,17 +231,36 @@ export function useCommunityListeners(handlers: {
         typeof args[1] === 'string' ? args[1] : '',
       );
     };
+    const squadsListener = (...args: unknown[]) => {
+      ref.current.onSquadsResult?.(
+        args[0] === true,
+        typeof args[1] === 'string' ? args[1] : '[]',
+        typeof args[2] === 'string' ? args[2] : '',
+        typeof args[3] === 'string' ? args[3] : '',
+      );
+    };
+    const squadActionListener = (...args: unknown[]) => {
+      ref.current.onSquadActionResult?.(
+        args[0] === true,
+        typeof args[1] === 'string' ? args[1] : '',
+        typeof args[2] === 'string' ? args[2] : '',
+      );
+    };
     emitter.addListener('onCommunityProfileSyncResult', syncListener);
     emitter.addListener('onCommunityLeaderboardResult', boardListener);
     emitter.addListener('onCommunityFeedResult', feedListener);
     emitter.addListener('onCommunityPostActionResult', postActionListener);
     emitter.addListener('onCommunityReportResult', reportListener);
+    emitter.addListener('onCommunitySquadsResult', squadsListener);
+    emitter.addListener('onCommunitySquadActionResult', squadActionListener);
     return () => {
       emitter.removeListener('onCommunityProfileSyncResult', syncListener);
       emitter.removeListener('onCommunityLeaderboardResult', boardListener);
       emitter.removeListener('onCommunityFeedResult', feedListener);
       emitter.removeListener('onCommunityPostActionResult', postActionListener);
       emitter.removeListener('onCommunityReportResult', reportListener);
+      emitter.removeListener('onCommunitySquadsResult', squadsListener);
+      emitter.removeListener('onCommunitySquadActionResult', squadActionListener);
     };
   }, []);
 }

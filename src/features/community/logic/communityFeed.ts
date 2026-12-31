@@ -223,6 +223,31 @@ export function applyOptimisticCheer(
   };
 }
 
+export function getMilestoneSignature(item: {
+  kind: CommunityPostKind;
+  title: string;
+  language: LanguageCode;
+}): string {
+  return `${item.kind}::${item.language}::${item.title.trim().toLowerCase()}`;
+}
+
+export function filterUnsharedMilestones(
+  candidates: readonly ShareableMilestoneCandidate[],
+  posts: readonly CommunityFeedPost[],
+  currentUid: string,
+  extraSharedKeys: readonly string[] = [],
+): ShareableMilestoneCandidate[] {
+  const shared = new Set<string>(extraSharedKeys);
+  if (currentUid.length > 0) {
+    for (const post of posts) {
+      if (post.authorUid === currentUid) {
+        shared.add(getMilestoneSignature(post));
+      }
+    }
+  }
+  return candidates.filter((candidate) => !shared.has(getMilestoneSignature(candidate)));
+}
+
 export function detectShareableMilestones(input: {
   logs: readonly ImmersionLog[];
   mediaLibrary?: readonly MediaLibraryItem[];
