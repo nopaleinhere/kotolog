@@ -184,6 +184,8 @@ public class MainActivity extends AppCompatActivity
         }
         String savedState = KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
             .getString(KotoLogNavigationModule.STATE_KEY, "");
+        String savedSnapshots = KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
+            .getString("kotolog:snapshots:v1", "");
         // Cold start already loads the latest savedState via persistedState global prop,
         // so clear any queued widget quick-logs to avoid duplicate delivery.
         KotoLogWidgetProvider.consumePendingWidgetLogsJson(this);
@@ -220,6 +222,9 @@ public class MainActivity extends AppCompatActivity
         }
         if (savedState != null && !savedState.isEmpty()) {
             globalProps.put("persistedState", savedState);
+        }
+        if (savedSnapshots != null && !savedSnapshots.isEmpty()) {
+            globalProps.put("persistedSnapshots", savedSnapshots);
         }
         if (activeTimerSnapshot != null && !activeTimerSnapshot.isEmpty()) {
             globalProps.put("activeLiveTimer", activeTimerSnapshot);
@@ -1544,6 +1549,31 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onPlayShadowingTake() {
         runOnUiThread(() -> ShadowingAudioManager.playRecording(this, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onPlayShadowingTakeWithOptions(double speed, String fileName) {
+        runOnUiThread(() -> ShadowingAudioManager.playRecording(this, (float) speed, fileName, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onSaveShadowingFavoriteTake(String fileName) {
+        runOnUiThread(() -> {
+            boolean saved = ShadowingAudioManager.saveFavoriteTake(this, fileName);
+            ShadowingAudioManager.emitStatus(
+                this,
+                this::sendShadowingStatus,
+                saved ? "Rekaman favorit tersimpan." : "Gagal menyimpan rekaman favorit."
+            );
+        });
+    }
+
+    @Override
+    public void onDeleteShadowingFavoriteTake(String fileName) {
+        runOnUiThread(() -> {
+            ShadowingAudioManager.deleteFavoriteTake(this, fileName);
+            ShadowingAudioManager.emitStatus(this, this::sendShadowingStatus, "");
+        });
     }
 
     @Override

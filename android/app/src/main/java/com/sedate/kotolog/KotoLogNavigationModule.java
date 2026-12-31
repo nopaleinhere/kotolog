@@ -60,6 +60,9 @@ public class KotoLogNavigationModule extends LynxModule {
         void onStartShadowingRecord(String languageCode);
         void onStopShadowingRecord();
         void onPlayShadowingTake();
+        void onPlayShadowingTakeWithOptions(double speed, String fileName);
+        void onSaveShadowingFavoriteTake(String fileName);
+        void onDeleteShadowingFavoriteTake(String fileName);
         void onStopShadowingPlay();
         void onDeleteShadowingTake();
         void onOpenExternalUrl(String url);
@@ -454,6 +457,24 @@ public class KotoLogNavigationModule extends LynxModule {
     public void playShadowingTake() {
         Listener listener = listenerRef.get();
         if (listener != null) listener.onPlayShadowingTake();
+    }
+
+    @LynxMethod
+    public void playShadowingTakeWithOptions(double speed, String fileName) {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onPlayShadowingTakeWithOptions(speed, fileName);
+    }
+
+    @LynxMethod
+    public void saveShadowingFavoriteTake(String fileName) {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onSaveShadowingFavoriteTake(fileName);
+    }
+
+    @LynxMethod
+    public void deleteShadowingFavoriteTake(String fileName) {
+        Listener listener = listenerRef.get();
+        if (listener != null) listener.onDeleteShadowingFavoriteTake(fileName);
     }
 
     @LynxMethod

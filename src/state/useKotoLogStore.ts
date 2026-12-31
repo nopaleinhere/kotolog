@@ -5,6 +5,7 @@ import type { CreateLibraryItemInput, LibraryItemPatch } from '../features/libra
 import type { CreatePhraseEntryInput, PhraseEntryPatch } from '../features/phrasebook/logic/phrasebook';
 import type { CreateChallengeInput } from '../features/dashboard/logic/challenges';
 import type { CreateDailyRoutineInput } from '../features/dashboard/logic/routinePlanner';
+import type { CreateShadowingTakeInput } from '../features/dashboard/logic/shadowingProgress';
 import type { SaveWeeklyReflectionInput } from '../features/stats/logic/reflectionTimeline';
 import { getInitialActiveLiveTimer } from '../shared/hooks/useAndroidBackHandler';
 import { playSystemTimerSound } from '../shared/hooks/useTimerBridge';
@@ -29,6 +30,7 @@ import type {
   ReadingUnit,
   RefoldCategoryItem,
   SessionMetaInput,
+  ShadowingTakeItem,
   StreakProtectionConfig,
   TimerMode,
   WeeklyReflectionEntry,
@@ -62,6 +64,7 @@ export interface KotoLogStore {
   weeklyReflections: WeeklyReflectionEntry[];
   dailyRoutines: DailyRoutineItem[];
   completedRoutinesByDate: Record<string, string[]>;
+  shadowingTakes: ShadowingTakeItem[];
   selectedCategory: ImmersionCategory;
   selectedMedia: MediaType;
   sessionTitle: string;
@@ -164,6 +167,8 @@ export interface KotoLogStore {
   toggleDailyRoutineAutoLog: (dateKey: string, routineId: string) => void;
   toggleDailyRoutineCompleted: (dateKey: string, routineId: string) => void;
   completeRoutineAndLog: (dateKey: string, routine: DailyRoutineItem) => void;
+  addShadowingTake: (input: CreateShadowingTakeInput) => ShadowingTakeItem;
+  deleteShadowingTake: (id: string) => void;
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -317,6 +322,7 @@ function useStoreFacadeInternal(subscribeToTimerTicks: boolean): KotoLogStore {
       weeklyReflections: app.weeklyReflections,
       dailyRoutines: app.dailyRoutines,
       completedRoutinesByDate: app.completedRoutinesByDate,
+      shadowingTakes: app.shadowingTakes,
       selectedCategory,
       selectedMedia,
       sessionTitle,
@@ -399,6 +405,8 @@ function useStoreFacadeInternal(subscribeToTimerTicks: boolean): KotoLogStore {
       toggleDailyRoutineAutoLog: app.toggleDailyRoutineAutoLog,
       toggleDailyRoutineCompleted: app.toggleDailyRoutineCompleted,
       completeRoutineAndLog: app.completeRoutineAndLog,
+      addShadowingTake: app.addShadowingTake,
+      deleteShadowingTake: app.deleteShadowingTake,
       getPersistedStateSnapshot: app.getPersistedStateSnapshot,
       importBackupState: app.importBackupState,
     }),
