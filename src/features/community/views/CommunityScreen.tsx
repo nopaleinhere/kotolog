@@ -1088,115 +1088,117 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                   </view>
                 </view>
 
-                {/* Language Selector */}
-                <view
-                  data-testid="community-rec-lang-selector-btn"
-                  className="CommunityLangSelectorBtn"
-                  bindtap={() => setLangDialogOpen(true)}
-                >
-                  <view className="CommunityLangSelectorBtn__left">
-                    {languageFilter === 'all' ? (
-                      <Icon name="globe" size={16} color={shieldColor} />
-                    ) : (
-                      <image
-                        src={LANGUAGE_MAP[languageFilter]?.flag}
-                        mode="aspectFit"
-                        className="CommunityLangSelectorBtn__flag"
-                      />
-                    )}
-                    <text className="CommunityLangSelectorBtn__text">
-                      {languageFilter === 'all'
-                        ? STRINGS.common.scope.allLanguages
-                        : LANGUAGE_MAP[languageFilter]?.label ?? languageFilter}
-                    </text>
-                  </view>
-                  <ExpandChevron expanded={langDialogOpen} color="#94a3b8" size={14} />
-                </view>
-
-                {/* Media Filter Chips */}
-                <scroll-view scroll-x className="CommunityLangScroll">
-                  <view className="CommunityLangChipRow">
-                    <view
-                      className={
-                        recMediaFilter === 'all'
-                          ? 'CommunityLangChip CommunityLangChip--active'
-                          : 'CommunityLangChip'
-                      }
-                      bindtap={() => setRecMediaFilter('all')}
-                    >
-                      <text
-                        className={
-                          recMediaFilter === 'all'
-                            ? 'CommunityLangChip__text CommunityLangChip__text--active'
-                            : 'CommunityLangChip__text'
-                        }
-                      >
-                        {STRINGS.community.recFilterAllMedia}
+                {/* Unified Filter Dock */}
+                <view className="CommunityRecFilterPanel">
+                  <view
+                    data-testid="community-rec-lang-selector-btn"
+                    className="CommunityLangSelectorBtn"
+                    bindtap={() => setLangDialogOpen(true)}
+                  >
+                    <view className="CommunityLangSelectorBtn__left">
+                      {languageFilter === 'all' ? (
+                        <Icon name="globe" size={16} color={shieldColor} />
+                      ) : (
+                        <image
+                          src={LANGUAGE_MAP[languageFilter]?.flag}
+                          mode="aspectFit"
+                          className="CommunityLangSelectorBtn__flag"
+                        />
+                      )}
+                      <text className="CommunityLangSelectorBtn__text">
+                        {languageFilter === 'all'
+                          ? STRINGS.common.scope.allLanguages
+                          : LANGUAGE_MAP[languageFilter]?.label ?? languageFilter}
                       </text>
                     </view>
-                    {store.mediaTypes.slice(0, 8).map((mt) => {
-                      const active = recMediaFilter === mt.id;
-                      return (
-                        <view
-                          key={mt.id}
-                          className={
-                            active
-                              ? 'CommunityLangChip CommunityLangChip--active'
-                              : 'CommunityLangChip'
-                          }
-                          bindtap={() => setRecMediaFilter(mt.id)}
-                        >
-                          <text
-                            className={
-                              active
-                                ? 'CommunityLangChip__text CommunityLangChip__text--active'
-                                : 'CommunityLangChip__text'
-                            }
-                          >
-                            {mt.title}
-                          </text>
-                        </view>
-                      );
-                    })}
+                    <ExpandChevron expanded={langDialogOpen} color="#94a3b8" size={14} />
                   </view>
-                </scroll-view>
 
-                {/* Comprehension Filter Chips */}
-                <scroll-view scroll-x className="CommunityLangScroll">
-                  <view className="CommunityLangChipRow">
-                    {(
-                      [
-                        { id: 'all', label: STRINGS.community.recFilterCompAll },
-                        { id: 'easy', label: STRINGS.community.recFilterCompEasy },
-                        { id: 'medium', label: STRINGS.community.recFilterCompMedium },
-                        { id: 'hard', label: STRINGS.community.recFilterCompHard },
-                      ] as const
-                    ).map((opt) => {
-                      const active = recCompFilter === opt.id;
-                      return (
-                        <view
-                          key={opt.id}
+                  {/* Media Filter Chips */}
+                  <scroll-view scroll-x className="CommunityLangScroll">
+                    <view className="CommunityLangChipRow">
+                      <view
+                        className={
+                          recMediaFilter === 'all'
+                            ? 'CommunityLangChip CommunityLangChip--active'
+                            : 'CommunityLangChip'
+                        }
+                        bindtap={() => setRecMediaFilter('all')}
+                      >
+                        <text
                           className={
-                            active
-                              ? 'CommunityLangChip CommunityLangChip--active'
-                              : 'CommunityLangChip'
+                            recMediaFilter === 'all'
+                              ? 'CommunityLangChip__text CommunityLangChip__text--active'
+                              : 'CommunityLangChip__text'
                           }
-                          bindtap={() => setRecCompFilter(opt.id)}
                         >
-                          <text
+                          {STRINGS.community.recFilterAllMedia}
+                        </text>
+                      </view>
+                      {store.mediaTypes.slice(0, 8).map((mt) => {
+                        const active = recMediaFilter === mt.id;
+                        return (
+                          <view
+                            key={mt.id}
                             className={
                               active
-                                ? 'CommunityLangChip__text CommunityLangChip__text--active'
-                                : 'CommunityLangChip__text'
+                                ? 'CommunityLangChip CommunityLangChip--active'
+                                : 'CommunityLangChip'
                             }
+                            bindtap={() => setRecMediaFilter(mt.id)}
                           >
-                            {opt.label}
-                          </text>
-                        </view>
-                      );
-                    })}
-                  </view>
-                </scroll-view>
+                            <text
+                              className={
+                                active
+                                  ? 'CommunityLangChip__text CommunityLangChip__text--active'
+                                  : 'CommunityLangChip__text'
+                              }
+                            >
+                              {mt.title}
+                            </text>
+                          </view>
+                        );
+                      })}
+                    </view>
+                  </scroll-view>
+
+                  {/* Comprehension Filter Chips */}
+                  <scroll-view scroll-x className="CommunityLangScroll">
+                    <view className="CommunityLangChipRow">
+                      {(
+                        [
+                          { id: 'all', label: STRINGS.community.recFilterCompAll },
+                          { id: 'easy', label: STRINGS.community.recFilterCompEasy },
+                          { id: 'medium', label: STRINGS.community.recFilterCompMedium },
+                          { id: 'hard', label: STRINGS.community.recFilterCompHard },
+                        ] as const
+                      ).map((opt) => {
+                        const active = recCompFilter === opt.id;
+                        return (
+                          <view
+                            key={opt.id}
+                            className={
+                              active
+                                ? 'CommunityLangChip CommunityLangChip--active'
+                                : 'CommunityLangChip'
+                            }
+                            bindtap={() => setRecCompFilter(opt.id)}
+                          >
+                            <text
+                              className={
+                                active
+                                  ? 'CommunityLangChip__text CommunityLangChip__text--active'
+                                  : 'CommunityLangChip__text'
+                              }
+                            >
+                              {opt.label}
+                            </text>
+                          </view>
+                        );
+                      })}
+                    </view>
+                  </scroll-view>
+                </view>
 
                 {recsError ? (
                   <view className="CommunityInlineState CommunityInlineState--error">
@@ -1217,9 +1219,9 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                     <text className="MutedText">{STRINGS.community.recLoading}</text>
                   </view>
                 ) : visibleRecommendations.length === 0 ? (
-                  <view className="CommunityInlineState CommunityInlineState--empty">
-                    <view className="CommunityGateIconWrap CommunityGateIconWrap--sm">
-                      <Icon name="tome" size={20} color={shieldColor} />
+                  <view className="CommunityInlineState CommunityInlineState--empty CommunityEmptyHero">
+                    <view className="CommunityGateIconWrap">
+                      <Icon name="tome" size={24} color={shieldColor} />
                     </view>
                     <text className="CommunityEmptyTitle">
                       {STRINGS.community.recEmptyTitle}
@@ -1227,6 +1229,14 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                     <text className="CommunityEmptyDesc">
                       {STRINGS.community.recEmptyDesc}
                     </text>
+                    <view className="CommunityEmptyActions">
+                      <AppButton
+                        variant="primary"
+                        size="sm"
+                        label={STRINGS.community.recShareBtn}
+                        onPress={() => setShareRecOpen(true)}
+                      />
+                    </view>
                   </view>
                 ) : (
                   <view className="CommunityRecList">
@@ -1240,15 +1250,95 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                         ? store.avatarUri || rec.authorAvatarUrl || avatarByUid.get(rec.authorUid)
                         : rec.authorAvatarUrl || avatarByUid.get(rec.authorUid);
                       const initials = rec.authorName.trim().slice(0, 2).toUpperCase() || 'KL';
+                      const compTier =
+                        rec.avgComprehension >= 4
+                          ? 'easy'
+                          : rec.avgComprehension >= 2.5
+                            ? 'medium'
+                            : 'hard';
+                      const tierColor =
+                        compTier === 'easy'
+                          ? '#10b981'
+                          : compTier === 'medium'
+                            ? '#38bdf8'
+                            : '#f59e0b';
+                      const isReading = inferDefaultCategoryForMedia(rec.media) === 'reading';
                       return (
                         <view
                           key={rec.id}
-                          className="CommunityRecCard"
+                          className={`CommunityRecCard CommunityRecCard--${compTier}`}
                           data-testid={`community-rec-card-${rec.id}`}
                         >
                           <view className="CommunityRecCard__top">
-                            <view className="CommunityPostCard__author">
-                              <view className="CommunitySquadMemberRow__avatar">
+                            <view className="CommunityRecHeroLeft">
+                              <view
+                                className={`CommunityRecMedallion CommunityRecMedallion--${compTier}`}
+                              >
+                                <Icon
+                                  name={isReading ? 'tome' : 'play'}
+                                  size={20}
+                                  color={tierColor}
+                                />
+                              </view>
+                              <view className="CommunityRecCard__titleMeta">
+                                <text className="CommunityRecCard__title">{rec.title}</text>
+                                <view className="CommunityRecCard__badges">
+                                  {langMeta && (
+                                    <view className="CommunityRow__langPill">
+                                      <image
+                                        src={langMeta.flag}
+                                        mode="aspectFit"
+                                        className="CommunityRow__langFlag"
+                                      />
+                                      <text className="CommunityRow__langPillText">
+                                        {langMeta.label}
+                                      </text>
+                                    </view>
+                                  )}
+                                  <view className="CommunityRecBadge">
+                                    <text className="CommunityRecBadge__text">{mediaLabel}</text>
+                                  </view>
+                                </view>
+                              </view>
+                            </view>
+
+                            <view className="CommunityRecHeroRight">
+                              <view className="CommunityRecRatingBadge">
+                                <text className="CommunityRecRatingBadge__text">
+                                  {`★ ${rec.avgComprehension.toFixed(1)}`}
+                                </text>
+                              </view>
+                              <view
+                                data-testid={`community-rec-more-${rec.id}`}
+                                className="CommunityMoreBtn CommunityMoreBtn--sm"
+                                bindtap={() =>
+                                  setModTarget({
+                                    targetType: 'recommendation',
+                                    targetId: rec.id,
+                                    userUid: rec.authorUid,
+                                    displayName: rec.title,
+                                    isOwnPost: isOwn,
+                                  })
+                                }
+                              >
+                                <text className="CommunityMoreBtn__text">⋯</text>
+                              </view>
+                            </view>
+                          </view>
+
+                          {rec.note.length > 0 && (
+                            <view
+                              className={`CommunityRecNoteBox CommunityRecNoteBox--${compTier}`}
+                            >
+                              <text className="CommunityRecNoteBox__text">{rec.note}</text>
+                            </view>
+                          )}
+
+                          <view className="CommunityHairline" />
+
+                          <view className="CommunityRecCard__footer">
+                            <view className="CommunityRecCurator">
+                              <view className="CommunityRecCurator__avatar">
                                 {recAvatarSrc ? (
                                   <image
                                     src={recAvatarSrc}
@@ -1256,61 +1346,19 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                                     className="CommunityAvatarPhoto"
                                   />
                                 ) : (
-                                  <text className="CommunitySquadMemberRow__avatarText">
+                                  <text className="CommunityRecCurator__initials">
                                     {initials}
                                   </text>
                                 )}
                               </view>
-                              <view className="CommunityRecCard__titleMeta">
-                                <text className="CommunityRecCard__title">{rec.title}</text>
-                                <text className="MutedText">{rec.authorName}</text>
-                              </view>
+                              <text className="CommunityRecCurator__name">{rec.authorName}</text>
+                              {isOwn && (
+                                <text className="CommunityYouText">
+                                  {`(${STRINGS.community.youBadge})`}
+                                </text>
+                              )}
                             </view>
-                            <view
-                              data-testid={`community-rec-more-${rec.id}`}
-                              className="CommunityMoreBtn CommunityMoreBtn--sm"
-                              bindtap={() =>
-                                setModTarget({
-                                  targetType: 'recommendation',
-                                  targetId: rec.id,
-                                  userUid: rec.authorUid,
-                                  displayName: rec.title,
-                                  isOwnPost: isOwn,
-                                })
-                              }
-                            >
-                              <text className="CommunityMoreBtn__text">⋯</text>
-                            </view>
-                          </view>
 
-                          <view className="CommunityRecCard__badges">
-                            {langMeta && (
-                              <view className="CommunityRow__langPill">
-                                <image
-                                  src={langMeta.flag}
-                                  mode="aspectFit"
-                                  className="CommunityRow__langFlag"
-                                />
-                                <text className="CommunityRow__langPillText">{langMeta.label}</text>
-                              </view>
-                            )}
-                            <view className="CommunityRecBadge">
-                              <text className="CommunityRecBadge__text">{mediaLabel}</text>
-                            </view>
-                            <view className="CommunityRecBadge CommunityRecBadge--comp">
-                              <text className="CommunityRecBadge__compText">
-                                {formatString(STRINGS.community.recCompLabel, {
-                                  score: rec.avgComprehension.toFixed(1),
-                                })}
-                              </text>
-                            </view>
-                          </view>
-
-                          {rec.note.length > 0 && (
-                            <text className="MutedText">{rec.note}</text>
-                          )}
-
-                          <view className="CommunityRecCard__footer">
                             <AppButton
                               variant={inLib ? 'secondary' : 'primary'}
                               size="sm"
@@ -1382,9 +1430,9 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                     <text className="MutedText">{STRINGS.community.squadLoading}</text>
                   </view>
                 ) : squads.length === 0 ? (
-                  <view className="CommunityInlineState CommunityInlineState--empty">
-                    <view className="CommunityGateIconWrap CommunityGateIconWrap--sm">
-                      <Icon name="swords" size={20} color={shieldColor} />
+                  <view className="CommunityInlineState CommunityInlineState--empty CommunityEmptyHero">
+                    <view className="CommunityGateIconWrap">
+                      <Icon name="swords" size={24} color={shieldColor} />
                     </view>
                     <text className="CommunityEmptyTitle">
                       {STRINGS.community.squadEmptyTitle}
@@ -1392,6 +1440,20 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                     <text className="CommunityEmptyDesc">
                       {STRINGS.community.squadEmptyDesc}
                     </text>
+                    <view className="CommunityEmptyActions">
+                      <AppButton
+                        variant="secondary"
+                        size="sm"
+                        label={STRINGS.community.squadJoinBtn}
+                        onPress={() => setJoinSquadOpen(true)}
+                      />
+                      <AppButton
+                        variant="primary"
+                        size="sm"
+                        label={STRINGS.community.squadCreateBtn}
+                        onPress={() => setCreateSquadOpen(true)}
+                      />
+                    </view>
                   </view>
                 ) : (
                   <view className="CommunitySquadList">
@@ -1407,31 +1469,40 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                           data-testid={`community-squad-item-${squad.id}`}
                         >
                           <view className="CommunitySquadCard__top">
-                            <view className="CommunitySquadCard__titleWrap">
-                              <text className="CommunitySquadCard__name">{squad.name}</text>
-                              <view className="CommunitySquadCard__metaRow">
-                                <text className="MutedText">
-                                  {formatString(STRINGS.community.squadMembersCount, {
-                                    count: progress.memberCount,
-                                  })}
-                                </text>
-                                {squadLangMeta ? (
-                                  <view className="CommunityRow__langMeta">
-                                    <image
-                                      src={squadLangMeta.flag}
-                                      mode="aspectFit"
-                                      className="CommunityRow__langFlag"
-                                    />
-                                    <text className="MutedText">{squadLangMeta.label}</text>
-                                  </view>
-                                ) : (
-                                  <view className="CommunityRow__langMeta">
-                                    <Icon name="globe" size={12} color={shieldColor} />
-                                    <text className="MutedText">
-                                      {STRINGS.common.scope.allLanguages}
+                            <view className="CommunitySquadHeroLeft">
+                              <view className="CommunitySquadCrest">
+                                <Icon name="swords" size={20} color="#38bdf8" />
+                              </view>
+                              <view className="CommunitySquadCard__titleWrap">
+                                <text className="CommunitySquadCard__name">{squad.name}</text>
+                                <view className="CommunitySquadCard__metaRow">
+                                  <view className="CommunitySquadMetaPill">
+                                    <text className="CommunitySquadMetaPill__text">
+                                      {formatString(STRINGS.community.squadMembersCount, {
+                                        count: progress.memberCount,
+                                      })}
                                     </text>
                                   </view>
-                                )}
+                                  {squadLangMeta ? (
+                                    <view className="CommunityRow__langPill">
+                                      <image
+                                        src={squadLangMeta.flag}
+                                        mode="aspectFit"
+                                        className="CommunityRow__langFlag"
+                                      />
+                                      <text className="CommunityRow__langPillText">
+                                        {squadLangMeta.label}
+                                      </text>
+                                    </view>
+                                  ) : (
+                                    <view className="CommunityRow__langPill">
+                                      <Icon name="globe" size={11} color={shieldColor} />
+                                      <text className="CommunityRow__langPillText">
+                                        {STRINGS.common.scope.allLanguages}
+                                      </text>
+                                    </view>
+                                  )}
+                                </view>
                               </view>
                             </view>
 
@@ -1458,32 +1529,42 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
 
                           <view className="CommunitySquadChallengeBox">
                             <view className="RowBetween">
-                              <text className="CommunitySquadChallengeBox__title">
-                                {formatString(STRINGS.community.squadChallengeTitle, {
-                                  days: squad.challengeDays,
-                                  minutes: squad.dailyTargetMinutes,
-                                })}
-                              </text>
-                              <text className="CommunitySquadChallengeBox__pct">
-                                {`${progress.percent}%`}
-                              </text>
+                              <view className="CommunitySquadChallengeTitleRow">
+                                <Icon name="spark" size={14} color="#38bdf8" />
+                                <text className="CommunitySquadChallengeBox__title">
+                                  {formatString(STRINGS.community.squadChallengeTitle, {
+                                    days: squad.challengeDays,
+                                    minutes: squad.dailyTargetMinutes,
+                                  })}
+                                </text>
+                              </view>
+                              <view className="CommunitySquadPctPill">
+                                <text className="CommunitySquadChallengeBox__pct">
+                                  {`${progress.percent}%`}
+                                </text>
+                              </view>
                             </view>
-                            <HorizontalIndicator percentage={progress.percent} height={8} />
+                            <HorizontalIndicator percentage={progress.percent} height={9} />
                             <view className="RowBetween">
-                              <text className="MutedText">
+                              <text className="CommunitySquadChallengeBox__stat">
                                 {formatString(STRINGS.community.squadProgressSummary, {
                                   achieved: formatDuration(progress.totalAchievedMinutes),
                                   target: formatDuration(progress.totalTargetMinutes),
                                 })}
                               </text>
-                              <text className="MutedText">
-                                {formatString(STRINGS.community.squadActiveMembers, {
-                                  active: progress.activeMembersCount,
-                                  total: progress.memberCount,
-                                })}
-                              </text>
+                              <view className="CommunitySquadActiveRow">
+                                <view className="CommunitySquadActiveDot" />
+                                <text className="MutedText">
+                                  {formatString(STRINGS.community.squadActiveMembers, {
+                                    active: progress.activeMembersCount,
+                                    total: progress.memberCount,
+                                  })}
+                                </text>
+                              </view>
                             </view>
                           </view>
+
+                          <view className="CommunityHairline" />
 
                           <view className="CommunitySquadMembers">
                             <text className="CommunitySquadMembers__title">
@@ -1496,6 +1577,14 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                               const memberAvatar = isMe
                                 ? store.avatarUri || member.avatarUrl
                                 : member.avatarUrl;
+                              const rankTier =
+                                idx === 0
+                                  ? 'gold'
+                                  : idx === 1
+                                    ? 'silver'
+                                    : idx === 2
+                                      ? 'bronze'
+                                      : '';
                               return (
                                 <view
                                   key={member.uid}
@@ -1505,9 +1594,17 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                                       : 'CommunitySquadMemberRow'
                                   }
                                 >
-                                  <text className="CommunitySquadMemberRow__rank">
-                                    {`#${idx + 1}`}
-                                  </text>
+                                  <view
+                                    className={
+                                      rankTier
+                                        ? `CommunitySquadRank CommunitySquadRank--${rankTier}`
+                                        : 'CommunitySquadRank'
+                                    }
+                                  >
+                                    <text className="CommunitySquadRank__text">
+                                      {`#${idx + 1}`}
+                                    </text>
+                                  </view>
                                   <view
                                     className="CommunitySquadMemberRow__avatar"
                                     style={{ borderColor: rMeta.color }}
@@ -1548,17 +1645,29 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                                       })}
                                     </text>
                                   </view>
-                                  <text className="CommunitySquadMemberRow__stat">
-                                    {formatDuration(
-                                      squad.challengeDays <= 7
-                                        ? member.weeklyVerifiedMinutes
-                                        : member.monthlyVerifiedMinutes,
-                                    )}
-                                  </text>
+                                  <view className="CommunitySquadMemberRow__metrics">
+                                    <text className="CommunitySquadMemberRow__stat">
+                                      {formatDuration(
+                                        squad.challengeDays <= 7
+                                          ? member.weeklyVerifiedMinutes
+                                          : member.monthlyVerifiedMinutes,
+                                      )}
+                                    </text>
+                                    <view className="CommunityStreakInline">
+                                      <Icon name="flame" size={11} color="#f59e0b" />
+                                      <text className="CommunityStreakInline__text">
+                                        {formatString(STRINGS.community.streakValue, {
+                                          days: member.currentStreak,
+                                        })}
+                                      </text>
+                                    </view>
+                                  </view>
                                 </view>
                               );
                             })}
                           </view>
+
+                          <view className="CommunityHairline" />
 
                           <view className="CommunitySquadFooter">
                             <AppButton
