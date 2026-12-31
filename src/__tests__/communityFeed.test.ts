@@ -7,6 +7,8 @@ import {
   detectShareableMilestones,
   filterBlockedPosts,
   filterBlockedProfiles,
+  filterUnsharedMilestones,
+  getMilestoneSignature,
   sanitizeCommunityFeedPost,
 } from '../features/community/logic/communityFeed';
 import type { ChallengeSprintItem, ImmersionLog, MediaLibraryItem } from '../shared/types/immersion';
@@ -160,5 +162,50 @@ describe('communityFeed (KTL-057)', () => {
     expect(candidates.some((c) => c.kind === 'milestone')).toBe(true);
     expect(candidates.some((c) => c.kind === 'series_complete')).toBe(true);
     expect(candidates.some((c) => c.kind === 'challenge')).toBe(true);
+  });
+
+  it('excludes milestones already shared by currentUid and respects session keys', () => {
+    const candidates = [
+      {
+        id: 'c1',
+        kind: 'streak' as const,
+        title: 'Streak 7 Hari',
+        subtitle: 'Sub',
+        language: 'ja' as const,
+      },
+      {
+        id: 'c2',
+        kind: 'milestone' as const,
+        title: 'Tembus 5 Jam Live Timer',
+        subtitle: 'Sub',
+        language: 'ja' as const,
+      },
+    ];
+    const posts = [
+      sanitizeCommunityFeedPost({
+        id: 'p1',
+        authorUid: 'me',
+        authorName: 'Me',
+        kind: 'streak',
+        title: 'streak 7 hari',
+        language: 'ja',
+      })!,
+      sanitizeCommunityFeedPost({
+        id: 'p2',
+        authorUid: 'other',
+        authorName: 'Other',
+        kind: 'milestone',
+        title: 'Tembus 5 Jam Live Timer',
+        language: 'ja',
+      })!,
+    ];
+
+    const remaining = filterUnsharedMilestones(candidates, posts, 'me');
+    expect(remaining.map((c) => c.id)).toEqual(['c2']);
+
+    const afterSessionShare = filterUnsharedMilestones(candidates, posts, 'me', [
+      getMilestoneSignature(candidates[1]!),
+    ]);
+    expect(afterSessionShare).toEqual([]);
   });
 });

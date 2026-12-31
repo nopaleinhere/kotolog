@@ -58,6 +58,8 @@ import {
   detectShareableMilestones,
   filterBlockedPosts,
   filterBlockedProfiles,
+  filterUnsharedMilestones,
+  getMilestoneSignature,
   type ReportReason,
   sanitizeCommunityFeedPost,
   type ShareableMilestoneCandidate,
@@ -114,23 +116,33 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [submittingReport, setSubmittingReport] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
   const [isPulling, setIsPulling] = useState(false);
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false);
+  const [sessionSharedKeys, setSessionSharedKeys] = useState<string[]>([]);
   const scrollTopRef = useRef(0);
   const pullStartYRef = useRef<number | null>(null);
+  const pendingShareKeyRef = useRef<string | null>(null);
   const lastAutoSyncedRef = useRef<string | null>(null);
   const silentSyncRef = useRef(false);
   const isRefreshing = loadingBoard || loadingFeed || loadingSquads;
   const PULL_THRESHOLD = 52;
   const PULL_MAX = 84;
   const REFRESHING_HEIGHT = 54;
-  const ptrHeight = isRefreshing ? REFRESHING_HEIGHT : pullDistance;
+  const ptrHeight = isPullRefreshing ? REFRESHING_HEIGHT : pullDistance;
   const pullProgress = Math.min(1, pullDistance / PULL_THRESHOLD);
-  const ptrReady = pullDistance >= PULL_THRESHOLD || isRefreshing;
-  const ptrOpacity = isRefreshing ? 1 : Math.min(1, Math.max(0, (pullDistance - 6) / 28));
-  const ptrScale = isRefreshing ? 1 : 0.84 + 0.16 * pullProgress;
+  const ptrReady = pullDistance >= PULL_THRESHOLD || isPullRefreshing;
+  const ptrOpacity = isPullRefreshing ? 1 : Math.min(1, Math.max(0, (pullDistance - 6) / 28));
+  const ptrScale = isPullRefreshing ? 1 : 0.84 + 0.16 * pullProgress;
   const ptrRotateDeg = Math.round(pullProgress * 220);
+
+  useEffect(() => {
+    if (isPullRefreshing && !loadingBoard && !loadingFeed && !loadingSquads) {
+      setIsPullRefreshing(false);
+    }
+  }, [isPullRefreshing, loadingBoard, loadingFeed, loadingSquads]);
 
   const handleRefreshAll = () => {
     if (!cloudSignedIn || !isOnline || isRefreshing) return;
+    setIsPullRefreshing(true);
     fetchBoard();
     fetchFeed();
     fetchSquads();
@@ -264,7 +276,14 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     onPostActionResult: (ok, action, message) => {
       setSubmittingPost(false);
       if (action === 'create') {
+        const createdKey = pendingShareKeyRef.current;
+        pendingShareKeyRef.current = null;
         if (ok) {
+          if (createdKey) {
+            setSessionSharedKeys((prev) =>
+              prev.includes(createdKey) ? prev : [...prev, createdKey],
+            );
+          }
           setShareSheetOpen(false);
           showToast(STRINGS.community.shareSuccessToast, 'success');
           if (cloudSignedIn && isOnline) fetchFeed();
@@ -273,6 +292,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         }
       } else if (action === 'delete') {
         if (ok) {
+          setSessionSharedKeys([]);
           showToast(STRINGS.community.deletePostSuccessToast, 'success');
           if (cloudSignedIn && isOnline) fetchFeed();
         } else {
@@ -411,9 +431,11 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
       subtitle: candidate.subtitle,
       language: candidate.language,
     });
+    pendingShareKeyRef.current = getMilestoneSignature(candidate);
     setSubmittingPost(true);
     const ok = communityCreatePost(JSON.stringify(payload));
     if (!ok) {
+      pendingShareKeyRef.current = null;
       setSubmittingPost(false);
     }
   };
@@ -459,7 +481,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     communityDeletePost(postId);
   };
 
-  const shareCandidates = useMemo(
+  const rawShareCandidates = useMemo(
     () =>
       detectShareableMilestones({
         logs: store.logs,
@@ -477,6 +499,11 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
       todayKey,
       store.streakProtection,
     ],
+  );
+
+  const shareCandidates = useMemo(
+    () => filterUnsharedMilestones(rawShareCandidates, feedPosts, currentUid, sessionSharedKeys),
+    [rawShareCandidates, feedPosts, currentUid, sessionSharedKeys],
   );
 
   const visibleFeedPosts = useMemo(
@@ -684,7 +711,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
           scrollTopRef.current = e.detail?.scrollTop ?? 0;
         }}
         bindtouchstart={(e) => {
-          if (scrollTopRef.current <= 2 && !isRefreshing && cloudSignedIn && isOnline) {
+          if (scrollTopRef.current <= 2 && !isPullRefreshing && cloudSignedIn && isOnline) {
             pullStartYRef.current = getTouchY(e);
             setIsPulling(true);
           } else {
@@ -744,11 +771,11 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
             >
               <view
                 className={
-                  isRefreshing
+                  isPullRefreshing
                     ? 'CommunityPullIconWrap CommunityPullIconWrap--spinning'
                     : 'CommunityPullIconWrap'
                 }
-                style={isRefreshing ? undefined : { transform: `rotate(${ptrRotateDeg}deg)` }}
+                style={isPullRefreshing ? undefined : { transform: `rotate(${ptrRotateDeg}deg)` }}
               >
                 <Icon name="reset" size={14} color={ptrReady ? '#38bdf8' : shieldColor} />
               </view>
@@ -759,7 +786,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                     : 'CommunityPullIndicator__text'
                 }
               >
-                {isRefreshing
+                {isPullRefreshing
                   ? STRINGS.community.refreshing
                   : ptrReady
                     ? STRINGS.community.releaseToRefresh
