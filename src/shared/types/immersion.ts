@@ -9,6 +9,7 @@ import type {
   MediaLibraryItem,
   PaceGoalsConfig,
   PhrasebookEntry,
+  ShadowingTakeItem,
   WeeklyReflectionEntry,
 } from './features';
 import type { AppSettings, AuthMode, DailyGoalByLanguage, StreakProtectionConfig } from './settings';
@@ -134,4 +135,5 @@ export interface PersistedState {
   weeklyReflections?: WeeklyReflectionEntry[];
   dailyRoutines?: DailyRoutineItem[];
   completedRoutinesByDate?: Record<string, string[]>;
+  shadowingTakes?: ShadowingTakeItem[];
 }

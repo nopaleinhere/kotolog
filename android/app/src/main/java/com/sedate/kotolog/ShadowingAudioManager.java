@@ -532,15 +532,25 @@ public final class ShadowingAudioManager {
     }
 
     public static void playRecording(Context context, StatusListener listener) {
+        playRecording(context, 1.0f, null, listener);
+    }
+
+    public static void playRecording(
+        Context context,
+        float speed,
+        String fileName,
+        StatusListener listener
+    ) {
         if (recording) {
             stopRecordingInternal();
         }
         stopPlayback(context, null);
-        File target = getTakeFile(context);
-        if (!target.exists() || target.length() <= 44L) {
+        File target = resolveTakeFile(context, fileName);
+        if (target == null || !target.exists() || target.length() <= 44L) {
             emitStatus(context, listener, "Belum ada rekaman shadowing.");
             return;
         }
+        float safeSpeed = Math.max(0.5f, Math.min(2.0f, speed));
         try {
             MediaPlayer mp = new MediaPlayer();
             mp.setDataSource(target.getAbsolutePath());
@@ -549,6 +559,13 @@ public final class ShadowingAudioManager {
                 emitStatus(context, listener, "Pemutaran selesai.");
             });
             mp.prepare();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Math.abs(safeSpeed - 1.0f) > 0.01f) {
+                try {
+                    mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(safeSpeed));
+                } catch (Throwable ignored) {
+                    // Fallback to normal speed on unsupported devices
+                }
+            }
             mp.start();
             player = mp;
             playing = true;
@@ -557,6 +574,44 @@ public final class ShadowingAudioManager {
             releasePlayer();
             emitStatus(context, listener, "Gagal memutar rekaman.");
         }
+    }
+
+    private static File resolveTakeFile(Context context, String fileName) {
+        if (fileName == null || fileName.trim().isEmpty()) {
+            return getTakeFile(context);
+        }
+        String safe = fileName.trim();
+        if (!safe.matches("fav_[a-zA-Z0-9_-]+\\.wav")) {
+            return null;
+        }
+        return new File(getShadowingDir(context), safe);
+    }
+
+    public static boolean saveFavoriteTake(Context context, String fileName) {
+        File src = getTakeFile(context);
+        File dst = resolveTakeFile(context, fileName);
+        if (!src.exists() || src.length() <= 44L || dst == null) {
+            return false;
+        }
+        try (FileInputStream in = new FileInputStream(src);
+             FileOutputStream out = new FileOutputStream(dst)) {
+            byte[] buf = new byte[4096];
+            int len;
+            while ((len = in.read(buf)) > 0) {
+                out.write(buf, 0, len);
+            }
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    public static boolean deleteFavoriteTake(Context context, String fileName) {
+        File dst = resolveTakeFile(context, fileName);
+        if (dst == null || !dst.exists()) {
+            return false;
+        }
+        return dst.delete();
     }
 
     public static void stopPlayback(Context context, StatusListener listener) {

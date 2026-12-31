@@ -12,6 +12,7 @@ import {
 import { sanitizeMediaLibrary } from '../../features/library/logic/mediaLibrary';
 import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../../features/stats/logic/pacePredictor';
 import { sanitizePhrasebook } from '../../features/phrasebook/logic/phrasebook';
+import { sanitizeShadowingTakes } from '../../features/dashboard/logic/shadowingProgress';
 import {
   sanitizeCompletedRoutinesByDate,
   sanitizeDailyRoutines,
@@ -94,6 +95,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   timerSoundEnabled: true,
   mediaAutoDetectEnabled: true,
   smartAutoPauseEnabled: false,
+  autoBackupEnabled: true,
   statsLayout: createDefaultStatsLayout(),
 };
 
@@ -133,6 +135,7 @@ export function createDefaultPersistedState(): PersistedState {
     weeklyReflections: [],
     dailyRoutines: [],
     completedRoutinesByDate: {},
+    shadowingTakes: [],
   };
 }
 
@@ -347,6 +350,10 @@ export function migratePersistedState(raw: unknown): PersistedState {
       typeof rawSettings.smartAutoPauseEnabled === 'boolean'
         ? rawSettings.smartAutoPauseEnabled
         : DEFAULT_SETTINGS.smartAutoPauseEnabled,
+    autoBackupEnabled:
+      typeof rawSettings.autoBackupEnabled === 'boolean'
+        ? rawSettings.autoBackupEnabled
+        : DEFAULT_SETTINGS.autoBackupEnabled,
     statsLayout: sanitizeStatsLayout(rawSettings.statsLayout),
     ...(typeof rawSettings.lastCloudSyncAt === 'string' && rawSettings.lastCloudSyncAt.trim().length > 0
       ? { lastCloudSyncAt: rawSettings.lastCloudSyncAt.trim() }
@@ -372,6 +379,7 @@ export function migratePersistedState(raw: unknown): PersistedState {
   const weeklyReflections = sanitizeWeeklyReflections(parsed.weeklyReflections);
   const dailyRoutines = sanitizeDailyRoutines(parsed.dailyRoutines);
   const completedRoutinesByDate = sanitizeCompletedRoutinesByDate(parsed.completedRoutinesByDate);
+  const shadowingTakes = sanitizeShadowingTakes(parsed.shadowingTakes);
 
   return {
     schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
@@ -396,5 +404,6 @@ export function migratePersistedState(raw: unknown): PersistedState {
     weeklyReflections,
     dailyRoutines,
     completedRoutinesByDate,
+    shadowingTakes,
   };
 }

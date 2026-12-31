@@ -71,8 +71,25 @@ export interface PhrasebookEntry {
   status: PhraseMasteryStatus;
   autoAudio?: boolean;
   exportedToAnki?: boolean;
+  /** SM-2 SRS fields (KTL-052) */
+  srsEaseFactor?: number;
+  srsIntervalDays?: number;
+  srsRepetitions?: number;
+  /** Local date key YYYY-MM-DD when the card is next due for review */
+  nextReviewAt?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ShadowingTakeItem {
+  id: string;
+  fileName: string;
+  label: string;
+  language: LanguageCode;
+  durationSeconds: number;
+  transcript?: string;
+  dateKey: string;
+  createdAt: string;
 }
 
 export type RoutineSlot = 'morning' | 'afternoon' | 'evening' | 'night';

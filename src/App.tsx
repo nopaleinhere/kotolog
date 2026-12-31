@@ -55,6 +55,11 @@ import {
   RARITY_META,
   TitleUnlockCelebration,
 } from './features/profile';
+import {
+  captureSnapshot,
+  loadSnapshots,
+  shouldRunAutoSnapshot,
+} from './features/profile/logic/snapshotBackup';
 import { StatsScreen } from './features/stats';
 import { FocusModeOverlay, TrackScreen } from './features/track';
 import { appStore, timerStore, useAppFacade } from './state/useKotoLogStore';
@@ -78,6 +83,18 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   const initialShortcutRef = useRef<string | null>(getInitialShortcutAction());
   const [resumedLiveTimer] = useState(() => getInitialActiveLiveTimer() !== null);
   const handledColdShortcutRef = useRef(false);
+  const autoSnapshotCheckedRef = useRef(false);
+
+  useEffect(() => {
+    if (autoSnapshotCheckedRef.current) return;
+    if (!store.onboardingCompleted || store.settings.autoBackupEnabled === false) return;
+    if (store.logs.length === 0) return;
+    autoSnapshotCheckedRef.current = true;
+    const existing = loadSnapshots();
+    if (shouldRunAutoSnapshot(existing, 24)) {
+      captureSnapshot(store.getPersistedStateSnapshot(), 'auto');
+    }
+  }, [store.onboardingCompleted, store.settings.autoBackupEnabled, store.logs.length]);
   const startFromShortcut =
     initialShortcutRef.current === 'start_timer' ||
     initialShortcutRef.current === 'start_countdown';
