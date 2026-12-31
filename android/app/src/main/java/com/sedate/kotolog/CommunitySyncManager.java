@@ -255,13 +255,36 @@ public final class CommunitySyncManager {
                         return;
                     }
                     List<Task<QuerySnapshot>> cheerTasks = new ArrayList<>();
+                    List<String> uniqueAuthorUids = new ArrayList<>();
+                    List<Task<DocumentSnapshot>> profileTasks = new ArrayList<>();
                     for (DocumentSnapshot snap : docs) {
                         cheerTasks.add(
                             snap.getReference().collection(SUBCOLLECTION_CHEERS).get()
                         );
+                        Object rawAuthorUid = snap.get("authorUid");
+                        String authorUid = rawAuthorUid != null ? String.valueOf(rawAuthorUid).trim() : "";
+                        if (!authorUid.isEmpty() && !uniqueAuthorUids.contains(authorUid)) {
+                            uniqueAuthorUids.add(authorUid);
+                            profileTasks.add(
+                                db.collection(COLLECTION_PUBLIC_PROFILES).document(authorUid).get()
+                            );
+                        }
                     }
-                    Tasks.whenAllComplete(cheerTasks).addOnCompleteListener(allDone -> {
+                    List<Task<?>> allTasks = new ArrayList<>();
+                    allTasks.addAll(cheerTasks);
+                    allTasks.addAll(profileTasks);
+                    Tasks.whenAllComplete(allTasks).addOnCompleteListener(allDone -> {
                         try {
+                            Map<String, String> avatarByUid = new HashMap<>();
+                            for (int p = 0; p < uniqueAuthorUids.size(); p++) {
+                                Task<DocumentSnapshot> pt = profileTasks.get(p);
+                                if (pt.isSuccessful() && pt.getResult() != null && pt.getResult().exists()) {
+                                    String av = pt.getResult().getString("avatarUrl");
+                                    if (av != null && !av.trim().isEmpty()) {
+                                        avatarByUid.put(uniqueAuthorUids.get(p), av.trim());
+                                    }
+                                }
+                            }
                             JSONArray arr = new JSONArray();
                             for (int i = 0; i < docs.size(); i++) {
                                 DocumentSnapshot snap = docs.get(i);
@@ -283,11 +306,14 @@ public final class CommunitySyncManager {
                                         }
                                     }
                                 }
+                                String authorUid = data.get("authorUid") != null ? String.valueOf(data.get("authorUid")).trim() : "";
                                 JSONObject item = new JSONObject();
                                 item.put("id", snap.getId());
-                                item.put("authorUid", data.get("authorUid") != null ? String.valueOf(data.get("authorUid")) : "");
+                                item.put("authorUid", authorUid);
                                 item.put("authorName", data.get("authorName") != null ? String.valueOf(data.get("authorName")) : "");
                                 item.put("authorInitials", data.get("authorInitials") != null ? String.valueOf(data.get("authorInitials")) : "KL");
+                                String authorAvatarUrl = avatarByUid.get(authorUid);
+                                item.put("authorAvatarUrl", authorAvatarUrl != null ? authorAvatarUrl : "");
                                 item.put("titleRarity", data.get("titleRarity") != null ? String.valueOf(data.get("titleRarity")) : "common");
                                 item.put("kind", data.get("kind") != null ? String.valueOf(data.get("kind")) : "milestone");
                                 item.put("title", data.get("title") != null ? String.valueOf(data.get("title")) : "");

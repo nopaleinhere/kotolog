@@ -301,6 +301,16 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     }
   }, [cloudSignedIn, isOnline]);
 
+  const avatarByUid = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const entry of entries) {
+      if (entry.uid && entry.avatarUrl) {
+        map.set(entry.uid, entry.avatarUrl);
+      }
+    }
+    return map;
+  }, [entries]);
+
   const handleShareMilestone = (candidate: ShareableMilestoneCandidate) => {
     const payload = buildCommunityPostPayload({
       authorName: store.userName,
@@ -864,6 +874,9 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                       const rMeta = RARITY_META[post.titleRarity] ?? RARITY_META.common;
                       const langMeta = LANGUAGE_MAP[post.language];
                       const isOwn = currentUid.length > 0 && post.authorUid === currentUid;
+                      const postAvatarSrc = isOwn
+                        ? store.avatarUri || post.authorAvatarUrl || avatarByUid.get(post.authorUid)
+                        : post.authorAvatarUrl || avatarByUid.get(post.authorUid);
                       return (
                         <view key={post.id} className="CommunityPostCard">
                           <view className="CommunityPostCard__top">
@@ -872,9 +885,17 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                                 className="CommunityRow__avatar"
                                 style={{ borderColor: rMeta.color }}
                               >
-                                <text className="CommunityRow__avatarText">
-                                  {post.authorInitials}
-                                </text>
+                                {postAvatarSrc ? (
+                                  <image
+                                    src={postAvatarSrc}
+                                    mode="aspectFill"
+                                    className="CommunityAvatarPhoto"
+                                  />
+                                ) : (
+                                  <text className="CommunityRow__avatarText">
+                                    {post.authorInitials}
+                                  </text>
+                                )}
                               </view>
                               <view className="CommunityPostCard__authorMeta">
                                 <view className="CommunityRow__nameLine">

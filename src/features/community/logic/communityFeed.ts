@@ -20,6 +20,7 @@ export interface CommunityFeedPost {
   authorUid: string;
   authorName: string;
   authorInitials: string;
+  authorAvatarUrl?: string;
   titleRarity: AchievementRarity;
   kind: CommunityPostKind;
   title: string;
@@ -114,11 +115,20 @@ export function sanitizeCommunityFeedPost(raw: unknown): CommunityFeedPost | nul
   const rawTotal = Number(obj.cheersCount ?? 0);
   const cheersCount = sumCounts > 0 ? sumCounts : Math.max(0, Math.round(rawTotal || 0));
 
+  const rawAvatarUrl = typeof obj.authorAvatarUrl === 'string' ? obj.authorAvatarUrl.trim() : '';
+  const authorAvatarUrl =
+    rawAvatarUrl.length > 0 &&
+    rawAvatarUrl.length <= 60000 &&
+    (rawAvatarUrl.startsWith('data:image/') || rawAvatarUrl.startsWith('https://'))
+      ? rawAvatarUrl
+      : undefined;
+
   return {
     id,
     authorUid,
     authorName,
     authorInitials,
+    ...(authorAvatarUrl ? { authorAvatarUrl } : {}),
     titleRarity,
     kind,
     title,

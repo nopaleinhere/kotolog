@@ -30,6 +30,7 @@ describe('communityFeed (KTL-057)', () => {
       id: 'p1',
       authorUid: 'u1',
       authorName: 'Aiko Tanaka',
+      authorAvatarUrl: 'https://example.com/aiko.png',
       kind: 'streak',
       title: 'Streak 7 Hari',
       language: 'ja',
@@ -38,8 +39,17 @@ describe('communityFeed (KTL-057)', () => {
     });
     expect(post).not.toBeNull();
     expect(post?.authorInitials).toBe('AT');
+    expect(post?.authorAvatarUrl).toBe('https://example.com/aiko.png');
     expect(post?.cheersCount).toBe(3);
     expect(post?.myCheer).toBe('fire');
+    const badAvatar = sanitizeCommunityFeedPost({
+      id: 'p2',
+      authorUid: 'u2',
+      authorName: 'Bob',
+      authorAvatarUrl: 'javascript:alert(1)',
+      title: 'Milestone',
+    });
+    expect(badAvatar?.authorAvatarUrl).toBeUndefined();
     expect(sanitizeCommunityFeedPost({ id: 'bad' })).toBeNull();
   });
 
