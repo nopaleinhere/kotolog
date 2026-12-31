@@ -4,16 +4,93 @@ rules_version = '2';
 // Assumed Data Model
 // ===============================================================
 //
-// This security rules file assumes the following data structure:
+// This security rules file assumes the following data structures:
 //
-// Collection path: users/{uid}/backups
-// Document ID: state (single backup document per authenticated user)
-// Fields:
-//   - schemaVersion: int (required, 1..100) - Backup schema version written by the Android client.
-//   - updatedAt: string | timestamp (required) - ISO 8601 UTC timestamp string (1..64 chars)
-//     or Firestore Timestamp representing when the backup was written.
-//   - stateJson: string (required, 1..900000 chars) - Serialized PersistedState JSON payload.
-//   - logCount: int (required, 0..100000) - Total number of logs contained in the backup.
+// 1. Collection path: users/{uid}/backups
+//    Document ID: state (single backup document per authenticated user)
+//    Fields:
+//      - schemaVersion: int (required, 1..100) - Backup schema version written by the Android client.
+//      - updatedAt: string | timestamp (required) - ISO 8601 UTC timestamp string (1..64 chars)
+//        or Firestore Timestamp representing when the backup was written.
+//      - stateJson: string (required, 1..900000 chars) - Serialized PersistedState JSON payload.
+//      - logCount: int (required, 0..100000) - Total number of logs contained in the backup.
+//
+// 2. Collection path: publicProfiles/{uid}
+//    Document ID: Firebase Auth UID (strictly no PII such as email or private notes)
+//    Fields:
+//      - uid: string (required, must match path param {uid})
+//      - displayName: string (required, 1..40 chars)
+//      - avatarInitials: string (required, 1..4 chars)
+//      - avatarUrl: string (optional, 0..60000 chars, '' | data:image/(jpeg|png|webp);base64,... | https://...)
+//      - titleId: string (required, 1..60 chars)
+//      - titleName: string (required, 1..60 chars)
+//      - titleRarity: string (required, 'common' | 'rare' | 'epic' | 'legendary')
+//      - primaryLanguage: string (required, 'ja' | 'en' | 'ko' | 'zh' | 'es' | 'de' | 'fr' | 'ar')
+//      - languages: list (required, 0..8 items)
+//      - currentStreak: int (required, 0..3650)
+//      - weeklyVerifiedMinutes: int (required, 0..10080)
+//      - monthlyVerifiedMinutes: int (required, 0..44640)
+//      - weeklyActiveDays: int (required, 0..7)
+//      - monthlyActiveDays: int (required, 0..31)
+//      - isPublic: bool (required)
+//      - updatedAt: string | timestamp (required)
+//
+// 3. Collection path: communityFeed/{postId}
+//    Document ID: auto-generated post ID (immutable after create; delete by author only)
+//    Fields:
+//      - authorUid: string (required, immutable, must match request.auth.uid)
+//      - authorName: string (required, 1..40 chars)
+//      - authorInitials: string (required, 1..4 chars)
+//      - titleRarity: string (required, 'common' | 'rare' | 'epic' | 'legendary')
+//      - kind: string (required, 'milestone' | 'series_complete' | 'streak' | 'challenge')
+//      - title: string (required, 1..100 chars)
+//      - subtitle: string (required, 0..160 chars)
+//      - language: string (required, 'ja' | 'en' | 'ko' | 'zh' | 'es' | 'de' | 'fr' | 'ar')
+//      - cheersCount: int (required, must be 0 on create; updates denied for clients)
+//      - createdAt: string | timestamp (required)
+//
+// 4. Collection path: communityFeed/{postId}/cheers/{uid}
+//    Document ID: Firebase Auth UID of the cheering user
+//    Fields:
+//      - uid: string (required, must match path param {uid} / request.auth.uid)
+//      - emoji: string (required, 'fire' | 'clap' | 'star')
+//      - createdAt: string | timestamp (required, immutable on update)
+//
+// 5. Collection path: squads/{squadId}
+//    Document ID: auto-generated squad ID
+//    Fields:
+//      - ownerUid: string (required, immutable, must match request.auth.uid on create)
+//      - name: string (required, 1..50 chars)
+//      - inviteCode: string (required, matches ^[A-Z0-9]{6}$)
+//      - language: string (required, 'all' | 'ja' | 'en' | 'ko' | 'zh' | 'es' | 'de' | 'fr' | 'ar')
+//      - memberUids: list (required, 1..20 items; creator must be included on create;
+//        non-owners may only add/remove their own request.auth.uid)
+//      - dailyTargetMinutes: int (required, 5..360)
+//      - challengeDays: int (required, 7..90)
+//      - createdAt: string | timestamp (required, immutable on update)
+//      - updatedAt: string | timestamp (required)
+//
+// 6. Collection path: mediaRecommendations/{recId}
+//    Document ID: auto-generated recommendation ID
+//    Fields:
+//      - authorUid: string (required, immutable, must match request.auth.uid)
+//      - authorName: string (required, 1..40 chars)
+//      - title: string (required, 1..100 chars)
+//      - language: string (required, 'ja' | 'en' | 'ko' | 'zh' | 'es' | 'de' | 'fr' | 'ar')
+//      - media: string (required, 1..40 chars)
+//      - avgComprehension: number (required, 1..5)
+//      - note: string (required, 0..200 chars)
+//      - createdAt: string | timestamp (required, immutable on update)
+//
+// 7. Collection path: reports/{reportId}
+//    Document ID: auto-generated report ID (write-only moderation queue)
+//    Fields:
+//      - reporterUid: string (required, must match request.auth.uid)
+//      - targetType: string (required, 'profile' | 'post' | 'recommendation')
+//      - targetId: string (required, 1..128 chars)
+//      - reason: string (required, 'spam' | 'inappropriate' | 'cheating' | 'harassment' | 'other')
+//      - details: string (required, 0..300 chars)
+//      - createdAt: string | timestamp (required)
 //
 // No other collections or documents are authorized.
 //
@@ -44,6 +121,31 @@ service cloud.firestore {
     // Validate that the document map contains only the explicitly allowed keys.
     function hasOnlyAllowedFields(data, fields) {
       return data.keys().hasOnly(fields);
+    }
+
+    // Validate that specified fields have not been modified on update.
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string type and inclusive length bounds.
+    function isValidString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    // Validate integer type and inclusive numeric bounds.
+    function isValidIntRange(value, minVal, maxVal) {
+      return value is int && value >= minVal && value <= maxVal;
+    }
+
+    // Validate supported language codes.
+    function isValidLanguage(value) {
+      return value in ['ja', 'en', 'ko', 'zh', 'es', 'de', 'fr', 'ar'];
+    }
+
+    // Validate supported title rarity values.
+    function isValidTitleRarity(value) {
+      return value in ['common', 'rare', 'epic', 'legendary'];
     }
 
     // Validate an ISO 8601 UTC timestamp string format (up to 64 chars).
@@ -83,6 +185,219 @@ service cloud.firestore {
         data.logCount <= 100000;
     }
 
+    // Validate publicProfiles/{uid} schema (strictly no email or private notes).
+    function isValidPublicProfile(data, uid) {
+      let requiredFields = [
+        'uid',
+        'displayName',
+        'avatarInitials',
+        'titleId',
+        'titleName',
+        'titleRarity',
+        'primaryLanguage',
+        'languages',
+        'currentStreak',
+        'weeklyVerifiedMinutes',
+        'monthlyVerifiedMinutes',
+        'weeklyActiveDays',
+        'monthlyActiveDays',
+        'isPublic',
+        'updatedAt'
+      ];
+      let allowedFields = [
+        'uid',
+        'displayName',
+        'avatarInitials',
+        'avatarUrl',
+        'titleId',
+        'titleName',
+        'titleRarity',
+        'primaryLanguage',
+        'languages',
+        'currentStreak',
+        'weeklyVerifiedMinutes',
+        'monthlyVerifiedMinutes',
+        'weeklyActiveDays',
+        'monthlyActiveDays',
+        'isPublic',
+        'updatedAt'
+      ];
+      return data is map &&
+        hasRequiredFields(data, requiredFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        data.uid is string &&
+        data.uid == uid &&
+        isValidString(data.displayName, 1, 40) &&
+        isValidString(data.avatarInitials, 1, 4) &&
+        (!('avatarUrl' in data) || (
+          data.avatarUrl is string &&
+          data.avatarUrl.size() <= 60000 &&
+          (
+            data.avatarUrl == '' ||
+            data.avatarUrl.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$') ||
+            data.avatarUrl.matches('^https://.+')
+          )
+        )) &&
+        isValidString(data.titleId, 1, 60) &&
+        isValidString(data.titleName, 1, 60) &&
+        isValidTitleRarity(data.titleRarity) &&
+        isValidLanguage(data.primaryLanguage) &&
+        data.languages is list &&
+        data.languages.size() <= 8 &&
+        isValidIntRange(data.currentStreak, 0, 3650) &&
+        isValidIntRange(data.weeklyVerifiedMinutes, 0, 10080) &&
+        isValidIntRange(data.monthlyVerifiedMinutes, 0, 44640) &&
+        isValidIntRange(data.weeklyActiveDays, 0, 7) &&
+        isValidIntRange(data.monthlyActiveDays, 0, 31) &&
+        data.isPublic is bool &&
+        isValidUpdatedAt(data.updatedAt);
+    }
+
+    // Validate communityFeed/{postId} schema on create.
+    function isValidCommunityPost(data) {
+      let allowedFields = [
+        'authorUid',
+        'authorName',
+        'authorInitials',
+        'titleRarity',
+        'kind',
+        'title',
+        'subtitle',
+        'language',
+        'cheersCount',
+        'createdAt'
+      ];
+      return data is map &&
+        hasRequiredFields(data, allowedFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        data.authorUid is string &&
+        data.authorUid == request.auth.uid &&
+        isValidString(data.authorName, 1, 40) &&
+        isValidString(data.authorInitials, 1, 4) &&
+        isValidTitleRarity(data.titleRarity) &&
+        data.kind in ['milestone', 'series_complete', 'streak', 'challenge'] &&
+        isValidString(data.title, 1, 100) &&
+        isValidString(data.subtitle, 0, 160) &&
+        isValidLanguage(data.language) &&
+        data.cheersCount is int &&
+        data.cheersCount == 0 &&
+        isValidUpdatedAt(data.createdAt);
+    }
+
+    // Validate communityFeed/{postId}/cheers/{uid} schema.
+    function isValidCheer(data, uid) {
+      let allowedFields = ['uid', 'emoji', 'createdAt'];
+      return data is map &&
+        hasRequiredFields(data, allowedFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        data.uid is string &&
+        data.uid == request.auth.uid &&
+        data.uid == uid &&
+        data.emoji in ['fire', 'clap', 'star'] &&
+        isValidUpdatedAt(data.createdAt);
+    }
+
+    // Validate squads/{squadId} full document schema.
+    function isValidSquad(data) {
+      let allowedFields = [
+        'ownerUid',
+        'name',
+        'inviteCode',
+        'language',
+        'memberUids',
+        'dailyTargetMinutes',
+        'challengeDays',
+        'createdAt',
+        'updatedAt'
+      ];
+      return data is map &&
+        hasRequiredFields(data, allowedFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        isValidString(data.ownerUid, 1, 128) &&
+        isValidString(data.name, 1, 50) &&
+        data.inviteCode is string &&
+        data.inviteCode.matches('^[A-Z0-9]{6}$') &&
+        data.language in ['all', 'ja', 'en', 'ko', 'zh', 'es', 'de', 'fr', 'ar'] &&
+        data.memberUids is list &&
+        data.memberUids.size() >= 1 &&
+        data.memberUids.size() <= 20 &&
+        isValidIntRange(data.dailyTargetMinutes, 5, 360) &&
+        isValidIntRange(data.challengeDays, 7, 90) &&
+        isValidUpdatedAt(data.createdAt) &&
+        isValidUpdatedAt(data.updatedAt);
+    }
+
+    // Ensure non-owners can only add or remove their own UID in memberUids,
+    // leaving all fields except memberUids and updatedAt untouched.
+    function isValidSquadSelfMembershipChange(beforeData, afterData) {
+      let uid = request.auth.uid;
+      let oldSet = beforeData.memberUids.toSet();
+      let newSet = afterData.memberUids.toSet();
+      let onlyAllowedDiff = afterData.diff(beforeData).affectedKeys().hasOnly(['memberUids', 'updatedAt']);
+      let joining =
+        !(uid in oldSet) &&
+        (uid in newSet) &&
+        afterData.memberUids.size() == beforeData.memberUids.size() + 1 &&
+        newSet.difference(oldSet) == [uid].toSet() &&
+        oldSet.difference(newSet).size() == 0;
+      let leaving =
+        (uid in oldSet) &&
+        !(uid in newSet) &&
+        afterData.memberUids.size() == beforeData.memberUids.size() - 1 &&
+        oldSet.difference(newSet) == [uid].toSet() &&
+        newSet.difference(oldSet).size() == 0;
+      return onlyAllowedDiff && (joining || leaving);
+    }
+
+    // Validate mediaRecommendations/{recId} schema.
+    function isValidMediaRecommendation(data) {
+      let allowedFields = [
+        'authorUid',
+        'authorName',
+        'title',
+        'language',
+        'media',
+        'avgComprehension',
+        'note',
+        'createdAt'
+      ];
+      return data is map &&
+        hasRequiredFields(data, allowedFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        isValidString(data.authorUid, 1, 128) &&
+        isValidString(data.authorName, 1, 40) &&
+        isValidString(data.title, 1, 100) &&
+        isValidLanguage(data.language) &&
+        isValidString(data.media, 1, 40) &&
+        data.avgComprehension is number &&
+        data.avgComprehension >= 1 &&
+        data.avgComprehension <= 5 &&
+        isValidString(data.note, 0, 200) &&
+        isValidUpdatedAt(data.createdAt);
+    }
+
+    // Validate reports/{reportId} schema (write-only moderation queue).
+    function isValidReport(data) {
+      let allowedFields = [
+        'reporterUid',
+        'targetType',
+        'targetId',
+        'reason',
+        'details',
+        'createdAt'
+      ];
+      return data is map &&
+        hasRequiredFields(data, allowedFields) &&
+        hasOnlyAllowedFields(data, allowedFields) &&
+        data.reporterUid is string &&
+        data.reporterUid == request.auth.uid &&
+        data.targetType in ['profile', 'post', 'recommendation'] &&
+        isValidString(data.targetId, 1, 128) &&
+        data.reason in ['spam', 'inappropriate', 'cheating', 'harassment', 'other'] &&
+        isValidString(data.details, 0, 300) &&
+        isValidUpdatedAt(data.createdAt);
+    }
+
     // ===============================================================
     // Rules
     // ===============================================================
@@ -93,6 +408,71 @@ service cloud.firestore {
       allow create: if isOwner(uid) && isValidBackupState(request.resource.data);
       allow update: if isOwner(uid) && isValidBackupState(request.resource.data);
       allow delete: if isOwner(uid);
+    }
+
+    // Public community profiles (non-PII stats and display identity only).
+    // Note: list queries must filter by isPublic == true to succeed for non-owners.
+    match /publicProfiles/{uid} {
+      allow read: if isAuthenticated() && (resource.data.isPublic == true || isOwner(uid));
+      allow create: if isOwner(uid) && isValidPublicProfile(request.resource.data, uid);
+      allow update: if isOwner(uid) && isValidPublicProfile(request.resource.data, uid);
+      allow delete: if isOwner(uid);
+    }
+
+    // Community milestone feed posts (immutable after creation; cheersCount locked at 0).
+    match /communityFeed/{postId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidCommunityPost(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated() && resource.data.authorUid == request.auth.uid;
+
+      // Per-user reactions on a community feed post.
+      match /cheers/{uid} {
+        allow read: if isAuthenticated();
+        allow create: if isOwner(uid) && isValidCheer(request.resource.data, uid);
+        allow update: if isOwner(uid) &&
+          isValidCheer(request.resource.data, uid) &&
+          areImmutableFieldsUnchanged(['uid', 'createdAt']);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Study squads with owner metadata management and self-service join/leave.
+    match /squads/{squadId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        isValidSquad(request.resource.data) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.auth.uid in request.resource.data.memberUids;
+      allow update: if isAuthenticated() &&
+        isValidSquad(request.resource.data) &&
+        (
+          (
+            resource.data.ownerUid == request.auth.uid &&
+            areImmutableFieldsUnchanged(['ownerUid', 'createdAt'])
+          ) ||
+          isValidSquadSelfMembershipChange(resource.data, request.resource.data)
+        );
+      allow delete: if isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // User-submitted media recommendations.
+    match /mediaRecommendations/{recId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() &&
+        isValidMediaRecommendation(request.resource.data) &&
+        request.resource.data.authorUid == request.auth.uid;
+      allow update: if isAuthenticated() &&
+        resource.data.authorUid == request.auth.uid &&
+        areImmutableFieldsUnchanged(['authorUid', 'createdAt']) &&
+        isValidMediaRecommendation(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.authorUid == request.auth.uid;
+    }
+
+    // Write-only moderation report queue.
+    match /reports/{reportId} {
+      allow read, update, delete: if false;
+      allow create: if isAuthenticated() && isValidReport(request.resource.data);
     }
 
     // Default deny for all other paths.

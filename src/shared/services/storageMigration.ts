@@ -96,6 +96,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   mediaAutoDetectEnabled: true,
   smartAutoPauseEnabled: false,
   autoBackupEnabled: true,
+  communityPublicProfile: false,
+  blockedCommunityUids: [],
   statsLayout: createDefaultStatsLayout(),
 };
 
@@ -354,6 +356,19 @@ export function migratePersistedState(raw: unknown): PersistedState {
       typeof rawSettings.autoBackupEnabled === 'boolean'
         ? rawSettings.autoBackupEnabled
         : DEFAULT_SETTINGS.autoBackupEnabled,
+    communityPublicProfile:
+      typeof rawSettings.communityPublicProfile === 'boolean'
+        ? rawSettings.communityPublicProfile
+        : DEFAULT_SETTINGS.communityPublicProfile,
+    blockedCommunityUids: Array.isArray(rawSettings.blockedCommunityUids)
+      ? Array.from(
+          new Set(
+            rawSettings.blockedCommunityUids
+              .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+              .map((v) => v.trim()),
+          ),
+        ).slice(0, 200)
+      : [],
     statsLayout: sanitizeStatsLayout(rawSettings.statsLayout),
     ...(typeof rawSettings.lastCloudSyncAt === 'string' && rawSettings.lastCloudSyncAt.trim().length > 0
       ? { lastCloudSyncAt: rawSettings.lastCloudSyncAt.trim() }

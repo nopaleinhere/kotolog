@@ -1,12 +1,14 @@
 import { describe, expect, test } from '@rstest/core';
 
 import {
+  formatLongDuration,
   getAvailableWrappedRecaps,
   getWrappedSummary,
   isMonthlyWrappedWindow,
   isWeeklyWrappedWindow,
   shiftDateKey,
 } from '../shared/services/analytics';
+import { setActiveLocale } from '../shared/locales';
 import type { ImmersionLog } from '../shared/types/immersion';
 
 function makeLog(overrides: Partial<ImmersionLog> = {}): ImmersionLog {
@@ -118,5 +120,27 @@ describe('Weekly & Monthly Wrapped (KTL-022)', () => {
     const bothLog = makeLog({ dateKey: '2026-11-02', durationMinutes: 50 });
     const bothRecaps = getAvailableWrappedRecaps([bothLog], '2026-11-02', 60);
     expect(bothRecaps.map((r) => r.period)).toEqual(['weekly', 'monthly']);
+  });
+
+  test('formats long full-unit durations clearly across id, en, and ja', () => {
+    setActiveLocale('id');
+    expect(formatLongDuration(0)).toBe('0 menit');
+    expect(formatLongDuration(1)).toBe('1 menit');
+    expect(formatLongDuration(45)).toBe('45 menit');
+    expect(formatLongDuration(60)).toBe('1 jam');
+    expect(formatLongDuration(135)).toBe('2 jam 15 menit');
+
+    setActiveLocale('en');
+    expect(formatLongDuration(1)).toBe('1 minute');
+    expect(formatLongDuration(45)).toBe('45 minutes');
+    expect(formatLongDuration(60)).toBe('1 hour');
+    expect(formatLongDuration(135)).toBe('2 hrs 15 mins');
+
+    setActiveLocale('ja');
+    expect(formatLongDuration(45)).toBe('45分');
+    expect(formatLongDuration(60)).toBe('1時間');
+    expect(formatLongDuration(135)).toBe('2時間15分');
+
+    setActiveLocale('id');
   });
 });

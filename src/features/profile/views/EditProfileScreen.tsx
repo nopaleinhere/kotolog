@@ -27,7 +27,7 @@ export function EditProfileScreen({
   activeTitle,
   onBack,
 }: EditProfileScreenProps) {
-  const [draftName, setDraftName] = useState(store.userName);
+  const [draftName, setDraftName] = useState(store.userName.slice(0, 10));
   const [draftAvatarUri, setDraftAvatarUri] = useState<string | null>(store.avatarUri);
   const [avatarSheetOpen, setAvatarSheetOpen] = useState(false);
   const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export function EditProfileScreen({
   const backIconColor = store.settings.theme === 'light' ? '#0f172a' : '#f8fafc';
 
   const handleSave = () => {
-    const trimmed = draftName.trim();
+    const trimmed = draftName.trim().slice(0, 10);
     if (trimmed.length > 0) {
       store.setUserName(trimmed);
     }
@@ -138,13 +138,16 @@ export function EditProfileScreen({
 
           {/* Nama Profil */}
           <view className="Card">
-            <text className="CardLabel">{STRINGS.profile.ui.namaProfil}</text>
+            <view className="RowBetween">
+              <text className="CardLabel">{STRINGS.profile.ui.namaProfil}</text>
+              <text className="MutedText">{`${draftName.length}/10`}</text>
+            </view>
             <input
               className="TextInput"
               default-value={draftName}
               placeholder={STRINGS.profile.ui.masukkanNamaKamu}
-              maxlength={24}
-              bindinput={(e) => setDraftName(e.detail.value)}
+              maxlength={10}
+              bindinput={(e) => setDraftName(e.detail.value.slice(0, 10))}
             />
           </view>
 

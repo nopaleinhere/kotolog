@@ -39,6 +39,21 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCloudAuthSignOut();
         void onCloudSyncPull();
         void onCloudSyncPush(String stateJson, int logCount, int schemaVersion);
+        void onCommunitySyncPublicProfile(String payloadJson);
+        void onCommunityFetchLeaderboard(String language, String period, String mode);
+        void onCommunityFetchFeed();
+        void onCommunityCreatePost(String payloadJson);
+        void onCommunityDeletePost(String postId);
+        void onCommunityToggleCheer(String postId, String emoji);
+        void onCommunitySubmitReport(String payloadJson);
+        void onCommunityFetchSquads();
+        void onCommunityCreateSquad(String payloadJson);
+        void onCommunityJoinSquad(String inviteCode);
+        void onCommunityLeaveSquad(String squadId);
+        void onCommunityDeleteSquad(String squadId);
+        void onCommunityFetchRecommendations();
+        void onCommunityCreateRecommendation(String payloadJson);
+        void onCommunityDeleteRecommendation(String recId);
         void onCheckAnkiDroidStatus();
         void onRequestAnkiDroidPermission();
         void onSendToAnkiDroid(
@@ -338,6 +353,133 @@ public class KotoLogNavigationModule extends LynxModule {
                 Math.max(0, logCount),
                 Math.max(1, schemaVersion)
             );
+        }
+    }
+
+    @LynxMethod
+    public void communitySyncPublicProfile(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunitySyncPublicProfile(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void communityFetchLeaderboard(String language, String period, String mode) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityFetchLeaderboard(
+                language != null ? language : "all",
+                period != null ? period : "weekly",
+                mode != null ? mode : "consistency"
+            );
+        }
+    }
+
+    @LynxMethod
+    public void communityFetchFeed() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityFetchFeed();
+        }
+    }
+
+    @LynxMethod
+    public void communityCreatePost(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityCreatePost(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void communityDeletePost(String postId) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityDeletePost(postId != null ? postId : "");
+        }
+    }
+
+    @LynxMethod
+    public void communityToggleCheer(String postId, String emoji) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityToggleCheer(
+                postId != null ? postId : "",
+                emoji != null ? emoji : ""
+            );
+        }
+    }
+
+    @LynxMethod
+    public void communitySubmitReport(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunitySubmitReport(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void communityFetchSquads() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityFetchSquads();
+        }
+    }
+
+    @LynxMethod
+    public void communityCreateSquad(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityCreateSquad(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void communityJoinSquad(String inviteCode) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityJoinSquad(inviteCode != null ? inviteCode : "");
+        }
+    }
+
+    @LynxMethod
+    public void communityLeaveSquad(String squadId) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityLeaveSquad(squadId != null ? squadId : "");
+        }
+    }
+
+    @LynxMethod
+    public void communityDeleteSquad(String squadId) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityDeleteSquad(squadId != null ? squadId : "");
+        }
+    }
+
+    @LynxMethod
+    public void communityFetchRecommendations() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityFetchRecommendations();
+        }
+    }
+
+    @LynxMethod
+    public void communityCreateRecommendation(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityCreateRecommendation(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void communityDeleteRecommendation(String recId) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityDeleteRecommendation(recId != null ? recId : "");
         }
     }
 

@@ -29,6 +29,21 @@ export interface KotoLogNavigationNativeModule {
   cloudAuthSignOut?: () => void;
   cloudSyncPull?: () => void;
   cloudSyncPush?: (stateJson: string, logCount: number, schemaVersion: number) => void;
+  communitySyncPublicProfile?: (payloadJson: string) => void;
+  communityFetchLeaderboard?: (language: string, period: string, mode: string) => void;
+  communityFetchFeed?: () => void;
+  communityCreatePost?: (payloadJson: string) => void;
+  communityDeletePost?: (postId: string) => void;
+  communityToggleCheer?: (postId: string, emoji: string) => void;
+  communitySubmitReport?: (payloadJson: string) => void;
+  communityFetchSquads?: () => void;
+  communityCreateSquad?: (payloadJson: string) => void;
+  communityJoinSquad?: (inviteCode: string) => void;
+  communityLeaveSquad?: (squadId: string) => void;
+  communityDeleteSquad?: (squadId: string) => void;
+  communityFetchRecommendations?: () => void;
+  communityCreateRecommendation?: (payloadJson: string) => void;
+  communityDeleteRecommendation?: (recId: string) => void;
   checkAnkiDroidStatus?: () => void;
   requestAnkiDroidPermission?: () => void;
   sendToAnkiDroid?: (

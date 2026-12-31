@@ -108,6 +108,32 @@ export function formatDuration(totalMinutes: number): string {
   return `${hours}${units.h} ${mins}${units.m}`;
 }
 
+export function formatLongDuration(totalMinutes: number): string {
+  const locale = getActiveLocale();
+  const safe = Math.max(0, Math.round(totalMinutes));
+  const hours = Math.floor(safe / 60);
+  const mins = safe % 60;
+  if (locale === 'ja') {
+    if (hours === 0) return `${mins}分`;
+    if (mins === 0) return `${hours}時間`;
+    return `${hours}時間${mins}分`;
+  }
+  if (locale === 'en') {
+    if (hours === 0) {
+      return mins === 1 ? '1 minute' : `${mins} minutes`;
+    }
+    if (mins === 0) {
+      return hours === 1 ? '1 hour' : `${hours} hours`;
+    }
+    const hUnit = hours === 1 ? 'hr' : 'hrs';
+    const mUnit = mins === 1 ? 'min' : 'mins';
+    return `${hours} ${hUnit} ${mins} ${mUnit}`;
+  }
+  if (hours === 0) return `${mins} menit`;
+  if (mins === 0) return `${hours} jam`;
+  return `${hours} jam ${mins} menit`;
+}
+
 export function formatTimer(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
   const hrs = Math.floor(safe / 3600);

@@ -10,10 +10,12 @@ import {
   PageTransitionLayer,
   ShareCaptureSheet,
   SplashScreen,
+  TitleCrestBadge,
 } from './shared/components';
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './shared/components/overlayTouchGuard';
 import { LANGUAGE_MAP, LANGUAGES } from './shared/constants/immersion';
 import {
+  communitySyncPublicProfile,
   consumeTopBackOverlay,
   getInitialActiveLiveTimer,
   getInitialNetworkOnline,
@@ -41,6 +43,11 @@ import {
   resolveCategoryMeta,
   resolveMediaMeta,
 } from './features/catalogs';
+import {
+  buildPublicProfilePayload,
+  CommunityScreen,
+  computeVerifiedCommunityStats,
+} from './features/community';
 import { DashboardScreen } from './features/dashboard';
 import { HistoryScreen } from './features/history';
 import { MediaLibraryScreen } from './features/library';
@@ -71,6 +78,7 @@ const TAB_ORDER: Record<TabId, number> = {
   track: 1,
   history: 2,
   stats: 3,
+  community: 4,
 };
 
 interface AppProps {
@@ -84,6 +92,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   const [resumedLiveTimer] = useState(() => getInitialActiveLiveTimer() !== null);
   const handledColdShortcutRef = useRef(false);
   const autoSnapshotCheckedRef = useRef(false);
+  const lastCommunitySyncPayloadRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (autoSnapshotCheckedRef.current) return;
@@ -395,6 +404,56 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
     }
   }, [datadogView]);
 
+  useEffect(() => {
+    'background only';
+    if (
+      !store.onboardingCompleted ||
+      !isNetworkOnline ||
+      store.settings.communityPublicProfile !== true ||
+      store.authMode !== 'cloud'
+    ) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      const stats = computeVerifiedCommunityStats(store.logs, {
+        todayKey,
+        streakProtection: store.streakProtection,
+      });
+      const payload = buildPublicProfilePayload({
+        userName: store.userName,
+        avatarUri: store.avatarUri,
+        titleId: activeTitle.id,
+        titleName: activeTitle.title,
+        titleRarity: activeTitle.rarity,
+        primaryLanguage: store.selectedLanguage,
+        stats,
+        isPublic: true,
+      });
+      const payloadJson = JSON.stringify(payload);
+      if (payloadJson !== lastCommunitySyncPayloadRef.current) {
+        lastCommunitySyncPayloadRef.current = payloadJson;
+        communitySyncPublicProfile(payloadJson);
+      }
+    }, 1200);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [
+    store.onboardingCompleted,
+    isNetworkOnline,
+    store.settings.communityPublicProfile,
+    store.authMode,
+    store.userName,
+    store.avatarUri,
+    activeTitle.id,
+    activeTitle.title,
+    activeTitle.rarity,
+    store.selectedLanguage,
+    store.logs,
+    todayKey,
+    store.streakProtection,
+  ]);
+
   const appContentClass =
     splashPhase === 'visible'
       ? 'AppContent AppContent--hidden'
@@ -405,61 +464,59 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   return (
     <view className={`AppShell AppShell--${store.settings.theme}`}>
       <view className={appContentClass}>
-        <view className="TopHeader">
-          <view className="ProfileHeader" bindtap={() => setProfileView('profile')}>
-            <view className="ProfileAvatarFrame">
-              <view className="ProfileAvatarWrap" style={{ borderColor: rarityMeta.color }}>
-                <image src={store.avatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+        {activeTab !== 'community' && (
+          <view className="TopHeader">
+            <view className="ProfileHeader" bindtap={() => setProfileView('profile')}>
+              <view className="ProfileAvatarFrame">
+                <view className="ProfileAvatarWrap" style={{ borderColor: rarityMeta.color }}>
+                  <image src={store.avatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+                </view>
+                <view
+                  data-testid="header-auth-status-dot"
+                  className={
+                    isNetworkOnline
+                      ? 'ProfileStatusDot ProfileStatusDot--online'
+                      : 'ProfileStatusDot ProfileStatusDot--offline'
+                  }
+                />
               </view>
-              <view
-                data-testid="header-auth-status-dot"
-                className={
-                  isNetworkOnline
-                    ? 'ProfileStatusDot ProfileStatusDot--online'
-                    : 'ProfileStatusDot ProfileStatusDot--offline'
-                }
+              <view className="ProfileInfo">
+                <view className="ProfileNameRow">
+                  <TitleCrestBadge
+                    crestImage={rarityMeta.crestImage}
+                    icon={activeTitle.icon}
+                    color={rarityMeta.color}
+                    size="md"
+                  />
+                  <text className="ProfileName">{store.userName}</text>
+                </view>
+                <text
+                  className="ProfileTitleLabel"
+                  style={{
+                    color: headerTitleColor,
+                    textShadow: isLight ? 'none' : rarityMeta.textGlow,
+                  }}
+                >
+                  {activeTitle.title}
+                </text>
+              </view>
+            </view>
+
+            <view
+              data-testid="header-language-btn"
+              className="LanguagePill"
+              bindtap={() => setLanguageModalOpen(true)}
+            >
+              <image src={activeLanguage.flag} mode="aspectFit" className="LanguagePill__flag" />
+              <text className="LanguagePill__label">{activeLanguage.label}</text>
+              <ExpandChevron
+                expanded={languageModalOpen}
+                size={12}
+                theme={store.settings.theme}
               />
             </view>
-            <view className="ProfileInfo">
-              <view className="ProfileNameRow">
-                <view className="TitleCrestBadge">
-                  <image
-                    src={rarityMeta.crestImage}
-                    mode="aspectFit"
-                    className="TitleCrestBadge__bg"
-                  />
-                  <view className="TitleCrestBadge__content">
-                    <Icon name={activeTitle.icon} size={12} color={rarityMeta.color} />
-                  </view>
-                </view>
-                <text className="ProfileName">{store.userName}</text>
-              </view>
-              <text
-                className="ProfileTitleLabel"
-                style={{
-                  color: headerTitleColor,
-                  textShadow: isLight ? 'none' : rarityMeta.textGlow,
-                }}
-              >
-                {activeTitle.title}
-              </text>
-            </view>
           </view>
-
-          <view
-            data-testid="header-language-btn"
-            className="LanguagePill"
-            bindtap={() => setLanguageModalOpen(true)}
-          >
-            <image src={activeLanguage.flag} mode="aspectFit" className="LanguagePill__flag" />
-            <text className="LanguagePill__label">{activeLanguage.label}</text>
-            <ExpandChevron
-              expanded={languageModalOpen}
-              size={12}
-              theme={store.settings.theme}
-            />
-          </view>
-        </view>
+        )}
 
         <view className="MainBody">
           <view
@@ -501,6 +558,13 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
               />
             )}
             {activeTab === 'stats' && <StatsScreen store={store} />}
+            {activeTab === 'community' && (
+              <CommunityScreen
+                store={store}
+                isOnline={isNetworkOnline}
+                onOpenAuth={() => setShowAuthFromProfile(true)}
+              />
+            )}
           </view>
         </view>
 

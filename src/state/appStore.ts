@@ -356,7 +356,7 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
   },
 
   setUserName: (name) => {
-    const trimmed = name.trim();
+    const trimmed = name.trim().slice(0, 10);
     if (trimmed.length > 0) set({ userName: trimmed });
   },
 
