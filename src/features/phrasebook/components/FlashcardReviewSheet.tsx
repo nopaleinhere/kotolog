@@ -3,7 +3,6 @@ import { useEffect, useState } from '@lynx-js/react';
 import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { Icon } from '../../../shared/components/Icon';
-import { OptionChips } from '../../../shared/components/OptionChips';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { LANGUAGE_MAP } from '../../../shared/constants/immersion';
 import { previewAnkiPronunciation } from '../../../shared/hooks/useAndroidBackHandler';
@@ -139,17 +138,28 @@ export function FlashcardReviewSheet({
       }
     >
       <view className="FlashcardBody">
-        <OptionChips
-          value={dueOnly ? 'due' : 'all'}
-          onChange={(val) => setDueOnly(val === 'due')}
-          options={[
-            {
-              id: 'due',
-              label: formatString(STRINGS.phrasebook.flashcard.dueOnlyMode, { count: dueCount }),
-            },
-            { id: 'all', label: STRINGS.phrasebook.flashcard.allCardsMode },
-          ]}
-        />
+        <view className="Segmented">
+          <view
+            className={dueOnly ? 'Segmented__item Segmented__item--active' : 'Segmented__item'}
+            bindtap={() => setDueOnly(true)}
+          >
+            <text
+              className={dueOnly ? 'Segmented__text Segmented__text--active' : 'Segmented__text'}
+            >
+              {formatString(STRINGS.phrasebook.flashcard.dueOnlyMode, { count: dueCount })}
+            </text>
+          </view>
+          <view
+            className={!dueOnly ? 'Segmented__item Segmented__item--active' : 'Segmented__item'}
+            bindtap={() => setDueOnly(false)}
+          >
+            <text
+              className={!dueOnly ? 'Segmented__text Segmented__text--active' : 'Segmented__text'}
+            >
+              {STRINGS.phrasebook.flashcard.allCardsMode}
+            </text>
+          </view>
+        </view>
 
         {totalInitial > 0 && (
           <ProgressBar
@@ -185,7 +195,16 @@ export function FlashcardReviewSheet({
               bindtap={() => setRevealed((r) => !r)}
             >
               <view className="RowBetween">
-                <text className="CardLabel">{LANGUAGE_MAP[currentCard.language].label}</text>
+                <view className="FlashcardCard__metaRow">
+                  <text className="CardLabel">{LANGUAGE_MAP[currentCard.language].label}</text>
+                  {currentCard.srsIntervalDays && currentCard.srsIntervalDays > 0 ? (
+                    <text className="FlashcardCard__srsTag">
+                      {formatString(STRINGS.phrasebook.flashcard.nextIntervalDays, {
+                        days: currentCard.srsIntervalDays,
+                      })}
+                    </text>
+                  ) : null}
+                </view>
                 <view
                   data-testid="flashcard-tts-btn"
                   className="CatalogIconBtn PhraseTtsBtn"

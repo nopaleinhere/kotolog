@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from '@lynx-js/react';
 import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ExpandChevron } from '../../../shared/components/ExpandChevron';
+import { IconButton } from '../../../shared/components/IconButton';
 import { resolveCategoryMeta } from '../../catalogs/logic/catalogManager';
-import { OptionChips } from '../../../shared/components/OptionChips';
 import {
   checkShadowingStatus,
   deleteShadowingFavoriteTake,
@@ -342,17 +342,31 @@ export function MissionsAndShadowingModal({
 
                   {hasRecording && !isRecording && (
                     <>
-                      <view className="ShadowingSpeedRow">
-                        <text className="CardLabel">{STRINGS.dashboard.missions.speedLabel}</text>
-                        <OptionChips
-                          value={String(playbackSpeed)}
-                          onChange={(val) => setPlaybackSpeed(Number(val))}
-                          options={[
-                            { id: '0.75', label: '0.75x' },
-                            { id: '1', label: '1x' },
-                            { id: '1.25', label: '1.25x' },
-                          ]}
-                        />
+                      <view className="ShadowingSpeedPill" data-testid="shadowing-speed-control">
+                        {[0.75, 1, 1.25].map((spd) => {
+                          const active = playbackSpeed === spd;
+                          return (
+                            <view
+                              key={spd}
+                              className={
+                                active
+                                  ? 'ShadowingSpeedPill__item ShadowingSpeedPill__item--active'
+                                  : 'ShadowingSpeedPill__item'
+                              }
+                              bindtap={() => setPlaybackSpeed(spd)}
+                            >
+                              <text
+                                className={
+                                  active
+                                    ? 'ShadowingSpeedPill__text ShadowingSpeedPill__text--active'
+                                    : 'ShadowingSpeedPill__text'
+                                }
+                              >
+                                {`${spd}x`}
+                              </text>
+                            </view>
+                          );
+                        })}
                       </view>
 
                       <view className="ButtonRow">
@@ -373,23 +387,6 @@ export function MissionsAndShadowingModal({
                           }
                         />
                         <AppButton
-                          variant="secondary"
-                          size="sm"
-                          testId="shadowing-save-fav-btn"
-                          label={STRINGS.dashboard.missions.saveFavoriteBtn}
-                          onPress={() => {
-                            const created = store.addShadowingTake({
-                              label: `Take ${dateKey.slice(5)}`,
-                              language: store.selectedLanguage,
-                              durationSeconds: Math.max(1, recordedSeconds),
-                              transcript: transcript.trim() || undefined,
-                              dateKey,
-                            });
-                            saveShadowingFavoriteTake(created.fileName);
-                            setAudioMsg(STRINGS.dashboard.missions.favoriteSavedToast);
-                          }}
-                        />
-                        <AppButton
                           variant="danger"
                           className="ShadowingDeleteBtn"
                           testId="shadowing-delete-btn"
@@ -397,6 +394,25 @@ export function MissionsAndShadowingModal({
                           onPress={deleteShadowingTake}
                         />
                       </view>
+
+                      <AppButton
+                        variant="secondary"
+                        size="sm"
+                        className="ShadowingSaveFavBtn"
+                        testId="shadowing-save-fav-btn"
+                        label={`★ ${STRINGS.dashboard.missions.saveFavoriteBtn}`}
+                        onPress={() => {
+                          const created = store.addShadowingTake({
+                            label: `Take ${dateKey.slice(5)}`,
+                            language: store.selectedLanguage,
+                            durationSeconds: Math.max(1, recordedSeconds),
+                            transcript: transcript.trim() || undefined,
+                            dateKey,
+                          });
+                          saveShadowingFavoriteTake(created.fileName);
+                          setAudioMsg(STRINGS.dashboard.missions.favoriteSavedToast);
+                        }}
+                      />
 
                       <view
                         data-testid="shadowing-transcript-toggle"
@@ -456,67 +472,113 @@ export function MissionsAndShadowingModal({
                 );
                 const pair = getShadowingComparisonPair(store.shadowingTakes, store.selectedLanguage);
                 if (langTakes.length === 0) return null;
+                const playIconColor = store.settings.theme === 'light' ? '#0284c7' : '#38bdf8';
+                const deleteIconColor = store.settings.theme === 'light' ? '#dc2626' : '#f87171';
                 return (
-                  <view className="ShadowingGuideBox">
-                    <text className="CardLabel">
-                      {STRINGS.dashboard.missions.favoritesTitle.replace(
-                        '{count}',
-                        String(langTakes.length),
-                      )}
-                    </text>
+                  <view className="ShadowingFavCard">
+                    <view className="RowBetween">
+                      <text className="CardLabel">
+                        {STRINGS.dashboard.missions.favoritesTitle.replace(
+                          '{count}',
+                          String(langTakes.length),
+                        )}
+                      </text>
+                      <text className="ShadowingFavCard__speedTag">{`${playbackSpeed}x`}</text>
+                    </view>
 
                     {pair && (
-                      <view className="ShadowingCompareRow">
-                        <AppButton
-                          variant="secondary"
-                          size="sm"
-                          flex
-                          label={`${STRINGS.dashboard.missions.compareOld}: ${formatAudioSeconds(pair.oldest.durationSeconds)}`}
-                          onPress={() =>
+                      <view className="ShadowingCompareGrid">
+                        <view
+                          className="ShadowingCompareTile"
+                          bindtap={() =>
                             playShadowingTakeWithOptions(playbackSpeed, pair.oldest.fileName)
                           }
-                        />
-                        <AppButton
-                          variant="primary"
-                          size="sm"
-                          flex
-                          label={`${STRINGS.dashboard.missions.compareNew}: ${formatAudioSeconds(pair.latest.durationSeconds)}`}
-                          onPress={() =>
+                        >
+                          <view className="ShadowingCompareTile__meta">
+                            <text className="ShadowingCompareTile__tag">
+                              {STRINGS.dashboard.missions.compareOld.toUpperCase()}
+                            </text>
+                            <text className="ShadowingCompareTile__dur">
+                              {formatAudioSeconds(pair.oldest.durationSeconds)}
+                            </text>
+                            <text className="MutedText">{pair.oldest.dateKey.slice(5)}</text>
+                          </view>
+                          <IconButton
+                            variant="tts"
+                            icon="play"
+                            iconSize={13}
+                            iconColor={playIconColor}
+                            stopPropagation
+                            onPress={() =>
+                              playShadowingTakeWithOptions(playbackSpeed, pair.oldest.fileName)
+                            }
+                          />
+                        </view>
+
+                        <view
+                          className="ShadowingCompareTile ShadowingCompareTile--latest"
+                          bindtap={() =>
                             playShadowingTakeWithOptions(playbackSpeed, pair.latest.fileName)
                           }
-                        />
+                        >
+                          <view className="ShadowingCompareTile__meta">
+                            <text className="ShadowingCompareTile__tag ShadowingCompareTile__tag--latest">
+                              {STRINGS.dashboard.missions.compareNew.toUpperCase()}
+                            </text>
+                            <text className="ShadowingCompareTile__dur">
+                              {formatAudioSeconds(pair.latest.durationSeconds)}
+                            </text>
+                            <text className="MutedText">{pair.latest.dateKey.slice(5)}</text>
+                          </view>
+                          <IconButton
+                            variant="tts"
+                            icon="play"
+                            iconSize={13}
+                            iconColor={playIconColor}
+                            stopPropagation
+                            onPress={() =>
+                              playShadowingTakeWithOptions(playbackSpeed, pair.latest.fileName)
+                            }
+                          />
+                        </view>
                       </view>
                     )}
 
-                    {langTakes.slice(0, 6).map((take) => (
-                      <view key={take.id} className="ShadowingFavRow">
-                        <view className="ShadowingFavRow__info">
-                          <text className="ShadowingFavRow__title">{take.label}</text>
-                          <text className="MutedText">
-                            {`${take.dateKey} • ${formatAudioSeconds(take.durationSeconds)}`}
-                          </text>
+                    <view className="ShadowingFavList">
+                      {langTakes.slice(0, 6).map((take) => (
+                        <view key={take.id} className="ShadowingFavRow">
+                          <view className="ShadowingFavRow__info">
+                            <text className="ShadowingFavRow__title">{take.label}</text>
+                            <text className="MutedText">
+                              {`${take.dateKey} • ${formatAudioSeconds(take.durationSeconds)}`}
+                            </text>
+                          </view>
+                          <view className="ShadowingFavRow__actions">
+                            <IconButton
+                              variant="tts"
+                              icon="play"
+                              iconSize={13}
+                              iconColor={playIconColor}
+                              stopPropagation
+                              onPress={() =>
+                                playShadowingTakeWithOptions(playbackSpeed, take.fileName)
+                              }
+                            />
+                            <IconButton
+                              variant="delete"
+                              icon="trash"
+                              iconSize={13}
+                              iconColor={deleteIconColor}
+                              stopPropagation
+                              onPress={() => {
+                                deleteShadowingFavoriteTake(take.fileName);
+                                store.deleteShadowingTake(take.id);
+                              }}
+                            />
+                          </view>
                         </view>
-                        <view className="RoutineRow__actions">
-                          <AppButton
-                            variant="secondary"
-                            size="sm"
-                            label={STRINGS.dashboard.missions.playTakeBtn}
-                            onPress={() =>
-                              playShadowingTakeWithOptions(playbackSpeed, take.fileName)
-                            }
-                          />
-                          <AppButton
-                            variant="danger"
-                            size="sm"
-                            label={STRINGS.dashboard.missions.deleteTakeBtn}
-                            onPress={() => {
-                              deleteShadowingFavoriteTake(take.fileName);
-                              store.deleteShadowingTake(take.id);
-                            }}
-                          />
-                        </view>
-                      </view>
-                    ))}
+                      ))}
+                    </view>
                   </view>
                 );
               })()}

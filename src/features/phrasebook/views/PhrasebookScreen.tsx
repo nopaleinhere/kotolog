@@ -3,6 +3,7 @@ import { useState } from '@lynx-js/react';
 import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
+import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { FormScreen } from '../../../shared/components/FormScreen';
 import { IconButton } from '../../../shared/components/IconButton';
 import { ToastBanner } from '../../../shared/components/ToastBanner';
@@ -95,6 +96,7 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
   const ttsIdleColor = store.settings.theme === 'light' ? '#0284c7' : '#38bdf8';
   const ttsPlayingColor = store.settings.theme === 'light' ? '#059669' : '#34d399';
   const [subtitleImportOpen, setSubtitleImportOpen] = useState(false);
+  const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const dueCount = getDuePhraseCount(
     store.phrasebook,
@@ -196,11 +198,11 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
           </view>
         )}
 
-        <view className="PhraseBatchBar">
+        <view className="PhraseBatchBar__singleRow">
           <AppButton
             variant="primary"
             size="sm"
-            className="PhraseBatchBtn--full"
+            flex
             textClassName="PhraseBatchBtn__text"
             testId="phrasebook-review-btn"
             label={
@@ -210,33 +212,18 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             }
             onPress={() => setReviewOpen(true)}
           />
-          <view className="PhraseBatchBar__row">
-            <AppButton
-              variant="secondary"
-              size="sm"
-              flex
-              textClassName="PhraseBatchBtn__text"
-              testId="phrasebook-export-csv-btn"
-              label={STRINGS.phrasebook.screen.exportCsvBtn}
-              onPress={handleExportCsv}
-            />
-            <AppButton
-              variant="secondary"
-              size="sm"
-              flex
-              textClassName="PhraseBatchBtn__text"
-              testId="phrasebook-subtitle-import-btn"
-              label={STRINGS.phrasebook.subtitleImport.btn}
-              onPress={() => setSubtitleImportOpen(true)}
-            />
-            <AppButton
-              variant="secondary"
-              size="sm"
-              flex
-              textClassName="PhraseBatchBtn__text"
-              testId="phrasebook-batch-anki-btn"
-              label={STRINGS.phrasebook.ui.batchAnki}
-              onPress={handleBatchAnki}
+          <view
+            className="PhraseActionsBtn"
+            data-testid="phrasebook-actions-btn"
+            bindtap={() => setActionsMenuOpen(true)}
+          >
+            <text className="PhraseActionsBtn__text">
+              {STRINGS.phrasebook.screen.actionsBtn}
+            </text>
+            <ExpandChevron
+              expanded={actionsMenuOpen}
+              size={11}
+              color={store.settings.theme === 'light' ? '#334155' : '#e2e8f0'}
             />
           </view>
         </view>
@@ -666,6 +653,77 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         onRateEntry={(id, patch) => store.updatePhraseEntry(id, patch)}
         onClose={() => setReviewOpen(false)}
       />
+
+      <BottomSheet
+        visible={actionsMenuOpen}
+        title={STRINGS.phrasebook.screen.actionsSheetTitle}
+        subtitle={STRINGS.phrasebook.screen.actionsSheetSubtitle}
+        hideCloseButton
+        elevated
+        onClose={() => setActionsMenuOpen(false)}
+        footer={
+          <AppButton
+            variant="secondary"
+            label={STRINGS.common.actions.close}
+            onPress={() => setActionsMenuOpen(false)}
+          />
+        }
+      >
+        <view className="PhraseActionList">
+          <view
+            className="PhraseActionRow"
+            data-testid="phrasebook-subtitle-import-btn"
+            bindtap={() => {
+              setActionsMenuOpen(false);
+              setSubtitleImportOpen(true);
+            }}
+          >
+            <view className="PhraseActionRow__info">
+              <text className="PhraseActionRow__title">
+                {STRINGS.phrasebook.subtitleImport.btn}
+              </text>
+              <text className="MutedText">
+                {STRINGS.phrasebook.subtitleImport.sheetSubtitle}
+              </text>
+            </view>
+            <text className="PhraseActionRow__chevron">›</text>
+          </view>
+
+          <view
+            className="PhraseActionRow"
+            data-testid="phrasebook-export-csv-btn"
+            bindtap={() => {
+              setActionsMenuOpen(false);
+              handleExportCsv();
+            }}
+          >
+            <view className="PhraseActionRow__info">
+              <text className="PhraseActionRow__title">
+                {STRINGS.phrasebook.screen.exportCsvBtn}
+              </text>
+              <text className="MutedText">{STRINGS.phrasebook.screen.exportCsvDesc}</text>
+            </view>
+            <text className="PhraseActionRow__chevron">›</text>
+          </view>
+
+          <view
+            className="PhraseActionRow"
+            data-testid="phrasebook-batch-anki-btn"
+            bindtap={() => {
+              setActionsMenuOpen(false);
+              handleBatchAnki();
+            }}
+          >
+            <view className="PhraseActionRow__info">
+              <text className="PhraseActionRow__title">
+                {STRINGS.phrasebook.ui.batchAnki}
+              </text>
+              <text className="MutedText">{STRINGS.phrasebook.screen.batchAnkiDesc}</text>
+            </view>
+            <text className="PhraseActionRow__chevron">›</text>
+          </view>
+        </view>
+      </BottomSheet>
 
       <SubtitleImportSheet
         visible={subtitleImportOpen}
