@@ -229,8 +229,15 @@ export function MissionsAndShadowingModal({
       setSavedTakeId(null);
       return;
     }
+    const existingForLang = store.shadowingTakes.filter(
+      (t) => t.language === store.selectedLanguage,
+    );
+    const maxTakeNum = existingForLang.reduce((max, t) => {
+      const m = t.label.match(/^Take\s+(\d+)$/i);
+      return m ? Math.max(max, Number(m[1])) : max;
+    }, existingForLang.length);
     const created = store.addShadowingTake({
-      label: `Take ${dateKey.slice(5)}`,
+      label: `Take ${maxTakeNum + 1}`,
       language: store.selectedLanguage,
       durationSeconds: Math.max(1, recordedSeconds),
       transcript: transcript.trim() || undefined,
@@ -616,15 +623,16 @@ export function MissionsAndShadowingModal({
                         <view
                           className={[
                             'ShadowingCompareTile',
+                            'ShadowingCompareTile--slotA',
                             slotAPlaying ? 'ShadowingCompareTile--playing' : '',
-                            activeCompareSlot === 'A' ? 'ShadowingCompareTile--target' : '',
+                            activeCompareSlot === 'A' ? 'ShadowingCompareTile--targetA' : '',
                           ]
                             .filter(Boolean)
                             .join(' ')}
                           bindtap={() => setActiveCompareSlot('A')}
                         >
                           <view className="ShadowingCompareTile__meta">
-                            <text className="ShadowingCompareTile__tag">
+                            <text className="ShadowingCompareTile__tag ShadowingCompareTile__tag--slotA">
                               {`A • ${slotA.label}`}
                             </text>
                             <text
@@ -655,16 +663,16 @@ export function MissionsAndShadowingModal({
                           <view
                             className={[
                               'ShadowingCompareTile',
-                              'ShadowingCompareTile--latest',
+                              'ShadowingCompareTile--slotB',
                               slotBPlaying ? 'ShadowingCompareTile--playing' : '',
-                              activeCompareSlot === 'B' ? 'ShadowingCompareTile--target' : '',
+                              activeCompareSlot === 'B' ? 'ShadowingCompareTile--targetB' : '',
                             ]
                               .filter(Boolean)
                               .join(' ')}
                             bindtap={() => setActiveCompareSlot('B')}
                           >
                             <view className="ShadowingCompareTile__meta">
-                              <text className="ShadowingCompareTile__tag ShadowingCompareTile__tag--latest">
+                              <text className="ShadowingCompareTile__tag ShadowingCompareTile__tag--slotB">
                                 {`B • ${slotB.label}`}
                               </text>
                               <text
@@ -685,7 +693,7 @@ export function MissionsAndShadowingModal({
                               active={slotBPlaying}
                               icon={slotBPlaying ? 'pause' : 'play'}
                               iconSize={13}
-                              iconColor={slotBPlaying ? pauseIconColor : playIconColor}
+                              iconColor={slotBPlaying ? pauseIconColor : '#a78bfa'}
                               stopPropagation
                               onPress={() => handleToggleFavoritePlay(slotB)}
                             />
@@ -702,9 +710,11 @@ export function MissionsAndShadowingModal({
                           <view
                             key={take.id}
                             className={
-                              selectedSlot
-                                ? 'ShadowingFavRow ShadowingFavRow--selected'
-                                : 'ShadowingFavRow'
+                              selectedSlot === 'A'
+                                ? 'ShadowingFavRow ShadowingFavRow--slotA'
+                                : selectedSlot === 'B'
+                                  ? 'ShadowingFavRow ShadowingFavRow--slotB'
+                                  : 'ShadowingFavRow'
                             }
                             bindtap={() => assignTakeToCompare(take.id)}
                           >
@@ -712,7 +722,15 @@ export function MissionsAndShadowingModal({
                               <view className="ShadowingFavRow__titleRow">
                                 <text className="ShadowingFavRow__title">{take.label}</text>
                                 {selectedSlot && (
-                                  <text className="ShadowingFavSlotBadge">{selectedSlot}</text>
+                                  <text
+                                    className={
+                                      selectedSlot === 'A'
+                                        ? 'ShadowingFavSlotBadge ShadowingFavSlotBadge--slotA'
+                                        : 'ShadowingFavSlotBadge ShadowingFavSlotBadge--slotB'
+                                    }
+                                  >
+                                    {selectedSlot}
+                                  </text>
                                 )}
                               </view>
                               <text className="MutedText">

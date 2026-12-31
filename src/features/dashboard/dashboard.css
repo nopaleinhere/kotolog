@@ -935,23 +935,78 @@
   border: 1px solid rgba(148, 163, 184, 0.28);
 }
 
-.ShadowingCompareTile--target {
+.ShadowingCompareTile--slotA {
+  background-color: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
+.AppShell--light .ShadowingCompareTile--slotA {
+  background-color: #F0F9FF;
+  border-color: rgba(2, 132, 199, 0.26);
+}
+
+.ShadowingCompareTile--slotB {
+  background-color: rgba(167, 139, 250, 0.09);
+  border-color: rgba(167, 139, 250, 0.3);
+}
+
+.AppShell--light .ShadowingCompareTile--slotB {
+  background-color: #F5F3FF;
+  border-color: rgba(124, 58, 237, 0.26);
+}
+
+.ShadowingCompareTile--targetA {
   border-width: 1.5px;
   border-color: #38BDF8;
 }
 
-.AppShell--light .ShadowingCompareTile--target {
+.AppShell--light .ShadowingCompareTile--targetA {
   border-color: #0284C7;
 }
 
-.ShadowingFavRow--selected {
-  border-color: rgba(56, 189, 248, 0.48);
+.ShadowingCompareTile--targetB {
+  border-width: 1.5px;
+  border-color: #A78BFA;
+}
+
+.AppShell--light .ShadowingCompareTile--targetB {
+  border-color: #7C3AED;
+}
+
+.ShadowingCompareTile__tag--slotA {
+  color: #38BDF8;
+}
+
+.AppShell--light .ShadowingCompareTile__tag--slotA {
+  color: #0284C7;
+}
+
+.ShadowingCompareTile__tag--slotB {
+  color: #A78BFA;
+}
+
+.AppShell--light .ShadowingCompareTile__tag--slotB {
+  color: #7C3AED;
+}
+
+.ShadowingFavRow--slotA {
+  border-color: rgba(56, 189, 248, 0.45);
   background-color: rgba(56, 189, 248, 0.1);
 }
 
-.AppShell--light .ShadowingFavRow--selected {
-  border-color: rgba(2, 132, 199, 0.4);
+.AppShell--light .ShadowingFavRow--slotA {
+  border-color: rgba(2, 132, 199, 0.38);
   background-color: #F0F9FF;
+}
+
+.ShadowingFavRow--slotB {
+  border-color: rgba(167, 139, 250, 0.48);
+  background-color: rgba(167, 139, 250, 0.11);
+}
+
+.AppShell--light .ShadowingFavRow--slotB {
+  border-color: rgba(124, 58, 237, 0.38);
+  background-color: #F5F3FF;
 }
 
 .ShadowingFavRow__titleRow {
@@ -964,15 +1019,28 @@
 .ShadowingFavSlotBadge {
   font-size: 9.5px;
   font-weight: 800;
-  color: #38BDF8;
-  background-color: rgba(56, 189, 248, 0.18);
   padding: 1px 6px;
   border-radius: 999px;
 }
 
-.AppShell--light .ShadowingFavSlotBadge {
+.ShadowingFavSlotBadge--slotA {
+  color: #38BDF8;
+  background-color: rgba(56, 189, 248, 0.2);
+}
+
+.AppShell--light .ShadowingFavSlotBadge--slotA {
   color: #0284C7;
   background-color: rgba(2, 132, 199, 0.14);
+}
+
+.ShadowingFavSlotBadge--slotB {
+  color: #C4B5FD;
+  background-color: rgba(167, 139, 250, 0.22);
+}
+
+.AppShell--light .ShadowingFavSlotBadge--slotB {
+  color: #6D28D9;
+  background-color: rgba(124, 58, 237, 0.14);
 }
 
 .AppShell--light .ShadowingStarBtn {
