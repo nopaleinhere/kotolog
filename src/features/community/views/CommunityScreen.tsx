@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from '@lynx-js/react';
+import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
 import avatarDefault from '../../../assets/avatar-default.png';
 import { AppButton } from '../../../shared/components/AppButton';
@@ -88,6 +88,32 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [reportTarget, setReportTarget] = useState<ModerationTarget | null>(null);
   const [submittingPost, setSubmittingPost] = useState(false);
   const [submittingReport, setSubmittingReport] = useState(false);
+  const [pullDistance, setPullDistance] = useState(0);
+  const scrollTopRef = useRef(0);
+  const pullStartYRef = useRef<number | null>(null);
+  const isRefreshing = loadingBoard || loadingFeed;
+
+  const handleRefreshAll = () => {
+    if (!cloudSignedIn || !isOnline || isRefreshing) return;
+    fetchBoard();
+    fetchFeed();
+  };
+
+  const getTouchY = (e: unknown): number | null => {
+    if (!e || typeof e !== 'object') return null;
+    const ev = e as {
+      touches?: Array<{ clientY?: number; pageY?: number }>;
+      detail?: { y?: number; clientY?: number };
+    };
+    const touch = ev.touches?.[0];
+    if (touch) {
+      if (typeof touch.clientY === 'number') return touch.clientY;
+      if (typeof touch.pageY === 'number') return touch.pageY;
+    }
+    if (typeof ev.detail?.clientY === 'number') return ev.detail.clientY;
+    if (typeof ev.detail?.y === 'number') return ev.detail.y;
+    return null;
+  };
 
   useBackDismissable(privacyPopoverOpen, () => setPrivacyPopoverOpen(false));
   useBackDismissable(langDialogOpen, () => setLangDialogOpen(false));
@@ -514,8 +540,62 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         </view>
       )}
 
-      <scroll-view scroll-y className="ScreenScroll">
+      <scroll-view
+        scroll-y
+        className="ScreenScroll"
+        bindscroll={(e) => {
+          scrollTopRef.current = e.detail?.scrollTop ?? 0;
+        }}
+        bindtouchstart={(e) => {
+          if (scrollTopRef.current <= 2 && !isRefreshing && cloudSignedIn && isOnline) {
+            pullStartYRef.current = getTouchY(e);
+          } else {
+            pullStartYRef.current = null;
+          }
+        }}
+        bindtouchmove={(e) => {
+          if (pullStartYRef.current === null || scrollTopRef.current > 2) return;
+          const y = getTouchY(e);
+          if (y === null) return;
+          const delta = y - pullStartYRef.current;
+          if (delta > 8) {
+            setPullDistance(Math.min(72, Math.round(delta * 0.48)));
+          } else if (pullDistance > 0) {
+            setPullDistance(0);
+          }
+        }}
+        bindtouchend={() => {
+          if (pullDistance >= 48) {
+            handleRefreshAll();
+          }
+          pullStartYRef.current = null;
+          setPullDistance(0);
+        }}
+        bindtouchcancel={() => {
+          pullStartYRef.current = null;
+          setPullDistance(0);
+        }}
+      >
         <view className="ScreenContent CommunityScreen">
+          {(pullDistance > 0 || isRefreshing) && (
+            <view
+              data-testid="community-pull-indicator"
+              className={
+                pullDistance >= 48 || isRefreshing
+                  ? 'CommunityPullIndicator CommunityPullIndicator--ready'
+                  : 'CommunityPullIndicator'
+              }
+            >
+              <Icon name="reset" size={14} color={shieldColor} />
+              <text className="CommunityPullIndicator__text">
+                {isRefreshing
+                  ? STRINGS.community.refreshing
+                  : pullDistance >= 48
+                    ? STRINGS.community.releaseToRefresh
+                    : STRINGS.community.pullToRefresh}
+              </text>
+            </view>
+          )}
           <ToastBanner toast={toast} testId="community-toast" />
 
         {/* Hero Identity & Privacy Card */}
@@ -673,19 +753,6 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                       label={STRINGS.community.feedShareBtn}
                       onPress={() => setShareSheetOpen(true)}
                     />
-                    <view
-                      data-testid="community-feed-refresh-btn"
-                      className={
-                        loadingFeed
-                          ? 'CommunityRefreshIconBtn CommunityRefreshIconBtn--busy'
-                          : 'CommunityRefreshIconBtn'
-                      }
-                      bindtap={() => {
-                        if (!loadingFeed) fetchFeed();
-                      }}
-                    >
-                      <Icon name="reset" size={14} color={shieldColor} />
-                    </view>
                   </view>
                 </view>
 
@@ -846,19 +913,6 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                   </view>
                   {fairnessInfoOpen && <view className="CommunityFairnessTooltip__caret" />}
                 </view>
-              </view>
-              <view
-                data-testid="community-refresh-btn"
-                className={
-                  loadingBoard
-                    ? 'CommunityRefreshIconBtn CommunityRefreshIconBtn--busy'
-                    : 'CommunityRefreshIconBtn'
-                }
-                bindtap={() => {
-                  if (!loadingBoard) fetchBoard();
-                }}
-              >
-                <Icon name="reset" size={14} color={shieldColor} />
               </view>
             </view>
 

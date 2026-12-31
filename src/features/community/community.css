@@ -405,20 +405,28 @@
   color: #e2e8f0;
 }
 
-.CommunityRefreshIconBtn {
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
-  background-color: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+.CommunityPullIndicator {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  align-self: center;
 }
 
-.CommunityRefreshIconBtn--busy {
-  opacity: 0.5;
+.CommunityPullIndicator--ready {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.CommunityPullIndicator__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
 }
 
 .CommunityAllLangIcon {
@@ -1062,9 +1070,18 @@
   color: #0f172a;
 }
 
-.AppShell--light .CommunityRefreshIconBtn {
+.AppShell--light .CommunityPullIndicator {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityPullIndicator--ready {
   background-color: #e0f2fe;
-  border-color: #7dd3fc;
+  border-color: #38bdf8;
+}
+
+.AppShell--light .CommunityPullIndicator__text {
+  color: #0f172a;
 }
 
 .AppShell--light .CommunityInlineState--error {
