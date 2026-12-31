@@ -25,6 +25,7 @@ import {
   type ImmersionMission,
 } from '../logic/missionsAndShadowing';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
+import type { ShadowingTakeItem } from '../../../shared/types/immersion';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { STRINGS } from '../../../shared/locales';
 
@@ -54,9 +55,20 @@ export function MissionsAndShadowingModal({
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
+  const [savedTakeId, setSavedTakeId] = useState<string | null>(null);
+  const [starPopKey, setStarPopKey] = useState(0);
+  const [playingTarget, setPlayingTarget] = useState<
+    { kind: 'main' } | { kind: 'favorite'; takeId: string } | null
+  >(null);
+  const [favRemainingSeconds, setFavRemainingSeconds] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const favTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const recordedRef = useRef(0);
   recordedRef.current = recordedSeconds;
+
+  const isPlayingMain = isPlaying && playingTarget?.kind === 'main';
+  const activeFavoriteId =
+    isPlaying && playingTarget?.kind === 'favorite' ? playingTarget.takeId : null;
 
   const clearAudioTimer = () => {
     if (timerRef.current) {
@@ -65,11 +77,19 @@ export function MissionsAndShadowingModal({
     }
   };
 
+  const clearFavTimer = () => {
+    if (favTimerRef.current) {
+      clearInterval(favTimerRef.current);
+      favTimerRef.current = null;
+    }
+  };
+
   useEffect(() => {
     if (visible) {
       checkShadowingStatus();
     } else {
       clearAudioTimer();
+      clearFavTimer();
       setDisplaySeconds(recordedRef.current);
     }
   }, [visible]);
@@ -77,25 +97,39 @@ export function MissionsAndShadowingModal({
   useEffect(() => {
     clearAudioTimer();
     if (isRecording) {
+      setSavedTakeId(null);
+      setPlayingTarget(null);
       setRecordedSeconds(0);
       setDisplaySeconds(0);
       timerRef.current = setInterval(() => {
         setRecordedSeconds((prev) => prev + 1);
         setDisplaySeconds((prev) => prev + 1);
       }, 1000);
-    } else if (isPlaying) {
+    } else if (isPlayingMain) {
       const startSec = recordedRef.current > 0 ? recordedRef.current : 0;
       setDisplaySeconds(startSec);
       timerRef.current = setInterval(() => {
         setDisplaySeconds((prev) => (prev > 0 ? prev - 1 : 0));
-      }, 1000);
+      }, Math.max(250, Math.round(1000 / playbackSpeed)));
     } else {
       setDisplaySeconds(hasRecording ? recordedRef.current : 0);
     }
     return () => {
       clearAudioTimer();
     };
-  }, [isRecording, isPlaying, hasRecording]);
+  }, [isRecording, isPlayingMain, hasRecording, playbackSpeed]);
+
+  useEffect(() => {
+    clearFavTimer();
+    if (activeFavoriteId) {
+      favTimerRef.current = setInterval(() => {
+        setFavRemainingSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+      }, Math.max(250, Math.round(1000 / playbackSpeed)));
+    }
+    return () => {
+      clearFavTimer();
+    };
+  }, [activeFavoriteId, playbackSpeed]);
 
   useShadowingAudioListener((status) => {
     setHasMicPerm(status.hasMicPermission);
@@ -103,12 +137,16 @@ export function MissionsAndShadowingModal({
     setIsRecording(status.isRecording);
     setIsPlaying(status.isPlaying);
     setIsTranscribing(status.isTranscribing);
+    if (!status.isPlaying) {
+      setPlayingTarget(null);
+    }
     if (!status.hasRecording && !status.isRecording) {
+      setSavedTakeId(null);
       setRecordedSeconds(0);
       setDisplaySeconds(0);
       setTranscript('');
       setShowTranscript(false);
-    } else if (!status.isRecording && status.durationSeconds > 0) {
+    } else if (!status.isRecording && !status.isPlaying && status.durationSeconds > 0) {
       setRecordedSeconds(status.durationSeconds);
       setDisplaySeconds(status.durationSeconds);
     }
@@ -160,7 +198,7 @@ export function MissionsAndShadowingModal({
 
   const studioStatusLabel = isRecording
     ? 'SEDANG MEREKAM'
-    : isPlaying
+    : isPlayingMain
       ? STRINGS.dashboard.missions.remainingReplay
       : hasRecording
         ? 'DURASI REKAMAN'
@@ -168,11 +206,49 @@ export function MissionsAndShadowingModal({
 
   const studioStatusClass = isRecording
     ? 'ShadowingStatusDot ShadowingStatusDot--rec'
-    : isPlaying
+    : isPlayingMain
       ? 'ShadowingStatusDot ShadowingStatusDot--play'
       : hasRecording
         ? 'ShadowingStatusDot ShadowingStatusDot--ready'
         : 'ShadowingStatusDot';
+
+  const deleteIconColor = store.settings.theme === 'light' ? '#dc2626' : '#f87171';
+  const isMainSaved =
+    savedTakeId !== null && store.shadowingTakes.some((t) => t.id === savedTakeId);
+
+  const handleToggleSaveMainFavorite = () => {
+    if (isMainSaved && savedTakeId) {
+      const existing = store.shadowingTakes.find((t) => t.id === savedTakeId);
+      if (existing) {
+        deleteShadowingFavoriteTake(existing.fileName);
+      }
+      store.deleteShadowingTake(savedTakeId);
+      setSavedTakeId(null);
+      return;
+    }
+    const created = store.addShadowingTake({
+      label: `Take ${dateKey.slice(5)}`,
+      language: store.selectedLanguage,
+      durationSeconds: Math.max(1, recordedSeconds),
+      transcript: transcript.trim() || undefined,
+      dateKey,
+    });
+    saveShadowingFavoriteTake(created.fileName);
+    setSavedTakeId(created.id);
+    setStarPopKey((k) => k + 1);
+    setAudioMsg(STRINGS.dashboard.missions.favoriteSavedToast);
+  };
+
+  const handleToggleFavoritePlay = (take: ShadowingTakeItem) => {
+    if (activeFavoriteId === take.id) {
+      stopShadowingPlay();
+      setPlayingTarget(null);
+      return;
+    }
+    setPlayingTarget({ kind: 'favorite', takeId: take.id });
+    setFavRemainingSeconds(Math.max(1, take.durationSeconds));
+    playShadowingTakeWithOptions(playbackSpeed, take.fileName);
+  };
 
   return (
     <BottomSheet
@@ -369,50 +445,66 @@ export function MissionsAndShadowingModal({
                         })}
                       </view>
 
-                      <view className="ButtonRow">
+                      <view className="ButtonRow ShadowingActionRow">
                         <AppButton
-                          variant="secondary"
+                          variant={isPlayingMain ? 'primary' : 'secondary'}
                           flex
-                          className="ShadowingBtn"
+                          className={
+                            isPlayingMain
+                              ? 'ShadowingBtn ShadowingBtn--playing'
+                              : 'ShadowingBtn'
+                          }
                           testId="shadowing-play-btn"
                           label={
-                            isPlaying
+                            isPlayingMain
                               ? STRINGS.dashboard.missions.playStop
                               : STRINGS.dashboard.missions.playReplay
                           }
-                          onPress={() =>
-                            isPlaying
-                              ? stopShadowingPlay()
-                              : playShadowingTakeWithOptions(playbackSpeed)
-                          }
+                          onPress={() => {
+                            if (isPlayingMain) {
+                              stopShadowingPlay();
+                              setPlayingTarget(null);
+                            } else {
+                              setPlayingTarget({ kind: 'main' });
+                              playShadowingTakeWithOptions(playbackSpeed);
+                            }
+                          }}
                         />
-                        <AppButton
-                          variant="danger"
-                          className="ShadowingDeleteBtn"
+
+                        <view
+                          key={`star-${starPopKey}`}
+                          data-testid="shadowing-save-fav-btn"
+                          className={
+                            isMainSaved
+                              ? 'ShadowingStarBtn ShadowingStarBtn--saved ShadowingStarBtn--pop'
+                              : 'ShadowingStarBtn'
+                          }
+                          bindtap={handleToggleSaveMainFavorite}
+                        >
+                          <text
+                            className={
+                              isMainSaved
+                                ? 'ShadowingStarBtn__icon ShadowingStarBtn__icon--saved'
+                                : 'ShadowingStarBtn__icon'
+                            }
+                          >
+                            {isMainSaved ? '★' : '☆'}
+                          </text>
+                        </view>
+
+                        <IconButton
+                          variant="delete"
+                          icon="trash"
+                          iconSize={15}
+                          iconColor={deleteIconColor}
                           testId="shadowing-delete-btn"
-                          label={STRINGS.dashboard.ui.hapus}
-                          onPress={deleteShadowingTake}
+                          onPress={() => {
+                            setPlayingTarget(null);
+                            setSavedTakeId(null);
+                            deleteShadowingTake();
+                          }}
                         />
                       </view>
-
-                      <AppButton
-                        variant="secondary"
-                        size="sm"
-                        className="ShadowingSaveFavBtn"
-                        testId="shadowing-save-fav-btn"
-                        label={`★ ${STRINGS.dashboard.missions.saveFavoriteBtn}`}
-                        onPress={() => {
-                          const created = store.addShadowingTake({
-                            label: `Take ${dateKey.slice(5)}`,
-                            language: store.selectedLanguage,
-                            durationSeconds: Math.max(1, recordedSeconds),
-                            transcript: transcript.trim() || undefined,
-                            dateKey,
-                          });
-                          saveShadowingFavoriteTake(created.fileName);
-                          setAudioMsg(STRINGS.dashboard.missions.favoriteSavedToast);
-                        }}
-                      />
 
                       <view
                         data-testid="shadowing-transcript-toggle"
@@ -473,7 +565,9 @@ export function MissionsAndShadowingModal({
                 const pair = getShadowingComparisonPair(store.shadowingTakes, store.selectedLanguage);
                 if (langTakes.length === 0) return null;
                 const playIconColor = store.settings.theme === 'light' ? '#0284c7' : '#38bdf8';
-                const deleteIconColor = store.settings.theme === 'light' ? '#dc2626' : '#f87171';
+                const pauseIconColor = store.settings.theme === 'light' ? '#059669' : '#34d399';
+                const oldestPlaying = pair ? activeFavoriteId === pair.oldest.id : false;
+                const latestPlaying = pair ? activeFavoriteId === pair.latest.id : false;
                 return (
                   <view className="ShadowingFavCard">
                     <view className="RowBetween">
@@ -489,95 +583,137 @@ export function MissionsAndShadowingModal({
                     {pair && (
                       <view className="ShadowingCompareGrid">
                         <view
-                          className="ShadowingCompareTile"
-                          bindtap={() =>
-                            playShadowingTakeWithOptions(playbackSpeed, pair.oldest.fileName)
+                          className={
+                            oldestPlaying
+                              ? 'ShadowingCompareTile ShadowingCompareTile--playing'
+                              : 'ShadowingCompareTile'
                           }
+                          bindtap={() => handleToggleFavoritePlay(pair.oldest)}
                         >
                           <view className="ShadowingCompareTile__meta">
                             <text className="ShadowingCompareTile__tag">
                               {STRINGS.dashboard.missions.compareOld.toUpperCase()}
                             </text>
-                            <text className="ShadowingCompareTile__dur">
-                              {formatAudioSeconds(pair.oldest.durationSeconds)}
+                            <text
+                              className={
+                                oldestPlaying
+                                  ? 'ShadowingCompareTile__dur ShadowingFavRow__dur--playing'
+                                  : 'ShadowingCompareTile__dur'
+                              }
+                            >
+                              {formatAudioSeconds(
+                                oldestPlaying ? favRemainingSeconds : pair.oldest.durationSeconds,
+                              )}
                             </text>
                             <text className="MutedText">{pair.oldest.dateKey.slice(5)}</text>
                           </view>
                           <IconButton
                             variant="tts"
-                            icon="play"
+                            active={oldestPlaying}
+                            icon={oldestPlaying ? 'pause' : 'play'}
                             iconSize={13}
-                            iconColor={playIconColor}
+                            iconColor={oldestPlaying ? pauseIconColor : playIconColor}
                             stopPropagation
-                            onPress={() =>
-                              playShadowingTakeWithOptions(playbackSpeed, pair.oldest.fileName)
-                            }
+                            onPress={() => handleToggleFavoritePlay(pair.oldest)}
                           />
                         </view>
 
                         <view
-                          className="ShadowingCompareTile ShadowingCompareTile--latest"
-                          bindtap={() =>
-                            playShadowingTakeWithOptions(playbackSpeed, pair.latest.fileName)
+                          className={
+                            latestPlaying
+                              ? 'ShadowingCompareTile ShadowingCompareTile--playing'
+                              : 'ShadowingCompareTile ShadowingCompareTile--latest'
                           }
+                          bindtap={() => handleToggleFavoritePlay(pair.latest)}
                         >
                           <view className="ShadowingCompareTile__meta">
                             <text className="ShadowingCompareTile__tag ShadowingCompareTile__tag--latest">
                               {STRINGS.dashboard.missions.compareNew.toUpperCase()}
                             </text>
-                            <text className="ShadowingCompareTile__dur">
-                              {formatAudioSeconds(pair.latest.durationSeconds)}
+                            <text
+                              className={
+                                latestPlaying
+                                  ? 'ShadowingCompareTile__dur ShadowingFavRow__dur--playing'
+                                  : 'ShadowingCompareTile__dur'
+                              }
+                            >
+                              {formatAudioSeconds(
+                                latestPlaying ? favRemainingSeconds : pair.latest.durationSeconds,
+                              )}
                             </text>
                             <text className="MutedText">{pair.latest.dateKey.slice(5)}</text>
                           </view>
                           <IconButton
                             variant="tts"
-                            icon="play"
+                            active={latestPlaying}
+                            icon={latestPlaying ? 'pause' : 'play'}
                             iconSize={13}
-                            iconColor={playIconColor}
+                            iconColor={latestPlaying ? pauseIconColor : playIconColor}
                             stopPropagation
-                            onPress={() =>
-                              playShadowingTakeWithOptions(playbackSpeed, pair.latest.fileName)
-                            }
+                            onPress={() => handleToggleFavoritePlay(pair.latest)}
                           />
                         </view>
                       </view>
                     )}
 
                     <view className="ShadowingFavList">
-                      {langTakes.slice(0, 6).map((take) => (
-                        <view key={take.id} className="ShadowingFavRow">
-                          <view className="ShadowingFavRow__info">
-                            <text className="ShadowingFavRow__title">{take.label}</text>
-                            <text className="MutedText">
-                              {`${take.dateKey} • ${formatAudioSeconds(take.durationSeconds)}`}
-                            </text>
+                      {langTakes.slice(0, 6).map((take) => {
+                        const isThisPlaying = activeFavoriteId === take.id;
+                        return (
+                          <view
+                            key={take.id}
+                            className={
+                              isThisPlaying
+                                ? 'ShadowingFavRow ShadowingFavRow--playing'
+                                : 'ShadowingFavRow'
+                            }
+                          >
+                            <view className="ShadowingFavRow__info">
+                              <text className="ShadowingFavRow__title">{take.label}</text>
+                              <text
+                                className={
+                                  isThisPlaying
+                                    ? 'MutedText ShadowingFavRow__dur--playing'
+                                    : 'MutedText'
+                                }
+                              >
+                                {`${take.dateKey} • ${formatAudioSeconds(
+                                  isThisPlaying ? favRemainingSeconds : take.durationSeconds,
+                                )}`}
+                              </text>
+                            </view>
+                            <view className="ShadowingFavRow__actions">
+                              <IconButton
+                                variant="tts"
+                                active={isThisPlaying}
+                                icon={isThisPlaying ? 'pause' : 'play'}
+                                iconSize={13}
+                                iconColor={isThisPlaying ? pauseIconColor : playIconColor}
+                                stopPropagation
+                                onPress={() => handleToggleFavoritePlay(take)}
+                              />
+                              <IconButton
+                                variant="delete"
+                                icon="trash"
+                                iconSize={13}
+                                iconColor={deleteIconColor}
+                                stopPropagation
+                                onPress={() => {
+                                  if (activeFavoriteId === take.id) {
+                                    stopShadowingPlay();
+                                    setPlayingTarget(null);
+                                  }
+                                  if (savedTakeId === take.id) {
+                                    setSavedTakeId(null);
+                                  }
+                                  deleteShadowingFavoriteTake(take.fileName);
+                                  store.deleteShadowingTake(take.id);
+                                }}
+                              />
+                            </view>
                           </view>
-                          <view className="ShadowingFavRow__actions">
-                            <IconButton
-                              variant="tts"
-                              icon="play"
-                              iconSize={13}
-                              iconColor={playIconColor}
-                              stopPropagation
-                              onPress={() =>
-                                playShadowingTakeWithOptions(playbackSpeed, take.fileName)
-                              }
-                            />
-                            <IconButton
-                              variant="delete"
-                              icon="trash"
-                              iconSize={13}
-                              iconColor={deleteIconColor}
-                              stopPropagation
-                              onPress={() => {
-                                deleteShadowingFavoriteTake(take.fileName);
-                                store.deleteShadowingTake(take.id);
-                              }}
-                            />
-                          </view>
-                        </view>
-                      ))}
+                        );
+                      })}
                     </view>
                   </view>
                 );
