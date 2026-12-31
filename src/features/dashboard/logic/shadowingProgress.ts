@@ -2,6 +2,53 @@ import { isValidLanguageCode } from '../../../shared/services/storageMigration';
 import type { LanguageCode, ShadowingTakeItem } from '../../../shared/types/immersion';
 
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const LEGACY_DATE_TAKE_PATTERN = /^Take\s+(?:\d{2}-\d{2}|\d{4}-\d{2}-\d{2})$/i;
+const NUMBERED_TAKE_PATTERN = /^Take\s+(\d+)$/i;
+
+export function normalizeShadowingTakeLabels(
+  takes: readonly ShadowingTakeItem[],
+): ShadowingTakeItem[] {
+  const byLanguage = new Map<LanguageCode, ShadowingTakeItem[]>();
+  for (const take of takes) {
+    const group = byLanguage.get(take.language);
+    if (group) {
+      group.push(take);
+    } else {
+      byLanguage.set(take.language, [take]);
+    }
+  }
+
+  const labelOverrides = new Map<string, string>();
+  for (const group of byLanguage.values()) {
+    const usedNumbers = new Set<number>();
+    for (const take of group) {
+      const match = take.label.trim().match(NUMBERED_TAKE_PATTERN);
+      if (match) {
+        const num = Number(match[1]);
+        if (Number.isInteger(num) && num >= 1) {
+          usedNumbers.add(num);
+        }
+      }
+    }
+
+    const sorted = group.slice().sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    for (const take of sorted) {
+      if (!LEGACY_DATE_TAKE_PATTERN.test(take.label.trim())) continue;
+      let nextNum = 1;
+      while (usedNumbers.has(nextNum)) {
+        nextNum += 1;
+      }
+      usedNumbers.add(nextNum);
+      labelOverrides.set(take.id, `Take ${nextNum}`);
+    }
+  }
+
+  if (labelOverrides.size === 0) return takes.slice();
+  return takes.map((take) => {
+    const nextLabel = labelOverrides.get(take.id);
+    return nextLabel ? { ...take, label: nextLabel } : take;
+  });
+}
 
 export interface CreateShadowingTakeInput {
   label: string;
@@ -59,7 +106,7 @@ export function sanitizeShadowingTakes(raw: unknown): ShadowingTakeItem[] {
       createdAt,
     });
   }
-  return items;
+  return normalizeShadowingTakeLabels(items);
 }
 
 export function createShadowingTake(input: CreateShadowingTakeInput): ShadowingTakeItem {

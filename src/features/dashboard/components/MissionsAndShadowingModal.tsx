@@ -17,7 +17,10 @@ import {
   stopShadowingRecord,
   useShadowingAudioListener,
 } from '../../../shared/hooks/useAndroidBackHandler';
-import { getShadowingComparisonPair } from '../logic/shadowingProgress';
+import {
+  getShadowingComparisonPair,
+  normalizeShadowingTakeLabels,
+} from '../logic/shadowingProgress';
 import { formatDuration } from '../../../shared/services/analytics';
 import {
   formatAudioSeconds,
@@ -570,10 +573,12 @@ export function MissionsAndShadowingModal({
               </view>
 
               {(() => {
-                const langTakes = store.shadowingTakes.filter(
-                  (t) => t.language === store.selectedLanguage,
+                const langTakes = normalizeShadowingTakeLabels(
+                  store.shadowingTakes.filter(
+                    (t) => t.language === store.selectedLanguage,
+                  ),
                 );
-                const pair = getShadowingComparisonPair(store.shadowingTakes, store.selectedLanguage);
+                const pair = getShadowingComparisonPair(langTakes, store.selectedLanguage);
                 if (langTakes.length === 0) return null;
                 const playIconColor = store.settings.theme === 'light' ? '#0284c7' : '#38bdf8';
                 const pauseIconColor = store.settings.theme === 'light' ? '#059669' : '#34d399';
