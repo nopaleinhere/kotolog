@@ -55,6 +55,7 @@ import {
   updatePhraseEntryInList,
 } from '../features/phrasebook/logic/phrasebook';
 import { mergePersistedStates, replacePersistedState } from '../features/profile/logic/backup';
+import { captureSnapshot } from '../features/profile/logic/snapshotBackup';
 import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../features/stats/logic/pacePredictor';
 import {
   deleteWeeklyReflectionInList,
@@ -644,6 +645,9 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
 
   importBackupState: (incoming, mode) => {
     const current = toPersistedSnapshot(get());
+    if (current.logs.length > 0) {
+      captureSnapshot(current, 'pre_import');
+    }
     if (mode === 'merge') {
       const merged = mergePersistedStates(current, incoming);
       set({

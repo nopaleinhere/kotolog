@@ -184,6 +184,8 @@ public class MainActivity extends AppCompatActivity
         }
         String savedState = KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
             .getString(KotoLogNavigationModule.STATE_KEY, "");
+        String savedSnapshots = KotoLogStorage.prefs(this, KotoLogNavigationModule.PREFS_NAME)
+            .getString("kotolog:snapshots:v1", "");
         // Cold start already loads the latest savedState via persistedState global prop,
         // so clear any queued widget quick-logs to avoid duplicate delivery.
         KotoLogWidgetProvider.consumePendingWidgetLogsJson(this);
@@ -220,6 +222,9 @@ public class MainActivity extends AppCompatActivity
         }
         if (savedState != null && !savedState.isEmpty()) {
             globalProps.put("persistedState", savedState);
+        }
+        if (savedSnapshots != null && !savedSnapshots.isEmpty()) {
+            globalProps.put("persistedSnapshots", savedSnapshots);
         }
         if (activeTimerSnapshot != null && !activeTimerSnapshot.isEmpty()) {
             globalProps.put("activeLiveTimer", activeTimerSnapshot);

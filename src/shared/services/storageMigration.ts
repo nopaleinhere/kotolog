@@ -95,6 +95,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   timerSoundEnabled: true,
   mediaAutoDetectEnabled: true,
   smartAutoPauseEnabled: false,
+  autoBackupEnabled: true,
   statsLayout: createDefaultStatsLayout(),
 };
 
@@ -349,6 +350,10 @@ export function migratePersistedState(raw: unknown): PersistedState {
       typeof rawSettings.smartAutoPauseEnabled === 'boolean'
         ? rawSettings.smartAutoPauseEnabled
         : DEFAULT_SETTINGS.smartAutoPauseEnabled,
+    autoBackupEnabled:
+      typeof rawSettings.autoBackupEnabled === 'boolean'
+        ? rawSettings.autoBackupEnabled
+        : DEFAULT_SETTINGS.autoBackupEnabled,
     statsLayout: sanitizeStatsLayout(rawSettings.statsLayout),
     ...(typeof rawSettings.lastCloudSyncAt === 'string' && rawSettings.lastCloudSyncAt.trim().length > 0
       ? { lastCloudSyncAt: rawSettings.lastCloudSyncAt.trim() }

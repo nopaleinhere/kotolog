@@ -38,6 +38,7 @@ export interface AppSettings {
   timerSoundEnabled: boolean;
   mediaAutoDetectEnabled?: boolean;
   smartAutoPauseEnabled?: boolean;
+  autoBackupEnabled?: boolean;
   statsLayout?: StatsLayoutConfig;
   lastCloudSyncAt?: string | null;
 }
