@@ -40,6 +40,7 @@ export interface AppSettings {
   smartAutoPauseEnabled?: boolean;
   autoBackupEnabled?: boolean;
   communityPublicProfile?: boolean;
+  blockedCommunityUids?: string[];
   statsLayout?: StatsLayoutConfig;
   lastCloudSyncAt?: string | null;
 }

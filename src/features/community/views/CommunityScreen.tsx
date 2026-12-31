@@ -11,8 +11,13 @@ import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
 import { LANGUAGE_MAP, LANGUAGES } from '../../../shared/constants/immersion';
 import {
   cloudAuthGetUser,
+  communityCreatePost,
+  communityDeletePost,
+  communityFetchFeed,
   communityFetchLeaderboard,
+  communitySubmitReport,
   communitySyncPublicProfile,
+  communityToggleCheer,
   useBackDismissable,
   useCloudSyncListeners,
   useCommunityListeners,
@@ -22,6 +27,27 @@ import { formatDuration, getLocalDateKey } from '../../../shared/services/analyt
 import type { LanguageCode } from '../../../shared/types/immersion';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
 import { evaluateAchievements, getActiveTitle, RARITY_META } from '../../profile';
+import {
+  ModerationActionSheet,
+  type ModerationTarget,
+} from '../components/ModerationActionSheet';
+import { ReportSheet } from '../components/ReportSheet';
+import { ShareMilestoneSheet } from '../components/ShareMilestoneSheet';
+import {
+  applyOptimisticCheer,
+  buildCommunityPostPayload,
+  buildReportPayload,
+  CHEER_EMOJIS,
+  type CheerEmoji,
+  type CommunityFeedPost,
+  type CommunityPostKind,
+  detectShareableMilestones,
+  filterBlockedPosts,
+  filterBlockedProfiles,
+  type ReportReason,
+  sanitizeCommunityFeedPost,
+  type ShareableMilestoneCandidate,
+} from '../logic/communityFeed';
 import {
   buildPublicProfilePayload,
   computeVerifiedCommunityStats,
@@ -53,10 +79,21 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [privacyPopoverOpen, setPrivacyPopoverOpen] = useState(false);
   const [langDialogOpen, setLangDialogOpen] = useState(false);
   const [fairnessInfoOpen, setFairnessInfoOpen] = useState(false);
+  const [subTab, setSubTab] = useState<'leaderboard' | 'feed'>('leaderboard');
+  const [feedPosts, setFeedPosts] = useState<CommunityFeedPost[]>([]);
+  const [loadingFeed, setLoadingFeed] = useState(false);
+  const [feedError, setFeedError] = useState('');
+  const [shareSheetOpen, setShareSheetOpen] = useState(false);
+  const [modTarget, setModTarget] = useState<ModerationTarget | null>(null);
+  const [reportTarget, setReportTarget] = useState<ModerationTarget | null>(null);
+  const [submittingPost, setSubmittingPost] = useState(false);
+  const [submittingReport, setSubmittingReport] = useState(false);
 
   useBackDismissable(privacyPopoverOpen, () => setPrivacyPopoverOpen(false));
   useBackDismissable(langDialogOpen, () => setLangDialogOpen(false));
   useBackDismissable(fairnessInfoOpen, () => setFairnessInfoOpen(false));
+
+  const blockedUids = store.settings.blockedCommunityUids ?? [];
 
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const isPublic = store.settings.communityPublicProfile === true;
@@ -135,7 +172,69 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         setEntries([]);
       }
     },
+    onFeedResult: (ok, postsJson, uid, message) => {
+      setLoadingFeed(false);
+      if (uid) setCurrentUid(uid);
+      if (!ok) {
+        setFeedError(message || STRINGS.community.feedError);
+        return;
+      }
+      setFeedError('');
+      try {
+        const parsed: unknown = JSON.parse(postsJson);
+        if (!Array.isArray(parsed)) {
+          setFeedPosts([]);
+          return;
+        }
+        const cleaned = parsed
+          .map((item) => sanitizeCommunityFeedPost(item))
+          .filter((item): item is CommunityFeedPost => item !== null);
+        setFeedPosts(cleaned);
+      } catch {
+        setFeedPosts([]);
+      }
+    },
+    onPostActionResult: (ok, action, message) => {
+      setSubmittingPost(false);
+      if (action === 'create') {
+        if (ok) {
+          setShareSheetOpen(false);
+          showToast(STRINGS.community.shareSuccessToast, 'success');
+          if (cloudSignedIn && isOnline) fetchFeed();
+        } else {
+          showToast(message || STRINGS.community.feedError, 'error');
+        }
+      } else if (action === 'delete') {
+        if (ok) {
+          showToast(STRINGS.community.deletePostSuccessToast, 'success');
+          if (cloudSignedIn && isOnline) fetchFeed();
+        } else {
+          showToast(message || STRINGS.community.feedError, 'error');
+        }
+      } else if (action === 'cheer' && !ok) {
+        showToast(message || STRINGS.community.feedError, 'error');
+        if (cloudSignedIn && isOnline) fetchFeed();
+      }
+    },
+    onReportResult: (ok, message) => {
+      setSubmittingReport(false);
+      if (ok) {
+        setReportTarget(null);
+        showToast(STRINGS.community.reportSuccessToast, 'success');
+      } else {
+        showToast(message || STRINGS.community.feedError, 'error');
+      }
+    },
   });
+
+  const fetchFeed = () => {
+    setLoadingFeed(true);
+    setFeedError('');
+    const ok = communityFetchFeed();
+    if (!ok) {
+      setLoadingFeed(false);
+    }
+  };
 
   const fetchBoard = () => {
     setLoadingBoard(true);
@@ -156,8 +255,98 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   useEffect(() => {
     if (cloudSignedIn && isOnline) {
       fetchBoard();
+      fetchFeed();
     }
   }, [cloudSignedIn, isOnline]);
+
+  const handleShareMilestone = (candidate: ShareableMilestoneCandidate) => {
+    const payload = buildCommunityPostPayload({
+      authorName: store.userName,
+      titleRarity: activeTitle.rarity,
+      kind: candidate.kind,
+      title: candidate.title,
+      subtitle: candidate.subtitle,
+      language: candidate.language,
+    });
+    setSubmittingPost(true);
+    const ok = communityCreatePost(JSON.stringify(payload));
+    if (!ok) {
+      setSubmittingPost(false);
+    }
+  };
+
+  const handleToggleCheer = (postId: string, emoji: CheerEmoji) => {
+    setFeedPosts((prev) =>
+      prev.map((post) => (post.id === postId ? applyOptimisticCheer(post, emoji) : post)),
+    );
+    communityToggleCheer(postId, emoji);
+  };
+
+  const handleBlockUser = (uid: string) => {
+    if (!uid || blockedUids.includes(uid)) return;
+    store.updateSettings({ blockedCommunityUids: [...blockedUids, uid].slice(0, 200) });
+    showToast(STRINGS.community.modBlockedToast, 'success');
+  };
+
+  const handleUnblockAll = () => {
+    store.updateSettings({ blockedCommunityUids: [] });
+    setPrivacyPopoverOpen(false);
+    showToast(STRINGS.community.modUnblockedAllToast, 'success');
+  };
+
+  const handleSubmitReport = (
+    target: ModerationTarget,
+    reason: ReportReason,
+    details: string,
+  ) => {
+    const payload = buildReportPayload({
+      targetType: target.targetType,
+      targetId: target.targetId,
+      reason,
+      details,
+    });
+    setSubmittingReport(true);
+    const ok = communitySubmitReport(JSON.stringify(payload));
+    if (!ok) {
+      setSubmittingReport(false);
+    }
+  };
+
+  const handleDeleteOwnPost = (postId: string) => {
+    communityDeletePost(postId);
+  };
+
+  const shareCandidates = useMemo(
+    () =>
+      detectShareableMilestones({
+        logs: store.logs,
+        mediaLibrary: store.mediaLibrary,
+        challenges: store.challenges,
+        selectedLanguage: store.selectedLanguage,
+        todayKey,
+        streakProtection: store.streakProtection,
+      }),
+    [
+      store.logs,
+      store.mediaLibrary,
+      store.challenges,
+      store.selectedLanguage,
+      todayKey,
+      store.streakProtection,
+    ],
+  );
+
+  const visibleFeedPosts = useMemo(
+    () => filterBlockedPosts(feedPosts, blockedUids),
+    [feedPosts, blockedUids],
+  );
+
+  const getKindLabel = (kind: CommunityPostKind) => {
+    if (kind === 'series_complete') return STRINGS.community.postKindSeries;
+    if (kind === 'streak') return STRINGS.community.postKindStreak;
+    if (kind === 'challenge') return STRINGS.community.postKindChallenge;
+    return STRINGS.community.postKindMilestone;
+  };
 
   const syncProfile = (nextPublic: boolean) => {
     const payload = buildPublicProfilePayload({
@@ -186,12 +375,15 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
 
   const rankedEntries = useMemo(
     () =>
-      sortLeaderboardEntries(entries, {
-        period,
-        mode,
-        language: languageFilter,
-      }),
-    [entries, period, mode, languageFilter],
+      filterBlockedProfiles(
+        sortLeaderboardEntries(entries, {
+          period,
+          mode,
+          language: languageFilter,
+        }),
+        blockedUids,
+      ),
+    [entries, period, mode, languageFilter, blockedUids],
   );
 
   const showPodium = rankedEntries.length >= 3;
@@ -307,6 +499,17 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                 onPress={() => syncProfile(isPublic)}
               />
             )}
+            {blockedUids.length > 0 && (
+              <AppButton
+                variant="secondary"
+                size="sm"
+                testId="community-unblock-all-btn"
+                label={formatString(STRINGS.community.modUnblockAllBtn, {
+                  count: blockedUids.length,
+                })}
+                onPress={handleUnblockAll}
+              />
+            )}
           </view>
         </view>
       )}
@@ -412,6 +615,219 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
             />
           </view>
         ) : (
+          <>
+            {/* Community Sub-Tab Switcher */}
+            <view className="CommunitySubTabs">
+              <view
+                data-testid="community-subtab-leaderboard"
+                className={
+                  subTab === 'leaderboard'
+                    ? 'CommunitySubTabs__item CommunitySubTabs__item--active'
+                    : 'CommunitySubTabs__item'
+                }
+                bindtap={() => setSubTab('leaderboard')}
+              >
+                <text
+                  className={
+                    subTab === 'leaderboard'
+                      ? 'CommunitySubTabs__text CommunitySubTabs__text--active'
+                      : 'CommunitySubTabs__text'
+                  }
+                >
+                  {STRINGS.community.tabLeaderboard}
+                </text>
+              </view>
+              <view
+                data-testid="community-subtab-feed"
+                className={
+                  subTab === 'feed'
+                    ? 'CommunitySubTabs__item CommunitySubTabs__item--active'
+                    : 'CommunitySubTabs__item'
+                }
+                bindtap={() => {
+                  setSubTab('feed');
+                  if (feedPosts.length === 0 && !loadingFeed) fetchFeed();
+                }}
+              >
+                <text
+                  className={
+                    subTab === 'feed'
+                      ? 'CommunitySubTabs__text CommunitySubTabs__text--active'
+                      : 'CommunitySubTabs__text'
+                  }
+                >
+                  {STRINGS.community.tabFeed}
+                </text>
+              </view>
+            </view>
+
+            {subTab === 'feed' ? (
+              <view className="Card CommunityFeedCard" data-testid="community-feed-card">
+                <view className="RowBetween CommunityBoardHeaderRow">
+                  <text className="SectionTitle">{STRINGS.community.feedTitle}</text>
+                  <view className="CommunityFeedHeaderActions">
+                    <AppButton
+                      variant="primary"
+                      size="sm"
+                      testId="community-open-share-btn"
+                      label={STRINGS.community.feedShareBtn}
+                      onPress={() => setShareSheetOpen(true)}
+                    />
+                    <view
+                      data-testid="community-feed-refresh-btn"
+                      className={
+                        loadingFeed
+                          ? 'CommunityRefreshIconBtn CommunityRefreshIconBtn--busy'
+                          : 'CommunityRefreshIconBtn'
+                      }
+                      bindtap={() => {
+                        if (!loadingFeed) fetchFeed();
+                      }}
+                    >
+                      <Icon name="reset" size={14} color={shieldColor} />
+                    </view>
+                  </view>
+                </view>
+
+                {feedError ? (
+                  <view className="CommunityInlineState CommunityInlineState--error">
+                    <view className="CommunityErrorIconWrap">
+                      <Icon name="shield" size={20} color="#f87171" />
+                    </view>
+                    <text className="CommunityErrorText">{feedError}</text>
+                    <AppButton
+                      variant="secondary"
+                      size="sm"
+                      testId="community-feed-retry-btn"
+                      label={STRINGS.community.retryBtn}
+                      onPress={fetchFeed}
+                    />
+                  </view>
+                ) : loadingFeed ? (
+                  <view className="CommunityInlineState">
+                    <text className="MutedText">{STRINGS.community.feedLoading}</text>
+                  </view>
+                ) : visibleFeedPosts.length === 0 ? (
+                  <view className="CommunityInlineState CommunityInlineState--empty">
+                    <view className="CommunityGateIconWrap CommunityGateIconWrap--sm">
+                      <Icon name="spark" size={20} color={shieldColor} />
+                    </view>
+                    <text className="CommunityEmptyTitle">
+                      {STRINGS.community.feedEmptyTitle}
+                    </text>
+                    <text className="CommunityEmptyDesc">
+                      {STRINGS.community.feedEmptyDesc}
+                    </text>
+                  </view>
+                ) : (
+                  <view className="CommunityFeedList">
+                    {visibleFeedPosts.map((post) => {
+                      const rMeta = RARITY_META[post.titleRarity] ?? RARITY_META.common;
+                      const langMeta = LANGUAGE_MAP[post.language];
+                      const isOwn = currentUid.length > 0 && post.authorUid === currentUid;
+                      return (
+                        <view key={post.id} className="CommunityPostCard">
+                          <view className="CommunityPostCard__top">
+                            <view className="CommunityPostCard__author">
+                              <view
+                                className="CommunityRow__avatar"
+                                style={{ borderColor: rMeta.color }}
+                              >
+                                <text className="CommunityRow__avatarText">
+                                  {post.authorInitials}
+                                </text>
+                              </view>
+                              <view className="CommunityPostCard__authorMeta">
+                                <view className="CommunityRow__nameLine">
+                                  <text className="CommunityRow__name">{post.authorName}</text>
+                                  {isOwn && (
+                                    <view className="CommunityYouBadge">
+                                      <text className="CommunityYouBadge__text">
+                                        {STRINGS.community.youBadge}
+                                      </text>
+                                    </view>
+                                  )}
+                                </view>
+                                <view className="CommunityPostCard__badges">
+                                  <view className={`CommunityKindPill CommunityKindPill--${post.kind}`}>
+                                    <text className="CommunityKindPill__text">
+                                      {getKindLabel(post.kind)}
+                                    </text>
+                                  </view>
+                                  {langMeta && (
+                                    <view className="CommunityRow__langMeta">
+                                      <image
+                                        src={langMeta.flag}
+                                        mode="aspectFit"
+                                        className="CommunityRow__langFlag"
+                                      />
+                                      <text className="MutedText">{langMeta.label}</text>
+                                    </view>
+                                  )}
+                                </view>
+                              </view>
+                            </view>
+
+                            <view
+                              data-testid={`community-post-more-${post.id}`}
+                              className="CommunityMoreBtn"
+                              bindtap={() =>
+                                setModTarget({
+                                  targetType: 'post',
+                                  targetId: post.id,
+                                  userUid: post.authorUid,
+                                  displayName: post.authorName,
+                                  isOwnPost: isOwn,
+                                })
+                              }
+                            >
+                              <text className="CommunityMoreBtn__text">⋯</text>
+                            </view>
+                          </view>
+
+                          <view className="CommunityPostCard__body">
+                            <text className="CommunityPostCard__title">{post.title}</text>
+                            {post.subtitle.length > 0 && (
+                              <text className="MutedText">{post.subtitle}</text>
+                            )}
+                          </view>
+
+                          <view className="CommunityCheerRow">
+                            {CHEER_EMOJIS.map((ch) => {
+                              const active = post.myCheer === ch.id;
+                              const count = post.cheerCounts[ch.id] ?? 0;
+                              return (
+                                <view
+                                  key={ch.id}
+                                  data-testid={`community-cheer-${post.id}-${ch.id}`}
+                                  className={
+                                    active
+                                      ? 'CommunityCheerPill CommunityCheerPill--active'
+                                      : 'CommunityCheerPill'
+                                  }
+                                  bindtap={() => handleToggleCheer(post.id, ch.id)}
+                                >
+                                  <text className="CommunityCheerPill__glyph">{ch.glyph}</text>
+                                  <text
+                                    className={
+                                      active
+                                        ? 'CommunityCheerPill__count CommunityCheerPill__count--active'
+                                        : 'CommunityCheerPill__count'
+                                    }
+                                  >
+                                    {`${count}`}
+                                  </text>
+                                </view>
+                              );
+                            })}
+                          </view>
+                        </view>
+                      );
+                    })}
+                  </view>
+                )}
+              </view>
+            ) : (
           <view className="Card CommunityBoardCard" data-testid="community-leaderboard-card">
             <view className="RowBetween CommunityBoardHeaderRow">
               <view className="CommunityTitleWithInfo">
@@ -706,9 +1122,27 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                           </view>
 
                           <view className="CommunityRow__stats">
-                            <text className="CommunityRow__primaryStat">
-                              {formatPrimaryMetric(entry)}
-                            </text>
+                            <view className="CommunityRow__statsTop">
+                              <text className="CommunityRow__primaryStat">
+                                {formatPrimaryMetric(entry)}
+                              </text>
+                              {!isMe && (
+                                <view
+                                  data-testid={`community-profile-more-${entry.uid}`}
+                                  className="CommunityMoreBtn CommunityMoreBtn--sm"
+                                  bindtap={() =>
+                                    setModTarget({
+                                      targetType: 'profile',
+                                      targetId: entry.uid,
+                                      userUid: entry.uid,
+                                      displayName: entry.displayName,
+                                    })
+                                  }
+                                >
+                                  <text className="CommunityMoreBtn__text">⋯</text>
+                                </view>
+                              )}
+                            </view>
                             <view className="CommunityRow__secondaryLine">
                               <text className="MutedText">{formatSecondaryMetric(entry)}</text>
                               <view className="CommunityStreakInline">
@@ -729,9 +1163,34 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
               </view>
             )}
           </view>
+            )}
+          </>
         )}
       </view>
     </scroll-view>
+
+      <ShareMilestoneSheet
+        visible={shareSheetOpen}
+        candidates={shareCandidates}
+        submitting={submittingPost}
+        onShare={handleShareMilestone}
+        onClose={() => setShareSheetOpen(false)}
+      />
+
+      <ModerationActionSheet
+        target={modTarget}
+        onBlockUser={handleBlockUser}
+        onOpenReport={(next) => setReportTarget(next)}
+        onDeleteOwnPost={handleDeleteOwnPost}
+        onClose={() => setModTarget(null)}
+      />
+
+      <ReportSheet
+        target={reportTarget}
+        submitting={submittingReport}
+        onSubmit={handleSubmitReport}
+        onClose={() => setReportTarget(null)}
+      />
 
       {langDialogOpen && (
         <view

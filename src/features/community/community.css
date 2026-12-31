@@ -1164,3 +1164,348 @@
 .AppShell--light .CommunityStreakInline__text {
   color: #b45309;
 }
+
+/* ===== KTL-057: Community Sub-Tabs, Activity Feed, Cheers & Moderation ===== */
+.CommunitySubTabs {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  padding: 4px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-sizing: border-box;
+  gap: 4px;
+}
+
+.CommunitySubTabs__item {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.CommunitySubTabs__item--active {
+  background-color: rgba(56, 189, 248, 0.2);
+}
+
+.CommunitySubTabs__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.CommunitySubTabs__text--active {
+  color: #f8fafc;
+}
+
+.CommunityFeedCard {
+  gap: 12px;
+}
+
+.CommunityFeedHeaderActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.CommunityFeedList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.CommunityPostCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.52);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-sizing: border-box;
+}
+
+.CommunityPostCard__top {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.CommunityPostCard__author {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.CommunityPostCard__authorMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.CommunityPostCard__badges {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.CommunityKindPill {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background-color: rgba(56, 189, 248, 0.16);
+}
+
+.CommunityKindPill--streak {
+  background-color: rgba(245, 158, 11, 0.18);
+}
+
+.CommunityKindPill--series_complete {
+  background-color: rgba(16, 185, 129, 0.18);
+}
+
+.CommunityKindPill--challenge {
+  background-color: rgba(168, 85, 247, 0.18);
+}
+
+.CommunityKindPill__text {
+  font-size: 10px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.CommunityPostCard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.CommunityPostCard__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.CommunityCheerRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.CommunityCheerPill {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background-color: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.CommunityCheerPill--active {
+  background-color: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.6);
+}
+
+.CommunityCheerPill__glyph {
+  font-size: 13px;
+}
+
+.CommunityCheerPill__count {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.CommunityCheerPill__count--active {
+  color: #7dd3fc;
+}
+
+.CommunityRow__statsTop {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.CommunityMoreBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(148, 163, 184, 0.1);
+}
+
+.CommunityMoreBtn--sm {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.CommunityMoreBtn__text {
+  font-size: 15px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.CommunityShareList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.CommunityShareItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.CommunityShareItem__meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.CommunityShareItem__badges {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.CommunityShareItem__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.CommunityModActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.CommunityModOption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background-color: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.CommunityModOption--danger {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(248, 113, 113, 0.34);
+}
+
+.CommunityModOption__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.CommunityModOption__title--danger {
+  color: #fca5a5;
+}
+
+.CommunityReportForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Midnight overrides */
+.AppShell--midnight .CommunitySubTabs,
+.AppShell--midnight .CommunityPostCard,
+.AppShell--midnight .CommunityShareItem {
+  background-color: rgba(2, 6, 23, 0.85);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+/* Light overrides */
+.AppShell--light .CommunitySubTabs {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunitySubTabs__item--active {
+  background-color: #ffffff;
+}
+
+.AppShell--light .CommunitySubTabs__text {
+  color: #64748b;
+}
+
+.AppShell--light .CommunitySubTabs__text--active {
+  color: #0369a1;
+}
+
+.AppShell--light .CommunityPostCard,
+.AppShell--light .CommunityShareItem,
+.AppShell--light .CommunityModOption {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.AppShell--light .CommunityModOption--danger {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+.AppShell--light .CommunityPostCard__title,
+.AppShell--light .CommunityShareItem__title,
+.AppShell--light .CommunityModOption__title,
+.AppShell--light .CommunityKindPill__text {
+  color: #0f172a;
+}
+
+.AppShell--light .CommunityModOption__title--danger {
+  color: #dc2626;
+}
+
+.AppShell--light .CommunityCheerPill {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityCheerPill--active {
+  background-color: #e0f2fe;
+  border-color: #0284c7;
+}
+
+.AppShell--light .CommunityCheerPill__count {
+  color: #334155;
+}
+
+.AppShell--light .CommunityCheerPill__count--active {
+  color: #0369a1;
+}
+
+.AppShell--light .CommunityMoreBtn {
+  background-color: #e2e8f0;
+}
+
+.AppShell--light .CommunityMoreBtn__text {
+  color: #475569;
+}
