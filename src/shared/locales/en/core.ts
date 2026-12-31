@@ -75,6 +75,7 @@ export const enCore = {
       track: 'Track',
       history: 'History',
       stats: 'Stats',
+      community: 'Community',
     },
     splash: {
       versionLabel: 'Version {version}',

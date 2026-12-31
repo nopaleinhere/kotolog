@@ -39,6 +39,8 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCloudAuthSignOut();
         void onCloudSyncPull();
         void onCloudSyncPush(String stateJson, int logCount, int schemaVersion);
+        void onCommunitySyncPublicProfile(String payloadJson);
+        void onCommunityFetchLeaderboard(String language, String period, String mode);
         void onCheckAnkiDroidStatus();
         void onRequestAnkiDroidPermission();
         void onSendToAnkiDroid(
@@ -337,6 +339,26 @@ public class KotoLogNavigationModule extends LynxModule {
                 stateJson != null ? stateJson : "",
                 Math.max(0, logCount),
                 Math.max(1, schemaVersion)
+            );
+        }
+    }
+
+    @LynxMethod
+    public void communitySyncPublicProfile(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunitySyncPublicProfile(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void communityFetchLeaderboard(String language, String period, String mode) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityFetchLeaderboard(
+                language != null ? language : "all",
+                period != null ? period : "weekly",
+                mode != null ? mode : "consistency"
             );
         }
     }

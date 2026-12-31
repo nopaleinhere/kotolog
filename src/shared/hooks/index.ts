@@ -5,4 +5,5 @@ export * from './useTimerBridge';
 export * from './useNativeHttpAndUpdates';
 export * from './useBackupAndMediaBridge';
 export * from './useCloudBridge';
+export * from './useCommunityBridge';
 export * from './useLearningToolsBridge';

@@ -41,6 +41,7 @@ import {
   resolveCategoryMeta,
   resolveMediaMeta,
 } from './features/catalogs';
+import { CommunityScreen } from './features/community';
 import { DashboardScreen } from './features/dashboard';
 import { HistoryScreen } from './features/history';
 import { MediaLibraryScreen } from './features/library';
@@ -71,6 +72,7 @@ const TAB_ORDER: Record<TabId, number> = {
   track: 1,
   history: 2,
   stats: 3,
+  community: 4,
 };
 
 interface AppProps {
@@ -501,6 +503,13 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
               />
             )}
             {activeTab === 'stats' && <StatsScreen store={store} />}
+            {activeTab === 'community' && (
+              <CommunityScreen
+                store={store}
+                isOnline={isNetworkOnline}
+                onOpenAuth={() => setShowAuthFromProfile(true)}
+              />
+            )}
           </view>
         </view>
 

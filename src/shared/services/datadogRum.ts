@@ -3,6 +3,7 @@ export type DatadogView =
   | 'track'
   | 'history'
   | 'stats'
+  | 'community'
   | 'profile'
   | 'edit_profile'
   | 'achievements'

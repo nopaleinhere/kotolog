@@ -20,6 +20,7 @@ export function BottomTabBar({
     { id: 'track', label: STRINGS.navigation.tabs.track, icon: 'timer' },
     { id: 'history', label: STRINGS.navigation.tabs.history, icon: 'history' },
     { id: 'stats', label: STRINGS.navigation.tabs.stats, icon: 'stats' },
+    { id: 'community', label: STRINGS.navigation.tabs.community, icon: 'compass' },
   ];
   const activeColor = theme === 'light' ? '#0284c7' : '#38bdf8';
   const inactiveColor = theme === 'light' ? '#64748b' : '#94a3b8';

@@ -31,7 +31,7 @@ export type LogSource = 'live_timer' | 'quick_log';
 
 export type ReadingUnit = 'chars' | 'words' | 'pages';
 
-export type TabId = 'dashboard' | 'track' | 'history' | 'stats';
+export type TabId = 'dashboard' | 'track' | 'history' | 'stats' | 'community';
 
 export interface ImmersionLog {
   id: string;

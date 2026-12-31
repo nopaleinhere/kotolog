@@ -1,0 +1,342 @@
+/* KotoLog Community Feature Styles (Dark, Midnight, Light) */
+
+.CommunityHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.CommunityProfileCard,
+.CommunityBoardCard,
+.CommunityGateCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.CommunityStatusPill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border-width: 1px;
+  border-color: rgba(148, 163, 184, 0.3);
+  background-color: rgba(148, 163, 184, 0.12);
+}
+
+.CommunityStatusPill--public {
+  border-color: rgba(52, 211, 153, 0.45);
+  background-color: rgba(16, 185, 129, 0.16);
+}
+
+.CommunityStatusPill__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.CommunityStatusPill__text--public {
+  color: #6ee7b7;
+}
+
+.CommunityMyIdentity {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.CommunityAvatarCircle {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border-width: 2px;
+  border-color: #38bdf8;
+  background-color: rgba(30, 41, 59, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.CommunityAvatarCircle__text {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.CommunityMyIdentity__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.CommunityMyIdentity__name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.CommunityMyIdentity__title {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.CommunityStatStrip {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.CommunityStatBox {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background-color: rgba(15, 23, 42, 0.55);
+  border-width: 1px;
+  border-color: rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.CommunityStatBox__value {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.CommunityStatBox__label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.CommunityBoardList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.CommunityRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.5);
+  border-width: 1px;
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+.CommunityRow--me {
+  border-color: rgba(56, 189, 248, 0.55);
+  background-color: rgba(14, 165, 233, 0.12);
+}
+
+.CommunityRankBadge {
+  width: 30px;
+  height: 26px;
+  border-radius: 8px;
+  background-color: rgba(148, 163, 184, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.CommunityRankBadge--gold {
+  background-color: rgba(245, 158, 11, 0.25);
+}
+
+.CommunityRankBadge--silver {
+  background-color: rgba(203, 213, 225, 0.22);
+}
+
+.CommunityRankBadge--bronze {
+  background-color: rgba(217, 119, 6, 0.22);
+}
+
+.CommunityRankBadge__text {
+  font-size: 11px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.CommunityRow__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  border-width: 1.5px;
+  background-color: rgba(30, 41, 59, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.CommunityRow__avatarText {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.CommunityRow__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.CommunityRow__nameLine {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.CommunityRow__name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.CommunityYouBadge {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background-color: rgba(56, 189, 248, 0.22);
+}
+
+.CommunityYouBadge__text {
+  font-size: 9px;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+
+.CommunityRow__subLine {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.CommunityRow__title {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.CommunityRow__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.CommunityRow__primaryStat {
+  font-size: 13px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.CommunityRow__secondaryLine {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.CommunityStreakInline {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+}
+
+.CommunityStreakInline__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.CommunityErrorText {
+  font-size: 12px;
+  color: #f87171;
+  text-align: center;
+  padding: 8px 0;
+}
+
+.CommunityLoadingText {
+  text-align: center;
+  padding: 12px 0;
+}
+
+/* Midnight overrides */
+.AppShell--midnight .CommunityStatBox,
+.AppShell--midnight .CommunityRow {
+  background-color: rgba(2, 6, 23, 0.8);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+.AppShell--midnight .CommunityRow--me {
+  background-color: rgba(14, 165, 233, 0.12);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+/* Light theme overrides */
+.AppShell--light .CommunityStatusPill {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityStatusPill__text {
+  color: #475569;
+}
+
+.AppShell--light .CommunityStatusPill--public {
+  background-color: #ecfdf5;
+  border-color: #6ee7b7;
+}
+
+.AppShell--light .CommunityStatusPill__text--public {
+  color: #047857;
+}
+
+.AppShell--light .CommunityAvatarCircle,
+.AppShell--light .CommunityRow__avatar {
+  background-color: #e2e8f0;
+}
+
+.AppShell--light .CommunityAvatarCircle__text,
+.AppShell--light .CommunityRow__avatarText,
+.AppShell--light .CommunityMyIdentity__name,
+.AppShell--light .CommunityStatBox__value,
+.AppShell--light .CommunityRow__name,
+.AppShell--light .CommunityRankBadge__text {
+  color: #0f172a;
+}
+
+.AppShell--light .CommunityStatBox,
+.AppShell--light .CommunityRow {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.AppShell--light .CommunityRow--me {
+  background-color: #e0f2fe;
+  border-color: #38bdf8;
+}
+
+.AppShell--light .CommunityStatBox__label {
+  color: #64748b;
+}
+
+.AppShell--light .CommunityRow__primaryStat {
+  color: #0284c7;
+}
+
+.AppShell--light .CommunityYouBadge__text {
+  color: #0369a1;
+}
+
+.AppShell--light .CommunityStreakInline__text {
+  color: #b45309;
+}
