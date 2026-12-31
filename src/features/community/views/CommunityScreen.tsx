@@ -6,7 +6,7 @@ import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { HorizontalIndicator } from '../../../shared/components/HorizontalIndicator';
-import { Icon } from '../../../shared/components/Icon';
+import { Icon, type IconName } from '../../../shared/components/Icon';
 import { OptionChips } from '../../../shared/components/OptionChips';
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { TitleCrestBadge } from '../../../shared/components/TitleCrestBadge';
@@ -611,6 +611,20 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     return STRINGS.community.postKindMilestone;
   };
 
+  const getMediaIconName = (media: string): IconName => {
+    const key = media.trim().toLowerCase();
+    if (key === 'anime') return 'media-anime';
+    if (key === 'drama_movie') return 'media-movie';
+    if (key === 'youtube') return 'media-video';
+    if (key === 'livestream') return 'media-live';
+    if (key === 'podcast') return 'media-podcast';
+    if (key === 'audiobook' || key === 'music') return 'media-audio';
+    if (key === 'manga') return 'media-manga';
+    if (key === 'novel' || key === 'article') return 'media-book';
+    if (key === 'game' || key === 'visual_novel') return 'media-game';
+    return 'media-cards';
+  };
+
   const syncProfile = (nextPublic: boolean, silent = false) => {
     const payload = buildPublicProfilePayload({
       userName: store.userName,
@@ -1170,7 +1184,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                 ) : visibleRecommendations.length === 0 ? (
                   <view className="CommunityInlineState CommunityInlineState--empty CommunityEmptyHero">
                     <view className="CommunityGateIconWrap">
-                      <Icon name="tome" size={24} color={shieldColor} />
+                      <Icon name="media-anime" size={24} color={shieldColor} />
                     </view>
                     <text className="CommunityEmptyTitle">
                       {STRINGS.community.recEmptyTitle}
@@ -1211,7 +1225,18 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                           : compTier === 'medium'
                             ? '#38bdf8'
                             : '#f59e0b';
-                      const isReading = inferDefaultCategoryForMedia(rec.media) === 'reading';
+                      const roundedStars = Math.max(
+                        1,
+                        Math.min(5, Math.round(rec.avgComprehension)),
+                      );
+                      const starGlyphs =
+                        '★'.repeat(roundedStars) + '☆'.repeat(5 - roundedStars);
+                      const tierLabel =
+                        compTier === 'easy'
+                          ? STRINGS.community.recFilterCompEasy
+                          : compTier === 'medium'
+                            ? STRINGS.community.recFilterCompMedium
+                            : STRINGS.community.recFilterCompHard;
                       return (
                         <view
                           key={rec.id}
@@ -1223,35 +1248,28 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                               className={`CommunityRecMedallion CommunityRecMedallion--${compTier}`}
                             >
                               <Icon
-                                name={isReading ? 'tome' : 'play'}
-                                size={20}
+                                name={getMediaIconName(rec.media)}
+                                size={23}
                                 color={tierColor}
                               />
                             </view>
                             <view className="CommunityRecCard__titleMeta">
                               <view className="CommunityRecTitleRow">
                                 <text className="CommunityRecCard__title">{rec.title}</text>
-                                <view className="CommunityRecHeroRight">
-                                  <view className="CommunityRecRatingBadge">
-                                    <text className="CommunityRecRatingBadge__text">
-                                      {`★ ${rec.avgComprehension.toFixed(1)}`}
-                                    </text>
-                                  </view>
-                                  <view
-                                    data-testid={`community-rec-more-${rec.id}`}
-                                    className="CommunityMoreBtn CommunityMoreBtn--sm"
-                                    bindtap={() =>
-                                      setModTarget({
-                                        targetType: 'recommendation',
-                                        targetId: rec.id,
-                                        userUid: rec.authorUid,
-                                        displayName: rec.title,
-                                        isOwnPost: isOwn,
-                                      })
-                                    }
-                                  >
-                                    <text className="CommunityMoreBtn__text">⋯</text>
-                                  </view>
+                                <view
+                                  data-testid={`community-rec-more-${rec.id}`}
+                                  className="CommunityMoreBtn CommunityMoreBtn--sm"
+                                  bindtap={() =>
+                                    setModTarget({
+                                      targetType: 'recommendation',
+                                      targetId: rec.id,
+                                      userUid: rec.authorUid,
+                                      displayName: rec.title,
+                                      isOwnPost: isOwn,
+                                    })
+                                  }
+                                >
+                                  <text className="CommunityMoreBtn__text">⋯</text>
                                 </view>
                               </view>
                               <view className="CommunityRecMetaRow">
@@ -1273,6 +1291,24 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                                   </text>
                                 </view>
                               </view>
+                            </view>
+                          </view>
+
+                          <view className="CommunityRecScoreBar">
+                            <view className="CommunityRecScoreLeft">
+                              <text className="CommunityRecStars">{starGlyphs}</text>
+                              <text className="CommunityRecScoreNum">
+                                {`${rec.avgComprehension.toFixed(1)}/5`}
+                              </text>
+                            </view>
+                            <view
+                              className={`CommunityRecTierPill CommunityRecTierPill--${compTier}`}
+                            >
+                              <text
+                                className={`CommunityRecTierPill__text CommunityRecTierPill__text--${compTier}`}
+                              >
+                                {tierLabel}
+                              </text>
                             </view>
                           </view>
 
@@ -1389,7 +1425,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                 ) : squads.length === 0 ? (
                   <view className="CommunityInlineState CommunityInlineState--empty CommunityEmptyHero">
                     <view className="CommunityGateIconWrap">
-                      <Icon name="swords" size={24} color={shieldColor} />
+                      <Icon name="squad" size={24} color={shieldColor} />
                     </view>
                     <text className="CommunityEmptyTitle">
                       {STRINGS.community.squadEmptyTitle}
@@ -1430,7 +1466,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                           <view className="CommunitySquadCard__top">
                             <view className="CommunitySquadHeroLeft">
                               <view className="CommunitySquadCrest">
-                                <Icon name="swords" size={20} color="#38bdf8" />
+                                <Icon name="squad" size={21} color="#38bdf8" />
                               </view>
                               <view className="CommunitySquadCard__titleWrap">
                                 <text className="CommunitySquadCard__name">{squad.name}</text>

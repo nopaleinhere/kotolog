@@ -8,12 +8,23 @@ import flaskIcon from '../../assets/icons/flask.png';
 import globeIcon from '../../assets/icons/globe.png';
 import historyIcon from '../../assets/icons/history.png';
 import homeIcon from '../../assets/icons/home.png';
+import mediaAnimeIcon from '../../assets/icons/media-anime.png';
+import mediaAudioIcon from '../../assets/icons/media-audio.png';
+import mediaBookIcon from '../../assets/icons/media-book.png';
+import mediaCardsIcon from '../../assets/icons/media-cards.png';
+import mediaGameIcon from '../../assets/icons/media-game.png';
+import mediaLiveIcon from '../../assets/icons/media-live.png';
+import mediaMangaIcon from '../../assets/icons/media-manga.png';
+import mediaMovieIcon from '../../assets/icons/media-movie.png';
+import mediaPodcastIcon from '../../assets/icons/media-podcast.png';
+import mediaVideoIcon from '../../assets/icons/media-video.png';
 import pauseIcon from '../../assets/icons/pause.png';
 import playIcon from '../../assets/icons/play.png';
 import prismIcon from '../../assets/icons/prism.png';
 import resetIcon from '../../assets/icons/reset.png';
 import shieldIcon from '../../assets/icons/shield.png';
 import sparkIcon from '../../assets/icons/spark.png';
+import squadIcon from '../../assets/icons/squad.png';
 import statsIcon from '../../assets/icons/stats.png';
 import swordsIcon from '../../assets/icons/swords.png';
 import timerIcon from '../../assets/icons/timer.png';
@@ -48,6 +59,17 @@ export type IconName =
   | 'pause'
   | 'reset'
   | 'globe'
+  | 'squad'
+  | 'media-anime'
+  | 'media-movie'
+  | 'media-video'
+  | 'media-live'
+  | 'media-podcast'
+  | 'media-audio'
+  | 'media-manga'
+  | 'media-book'
+  | 'media-game'
+  | 'media-cards'
   | 'trend-up'
   | 'trend-down';
 
@@ -75,6 +97,17 @@ const ICON_ASSETS: Record<IconName, string> = {
   pause: pauseIcon,
   reset: resetIcon,
   globe: globeIcon,
+  squad: squadIcon,
+  'media-anime': mediaAnimeIcon,
+  'media-movie': mediaMovieIcon,
+  'media-video': mediaVideoIcon,
+  'media-live': mediaLiveIcon,
+  'media-podcast': mediaPodcastIcon,
+  'media-audio': mediaAudioIcon,
+  'media-manga': mediaMangaIcon,
+  'media-book': mediaBookIcon,
+  'media-game': mediaGameIcon,
+  'media-cards': mediaCardsIcon,
   'trend-up': trendUpIcon,
   'trend-down': trendDownIcon,
 };

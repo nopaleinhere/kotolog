@@ -159,7 +159,7 @@ export const enCommunity = {
     recCompInputLabel: 'Avg Comprehension',
     recNoteLabel: 'Short Note (Optional)',
     recNotePlaceholder: 'Why is this title great for immersion?',
-    recSubmitBtn: 'Share Recommendation',
+    recSubmitBtn: 'Share',
     recFilterBtn: 'Filter',
     recFilterSheetTitle: 'Filter Recommendations',
     recFilterSheetSubtitle: 'Filter media picks by type and comprehension level.',

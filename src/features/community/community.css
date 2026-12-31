@@ -2505,9 +2505,9 @@
 }
 
 .CommunityRecMedallion {
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2586,6 +2586,78 @@
   color: #fbbf24;
 }
 
+.CommunityRecScoreBar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background-color: rgba(2, 6, 23, 0.5);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.CommunityRecScoreLeft {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+
+.CommunityRecStars {
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #fbbf24;
+}
+
+.CommunityRecScoreNum {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.CommunityRecTierPill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background-color: rgba(148, 163, 184, 0.14);
+}
+
+.CommunityRecTierPill--easy {
+  background-color: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+.CommunityRecTierPill--medium {
+  background-color: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.CommunityRecTierPill--hard {
+  background-color: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.CommunityRecTierPill__text {
+  font-size: 10px;
+  font-weight: 800;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.CommunityRecTierPill__text--easy {
+  color: #6ee7b7;
+}
+
+.CommunityRecTierPill__text--medium {
+  color: #7dd3fc;
+}
+
+.CommunityRecTierPill__text--hard {
+  color: #fcd34d;
+}
+
 .CommunityRecNoteBox {
   padding: 9px 11px;
   border-radius: 10px;
@@ -2655,6 +2727,7 @@
 /* Midnight overrides */
 .AppShell--midnight .CommunityRecFilterBtn,
 .AppShell--midnight .CommunityRecFilterPanel,
+.AppShell--midnight .CommunityRecScoreBar,
 .AppShell--midnight .CommunityRecNoteBox {
   background-color: #030712;
   border-color: rgba(148, 163, 184, 0.14);
@@ -2747,6 +2820,46 @@
 
 .AppShell--light .CommunityRecNoteBox {
   background-color: #f8fafc;
+}
+
+.AppShell--light .CommunityRecScoreBar {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityRecStars {
+  color: #d97706;
+}
+
+.AppShell--light .CommunityRecScoreNum {
+  color: #0f172a;
+}
+
+.AppShell--light .CommunityRecTierPill--easy {
+  background-color: #d1fae5;
+  border-color: #10b981;
+}
+
+.AppShell--light .CommunityRecTierPill--medium {
+  background-color: #e0f2fe;
+  border-color: #0284c7;
+}
+
+.AppShell--light .CommunityRecTierPill--hard {
+  background-color: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.AppShell--light .CommunityRecTierPill__text--easy {
+  color: #047857;
+}
+
+.AppShell--light .CommunityRecTierPill__text--medium {
+  color: #0369a1;
+}
+
+.AppShell--light .CommunityRecTierPill__text--hard {
+  color: #b45309;
 }
 
 .AppShell--light .CommunityRecNoteBox__text {

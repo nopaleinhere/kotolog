@@ -159,7 +159,7 @@ export const idCommunity = {
     recCompInputLabel: 'Rata-rata Pemahaman',
     recNoteLabel: 'Catatan Singkat (Opsional)',
     recNotePlaceholder: 'Kenapa media ini cocok untuk imersi?',
-    recSubmitBtn: 'Bagikan Rekomendasi',
+    recSubmitBtn: 'Bagikan',
     recFilterBtn: 'Filter',
     recFilterSheetTitle: 'Filter Rekomendasi',
     recFilterSheetSubtitle: 'Saring kurasi media berdasarkan jenis dan tingkat pemahaman.',
