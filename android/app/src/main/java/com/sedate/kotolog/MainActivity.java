@@ -1152,7 +1152,7 @@ public class MainActivity extends AppCompatActivity
         Thread thread = new Thread(() -> {
             try {
                 File shareDir = new File(getCacheDir(), "shares");
-                File pngFile = WrappedCardRenderer.renderToPng(shareDir, payloadJson);
+                File pngFile = WrappedCardRenderer.renderToPng(this, shareDir, payloadJson);
                 Uri uri = FileProvider.getUriForFile(
                     this,
                     getPackageName() + ".fileprovider",
