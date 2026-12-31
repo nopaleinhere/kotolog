@@ -21,6 +21,7 @@ rules_version = '2';
 //      - uid: string (required, must match path param {uid})
 //      - displayName: string (required, 1..40 chars)
 //      - avatarInitials: string (required, 1..4 chars)
+//      - avatarUrl: string (optional, 0..60000 chars, '' | data:image/(jpeg|png|webp);base64,... | https://...)
 //      - titleId: string (required, 1..60 chars)
 //      - titleName: string (required, 1..60 chars)
 //      - titleRarity: string (required, 'common' | 'rare' | 'epic' | 'legendary')
@@ -186,7 +187,7 @@ service cloud.firestore {
 
     // Validate publicProfiles/{uid} schema (strictly no email or private notes).
     function isValidPublicProfile(data, uid) {
-      let allowedFields = [
+      let requiredFields = [
         'uid',
         'displayName',
         'avatarInitials',
@@ -203,13 +204,40 @@ service cloud.firestore {
         'isPublic',
         'updatedAt'
       ];
+      let allowedFields = [
+        'uid',
+        'displayName',
+        'avatarInitials',
+        'avatarUrl',
+        'titleId',
+        'titleName',
+        'titleRarity',
+        'primaryLanguage',
+        'languages',
+        'currentStreak',
+        'weeklyVerifiedMinutes',
+        'monthlyVerifiedMinutes',
+        'weeklyActiveDays',
+        'monthlyActiveDays',
+        'isPublic',
+        'updatedAt'
+      ];
       return data is map &&
-        hasRequiredFields(data, allowedFields) &&
+        hasRequiredFields(data, requiredFields) &&
         hasOnlyAllowedFields(data, allowedFields) &&
         data.uid is string &&
         data.uid == uid &&
         isValidString(data.displayName, 1, 40) &&
         isValidString(data.avatarInitials, 1, 4) &&
+        (!('avatarUrl' in data) || (
+          data.avatarUrl is string &&
+          data.avatarUrl.size() <= 60000 &&
+          (
+            data.avatarUrl == '' ||
+            data.avatarUrl.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$') ||
+            data.avatarUrl.matches('^https://.+')
+          )
+        )) &&
         isValidString(data.titleId, 1, 60) &&
         isValidString(data.titleName, 1, 60) &&
         isValidTitleRarity(data.titleRarity) &&

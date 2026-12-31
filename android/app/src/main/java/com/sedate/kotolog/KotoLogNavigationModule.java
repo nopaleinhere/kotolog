@@ -41,6 +41,11 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCloudSyncPush(String stateJson, int logCount, int schemaVersion);
         void onCommunitySyncPublicProfile(String payloadJson);
         void onCommunityFetchLeaderboard(String language, String period, String mode);
+        void onCommunityFetchFeed();
+        void onCommunityCreatePost(String payloadJson);
+        void onCommunityDeletePost(String postId);
+        void onCommunityToggleCheer(String postId, String emoji);
+        void onCommunitySubmitReport(String payloadJson);
         void onCheckAnkiDroidStatus();
         void onRequestAnkiDroidPermission();
         void onSendToAnkiDroid(
@@ -360,6 +365,49 @@ public class KotoLogNavigationModule extends LynxModule {
                 period != null ? period : "weekly",
                 mode != null ? mode : "consistency"
             );
+        }
+    }
+
+    @LynxMethod
+    public void communityFetchFeed() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityFetchFeed();
+        }
+    }
+
+    @LynxMethod
+    public void communityCreatePost(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityCreatePost(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void communityDeletePost(String postId) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityDeletePost(postId != null ? postId : "");
+        }
+    }
+
+    @LynxMethod
+    public void communityToggleCheer(String postId, String emoji) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityToggleCheer(
+                postId != null ? postId : "",
+                emoji != null ? emoji : ""
+            );
+        }
+    }
+
+    @LynxMethod
+    public void communitySubmitReport(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunitySubmitReport(payloadJson != null ? payloadJson : "{}");
         }
     }
 

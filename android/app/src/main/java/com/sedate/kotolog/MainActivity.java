@@ -1152,7 +1152,7 @@ public class MainActivity extends AppCompatActivity
         Thread thread = new Thread(() -> {
             try {
                 File shareDir = new File(getCacheDir(), "shares");
-                File pngFile = WrappedCardRenderer.renderToPng(shareDir, payloadJson);
+                File pngFile = WrappedCardRenderer.renderToPng(this, shareDir, payloadJson);
                 Uri uri = FileProvider.getUriForFile(
                     this,
                     getPackageName() + ".fileprovider",
@@ -1407,6 +1407,82 @@ public class MainActivity extends AppCompatActivity
             mode,
             this::sendCommunityLeaderboardEvent
         );
+    }
+
+    private void sendCommunityFeedEvent(
+        boolean ok,
+        String postsJson,
+        String currentUid,
+        String message
+    ) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(postsJson != null ? postsJson : "[]");
+                args.pushString(currentUid != null ? currentUid : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCommunityFeedResult", args);
+            }
+        });
+    }
+
+    private void sendCommunityPostActionEvent(boolean ok, String action, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(action != null ? action : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCommunityPostActionResult", args);
+            }
+        });
+    }
+
+    private void sendCommunityReportEvent(boolean ok, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCommunityReportResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCommunityFetchFeed() {
+        CommunitySyncManager.fetchFeed(this::sendCommunityFeedEvent);
+    }
+
+    @Override
+    public void onCommunityCreatePost(String payloadJson) {
+        CommunitySyncManager.createFeedPost(
+            payloadJson,
+            (ok, message) -> sendCommunityPostActionEvent(ok, "create", message)
+        );
+    }
+
+    @Override
+    public void onCommunityDeletePost(String postId) {
+        CommunitySyncManager.deleteFeedPost(
+            postId,
+            (ok, message) -> sendCommunityPostActionEvent(ok, "delete", message)
+        );
+    }
+
+    @Override
+    public void onCommunityToggleCheer(String postId, String emoji) {
+        CommunitySyncManager.toggleCheer(
+            postId,
+            emoji,
+            (ok, message) -> sendCommunityPostActionEvent(ok, "cheer", message)
+        );
+    }
+
+    @Override
+    public void onCommunitySubmitReport(String payloadJson) {
+        CommunitySyncManager.submitReport(payloadJson, this::sendCommunityReportEvent);
     }
 
     private void sendAnkiStatusEvent(boolean installed, boolean permitted) {

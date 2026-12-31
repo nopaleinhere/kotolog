@@ -332,12 +332,23 @@
   gap: 7px;
 }
 
+.CommunityInfoAnchor {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
 .CommunityInfoIconBtn {
-  width: 20px;
-  height: 20px;
-  border-radius: 10px;
-  background-color: rgba(148, 163, 184, 0.16);
-  border: 1px solid rgba(148, 163, 184, 0.34);
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background-color: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -345,17 +356,19 @@
 }
 
 .CommunityInfoIconBtn--active {
-  background-color: rgba(16, 185, 129, 0.2);
+  background-color: rgba(16, 185, 129, 0.16);
   border-color: rgba(52, 211, 153, 0.55);
 }
 
 .CommunityInfoIconBtn__text {
-  font-size: 11px;
-  font-weight: 800;
-  color: #cbd5e1;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 11px;
+  color: #94a3b8;
 }
 
 .CommunityBoardHeaderRow {
+  min-height: 24px;
   align-items: center;
   gap: 8px;
 }
@@ -393,20 +406,86 @@
   color: #e2e8f0;
 }
 
-.CommunityRefreshIconBtn {
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
-  background-color: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+.CommunityScrollInner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+@keyframes communityPullSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.CommunityPullWrap {
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.CommunityPullWrap--dragging {
+  transition: none;
+}
+
+.CommunityPullIndicator {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  align-self: center;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    opacity 0.24s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.CommunityPullIndicator--dragging {
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.CommunityPullIndicator--ready {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.CommunityPullIconWrap {
+  width: 16px;
+  height: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.CommunityRefreshIconBtn--busy {
-  opacity: 0.5;
+.CommunityPullIconWrap--spinning {
+  animation: communityPullSpin 0.85s linear infinite;
+}
+
+.CommunityPullIndicator__text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.CommunityPullIndicator__text--ready {
+  color: #7dd3fc;
 }
 
 .CommunityAllLangIcon {
@@ -431,31 +510,33 @@
 
 .CommunityFairnessTooltip {
   position: absolute;
-  top: 52px;
+  top: 45px;
   left: 16px;
   right: 16px;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8px;
-  padding: 11px 12px;
+  gap: 9px;
+  padding: 11px 13px;
   border-radius: 12px;
-  background-color: #11242b;
-  border: 1px solid rgba(52, 211, 153, 0.42);
+  background-color: #0d252b;
+  border: 1.5px solid rgba(52, 211, 153, 0.58);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
   box-sizing: border-box;
   z-index: 25;
 }
 
 .CommunityFairnessTooltip__caret {
   position: absolute;
-  top: -6px;
-  left: 122px;
-  width: 10px;
-  height: 10px;
+  top: 19px;
+  left: 2px;
+  width: 11px;
+  height: 11px;
   transform: rotate(45deg);
-  background-color: #11242b;
-  border-top: 1px solid rgba(52, 211, 153, 0.42);
-  border-left: 1px solid rgba(52, 211, 153, 0.42);
+  background-color: #0d252b;
+  border-top: 1.5px solid rgba(52, 211, 153, 0.58);
+  border-left: 1.5px solid rgba(52, 211, 153, 0.58);
+  z-index: 26;
 }
 
 .CommunityFairnessTooltip__text {
@@ -682,6 +763,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.CommunityAvatarPhoto {
+  width: 100%;
+  height: 100%;
 }
 
 .CommunityPodiumAvatar--gold {
@@ -723,62 +810,125 @@
 
 .CommunityPodiumName {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   color: #f8fafc;
   text-align: center;
 }
 
-.CommunityPodiumMetric {
-  font-size: 13px;
-  font-weight: 800;
-  color: #38bdf8;
+.CommunityPodiumLang {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
 }
 
-/* Ranked List Rows */
+.CommunityPodiumLang__flag {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+.CommunityPodiumLang__text {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.CommunityPodiumMetricPill {
+  margin-top: 2px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.CommunityPodiumMetric {
+  font-size: 12px;
+  font-weight: 800;
+  color: #7dd3fc;
+}
+
+/* Majestic 2-Tier Ranked Cards */
 .CommunityBoardList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .CommunityRow {
   display: flex;
-  flex-direction: row;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
-  padding: 11px 12px;
-  border-radius: 14px;
-  background-color: rgba(15, 23, 42, 0.48);
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  padding: 12px 13px;
+  border-radius: 16px;
+  background-color: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.16);
   width: 100%;
   box-sizing: border-box;
 }
 
+.CommunityRow--gold {
+  background-image: linear-gradient(145deg, rgba(245, 158, 11, 0.16) 0%, rgba(15, 23, 42, 0.82) 100%);
+  border-color: rgba(251, 191, 36, 0.52);
+}
+
+.CommunityRow--silver {
+  background-image: linear-gradient(145deg, rgba(203, 213, 225, 0.12) 0%, rgba(15, 23, 42, 0.8) 100%);
+  border-color: rgba(203, 213, 225, 0.38);
+}
+
+.CommunityRow--bronze {
+  background-image: linear-gradient(145deg, rgba(217, 119, 6, 0.14) 0%, rgba(15, 23, 42, 0.8) 100%);
+  border-color: rgba(217, 119, 6, 0.4);
+}
+
 .CommunityRow--me {
-  border-color: rgba(56, 189, 248, 0.55);
-  background-color: rgba(14, 165, 233, 0.12);
+  border-color: rgba(56, 189, 248, 0.62);
+  background-color: rgba(14, 165, 233, 0.14);
+}
+
+.CommunityRow__top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.CommunityRow__topRight {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .CommunityRankBadge {
-  width: 30px;
-  height: 26px;
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   background-color: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .CommunityRankBadge--gold {
-  background-color: rgba(245, 158, 11, 0.25);
+  background-color: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.55);
 }
 
 .CommunityRankBadge--silver {
-  background-color: rgba(203, 213, 225, 0.22);
+  background-color: rgba(203, 213, 225, 0.2);
+  border-color: rgba(226, 232, 240, 0.45);
 }
 
 .CommunityRankBadge--bronze {
   background-color: rgba(217, 119, 6, 0.22);
+  border-color: rgba(251, 146, 60, 0.45);
 }
 
 .CommunityRankBadge__text {
@@ -788,18 +938,20 @@
 }
 
 .CommunityRow__avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 18px;
-  border: 1.5px solid #38bdf8;
-  background-color: rgba(30, 41, 59, 0.85);
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  border: 2px solid #38bdf8;
+  background-color: rgba(30, 41, 59, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
 .CommunityRow__avatarText {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: #f8fafc;
 }
@@ -819,33 +971,37 @@
 }
 
 .CommunityRow__name {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
   color: #f8fafc;
 }
 
-.CommunityYouBadge {
-  padding: 2px 6px;
-  border-radius: 6px;
-  background-color: rgba(56, 189, 248, 0.22);
-}
-
-.CommunityYouBadge__text {
-  font-size: 9px;
-  font-weight: 800;
+.CommunityYouText {
+  font-size: 12px;
+  font-weight: 700;
   color: #7dd3fc;
-}
-
-.CommunityRow__subLine {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
 }
 
 .CommunityRow__title {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.CommunityRow__langPill {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.CommunityRow__langPillText {
+  font-size: 10px;
+  font-weight: 700;
+  color: #cbd5e1;
 }
 
 .CommunityRow__langMeta {
@@ -861,11 +1017,30 @@
   border-radius: 2px;
 }
 
-.CommunityRow__stats {
+.CommunityRow__metricsBar {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  padding: 8px 6px;
+  border-radius: 11px;
+  background-color: rgba(2, 6, 23, 0.42);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  box-sizing: border-box;
+}
+
+.CommunityRow__metricItem {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.CommunityRow__metricDivider {
+  width: 1px;
+  height: 14px;
+  background-color: rgba(148, 163, 184, 0.18);
 }
 
 .CommunityRow__primaryStat {
@@ -874,11 +1049,10 @@
   color: #38bdf8;
 }
 
-.CommunityRow__secondaryLine {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
+.CommunityRow__secondaryStat {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
 }
 
 .CommunityStreakInline {
@@ -913,6 +1087,11 @@
   background-color: #070d1a;
   background-image: linear-gradient(145deg, #0b1324 0%, #030712 100%);
   border-color: rgba(56, 189, 248, 0.22);
+}
+
+.AppShell--midnight .CommunityPullIndicator {
+  background-color: rgba(2, 6, 23, 0.88);
+  border-color: rgba(148, 163, 184, 0.16);
 }
 
 .AppShell--midnight .CommunityMetricBar,
@@ -957,9 +1136,22 @@
   color: #0f172a;
 }
 
-.AppShell--light .CommunityRefreshIconBtn {
+.AppShell--light .CommunityPullIndicator {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityPullIndicator--ready {
   background-color: #e0f2fe;
-  border-color: #7dd3fc;
+  border-color: #38bdf8;
+}
+
+.AppShell--light .CommunityPullIndicator__text {
+  color: #0f172a;
+}
+
+.AppShell--light .CommunityPullIndicator__text--ready {
+  color: #0369a1;
 }
 
 .AppShell--light .CommunityInlineState--error {
@@ -1065,8 +1257,8 @@
 }
 
 .AppShell--light .CommunityInfoIconBtn {
-  background-color: #f1f5f9;
-  border-color: #cbd5e1;
+  background-color: transparent;
+  border-color: rgba(100, 116, 139, 0.45);
 }
 
 .AppShell--light .CommunityInfoIconBtn--active {
@@ -1075,18 +1267,19 @@
 }
 
 .AppShell--light .CommunityInfoIconBtn__text {
-  color: #334155;
+  color: #64748b;
 }
 
 .AppShell--light .CommunityFairnessTooltip {
   background-color: #ecfdf5;
-  border-color: #6ee7b7;
+  border-color: #10b981;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
 }
 
 .AppShell--light .CommunityFairnessTooltip__caret {
   background-color: #ecfdf5;
-  border-top-color: #6ee7b7;
-  border-left-color: #6ee7b7;
+  border-top-color: #10b981;
+  border-left-color: #10b981;
 }
 
 .AppShell--light .CommunityFairnessTooltip__text {
@@ -1147,9 +1340,48 @@
   border-color: #d97706;
 }
 
+.AppShell--light .CommunityRow--gold {
+  background-image: linear-gradient(145deg, #fffbeb 0%, #ffffff 100%);
+  border-color: #f59e0b;
+}
+
+.AppShell--light .CommunityRow--silver {
+  background-image: linear-gradient(145deg, #f1f5f9 0%, #ffffff 100%);
+  border-color: #94a3b8;
+}
+
+.AppShell--light .CommunityRow--bronze {
+  background-image: linear-gradient(145deg, #fff7ed 0%, #ffffff 100%);
+  border-color: #d97706;
+}
+
 .AppShell--light .CommunityRow--me {
   background-color: #e0f2fe;
   border-color: #38bdf8;
+}
+
+.AppShell--light .CommunityRow__langPill {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityRow__langPillText,
+.AppShell--light .CommunityRow__secondaryStat {
+  color: #334155;
+}
+
+.AppShell--light .CommunityRow__metricsBar {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+}
+
+.AppShell--light .CommunityRow__metricDivider {
+  background-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityPodiumMetricPill {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
 }
 
 .AppShell--light .CommunityRow__primaryStat,
@@ -1157,10 +1389,485 @@
   color: #0284c7;
 }
 
-.AppShell--light .CommunityYouBadge__text {
-  color: #0369a1;
+.AppShell--light .CommunityYouText {
+  color: #0284c7;
 }
 
 .AppShell--light .CommunityStreakInline__text {
   color: #b45309;
+}
+
+/* ===== KTL-057: Community Sub-Tabs, Activity Feed, Cheers & Moderation ===== */
+.CommunitySubTabs {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  padding: 4px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-sizing: border-box;
+  gap: 4px;
+}
+
+.CommunitySubTabs__item {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.CommunitySubTabs__item--active {
+  background-color: rgba(56, 189, 248, 0.2);
+}
+
+.CommunitySubTabs__text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.CommunitySubTabs__text--active {
+  color: #f8fafc;
+}
+
+.CommunityFeedCard {
+  gap: 12px;
+}
+
+.CommunityFeedHeaderActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.CommunityFeedList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.CommunityPostCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.52);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-sizing: border-box;
+}
+
+.CommunityPostCard__top {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.CommunityPostCard__author {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.CommunityPostCard__authorMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.CommunityPostCard__badges {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.CommunityKindPill {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background-color: rgba(56, 189, 248, 0.16);
+}
+
+.CommunityKindPill--streak {
+  background-color: rgba(245, 158, 11, 0.18);
+}
+
+.CommunityKindPill--series_complete {
+  background-color: rgba(16, 185, 129, 0.18);
+}
+
+.CommunityKindPill--challenge {
+  background-color: rgba(168, 85, 247, 0.18);
+}
+
+.CommunityKindPill__text {
+  font-size: 10px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.CommunityPostCard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.CommunityPostCard__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.CommunityCheerRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.CommunityCheerPill {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background-color: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.CommunityCheerPill--active {
+  background-color: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.6);
+}
+
+.CommunityCheerPill__glyph {
+  font-size: 13px;
+}
+
+.CommunityCheerPill__count {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.CommunityCheerPill__count--active {
+  color: #7dd3fc;
+}
+
+.CommunityRow__statsTop {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.CommunityMoreBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(148, 163, 184, 0.1);
+}
+
+.CommunityMoreBtn--sm {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.CommunityMoreBtn__text {
+  font-size: 15px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.CommunityShareHero {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+.CommunityShareHero__avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 19px;
+  border: 2px solid #38bdf8;
+  background-color: rgba(30, 41, 59, 0.9);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.CommunityShareHero__meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.CommunityShareHero__name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.CommunityShareHero__title {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.CommunityShareList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.CommunityShareCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background-color: rgba(15, 23, 42, 0.65);
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  box-sizing: border-box;
+}
+
+.CommunityShareCard--streak {
+  background-image: linear-gradient(145deg, rgba(245, 158, 11, 0.2) 0%, rgba(15, 23, 42, 0.88) 100%);
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.CommunityShareCard--milestone {
+  background-image: linear-gradient(145deg, rgba(56, 189, 248, 0.2) 0%, rgba(15, 23, 42, 0.88) 100%);
+  border-color: rgba(56, 189, 248, 0.48);
+}
+
+.CommunityShareCard--series_complete {
+  background-image: linear-gradient(145deg, rgba(16, 185, 129, 0.2) 0%, rgba(15, 23, 42, 0.88) 100%);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+.CommunityShareCard--challenge {
+  background-image: linear-gradient(145deg, rgba(168, 85, 247, 0.2) 0%, rgba(15, 23, 42, 0.88) 100%);
+  border-color: rgba(192, 132, 252, 0.5);
+}
+
+.CommunityShareCard__top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.CommunityShareCard__identity {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.CommunityShareMedallion {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(56, 189, 248, 0.5);
+  background-color: rgba(56, 189, 248, 0.16);
+}
+
+.CommunityShareMedallion--streak {
+  border-color: rgba(251, 191, 36, 0.6);
+  background-color: rgba(245, 158, 11, 0.2);
+}
+
+.CommunityShareMedallion--milestone {
+  border-color: rgba(56, 189, 248, 0.6);
+  background-color: rgba(56, 189, 248, 0.2);
+}
+
+.CommunityShareMedallion--series_complete {
+  border-color: rgba(52, 211, 153, 0.6);
+  background-color: rgba(16, 185, 129, 0.2);
+}
+
+.CommunityShareMedallion--challenge {
+  border-color: rgba(192, 132, 252, 0.6);
+  background-color: rgba(168, 85, 247, 0.2);
+}
+
+.CommunityShareCard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.CommunityShareCard__title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.CommunityShareEmpty {
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.CommunityModActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.CommunityModOption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background-color: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.CommunityModOption--danger {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-color: rgba(248, 113, 113, 0.34);
+}
+
+.CommunityModOption__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.CommunityModOption__title--danger {
+  color: #fca5a5;
+}
+
+.CommunityReportForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Midnight overrides */
+.AppShell--midnight .CommunitySubTabs,
+.AppShell--midnight .CommunityPostCard,
+.AppShell--midnight .CommunityShareHero,
+.AppShell--midnight .CommunityShareCard {
+  background-color: rgba(2, 6, 23, 0.85);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+/* Light overrides */
+.AppShell--light .CommunitySubTabs {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunitySubTabs__item--active {
+  background-color: #ffffff;
+}
+
+.AppShell--light .CommunitySubTabs__text {
+  color: #64748b;
+}
+
+.AppShell--light .CommunitySubTabs__text--active {
+  color: #0369a1;
+}
+
+.AppShell--light .CommunityPostCard,
+.AppShell--light .CommunityShareHero,
+.AppShell--light .CommunityShareCard,
+.AppShell--light .CommunityModOption {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.AppShell--light .CommunityShareCard--streak {
+  background-image: linear-gradient(145deg, #fffbeb 0%, #ffffff 100%);
+  border-color: #f59e0b;
+}
+
+.AppShell--light .CommunityShareCard--milestone {
+  background-image: linear-gradient(145deg, #f0f9ff 0%, #ffffff 100%);
+  border-color: #38bdf8;
+}
+
+.AppShell--light .CommunityShareCard--series_complete {
+  background-image: linear-gradient(145deg, #ecfdf5 0%, #ffffff 100%);
+  border-color: #10b981;
+}
+
+.AppShell--light .CommunityShareCard--challenge {
+  background-image: linear-gradient(145deg, #faf5ff 0%, #ffffff 100%);
+  border-color: #a855f7;
+}
+
+.AppShell--light .CommunityShareHero__name,
+.AppShell--light .CommunityShareCard__title,
+.AppShell--light .CommunityPostCard__title,
+.AppShell--light .CommunityModOption__title,
+.AppShell--light .CommunityKindPill__text {
+  color: #0f172a;
+}
+
+.AppShell--light .CommunityModOption__title--danger {
+  color: #dc2626;
+}
+
+.AppShell--light .CommunityCheerPill {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityCheerPill--active {
+  background-color: #e0f2fe;
+  border-color: #0284c7;
+}
+
+.AppShell--light .CommunityCheerPill__count {
+  color: #334155;
+}
+
+.AppShell--light .CommunityCheerPill__count--active {
+  color: #0369a1;
+}
+
+.AppShell--light .CommunityMoreBtn {
+  background-color: #e2e8f0;
+}
+
+.AppShell--light .CommunityMoreBtn__text {
+  color: #475569;
 }

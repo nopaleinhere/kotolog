@@ -15,6 +15,7 @@ export interface PublicProfileRecord {
   uid: string;
   displayName: string;
   avatarInitials: string;
+  avatarUrl?: string;
   titleId: string;
   titleName: string;
   titleRarity: AchievementRarity;
@@ -43,6 +44,17 @@ const VALID_RARITIES: readonly AchievementRarity[] = ['common', 'rare', 'epic', 
 const MAX_WEEKLY_MINUTES = 10080;
 const MAX_MONTHLY_MINUTES = 44640;
 const MAX_STREAK = 3650;
+const MAX_AVATAR_URL_LENGTH = 60000;
+const VALID_AVATAR_DATA_URL_PATTERN = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+export function sanitizePublicAvatarUrl(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > MAX_AVATAR_URL_LENGTH) return undefined;
+  if (VALID_AVATAR_DATA_URL_PATTERN.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('https://')) return trimmed;
+  return undefined;
+}
 
 function clampInt(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min;
@@ -120,6 +132,7 @@ export function computeVerifiedCommunityStats(
 
 export interface BuildPublicProfileInput {
   userName: string;
+  avatarUri?: string | null;
   titleId: string;
   titleName: string;
   titleRarity: AchievementRarity;
@@ -140,9 +153,12 @@ export function buildPublicProfilePayload(
     ? input.stats.languages
     : [input.primaryLanguage, ...input.stats.languages].slice(0, 8);
 
+  const safeAvatarUrl = sanitizePublicAvatarUrl(input.avatarUri);
+
   return {
     displayName: safeName,
     avatarInitials: deriveAvatarInitials(safeName),
+    ...(safeAvatarUrl ? { avatarUrl: safeAvatarUrl } : {}),
     titleId: (input.titleId.trim() || 'starter_wanderer').slice(0, 60),
     titleName: (input.titleName.trim() || 'Novice Wanderer').slice(0, 60),
     titleRarity: VALID_RARITIES.includes(input.titleRarity) ? input.titleRarity : 'common',
@@ -189,6 +205,8 @@ export function sanitizePublicProfile(raw: unknown): PublicProfileRecord | null 
     ? (obj.titleRarity as AchievementRarity)
     : 'common';
 
+  const safeAvatarUrl = sanitizePublicAvatarUrl(obj.avatarUrl);
+
   return {
     uid,
     displayName,
@@ -196,6 +214,7 @@ export function sanitizePublicProfile(raw: unknown): PublicProfileRecord | null 
       typeof obj.avatarInitials === 'string' && obj.avatarInitials.trim().length > 0
         ? obj.avatarInitials.trim().toUpperCase().slice(0, 4)
         : deriveAvatarInitials(displayName),
+    ...(safeAvatarUrl ? { avatarUrl: safeAvatarUrl } : {}),
     titleId:
       typeof obj.titleId === 'string' && obj.titleId.trim().length > 0
         ? obj.titleId.trim().slice(0, 60)

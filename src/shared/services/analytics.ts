@@ -20,6 +20,7 @@ import type {
 import { getActiveLocale, STRINGS } from '../locales';
 import {
   formatDuration,
+  formatLongDuration,
   formatLogClockTime,
   formatReadableDate,
   formatTimer,
@@ -32,6 +33,7 @@ import {
 } from './dateUtils';
 export {
   formatDuration,
+  formatLongDuration,
   formatLogClockTime,
   formatReadableDate,
   formatTimer,
