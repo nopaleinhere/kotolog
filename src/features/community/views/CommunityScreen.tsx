@@ -832,16 +832,19 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
             <view className="RowBetween CommunityBoardHeaderRow">
               <view className="CommunityTitleWithInfo">
                 <text className="SectionTitle">{STRINGS.community.leaderboardTitle}</text>
-                <view
-                  data-testid="community-fairness-info-btn"
-                  className={
-                    fairnessInfoOpen
-                      ? 'CommunityInfoIconBtn CommunityInfoIconBtn--active'
-                      : 'CommunityInfoIconBtn'
-                  }
-                  bindtap={() => setFairnessInfoOpen((prev) => !prev)}
-                >
-                  <text className="CommunityInfoIconBtn__text">i</text>
+                <view className="CommunityInfoAnchor">
+                  <view
+                    data-testid="community-fairness-info-btn"
+                    className={
+                      fairnessInfoOpen
+                        ? 'CommunityInfoIconBtn CommunityInfoIconBtn--active'
+                        : 'CommunityInfoIconBtn'
+                    }
+                    bindtap={() => setFairnessInfoOpen((prev) => !prev)}
+                  >
+                    <text className="CommunityInfoIconBtn__text">i</text>
+                  </view>
+                  {fairnessInfoOpen && <view className="CommunityFairnessTooltip__caret" />}
                 </view>
               </view>
               <view
@@ -870,7 +873,6 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                   className="CommunityFairnessTooltip"
                   catchtap={() => setFairnessInfoOpen(false)}
                 >
-                  <view className="CommunityFairnessTooltip__caret" />
                   <Icon name="shield" size={14} color={isLight ? '#059669' : '#34d399'} />
                   <text className="CommunityFairnessTooltip__text">
                     {STRINGS.community.leaderboardHint}
