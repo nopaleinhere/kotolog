@@ -15,6 +15,7 @@ import {
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './shared/components/overlayTouchGuard';
 import { LANGUAGE_MAP, LANGUAGES } from './shared/constants/immersion';
 import {
+  communitySyncPublicProfile,
   consumeTopBackOverlay,
   getInitialActiveLiveTimer,
   getInitialNetworkOnline,
@@ -42,7 +43,11 @@ import {
   resolveCategoryMeta,
   resolveMediaMeta,
 } from './features/catalogs';
-import { CommunityScreen } from './features/community';
+import {
+  buildPublicProfilePayload,
+  CommunityScreen,
+  computeVerifiedCommunityStats,
+} from './features/community';
 import { DashboardScreen } from './features/dashboard';
 import { HistoryScreen } from './features/history';
 import { MediaLibraryScreen } from './features/library';
@@ -87,6 +92,7 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   const [resumedLiveTimer] = useState(() => getInitialActiveLiveTimer() !== null);
   const handledColdShortcutRef = useRef(false);
   const autoSnapshotCheckedRef = useRef(false);
+  const lastCommunitySyncPayloadRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (autoSnapshotCheckedRef.current) return;
@@ -397,6 +403,56 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
       trackDatadogView(datadogView);
     }
   }, [datadogView]);
+
+  useEffect(() => {
+    'background only';
+    if (
+      !store.onboardingCompleted ||
+      !isNetworkOnline ||
+      store.settings.communityPublicProfile !== true ||
+      store.authMode !== 'cloud'
+    ) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      const stats = computeVerifiedCommunityStats(store.logs, {
+        todayKey,
+        streakProtection: store.streakProtection,
+      });
+      const payload = buildPublicProfilePayload({
+        userName: store.userName,
+        avatarUri: store.avatarUri,
+        titleId: activeTitle.id,
+        titleName: activeTitle.title,
+        titleRarity: activeTitle.rarity,
+        primaryLanguage: store.selectedLanguage,
+        stats,
+        isPublic: true,
+      });
+      const payloadJson = JSON.stringify(payload);
+      if (payloadJson !== lastCommunitySyncPayloadRef.current) {
+        lastCommunitySyncPayloadRef.current = payloadJson;
+        communitySyncPublicProfile(payloadJson);
+      }
+    }, 1200);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [
+    store.onboardingCompleted,
+    isNetworkOnline,
+    store.settings.communityPublicProfile,
+    store.authMode,
+    store.userName,
+    store.avatarUri,
+    activeTitle.id,
+    activeTitle.title,
+    activeTitle.rarity,
+    store.selectedLanguage,
+    store.logs,
+    todayKey,
+    store.streakProtection,
+  ]);
 
   const appContentClass =
     splashPhase === 'visible'

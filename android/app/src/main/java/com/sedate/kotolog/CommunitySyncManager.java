@@ -93,6 +93,11 @@ public final class CommunitySyncManager {
             doc.put("uid", user.getUid());
             doc.put("displayName", clampString(obj.optString("displayName"), 40, "KotoLog Learner"));
             doc.put("avatarInitials", clampString(obj.optString("avatarInitials"), 4, "KL").toUpperCase(Locale.US));
+            String avatarUrl = obj.optString("avatarUrl", "").trim();
+            if (!avatarUrl.isEmpty() && avatarUrl.length() <= 60000
+                && (avatarUrl.startsWith("data:image/") || avatarUrl.startsWith("https://"))) {
+                doc.put("avatarUrl", avatarUrl);
+            }
             doc.put("titleId", clampString(obj.optString("titleId"), 60, "starter_wanderer"));
             doc.put("titleName", clampString(obj.optString("titleName"), 60, "Novice Wanderer"));
             String rarity = obj.optString("titleRarity", "common");
@@ -186,6 +191,7 @@ public final class CommunitySyncManager {
                             item.put("uid", data.get("uid") != null ? String.valueOf(data.get("uid")) : snap.getId());
                             item.put("displayName", data.get("displayName") != null ? String.valueOf(data.get("displayName")) : "");
                             item.put("avatarInitials", data.get("avatarInitials") != null ? String.valueOf(data.get("avatarInitials")) : "KL");
+                            item.put("avatarUrl", data.get("avatarUrl") != null ? String.valueOf(data.get("avatarUrl")) : "");
                             item.put("titleId", data.get("titleId") != null ? String.valueOf(data.get("titleId")) : "starter_wanderer");
                             item.put("titleName", data.get("titleName") != null ? String.valueOf(data.get("titleName")) : "Novice Wanderer");
                             item.put("titleRarity", data.get("titleRarity") != null ? String.valueOf(data.get("titleRarity")) : "common");

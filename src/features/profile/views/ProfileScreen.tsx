@@ -730,6 +730,7 @@ export function ProfileScreen({
                       });
                       const payload = buildPublicProfilePayload({
                         userName: store.userName,
+                        avatarUri: store.avatarUri,
                         titleId: activeTitle.id,
                         titleName: activeTitle.title,
                         titleRarity: activeTitle.rarity,

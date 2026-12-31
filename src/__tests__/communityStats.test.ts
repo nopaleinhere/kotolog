@@ -59,6 +59,7 @@ describe('communityStats (KTL-056, KTL-060)', () => {
   it('builds a privacy-safe public profile payload without email or notes', () => {
     const payload = buildPublicProfilePayload({
       userName: 'Naufal Ahmad',
+      avatarUri: 'data:image/jpeg;base64,AAAA',
       titleId: 'flame_keeper',
       titleName: 'Flame Keeper',
       titleRarity: 'common',
@@ -74,8 +75,28 @@ describe('communityStats (KTL-056, KTL-060)', () => {
       isPublic: true,
     });
     expect(payload.avatarInitials).toBe('NA');
+    expect(payload.avatarUrl).toBe('data:image/jpeg;base64,AAAA');
     expect('email' in (payload as Record<string, unknown>)).toBe(false);
     expect('notes' in (payload as Record<string, unknown>)).toBe(false);
+
+    const localFileRejected = buildPublicProfilePayload({
+      userName: 'Naufal',
+      avatarUri: 'file:///storage/emulated/0/avatar.jpg',
+      titleId: 'flame_keeper',
+      titleName: 'Flame Keeper',
+      titleRarity: 'common',
+      primaryLanguage: 'ja',
+      stats: {
+        currentStreak: 1,
+        weeklyVerifiedMinutes: 30,
+        monthlyVerifiedMinutes: 30,
+        weeklyActiveDays: 1,
+        monthlyActiveDays: 1,
+        languages: ['ja'],
+      },
+      isPublic: true,
+    });
+    expect(localFileRejected.avatarUrl).toBeUndefined();
   });
 
   it('filters and sorts leaderboard by consistency or verified live minutes', () => {

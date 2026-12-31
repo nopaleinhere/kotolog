@@ -91,6 +91,8 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [pullDistance, setPullDistance] = useState(0);
   const scrollTopRef = useRef(0);
   const pullStartYRef = useRef<number | null>(null);
+  const lastAutoSyncedRef = useRef<string | null>(null);
+  const silentSyncRef = useRef(false);
   const isRefreshing = loadingBoard || loadingFeed;
 
   const handleRefreshAll = () => {
@@ -162,17 +164,21 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   useCommunityListeners({
     onProfileSyncResult: (ok, message) => {
       setSyncingProfile(false);
+      const wasSilent = silentSyncRef.current;
+      silentSyncRef.current = false;
       if (ok) {
-        showToast(
-          isPublic
-            ? STRINGS.community.syncSuccessToast
-            : STRINGS.community.syncPrivateToast,
-          'success',
-        );
+        if (!wasSilent) {
+          showToast(
+            isPublic
+              ? STRINGS.community.syncSuccessToast
+              : STRINGS.community.syncPrivateToast,
+            'success',
+          );
+        }
         if (cloudSignedIn && isOnline) {
           fetchBoard();
         }
-      } else {
+      } else if (!wasSilent) {
         showToast(message || STRINGS.community.syncFailedToast, 'error');
       }
     },
@@ -374,9 +380,10 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     return STRINGS.community.postKindMilestone;
   };
 
-  const syncProfile = (nextPublic: boolean) => {
+  const syncProfile = (nextPublic: boolean, silent = false) => {
     const payload = buildPublicProfilePayload({
       userName: store.userName,
+      avatarUri: store.avatarUri,
       titleId: activeTitle.id,
       titleName: activeTitle.title,
       titleRarity: activeTitle.rarity,
@@ -385,12 +392,45 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
       isPublic: nextPublic,
     });
     if (!cloudSignedIn || !isOnline) return;
+    const payloadJson = JSON.stringify(payload);
+    silentSyncRef.current = silent;
+    lastAutoSyncedRef.current = payloadJson;
     setSyncingProfile(true);
-    const ok = communitySyncPublicProfile(JSON.stringify(payload));
+    const ok = communitySyncPublicProfile(payloadJson);
     if (!ok) {
+      silentSyncRef.current = false;
       setSyncingProfile(false);
     }
   };
+
+  useEffect(() => {
+    if (!cloudSignedIn || !isOnline || !isPublic || syncingProfile) return;
+    const payload = buildPublicProfilePayload({
+      userName: store.userName,
+      avatarUri: store.avatarUri,
+      titleId: activeTitle.id,
+      titleName: activeTitle.title,
+      titleRarity: activeTitle.rarity,
+      primaryLanguage: store.selectedLanguage,
+      stats: verifiedStats,
+      isPublic: true,
+    });
+    const payloadJson = JSON.stringify(payload);
+    if (payloadJson !== lastAutoSyncedRef.current) {
+      syncProfile(true, true);
+    }
+  }, [
+    cloudSignedIn,
+    isOnline,
+    isPublic,
+    store.userName,
+    store.avatarUri,
+    activeTitle.id,
+    activeTitle.title,
+    activeTitle.rarity,
+    store.selectedLanguage,
+    verifiedStats,
+  ]);
 
   const handleTogglePublic = (next: boolean) => {
     store.updateSettings({ communityPublicProfile: next });
@@ -511,20 +551,6 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
               }
               onChange={handleTogglePublic}
             />
-            {cloudSignedIn && isOnline && (
-              <AppButton
-                variant="secondary"
-                size="sm"
-                testId="community-sync-btn"
-                disabled={syncingProfile}
-                label={
-                  syncingProfile
-                    ? STRINGS.community.syncingBtn
-                    : STRINGS.community.syncNowBtn
-                }
-                onPress={() => syncProfile(isPublic)}
-              />
-            )}
             {blockedUids.length > 0 && (
               <AppButton
                 variant="secondary"
@@ -1064,6 +1090,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                         rank === 1 ? 'gold' : rank === 2 ? 'silver' : 'bronze';
                       const rMeta = RARITY_META[entry.titleRarity] ?? RARITY_META.common;
                       const langMeta = LANGUAGE_MAP[entry.primaryLanguage];
+                      const avatarSrc = entry.avatarUrl || (isMe && store.avatarUri ? store.avatarUri : '');
                       return (
                         <view
                           key={entry.uid}
@@ -1084,9 +1111,17 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                             className={`CommunityPodiumAvatar CommunityPodiumAvatar--${podiumTone}`}
                             style={{ borderColor: rank === 1 ? '#fbbf24' : rMeta.color }}
                           >
-                            <text className="CommunityPodiumAvatar__text">
-                              {entry.avatarInitials}
-                            </text>
+                            {avatarSrc ? (
+                              <image
+                                src={avatarSrc}
+                                mode="aspectFill"
+                                className="CommunityAvatarPhoto"
+                              />
+                            ) : (
+                              <text className="CommunityPodiumAvatar__text">
+                                {entry.avatarInitials}
+                              </text>
+                            )}
                           </view>
                           <view className={`CommunityPodiumRank CommunityPodiumRank--${podiumTone}`}>
                             <text className="CommunityPodiumRank__text">{`#${rank}`}</text>
@@ -1146,6 +1181,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                             : rank === 3
                               ? 'CommunityRankBadge CommunityRankBadge--bronze'
                               : 'CommunityRankBadge';
+                      const avatarSrc = entry.avatarUrl || (isMe && store.avatarUri ? store.avatarUri : '');
                       return (
                         <view key={entry.uid} className={rowClasses}>
                           <view className="CommunityRow__top">
@@ -1160,9 +1196,17 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                               className="CommunityRow__avatar"
                               style={{ borderColor: rank === 1 ? '#fbbf24' : rMeta.color }}
                             >
-                              <text className="CommunityRow__avatarText">
-                                {entry.avatarInitials}
-                              </text>
+                              {avatarSrc ? (
+                                <image
+                                  src={avatarSrc}
+                                  mode="aspectFill"
+                                  className="CommunityAvatarPhoto"
+                                />
+                              ) : (
+                                <text className="CommunityRow__avatarText">
+                                  {entry.avatarInitials}
+                                </text>
+                              )}
                             </view>
 
                             <view className="CommunityRow__info">
