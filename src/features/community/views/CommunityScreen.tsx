@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 
 import avatarDefault from '../../../assets/avatar-default.png';
 import { AppButton } from '../../../shared/components/AppButton';
+import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
 import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { HorizontalIndicator } from '../../../shared/components/HorizontalIndicator';
-import { Icon } from '../../../shared/components/Icon';
+import { Icon, type IconName } from '../../../shared/components/Icon';
+import { OptionChips } from '../../../shared/components/OptionChips';
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { TitleCrestBadge } from '../../../shared/components/TitleCrestBadge';
 import { ToastBanner } from '../../../shared/components/ToastBanner';
@@ -14,11 +16,14 @@ import { LANGUAGE_MAP, LANGUAGES } from '../../../shared/constants/immersion';
 import {
   cloudAuthGetUser,
   communityCreatePost,
+  communityCreateRecommendation,
   communityCreateSquad,
   communityDeletePost,
+  communityDeleteRecommendation,
   communityDeleteSquad,
   communityFetchFeed,
   communityFetchLeaderboard,
+  communityFetchRecommendations,
   communityFetchSquads,
   communityJoinSquad,
   communityLeaveSquad,
@@ -42,6 +47,16 @@ import {
 } from '../components/ModerationActionSheet';
 import { ReportSheet } from '../components/ReportSheet';
 import { ShareMilestoneSheet } from '../components/ShareMilestoneSheet';
+import { ShareRecommendationSheet } from '../components/ShareRecommendationSheet';
+import {
+  type CommunityMediaRecommendation,
+  filterMediaRecommendations,
+  filterUnsharedLibraryItems,
+  inferDefaultCategoryForMedia,
+  isAlreadyInLibrary,
+  type RecommendationComprehensionFilter,
+  sanitizeMediaRecommendation,
+} from '../logic/communityRecommendations';
 import {
   computeSquadCollectiveProgress,
   sanitizeStudySquad,
@@ -95,7 +110,19 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [privacyPopoverOpen, setPrivacyPopoverOpen] = useState(false);
   const [langDialogOpen, setLangDialogOpen] = useState(false);
   const [fairnessInfoOpen, setFairnessInfoOpen] = useState(false);
-  const [subTab, setSubTab] = useState<'leaderboard' | 'feed' | 'squads'>('leaderboard');
+  const [subTab, setSubTab] = useState<'leaderboard' | 'feed' | 'squads' | 'recommendations'>(
+    'leaderboard',
+  );
+  const [recommendations, setRecommendations] = useState<CommunityMediaRecommendation[]>([]);
+  const [loadingRecs, setLoadingRecs] = useState(false);
+  const [recsError, setRecsError] = useState('');
+  const [recMediaFilter, setRecMediaFilter] = useState<'all' | string>('all');
+  const [recCompFilter, setRecCompFilter] = useState<RecommendationComprehensionFilter>('all');
+  const [recFilterOpen, setRecFilterOpen] = useState(false);
+  const [shareRecOpen, setShareRecOpen] = useState(false);
+  const [submittingRec, setSubmittingRec] = useState(false);
+  const activeRecFilterCount =
+    (recMediaFilter !== 'all' ? 1 : 0) + (recCompFilter !== 'all' ? 1 : 0);
   const [feedPosts, setFeedPosts] = useState<CommunityFeedPost[]>([]);
   const [loadingFeed, setLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState('');
@@ -123,7 +150,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const pendingShareKeyRef = useRef<string | null>(null);
   const lastAutoSyncedRef = useRef<string | null>(null);
   const silentSyncRef = useRef(false);
-  const isRefreshing = loadingBoard || loadingFeed || loadingSquads;
+  const isRefreshing = loadingBoard || loadingFeed || loadingSquads || loadingRecs;
   const PULL_THRESHOLD = 52;
   const PULL_MAX = 84;
   const REFRESHING_HEIGHT = 54;
@@ -135,10 +162,10 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const ptrRotateDeg = Math.round(pullProgress * 220);
 
   useEffect(() => {
-    if (isPullRefreshing && !loadingBoard && !loadingFeed && !loadingSquads) {
+    if (isPullRefreshing && !loadingBoard && !loadingFeed && !loadingSquads && !loadingRecs) {
       setIsPullRefreshing(false);
     }
-  }, [isPullRefreshing, loadingBoard, loadingFeed, loadingSquads]);
+  }, [isPullRefreshing, loadingBoard, loadingFeed, loadingSquads, loadingRecs]);
 
   const handleRefreshAll = () => {
     if (!cloudSignedIn || !isOnline || isRefreshing) return;
@@ -146,6 +173,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     fetchBoard();
     fetchFeed();
     fetchSquads();
+    fetchRecommendations();
   };
 
   const getTouchY = (e: unknown): number | null => {
@@ -368,7 +396,57 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         }
       }
     },
+    onRecommendationsResult: (ok, recsJson, uid, message) => {
+      setLoadingRecs(false);
+      if (uid) setCurrentUid(uid);
+      if (!ok) {
+        setRecsError(message || STRINGS.community.recError);
+        return;
+      }
+      setRecsError('');
+      try {
+        const parsed: unknown = JSON.parse(recsJson);
+        if (!Array.isArray(parsed)) {
+          setRecommendations([]);
+          return;
+        }
+        const cleaned = parsed
+          .map((item) => sanitizeMediaRecommendation(item))
+          .filter((item): item is CommunityMediaRecommendation => item !== null);
+        setRecommendations(cleaned);
+      } catch {
+        setRecommendations([]);
+      }
+    },
+    onRecommendationActionResult: (ok, action, message) => {
+      setSubmittingRec(false);
+      if (action === 'create') {
+        if (ok) {
+          setShareRecOpen(false);
+          showToast(STRINGS.community.recShareSuccessToast, 'success');
+          if (cloudSignedIn && isOnline) fetchRecommendations();
+        } else {
+          showToast(message || STRINGS.community.recError, 'error');
+        }
+      } else if (action === 'delete') {
+        if (ok) {
+          showToast(STRINGS.community.recDeleteSuccessToast, 'success');
+          if (cloudSignedIn && isOnline) fetchRecommendations();
+        } else {
+          showToast(message || STRINGS.community.recError, 'error');
+        }
+      }
+    },
   });
+
+  const fetchRecommendations = () => {
+    setLoadingRecs(true);
+    setRecsError('');
+    const ok = communityFetchRecommendations();
+    if (!ok) {
+      setLoadingRecs(false);
+    }
+  };
 
   const fetchSquads = () => {
     setLoadingSquads(true);
@@ -409,6 +487,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
       fetchBoard();
       fetchFeed();
       fetchSquads();
+      fetchRecommendations();
     }
   }, [cloudSignedIn, isOnline]);
 
@@ -477,9 +556,29 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     }
   };
 
-  const handleDeleteOwnPost = (postId: string) => {
+  const handleDeleteOwnPost = (postId: string, targetType?: ModerationTarget['targetType']) => {
+    if (targetType === 'recommendation') {
+      communityDeleteRecommendation(postId);
+      return;
+    }
     communityDeletePost(postId);
   };
+
+  const unsharedLibraryForRec = useMemo(
+    () => filterUnsharedLibraryItems(store.mediaLibrary, recommendations, currentUid),
+    [store.mediaLibrary, recommendations, currentUid],
+  );
+
+  const visibleRecommendations = useMemo(
+    () =>
+      filterMediaRecommendations(recommendations, {
+        language: languageFilter,
+        media: recMediaFilter,
+        comprehension: recCompFilter,
+        blockedUids,
+      }),
+    [recommendations, languageFilter, recMediaFilter, recCompFilter, blockedUids],
+  );
 
   const rawShareCandidates = useMemo(
     () =>
@@ -516,6 +615,20 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     if (kind === 'streak') return STRINGS.community.postKindStreak;
     if (kind === 'challenge') return STRINGS.community.postKindChallenge;
     return STRINGS.community.postKindMilestone;
+  };
+
+  const getMediaIconName = (media: string): IconName => {
+    const key = media.trim().toLowerCase();
+    if (key === 'anime') return 'media-anime';
+    if (key === 'drama_movie') return 'media-movie';
+    if (key === 'youtube') return 'media-video';
+    if (key === 'livestream') return 'media-live';
+    if (key === 'podcast') return 'media-podcast';
+    if (key === 'audiobook' || key === 'music') return 'media-audio';
+    if (key === 'manga') return 'media-manga';
+    if (key === 'novel' || key === 'article') return 'media-book';
+    if (key === 'game' || key === 'visual_novel') return 'media-game';
+    return 'media-cards';
   };
 
   const syncProfile = (nextPublic: boolean, silent = false) => {
@@ -961,16 +1074,327 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                   {STRINGS.community.tabSquads}
                 </text>
               </view>
+              <view
+                data-testid="community-subtab-recommendations"
+                className={
+                  subTab === 'recommendations'
+                    ? 'CommunitySubTabs__item CommunitySubTabs__item--active'
+                    : 'CommunitySubTabs__item'
+                }
+                bindtap={() => {
+                  setSubTab('recommendations');
+                  if (recommendations.length === 0 && !loadingRecs) fetchRecommendations();
+                }}
+              >
+                <text
+                  className={
+                    subTab === 'recommendations'
+                      ? 'CommunitySubTabs__text CommunitySubTabs__text--active'
+                      : 'CommunitySubTabs__text'
+                  }
+                >
+                  {STRINGS.community.tabRecommendations}
+                </text>
+              </view>
             </view>
 
-            {subTab === 'squads' ? (
-              <view className="Card CommunityFeedCard" data-testid="community-squads-card">
+            {subTab === 'recommendations' ? (
+              <view className="Card CommunityFeedCard" data-testid="community-recs-card">
                 <view className="RowBetween CommunityBoardHeaderRow">
-                  <text className="SectionTitle">{STRINGS.community.squadTitle}</text>
-                  <view className="CommunityFeedHeaderActions">
+                  <text className="SectionTitle">{STRINGS.community.recTitle}</text>
+                  {visibleRecommendations.length > 0 && (
+                    <view className="CommunityFeedHeaderActions">
+                      <AppButton
+                        variant="primary"
+                        size="sm"
+                        testId="community-open-share-rec-btn"
+                        label={STRINGS.community.recShareBtn}
+                        onPress={() => setShareRecOpen(true)}
+                      />
+                    </view>
+                  )}
+                </view>
+
+                {/* Language Selector + Single Filter Button */}
+                <view className="CommunityRecToolbar">
+                  <view
+                    data-testid="community-rec-lang-selector-btn"
+                    className="CommunityLangSelectorBtn CommunityRecToolbar__lang"
+                    bindtap={() => setLangDialogOpen(true)}
+                  >
+                    <view className="CommunityLangSelectorBtn__left">
+                      {languageFilter === 'all' ? (
+                        <Icon name="globe" size={16} color={shieldColor} />
+                      ) : (
+                        <image
+                          src={LANGUAGE_MAP[languageFilter]?.flag}
+                          mode="aspectFit"
+                          className="CommunityLangSelectorBtn__flag"
+                        />
+                      )}
+                      <text className="CommunityLangSelectorBtn__text">
+                        {languageFilter === 'all'
+                          ? STRINGS.common.scope.allLanguages
+                          : LANGUAGE_MAP[languageFilter]?.label ?? languageFilter}
+                      </text>
+                    </view>
+                    <ExpandChevron expanded={langDialogOpen} color="#94a3b8" size={14} />
+                  </view>
+
+                  <view
+                    data-testid="community-rec-filter-btn"
+                    className={
+                      activeRecFilterCount > 0
+                        ? 'CommunityRecFilterBtn CommunityRecFilterBtn--active'
+                        : 'CommunityRecFilterBtn'
+                    }
+                    bindtap={() => setRecFilterOpen(true)}
+                  >
+                    <text
+                      className={
+                        activeRecFilterCount > 0
+                          ? 'CommunityRecFilterBtn__text CommunityRecFilterBtn__text--active'
+                          : 'CommunityRecFilterBtn__text'
+                      }
+                    >
+                      {STRINGS.community.recFilterBtn}
+                    </text>
+                    {activeRecFilterCount > 0 && (
+                      <view className="CommunityRecFilterBadge">
+                        <text className="CommunityRecFilterBadge__text">
+                          {`${activeRecFilterCount}`}
+                        </text>
+                      </view>
+                    )}
+                  </view>
+                </view>
+
+                {recsError ? (
+                  <view className="CommunityInlineState CommunityInlineState--error">
+                    <view className="CommunityErrorIconWrap">
+                      <Icon name="shield" size={20} color="#f87171" />
+                    </view>
+                    <text className="CommunityErrorText">{recsError}</text>
                     <AppButton
                       variant="secondary"
                       size="sm"
+                      testId="community-recs-retry-btn"
+                      label={STRINGS.community.retryBtn}
+                      onPress={fetchRecommendations}
+                    />
+                  </view>
+                ) : loadingRecs ? (
+                  <view className="CommunityInlineState">
+                    <text className="MutedText">{STRINGS.community.recLoading}</text>
+                  </view>
+                ) : visibleRecommendations.length === 0 ? (
+                  <view className="CommunityInlineState CommunityInlineState--empty CommunityEmptyHero">
+                    <view className="CommunityGateIconWrap">
+                      <Icon name="media-anime" size={24} color={shieldColor} />
+                    </view>
+                    <text className="CommunityEmptyTitle">
+                      {STRINGS.community.recEmptyTitle}
+                    </text>
+                    <text className="CommunityEmptyDesc">
+                      {STRINGS.community.recEmptyDesc}
+                    </text>
+                    <view className="CommunityEmptyActions">
+                      <AppButton
+                        variant="primary"
+                        size="sm"
+                        label={STRINGS.community.recShareBtn}
+                        onPress={() => setShareRecOpen(true)}
+                      />
+                    </view>
+                  </view>
+                ) : (
+                  <view className="CommunityRecList">
+                    {visibleRecommendations.map((rec) => {
+                      const langMeta = LANGUAGE_MAP[rec.language];
+                      const mediaLabel =
+                        store.mediaTypes.find((m) => m.id === rec.media)?.title ?? rec.media;
+                      const isOwn = currentUid.length > 0 && rec.authorUid === currentUid;
+                      const inLib = isAlreadyInLibrary(rec, store.mediaLibrary);
+                      const recAvatarSrc = isOwn
+                        ? store.avatarUri || rec.authorAvatarUrl || avatarByUid.get(rec.authorUid)
+                        : rec.authorAvatarUrl || avatarByUid.get(rec.authorUid);
+                      const initials = rec.authorName.trim().slice(0, 2).toUpperCase() || 'KL';
+                      const compTier =
+                        rec.avgComprehension >= 4
+                          ? 'easy'
+                          : rec.avgComprehension >= 2.5
+                            ? 'medium'
+                            : 'hard';
+                      const tierColor =
+                        compTier === 'easy'
+                          ? '#10b981'
+                          : compTier === 'medium'
+                            ? '#38bdf8'
+                            : '#f59e0b';
+                      const roundedStars = Math.max(
+                        1,
+                        Math.min(5, Math.round(rec.avgComprehension)),
+                      );
+                      const starGlyphs =
+                        '★'.repeat(roundedStars) + '☆'.repeat(5 - roundedStars);
+                      const tierLabel =
+                        compTier === 'easy'
+                          ? STRINGS.community.recFilterCompEasy
+                          : compTier === 'medium'
+                            ? STRINGS.community.recFilterCompMedium
+                            : STRINGS.community.recFilterCompHard;
+                      return (
+                        <view
+                          key={rec.id}
+                          className={`CommunityRecCard CommunityRecCard--${compTier}`}
+                          data-testid={`community-rec-card-${rec.id}`}
+                        >
+                          <view className="CommunityRecCard__top">
+                            <view
+                              className={`CommunityRecMedallion CommunityRecMedallion--${compTier}`}
+                            >
+                              <Icon
+                                name={getMediaIconName(rec.media)}
+                                size={23}
+                                color={tierColor}
+                              />
+                            </view>
+                            <view className="CommunityRecCard__titleMeta">
+                              <view className="CommunityRecTitleRow">
+                                <text className="CommunityRecCard__title">{rec.title}</text>
+                                <view
+                                  data-testid={`community-rec-more-${rec.id}`}
+                                  className="CommunityMoreBtn CommunityMoreBtn--sm"
+                                  bindtap={() =>
+                                    setModTarget({
+                                      targetType: 'recommendation',
+                                      targetId: rec.id,
+                                      userUid: rec.authorUid,
+                                      displayName: rec.title,
+                                      isOwnPost: isOwn,
+                                    })
+                                  }
+                                >
+                                  <text className="CommunityMoreBtn__text">⋯</text>
+                                </view>
+                              </view>
+                              <view className="CommunityRecMetaRow">
+                                {langMeta && (
+                                  <view className="CommunityRow__langPill CommunityNoWrapPill CommunityRecCompactPill">
+                                    <image
+                                      src={langMeta.flag}
+                                      mode="aspectFit"
+                                      className="CommunityRow__langFlag"
+                                    />
+                                    <text className="CommunityRow__langPillText CommunityNoWrapText">
+                                      {langMeta.label}
+                                    </text>
+                                  </view>
+                                )}
+                                <view className="CommunityRecBadge CommunityNoWrapPill CommunityRecCompactPill">
+                                  <text className="CommunityRecBadge__text CommunityNoWrapText">
+                                    {mediaLabel}
+                                  </text>
+                                </view>
+                              </view>
+                            </view>
+                          </view>
+
+                          <view className="CommunityRecScoreBar">
+                            <view className="CommunityRecScoreLeft">
+                              <text className="CommunityRecStars">{starGlyphs}</text>
+                              <text className="CommunityRecScoreNum">
+                                {`${rec.avgComprehension.toFixed(1)}/5`}
+                              </text>
+                            </view>
+                            <view
+                              className={`CommunityRecTierPill CommunityRecTierPill--${compTier}`}
+                            >
+                              <text
+                                className={`CommunityRecTierPill__text CommunityRecTierPill__text--${compTier}`}
+                              >
+                                {tierLabel}
+                              </text>
+                            </view>
+                          </view>
+
+                          {rec.note.length > 0 && (
+                            <view
+                              className={`CommunityRecNoteBox CommunityRecNoteBox--${compTier}`}
+                            >
+                              <text className="CommunityRecNoteBox__text">{rec.note}</text>
+                            </view>
+                          )}
+
+                          <view className="CommunityHairline" />
+
+                          <view className="CommunityRecCard__footer">
+                            <view className="CommunityRecCurator">
+                              <view className="CommunityRecCurator__avatar">
+                                {recAvatarSrc ? (
+                                  <image
+                                    src={recAvatarSrc}
+                                    mode="aspectFill"
+                                    className="CommunityAvatarPhoto"
+                                  />
+                                ) : (
+                                  <text className="CommunityRecCurator__initials">
+                                    {initials}
+                                  </text>
+                                )}
+                              </view>
+                              <text className="CommunityRecCurator__name">{rec.authorName}</text>
+                              {isOwn && (
+                                <text className="CommunityYouText">
+                                  {`(${STRINGS.community.youBadge})`}
+                                </text>
+                              )}
+                            </view>
+
+                            {!isOwn && (
+                              <AppButton
+                                variant={inLib ? 'secondary' : 'primary'}
+                                size="sm"
+                                disabled={inLib}
+                                testId={`community-rec-add-${rec.id}`}
+                                label={
+                                  inLib
+                                    ? STRINGS.community.recInLibraryBtn
+                                    : STRINGS.community.recAddToLibraryBtn
+                                }
+                                onPress={() => {
+                                  if (inLib) return;
+                                  store.addLibraryItem({
+                                    title: rec.title,
+                                    language: rec.language,
+                                    media: rec.media,
+                                    category: inferDefaultCategoryForMedia(rec.media),
+                                    status: 'ongoing',
+                                    notes: rec.note || undefined,
+                                  });
+                                  showToast(STRINGS.community.recAddedToast, 'success');
+                                }}
+                              />
+                            )}
+                          </view>
+                        </view>
+                      );
+                    })}
+                  </view>
+                )}
+              </view>
+            ) : subTab === 'squads' ? (
+              <view className="Card CommunityFeedCard" data-testid="community-squads-card">
+                <view className="RowBetween CommunityBoardHeaderRow">
+                  <text className="SectionTitle">{STRINGS.community.squadTitle}</text>
+                </view>
+
+                {squads.length > 0 && (
+                  <view className="CommunitySquadActionBar">
+                    <AppButton
+                      variant="secondary"
+                      size="sm"
+                      flex
                       testId="community-open-join-squad-btn"
                       label={STRINGS.community.squadJoinBtn}
                       onPress={() => setJoinSquadOpen(true)}
@@ -978,12 +1402,13 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                     <AppButton
                       variant="primary"
                       size="sm"
+                      flex
                       testId="community-open-create-squad-btn"
                       label={STRINGS.community.squadCreateBtn}
                       onPress={() => setCreateSquadOpen(true)}
                     />
                   </view>
-                </view>
+                )}
 
                 {squadError ? (
                   <view className="CommunityInlineState CommunityInlineState--error">
@@ -1004,9 +1429,9 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                     <text className="MutedText">{STRINGS.community.squadLoading}</text>
                   </view>
                 ) : squads.length === 0 ? (
-                  <view className="CommunityInlineState CommunityInlineState--empty">
-                    <view className="CommunityGateIconWrap CommunityGateIconWrap--sm">
-                      <Icon name="swords" size={20} color={shieldColor} />
+                  <view className="CommunityInlineState CommunityInlineState--empty CommunityEmptyHero">
+                    <view className="CommunityGateIconWrap">
+                      <Icon name="squad" size={24} color={shieldColor} />
                     </view>
                     <text className="CommunityEmptyTitle">
                       {STRINGS.community.squadEmptyTitle}
@@ -1014,6 +1439,22 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                     <text className="CommunityEmptyDesc">
                       {STRINGS.community.squadEmptyDesc}
                     </text>
+                    <view className="CommunityEmptyActions">
+                      <AppButton
+                        variant="secondary"
+                        size="sm"
+                        flex
+                        label={STRINGS.community.squadJoinBtn}
+                        onPress={() => setJoinSquadOpen(true)}
+                      />
+                      <AppButton
+                        variant="primary"
+                        size="sm"
+                        flex
+                        label={STRINGS.community.squadCreateBtn}
+                        onPress={() => setCreateSquadOpen(true)}
+                      />
+                    </view>
                   </view>
                 ) : (
                   <view className="CommunitySquadList">
@@ -1029,31 +1470,12 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                           data-testid={`community-squad-item-${squad.id}`}
                         >
                           <view className="CommunitySquadCard__top">
-                            <view className="CommunitySquadCard__titleWrap">
-                              <text className="CommunitySquadCard__name">{squad.name}</text>
-                              <view className="CommunitySquadCard__metaRow">
-                                <text className="MutedText">
-                                  {formatString(STRINGS.community.squadMembersCount, {
-                                    count: progress.memberCount,
-                                  })}
-                                </text>
-                                {squadLangMeta ? (
-                                  <view className="CommunityRow__langMeta">
-                                    <image
-                                      src={squadLangMeta.flag}
-                                      mode="aspectFit"
-                                      className="CommunityRow__langFlag"
-                                    />
-                                    <text className="MutedText">{squadLangMeta.label}</text>
-                                  </view>
-                                ) : (
-                                  <view className="CommunityRow__langMeta">
-                                    <Icon name="globe" size={12} color={shieldColor} />
-                                    <text className="MutedText">
-                                      {STRINGS.common.scope.allLanguages}
-                                    </text>
-                                  </view>
-                                )}
+                            <view className="CommunitySquadHeroLeft">
+                              <view className="CommunitySquadCrest">
+                                <Icon name="squad" size={21} color="#38bdf8" />
+                              </view>
+                              <view className="CommunitySquadCard__titleWrap">
+                                <text className="CommunitySquadCard__name">{squad.name}</text>
                               </view>
                             </view>
 
@@ -1078,34 +1500,78 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                             </view>
                           </view>
 
-                          <view className="CommunitySquadChallengeBox">
-                            <view className="RowBetween">
-                              <text className="CommunitySquadChallengeBox__title">
-                                {formatString(STRINGS.community.squadChallengeTitle, {
-                                  days: squad.challengeDays,
-                                  minutes: squad.dailyTargetMinutes,
+                          <view className="CommunitySquadMetaBar">
+                            <view className="CommunitySquadMetaPill CommunityNoWrapPill">
+                              <text className="CommunitySquadMetaPill__text CommunityNoWrapText">
+                                {formatString(STRINGS.community.squadMembersCount, {
+                                  count: progress.memberCount,
                                 })}
                               </text>
-                              <text className="CommunitySquadChallengeBox__pct">
-                                {`${progress.percent}%`}
-                              </text>
                             </view>
-                            <HorizontalIndicator percentage={progress.percent} height={8} />
+                            {squadLangMeta ? (
+                              <view className="CommunityRow__langPill CommunityNoWrapPill">
+                                <image
+                                  src={squadLangMeta.flag}
+                                  mode="aspectFit"
+                                  className="CommunityRow__langFlag"
+                                />
+                                <text className="CommunityRow__langPillText CommunityNoWrapText">
+                                  {squadLangMeta.label}
+                                </text>
+                              </view>
+                            ) : (
+                              <view className="CommunityRow__langPill CommunityNoWrapPill">
+                                <Icon name="globe" size={11} color={shieldColor} />
+                                <text className="CommunityRow__langPillText CommunityNoWrapText">
+                                  {STRINGS.common.scope.allLanguages}
+                                </text>
+                              </view>
+                            )}
+                          </view>
+
+                          <view className="CommunitySquadChallengeBox">
                             <view className="RowBetween">
-                              <text className="MutedText">
+                              <view className="CommunitySquadChallengeTitleRow">
+                                <Icon name="challenge-target" size={16} color="#38bdf8" />
+                                <view className="CommunitySquadChallengeTitleStack">
+                                  <text className="CommunitySquadChallengeBox__heading">
+                                    {STRINGS.community.squadChallengeHeading}
+                                  </text>
+                                  <text className="CommunitySquadChallengeBox__title">
+                                    {formatString(STRINGS.community.squadChallengeSchedule, {
+                                      days: squad.challengeDays,
+                                      minutes: squad.dailyTargetMinutes,
+                                    })}
+                                  </text>
+                                </view>
+                              </view>
+                              <view className="CommunitySquadPctPill">
+                                <text className="CommunitySquadChallengeBox__pct">
+                                  {`${progress.percent}%`}
+                                </text>
+                              </view>
+                            </view>
+                            <HorizontalIndicator percentage={progress.percent} height={9} />
+                            <view className="RowBetween">
+                              <text className="CommunitySquadChallengeBox__stat">
                                 {formatString(STRINGS.community.squadProgressSummary, {
                                   achieved: formatDuration(progress.totalAchievedMinutes),
                                   target: formatDuration(progress.totalTargetMinutes),
                                 })}
                               </text>
-                              <text className="MutedText">
-                                {formatString(STRINGS.community.squadActiveMembers, {
-                                  active: progress.activeMembersCount,
-                                  total: progress.memberCount,
-                                })}
-                              </text>
+                              <view className="CommunitySquadActiveRow">
+                                <view className="CommunitySquadActiveDot" />
+                                <text className="MutedText">
+                                  {formatString(STRINGS.community.squadActiveMembers, {
+                                    active: progress.activeMembersCount,
+                                    total: progress.memberCount,
+                                  })}
+                                </text>
+                              </view>
                             </view>
                           </view>
+
+                          <view className="CommunityHairline" />
 
                           <view className="CommunitySquadMembers">
                             <text className="CommunitySquadMembers__title">
@@ -1118,6 +1584,14 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                               const memberAvatar = isMe
                                 ? store.avatarUri || member.avatarUrl
                                 : member.avatarUrl;
+                              const rankTier =
+                                idx === 0
+                                  ? 'gold'
+                                  : idx === 1
+                                    ? 'silver'
+                                    : idx === 2
+                                      ? 'bronze'
+                                      : '';
                               return (
                                 <view
                                   key={member.uid}
@@ -1127,9 +1601,17 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                                       : 'CommunitySquadMemberRow'
                                   }
                                 >
-                                  <text className="CommunitySquadMemberRow__rank">
-                                    {`#${idx + 1}`}
-                                  </text>
+                                  <view
+                                    className={
+                                      rankTier
+                                        ? `CommunitySquadRank CommunitySquadRank--${rankTier}`
+                                        : 'CommunitySquadRank'
+                                    }
+                                  >
+                                    <text className="CommunitySquadRank__text">
+                                      {`#${idx + 1}`}
+                                    </text>
+                                  </view>
                                   <view
                                     className="CommunitySquadMemberRow__avatar"
                                     style={{ borderColor: rMeta.color }}
@@ -1156,6 +1638,13 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                                           {`(${STRINGS.community.youBadge})`}
                                         </text>
                                       )}
+                                    </view>
+                                    <view className="CommunitySquadMemberSubRow">
+                                      <text className="MutedText">
+                                        {formatString(STRINGS.community.activeDaysValue, {
+                                          days: member.weeklyActiveDays,
+                                        })}
+                                      </text>
                                       {isSquadOwner && (
                                         <view className="CommunityOwnerTag">
                                           <text className="CommunityOwnerTag__text">
@@ -1164,23 +1653,30 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                                         </view>
                                       )}
                                     </view>
-                                    <text className="MutedText">
-                                      {formatString(STRINGS.community.activeDaysValue, {
-                                        days: member.weeklyActiveDays,
-                                      })}
-                                    </text>
                                   </view>
-                                  <text className="CommunitySquadMemberRow__stat">
-                                    {formatDuration(
-                                      squad.challengeDays <= 7
-                                        ? member.weeklyVerifiedMinutes
-                                        : member.monthlyVerifiedMinutes,
-                                    )}
-                                  </text>
+                                  <view className="CommunitySquadMemberRow__metrics">
+                                    <text className="CommunitySquadMemberRow__stat">
+                                      {formatDuration(
+                                        squad.challengeDays <= 7
+                                          ? member.weeklyVerifiedMinutes
+                                          : member.monthlyVerifiedMinutes,
+                                      )}
+                                    </text>
+                                    <view className="CommunityStreakInline">
+                                      <Icon name="flame" size={11} color="#f59e0b" />
+                                      <text className="CommunityStreakInline__text">
+                                        {formatString(STRINGS.community.streakValue, {
+                                          days: member.currentStreak,
+                                        })}
+                                      </text>
+                                    </view>
+                                  </view>
                                 </view>
                               );
                             })}
                           </view>
+
+                          <view className="CommunityHairline" />
 
                           <view className="CommunitySquadFooter">
                             <AppButton
@@ -1763,9 +2259,85 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         target={modTarget}
         onBlockUser={handleBlockUser}
         onOpenReport={(next) => setReportTarget(next)}
-        onDeleteOwnPost={handleDeleteOwnPost}
+        onDeleteOwnPost={(id) => handleDeleteOwnPost(id, modTarget?.targetType)}
         onClose={() => setModTarget(null)}
       />
+
+      <ShareRecommendationSheet
+        visible={shareRecOpen}
+        authorName={store.userName}
+        defaultLanguage={store.selectedLanguage}
+        mediaTypes={store.mediaTypes.map((m) => ({ id: m.id, label: m.title }))}
+        libraryItems={unsharedLibraryForRec}
+        logs={store.logs}
+        submitting={submittingRec}
+        onSubmit={(payloadJson) => {
+          setSubmittingRec(true);
+          if (!communityCreateRecommendation(payloadJson)) {
+            setSubmittingRec(false);
+          }
+        }}
+        onClose={() => setShareRecOpen(false)}
+      />
+
+      {recFilterOpen && (
+        <BottomSheet
+          visible
+          onClose={() => setRecFilterOpen(false)}
+          title={STRINGS.community.recFilterSheetTitle}
+          subtitle={STRINGS.community.recFilterSheetSubtitle}
+          hideCloseButton
+          scrollable
+          testId="community-rec-filter-sheet"
+          footer={
+            <>
+              <AppButton
+                variant="secondary"
+                flex
+                label={STRINGS.community.recFilterResetBtn}
+                onPress={() => {
+                  setRecMediaFilter('all');
+                  setRecCompFilter('all');
+                }}
+              />
+              <AppButton
+                variant="primary"
+                flex
+                label={STRINGS.community.recFilterApplyBtn}
+                onPress={() => setRecFilterOpen(false)}
+              />
+            </>
+          }
+        >
+          <view className="CommunitySquadForm">
+            <view className="CommunitySquadFieldGroup">
+              <text className="MutedText">{STRINGS.community.recMediaLabel}</text>
+              <OptionChips
+                options={[
+                  { id: 'all', label: STRINGS.community.recFilterAllMedia },
+                  ...store.mediaTypes.map((mt) => ({ id: mt.id, label: mt.title })),
+                ]}
+                value={recMediaFilter}
+                onChange={setRecMediaFilter}
+              />
+            </view>
+
+            <view className="CommunitySquadFieldGroup">
+              <text className="MutedText">{STRINGS.community.recCompInputLabel}</text>
+              <OptionChips
+                options={[
+                  { id: 'all', label: STRINGS.community.recFilterCompAll },
+                  { id: 'easy', label: STRINGS.community.recFilterCompEasy },
+                  { id: 'medium', label: STRINGS.community.recFilterCompMedium },
+                  { id: 'hard', label: STRINGS.community.recFilterCompHard },
+                ]}
+                value={recCompFilter}
+                onChange={(v) => setRecCompFilter(v as RecommendationComprehensionFilter)}
+              />
+            </view>
+          </view>
+        </BottomSheet>
+      )}
 
       <ReportSheet
         target={reportTarget}

@@ -1547,6 +1547,52 @@ public class MainActivity extends AppCompatActivity
         );
     }
 
+    private void sendCommunityRecommendationsEvent(boolean ok, String recsJson, String currentUid, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(recsJson != null ? recsJson : "[]");
+                args.pushString(currentUid != null ? currentUid : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCommunityRecommendationsResult", args);
+            }
+        });
+    }
+
+    private void sendCommunityRecommendationActionEvent(boolean ok, String action, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(action != null ? action : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCommunityRecommendationActionResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCommunityFetchRecommendations() {
+        CommunitySyncManager.fetchRecommendations(this::sendCommunityRecommendationsEvent);
+    }
+
+    @Override
+    public void onCommunityCreateRecommendation(String payloadJson) {
+        CommunitySyncManager.createRecommendation(
+            payloadJson,
+            (ok, message) -> sendCommunityRecommendationActionEvent(ok, "create", message)
+        );
+    }
+
+    @Override
+    public void onCommunityDeleteRecommendation(String recId) {
+        CommunitySyncManager.deleteRecommendation(
+            recId,
+            (ok, message) -> sendCommunityRecommendationActionEvent(ok, "delete", message)
+        );
+    }
+
     private void sendAnkiStatusEvent(boolean installed, boolean permitted) {
         runOnUiThread(() -> {
             if (lynxView != null) {
