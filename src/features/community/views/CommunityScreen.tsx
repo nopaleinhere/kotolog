@@ -428,63 +428,71 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                   <text className="CommunityInfoIconBtn__text">i</text>
                 </view>
               </view>
-              <view className="CommunityBoardHeaderActions">
-                <view
-                  data-testid="community-lang-filter-btn"
-                  className="CommunityLangTriggerBtn"
-                  bindtap={() => setLangDialogOpen(true)}
-                >
-                  {languageFilter !== 'all' && LANGUAGE_MAP[languageFilter] ? (
-                    <image
-                      src={LANGUAGE_MAP[languageFilter].flag}
-                      mode="aspectFit"
-                      className="CommunityLangTriggerBtn__flag"
-                    />
-                  ) : (
-                    <Icon name="globe" size={13} color={shieldColor} />
-                  )}
-                  <text className="CommunityLangTriggerBtn__text">
-                    {languageFilter === 'all'
-                      ? STRINGS.common.scope.allLanguages
-                      : LANGUAGE_MAP[languageFilter]?.label ?? languageFilter}
-                  </text>
-                  <ExpandChevron
-                    expanded={langDialogOpen}
-                    size={10}
-                    theme={store.settings.theme}
-                  />
-                </view>
-                <view
-                  data-testid="community-refresh-btn"
-                  className={
-                    loadingBoard
-                      ? 'CommunityRefreshIconBtn CommunityRefreshIconBtn--busy'
-                      : 'CommunityRefreshIconBtn'
-                  }
-                  bindtap={() => {
-                    if (!loadingBoard) fetchBoard();
-                  }}
-                >
-                  <Icon name="reset" size={14} color={shieldColor} />
-                </view>
+              <view
+                data-testid="community-refresh-btn"
+                className={
+                  loadingBoard
+                    ? 'CommunityRefreshIconBtn CommunityRefreshIconBtn--busy'
+                    : 'CommunityRefreshIconBtn'
+                }
+                bindtap={() => {
+                  if (!loadingBoard) fetchBoard();
+                }}
+              >
+                <Icon name="reset" size={14} color={shieldColor} />
               </view>
             </view>
 
             {fairnessInfoOpen && (
-              <view
-                data-testid="community-fairness-tooltip"
-                className="CommunityFairnessTooltip"
-                bindtap={() => setFairnessInfoOpen(false)}
-              >
-                <view className="CommunityFairnessTooltip__caret" />
-                <Icon name="shield" size={14} color={isLight ? '#059669' : '#34d399'} />
-                <text className="CommunityFairnessTooltip__text">
-                  {STRINGS.community.leaderboardHint}
-                </text>
-              </view>
+              <>
+                <view
+                  className="CommunityLocalBackdrop"
+                  bindtap={() => setFairnessInfoOpen(false)}
+                />
+                <view
+                  data-testid="community-fairness-tooltip"
+                  className="CommunityFairnessTooltip"
+                  catchtap={() => setFairnessInfoOpen(false)}
+                >
+                  <view className="CommunityFairnessTooltip__caret" />
+                  <Icon name="shield" size={14} color={isLight ? '#059669' : '#34d399'} />
+                  <text className="CommunityFairnessTooltip__text">
+                    {STRINGS.community.leaderboardHint}
+                  </text>
+                </view>
+              </>
             )}
 
-            {/* Compact 2-Row Filters */}
+            {/* Sleek Full-Width Language Selector */}
+            <view
+              data-testid="community-lang-filter-btn"
+              className="CommunityLangSelectorBtn"
+              bindtap={() => setLangDialogOpen(true)}
+            >
+              <view className="CommunityLangSelectorBtn__left">
+                {languageFilter !== 'all' && LANGUAGE_MAP[languageFilter] ? (
+                  <image
+                    src={LANGUAGE_MAP[languageFilter].flag}
+                    mode="aspectFit"
+                    className="CommunityLangSelectorBtn__flag"
+                  />
+                ) : (
+                  <Icon name="globe" size={15} color={shieldColor} />
+                )}
+                <text className="CommunityLangSelectorBtn__text">
+                  {languageFilter === 'all'
+                    ? STRINGS.common.scope.allLanguages
+                    : LANGUAGE_MAP[languageFilter]?.label ?? languageFilter}
+                </text>
+              </view>
+              <ExpandChevron
+                expanded={langDialogOpen}
+                size={11}
+                theme={store.settings.theme}
+              />
+            </view>
+
+            {/* Compact 2-Column Filters */}
             <view className="CommunityFilterRow">
               <view className="CommunitySegment">
                 {(['weekly', 'monthly'] as const).map((p) => {
