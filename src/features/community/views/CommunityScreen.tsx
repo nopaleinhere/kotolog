@@ -14,11 +14,14 @@ import { LANGUAGE_MAP, LANGUAGES } from '../../../shared/constants/immersion';
 import {
   cloudAuthGetUser,
   communityCreatePost,
+  communityCreateRecommendation,
   communityCreateSquad,
   communityDeletePost,
+  communityDeleteRecommendation,
   communityDeleteSquad,
   communityFetchFeed,
   communityFetchLeaderboard,
+  communityFetchRecommendations,
   communityFetchSquads,
   communityJoinSquad,
   communityLeaveSquad,
@@ -42,6 +45,15 @@ import {
 } from '../components/ModerationActionSheet';
 import { ReportSheet } from '../components/ReportSheet';
 import { ShareMilestoneSheet } from '../components/ShareMilestoneSheet';
+import { ShareRecommendationSheet } from '../components/ShareRecommendationSheet';
+import {
+  type CommunityMediaRecommendation,
+  filterMediaRecommendations,
+  inferDefaultCategoryForMedia,
+  isAlreadyInLibrary,
+  type RecommendationComprehensionFilter,
+  sanitizeMediaRecommendation,
+} from '../logic/communityRecommendations';
 import {
   computeSquadCollectiveProgress,
   sanitizeStudySquad,
@@ -95,7 +107,16 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [privacyPopoverOpen, setPrivacyPopoverOpen] = useState(false);
   const [langDialogOpen, setLangDialogOpen] = useState(false);
   const [fairnessInfoOpen, setFairnessInfoOpen] = useState(false);
-  const [subTab, setSubTab] = useState<'leaderboard' | 'feed' | 'squads'>('leaderboard');
+  const [subTab, setSubTab] = useState<'leaderboard' | 'feed' | 'squads' | 'recommendations'>(
+    'leaderboard',
+  );
+  const [recommendations, setRecommendations] = useState<CommunityMediaRecommendation[]>([]);
+  const [loadingRecs, setLoadingRecs] = useState(false);
+  const [recsError, setRecsError] = useState('');
+  const [recMediaFilter, setRecMediaFilter] = useState<'all' | string>('all');
+  const [recCompFilter, setRecCompFilter] = useState<RecommendationComprehensionFilter>('all');
+  const [shareRecOpen, setShareRecOpen] = useState(false);
+  const [submittingRec, setSubmittingRec] = useState(false);
   const [feedPosts, setFeedPosts] = useState<CommunityFeedPost[]>([]);
   const [loadingFeed, setLoadingFeed] = useState(false);
   const [feedError, setFeedError] = useState('');
@@ -123,7 +144,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const pendingShareKeyRef = useRef<string | null>(null);
   const lastAutoSyncedRef = useRef<string | null>(null);
   const silentSyncRef = useRef(false);
-  const isRefreshing = loadingBoard || loadingFeed || loadingSquads;
+  const isRefreshing = loadingBoard || loadingFeed || loadingSquads || loadingRecs;
   const PULL_THRESHOLD = 52;
   const PULL_MAX = 84;
   const REFRESHING_HEIGHT = 54;
@@ -135,10 +156,10 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const ptrRotateDeg = Math.round(pullProgress * 220);
 
   useEffect(() => {
-    if (isPullRefreshing && !loadingBoard && !loadingFeed && !loadingSquads) {
+    if (isPullRefreshing && !loadingBoard && !loadingFeed && !loadingSquads && !loadingRecs) {
       setIsPullRefreshing(false);
     }
-  }, [isPullRefreshing, loadingBoard, loadingFeed, loadingSquads]);
+  }, [isPullRefreshing, loadingBoard, loadingFeed, loadingSquads, loadingRecs]);
 
   const handleRefreshAll = () => {
     if (!cloudSignedIn || !isOnline || isRefreshing) return;
@@ -146,6 +167,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     fetchBoard();
     fetchFeed();
     fetchSquads();
+    fetchRecommendations();
   };
 
   const getTouchY = (e: unknown): number | null => {
@@ -368,7 +390,57 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         }
       }
     },
+    onRecommendationsResult: (ok, recsJson, uid, message) => {
+      setLoadingRecs(false);
+      if (uid) setCurrentUid(uid);
+      if (!ok) {
+        setRecsError(message || STRINGS.community.recError);
+        return;
+      }
+      setRecsError('');
+      try {
+        const parsed: unknown = JSON.parse(recsJson);
+        if (!Array.isArray(parsed)) {
+          setRecommendations([]);
+          return;
+        }
+        const cleaned = parsed
+          .map((item) => sanitizeMediaRecommendation(item))
+          .filter((item): item is CommunityMediaRecommendation => item !== null);
+        setRecommendations(cleaned);
+      } catch {
+        setRecommendations([]);
+      }
+    },
+    onRecommendationActionResult: (ok, action, message) => {
+      setSubmittingRec(false);
+      if (action === 'create') {
+        if (ok) {
+          setShareRecOpen(false);
+          showToast(STRINGS.community.recShareSuccessToast, 'success');
+          if (cloudSignedIn && isOnline) fetchRecommendations();
+        } else {
+          showToast(message || STRINGS.community.recError, 'error');
+        }
+      } else if (action === 'delete') {
+        if (ok) {
+          showToast(STRINGS.community.recDeleteSuccessToast, 'success');
+          if (cloudSignedIn && isOnline) fetchRecommendations();
+        } else {
+          showToast(message || STRINGS.community.recError, 'error');
+        }
+      }
+    },
   });
+
+  const fetchRecommendations = () => {
+    setLoadingRecs(true);
+    setRecsError('');
+    const ok = communityFetchRecommendations();
+    if (!ok) {
+      setLoadingRecs(false);
+    }
+  };
 
   const fetchSquads = () => {
     setLoadingSquads(true);
@@ -409,6 +481,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
       fetchBoard();
       fetchFeed();
       fetchSquads();
+      fetchRecommendations();
     }
   }, [cloudSignedIn, isOnline]);
 
@@ -477,9 +550,24 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
     }
   };
 
-  const handleDeleteOwnPost = (postId: string) => {
+  const handleDeleteOwnPost = (postId: string, targetType?: ModerationTarget['targetType']) => {
+    if (targetType === 'recommendation') {
+      communityDeleteRecommendation(postId);
+      return;
+    }
     communityDeletePost(postId);
   };
+
+  const visibleRecommendations = useMemo(
+    () =>
+      filterMediaRecommendations(recommendations, {
+        language: languageFilter,
+        media: recMediaFilter,
+        comprehension: recCompFilter,
+        blockedUids,
+      }),
+    [recommendations, languageFilter, recMediaFilter, recCompFilter, blockedUids],
+  );
 
   const rawShareCandidates = useMemo(
     () =>
@@ -961,9 +1049,299 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                   {STRINGS.community.tabSquads}
                 </text>
               </view>
+              <view
+                data-testid="community-subtab-recommendations"
+                className={
+                  subTab === 'recommendations'
+                    ? 'CommunitySubTabs__item CommunitySubTabs__item--active'
+                    : 'CommunitySubTabs__item'
+                }
+                bindtap={() => {
+                  setSubTab('recommendations');
+                  if (recommendations.length === 0 && !loadingRecs) fetchRecommendations();
+                }}
+              >
+                <text
+                  className={
+                    subTab === 'recommendations'
+                      ? 'CommunitySubTabs__text CommunitySubTabs__text--active'
+                      : 'CommunitySubTabs__text'
+                  }
+                >
+                  {STRINGS.community.tabRecommendations}
+                </text>
+              </view>
             </view>
 
-            {subTab === 'squads' ? (
+            {subTab === 'recommendations' ? (
+              <view className="Card CommunityFeedCard" data-testid="community-recs-card">
+                <view className="RowBetween CommunityBoardHeaderRow">
+                  <text className="SectionTitle">{STRINGS.community.recTitle}</text>
+                  <view className="CommunityFeedHeaderActions">
+                    <AppButton
+                      variant="primary"
+                      size="sm"
+                      testId="community-open-share-rec-btn"
+                      label={STRINGS.community.recShareBtn}
+                      onPress={() => setShareRecOpen(true)}
+                    />
+                  </view>
+                </view>
+
+                {/* Language Selector */}
+                <view
+                  data-testid="community-rec-lang-selector-btn"
+                  className="CommunityLangSelectorBtn"
+                  bindtap={() => setLangDialogOpen(true)}
+                >
+                  <view className="CommunityLangSelectorBtn__left">
+                    {languageFilter === 'all' ? (
+                      <Icon name="globe" size={16} color={shieldColor} />
+                    ) : (
+                      <image
+                        src={LANGUAGE_MAP[languageFilter]?.flag}
+                        mode="aspectFit"
+                        className="CommunityLangSelectorBtn__flag"
+                      />
+                    )}
+                    <text className="CommunityLangSelectorBtn__text">
+                      {languageFilter === 'all'
+                        ? STRINGS.common.scope.allLanguages
+                        : LANGUAGE_MAP[languageFilter]?.label ?? languageFilter}
+                    </text>
+                  </view>
+                  <ExpandChevron expanded={langDialogOpen} color="#94a3b8" size={14} />
+                </view>
+
+                {/* Media Filter Chips */}
+                <scroll-view scroll-x className="CommunityLangScroll">
+                  <view className="CommunityLangChipRow">
+                    <view
+                      className={
+                        recMediaFilter === 'all'
+                          ? 'CommunityLangChip CommunityLangChip--active'
+                          : 'CommunityLangChip'
+                      }
+                      bindtap={() => setRecMediaFilter('all')}
+                    >
+                      <text
+                        className={
+                          recMediaFilter === 'all'
+                            ? 'CommunityLangChip__text CommunityLangChip__text--active'
+                            : 'CommunityLangChip__text'
+                        }
+                      >
+                        {STRINGS.community.recFilterAllMedia}
+                      </text>
+                    </view>
+                    {store.mediaTypes.slice(0, 8).map((mt) => {
+                      const active = recMediaFilter === mt.id;
+                      return (
+                        <view
+                          key={mt.id}
+                          className={
+                            active
+                              ? 'CommunityLangChip CommunityLangChip--active'
+                              : 'CommunityLangChip'
+                          }
+                          bindtap={() => setRecMediaFilter(mt.id)}
+                        >
+                          <text
+                            className={
+                              active
+                                ? 'CommunityLangChip__text CommunityLangChip__text--active'
+                                : 'CommunityLangChip__text'
+                            }
+                          >
+                            {mt.title}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </scroll-view>
+
+                {/* Comprehension Filter Chips */}
+                <scroll-view scroll-x className="CommunityLangScroll">
+                  <view className="CommunityLangChipRow">
+                    {(
+                      [
+                        { id: 'all', label: STRINGS.community.recFilterCompAll },
+                        { id: 'easy', label: STRINGS.community.recFilterCompEasy },
+                        { id: 'medium', label: STRINGS.community.recFilterCompMedium },
+                        { id: 'hard', label: STRINGS.community.recFilterCompHard },
+                      ] as const
+                    ).map((opt) => {
+                      const active = recCompFilter === opt.id;
+                      return (
+                        <view
+                          key={opt.id}
+                          className={
+                            active
+                              ? 'CommunityLangChip CommunityLangChip--active'
+                              : 'CommunityLangChip'
+                          }
+                          bindtap={() => setRecCompFilter(opt.id)}
+                        >
+                          <text
+                            className={
+                              active
+                                ? 'CommunityLangChip__text CommunityLangChip__text--active'
+                                : 'CommunityLangChip__text'
+                            }
+                          >
+                            {opt.label}
+                          </text>
+                        </view>
+                      );
+                    })}
+                  </view>
+                </scroll-view>
+
+                {recsError ? (
+                  <view className="CommunityInlineState CommunityInlineState--error">
+                    <view className="CommunityErrorIconWrap">
+                      <Icon name="shield" size={20} color="#f87171" />
+                    </view>
+                    <text className="CommunityErrorText">{recsError}</text>
+                    <AppButton
+                      variant="secondary"
+                      size="sm"
+                      testId="community-recs-retry-btn"
+                      label={STRINGS.community.retryBtn}
+                      onPress={fetchRecommendations}
+                    />
+                  </view>
+                ) : loadingRecs ? (
+                  <view className="CommunityInlineState">
+                    <text className="MutedText">{STRINGS.community.recLoading}</text>
+                  </view>
+                ) : visibleRecommendations.length === 0 ? (
+                  <view className="CommunityInlineState CommunityInlineState--empty">
+                    <view className="CommunityGateIconWrap CommunityGateIconWrap--sm">
+                      <Icon name="tome" size={20} color={shieldColor} />
+                    </view>
+                    <text className="CommunityEmptyTitle">
+                      {STRINGS.community.recEmptyTitle}
+                    </text>
+                    <text className="CommunityEmptyDesc">
+                      {STRINGS.community.recEmptyDesc}
+                    </text>
+                  </view>
+                ) : (
+                  <view className="CommunityRecList">
+                    {visibleRecommendations.map((rec) => {
+                      const langMeta = LANGUAGE_MAP[rec.language];
+                      const mediaLabel =
+                        store.mediaTypes.find((m) => m.id === rec.media)?.title ?? rec.media;
+                      const isOwn = currentUid.length > 0 && rec.authorUid === currentUid;
+                      const inLib = isAlreadyInLibrary(rec, store.mediaLibrary);
+                      const recAvatarSrc = isOwn
+                        ? store.avatarUri || rec.authorAvatarUrl || avatarByUid.get(rec.authorUid)
+                        : rec.authorAvatarUrl || avatarByUid.get(rec.authorUid);
+                      const initials = rec.authorName.trim().slice(0, 2).toUpperCase() || 'KL';
+                      return (
+                        <view
+                          key={rec.id}
+                          className="CommunityRecCard"
+                          data-testid={`community-rec-card-${rec.id}`}
+                        >
+                          <view className="CommunityRecCard__top">
+                            <view className="CommunityPostCard__author">
+                              <view className="CommunitySquadMemberRow__avatar">
+                                {recAvatarSrc ? (
+                                  <image
+                                    src={recAvatarSrc}
+                                    mode="aspectFill"
+                                    className="CommunityAvatarPhoto"
+                                  />
+                                ) : (
+                                  <text className="CommunitySquadMemberRow__avatarText">
+                                    {initials}
+                                  </text>
+                                )}
+                              </view>
+                              <view className="CommunityRecCard__titleMeta">
+                                <text className="CommunityRecCard__title">{rec.title}</text>
+                                <text className="MutedText">{rec.authorName}</text>
+                              </view>
+                            </view>
+                            <view
+                              data-testid={`community-rec-more-${rec.id}`}
+                              className="CommunityMoreBtn CommunityMoreBtn--sm"
+                              bindtap={() =>
+                                setModTarget({
+                                  targetType: 'recommendation',
+                                  targetId: rec.id,
+                                  userUid: rec.authorUid,
+                                  displayName: rec.title,
+                                  isOwnPost: isOwn,
+                                })
+                              }
+                            >
+                              <text className="CommunityMoreBtn__text">⋯</text>
+                            </view>
+                          </view>
+
+                          <view className="CommunityRecCard__badges">
+                            {langMeta && (
+                              <view className="CommunityRow__langPill">
+                                <image
+                                  src={langMeta.flag}
+                                  mode="aspectFit"
+                                  className="CommunityRow__langFlag"
+                                />
+                                <text className="CommunityRow__langPillText">{langMeta.label}</text>
+                              </view>
+                            )}
+                            <view className="CommunityRecBadge">
+                              <text className="CommunityRecBadge__text">{mediaLabel}</text>
+                            </view>
+                            <view className="CommunityRecBadge CommunityRecBadge--comp">
+                              <text className="CommunityRecBadge__compText">
+                                {formatString(STRINGS.community.recCompLabel, {
+                                  score: rec.avgComprehension.toFixed(1),
+                                })}
+                              </text>
+                            </view>
+                          </view>
+
+                          {rec.note.length > 0 && (
+                            <text className="MutedText">{rec.note}</text>
+                          )}
+
+                          <view className="CommunityRecCard__footer">
+                            <AppButton
+                              variant={inLib ? 'secondary' : 'primary'}
+                              size="sm"
+                              disabled={inLib}
+                              testId={`community-rec-add-${rec.id}`}
+                              label={
+                                inLib
+                                  ? STRINGS.community.recInLibraryBtn
+                                  : STRINGS.community.recAddToLibraryBtn
+                              }
+                              onPress={() => {
+                                if (inLib) return;
+                                store.addLibraryItem({
+                                  title: rec.title,
+                                  language: rec.language,
+                                  media: rec.media,
+                                  category: inferDefaultCategoryForMedia(rec.media),
+                                  status: 'ongoing',
+                                  notes: rec.note || undefined,
+                                });
+                                showToast(STRINGS.community.recAddedToast, 'success');
+                              }}
+                            />
+                          </view>
+                        </view>
+                      );
+                    })}
+                  </view>
+                )}
+              </view>
+            ) : subTab === 'squads' ? (
               <view className="Card CommunityFeedCard" data-testid="community-squads-card">
                 <view className="RowBetween CommunityBoardHeaderRow">
                   <text className="SectionTitle">{STRINGS.community.squadTitle}</text>
@@ -1763,8 +2141,25 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         target={modTarget}
         onBlockUser={handleBlockUser}
         onOpenReport={(next) => setReportTarget(next)}
-        onDeleteOwnPost={handleDeleteOwnPost}
+        onDeleteOwnPost={(id) => handleDeleteOwnPost(id, modTarget?.targetType)}
         onClose={() => setModTarget(null)}
+      />
+
+      <ShareRecommendationSheet
+        visible={shareRecOpen}
+        authorName={store.userName}
+        defaultLanguage={store.selectedLanguage}
+        mediaTypes={store.mediaTypes.map((m) => ({ id: m.id, label: m.title }))}
+        libraryItems={store.mediaLibrary}
+        logs={store.logs}
+        submitting={submittingRec}
+        onSubmit={(payloadJson) => {
+          setSubmittingRec(true);
+          if (!communityCreateRecommendation(payloadJson)) {
+            setSubmittingRec(false);
+          }
+        }}
+        onClose={() => setShareRecOpen(false)}
       />
 
       <ReportSheet

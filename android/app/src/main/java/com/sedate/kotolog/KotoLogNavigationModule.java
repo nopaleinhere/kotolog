@@ -51,6 +51,9 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCommunityJoinSquad(String inviteCode);
         void onCommunityLeaveSquad(String squadId);
         void onCommunityDeleteSquad(String squadId);
+        void onCommunityFetchRecommendations();
+        void onCommunityCreateRecommendation(String payloadJson);
+        void onCommunityDeleteRecommendation(String recId);
         void onCheckAnkiDroidStatus();
         void onRequestAnkiDroidPermission();
         void onSendToAnkiDroid(
@@ -453,6 +456,30 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onCommunityDeleteSquad(squadId != null ? squadId : "");
+        }
+    }
+
+    @LynxMethod
+    public void communityFetchRecommendations() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityFetchRecommendations();
+        }
+    }
+
+    @LynxMethod
+    public void communityCreateRecommendation(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityCreateRecommendation(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void communityDeleteRecommendation(String recId) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityDeleteRecommendation(recId != null ? recId : "");
         }
     }
 

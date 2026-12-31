@@ -161,6 +161,45 @@ export function communityDeleteSquad(squadId: string): boolean {
   return false;
 }
 
+export function communityFetchRecommendations(): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.communityFetchRecommendations === 'function') {
+      mod.communityFetchRecommendations();
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function communityCreateRecommendation(payloadJson: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.communityCreateRecommendation === 'function') {
+      mod.communityCreateRecommendation(payloadJson);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
+export function communityDeleteRecommendation(recId: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.communityDeleteRecommendation === 'function') {
+      mod.communityDeleteRecommendation(recId);
+      return true;
+    }
+  } catch {
+    // No-op
+  }
+  return false;
+}
+
 export function useCommunityListeners(handlers: {
   onProfileSyncResult?: (ok: boolean, message: string) => void;
   onLeaderboardResult?: (
@@ -184,6 +223,13 @@ export function useCommunityListeners(handlers: {
     message: string,
   ) => void;
   onSquadActionResult?: (ok: boolean, action: string, message: string) => void;
+  onRecommendationsResult?: (
+    ok: boolean,
+    recsJson: string,
+    currentUid: string,
+    message: string,
+  ) => void;
+  onRecommendationActionResult?: (ok: boolean, action: string, message: string) => void;
 }): void {
   const ref = useRef(handlers);
   ref.current = handlers;
@@ -246,6 +292,21 @@ export function useCommunityListeners(handlers: {
         typeof args[2] === 'string' ? args[2] : '',
       );
     };
+    const recsListener = (...args: unknown[]) => {
+      ref.current.onRecommendationsResult?.(
+        args[0] === true,
+        typeof args[1] === 'string' ? args[1] : '[]',
+        typeof args[2] === 'string' ? args[2] : '',
+        typeof args[3] === 'string' ? args[3] : '',
+      );
+    };
+    const recActionListener = (...args: unknown[]) => {
+      ref.current.onRecommendationActionResult?.(
+        args[0] === true,
+        typeof args[1] === 'string' ? args[1] : '',
+        typeof args[2] === 'string' ? args[2] : '',
+      );
+    };
     emitter.addListener('onCommunityProfileSyncResult', syncListener);
     emitter.addListener('onCommunityLeaderboardResult', boardListener);
     emitter.addListener('onCommunityFeedResult', feedListener);
@@ -253,6 +314,8 @@ export function useCommunityListeners(handlers: {
     emitter.addListener('onCommunityReportResult', reportListener);
     emitter.addListener('onCommunitySquadsResult', squadsListener);
     emitter.addListener('onCommunitySquadActionResult', squadActionListener);
+    emitter.addListener('onCommunityRecommendationsResult', recsListener);
+    emitter.addListener('onCommunityRecommendationActionResult', recActionListener);
     return () => {
       emitter.removeListener('onCommunityProfileSyncResult', syncListener);
       emitter.removeListener('onCommunityLeaderboardResult', boardListener);
@@ -261,6 +324,8 @@ export function useCommunityListeners(handlers: {
       emitter.removeListener('onCommunityReportResult', reportListener);
       emitter.removeListener('onCommunitySquadsResult', squadsListener);
       emitter.removeListener('onCommunitySquadActionResult', squadActionListener);
+      emitter.removeListener('onCommunityRecommendationsResult', recsListener);
+      emitter.removeListener('onCommunityRecommendationActionResult', recActionListener);
     };
   }, []);
 }

@@ -27,9 +27,11 @@ public final class CommunitySyncManager {
     private static final String SUBCOLLECTION_CHEERS = "cheers";
     private static final String COLLECTION_REPORTS = "reports";
     private static final String COLLECTION_SQUADS = "squads";
+    private static final String COLLECTION_RECOMMENDATIONS = "mediaRecommendations";
     private static final int LEADERBOARD_LIMIT = 60;
     private static final int FEED_LIMIT = 35;
     private static final int SQUAD_LIMIT = 20;
+    private static final int RECOMMENDATIONS_LIMIT = 50;
 
     public interface SyncCallback {
         void onResult(boolean ok, String message);
@@ -45,6 +47,10 @@ public final class CommunitySyncManager {
 
     public interface SquadsCallback {
         void onResult(boolean ok, String squadsJson, String currentUid, String message);
+    }
+
+    public interface RecommendationsCallback {
+        void onResult(boolean ok, String recsJson, String currentUid, String message);
     }
 
     private CommunitySyncManager() {}
@@ -889,6 +895,175 @@ public final class CommunitySyncManager {
         } catch (Throwable t) {
             callback.onResult(false, "Gagal menghubungi server komunitas.");
         }
+    }
+
+    public static void fetchRecommendations(RecommendationsCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, "[]", "", notConfiguredMessage());
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                callback.onResult(false, "[]", "", "Silakan masuk ke Cloud Sync terlebih dahulu.");
+                return;
+            }
+            String currentUid = user.getUid();
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            db.collection(COLLECTION_RECOMMENDATIONS)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(RECOMMENDATIONS_LIMIT)
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (!task.isSuccessful() || task.getResult() == null) {
+                        callback.onResult(
+                            false,
+                            "[]",
+                            currentUid,
+                            friendlyFirestoreError(task.getException(), "Gagal memuat rekomendasi media.")
+                        );
+                        return;
+                    }
+                    List<DocumentSnapshot> docs = task.getResult().getDocuments();
+                    if (docs.isEmpty()) {
+                        callback.onResult(true, "[]", currentUid, "");
+                        return;
+                    }
+                    List<String> uniqueAuthorUids = new ArrayList<>();
+                    List<Task<DocumentSnapshot>> profileTasks = new ArrayList<>();
+                    for (DocumentSnapshot snap : docs) {
+                        Object rawAuthorUid = snap.get("authorUid");
+                        String authorUid = rawAuthorUid != null ? String.valueOf(rawAuthorUid).trim() : "";
+                        if (!authorUid.isEmpty() && !uniqueAuthorUids.contains(authorUid)) {
+                            uniqueAuthorUids.add(authorUid);
+                            profileTasks.add(db.collection(COLLECTION_PUBLIC_PROFILES).document(authorUid).get());
+                        }
+                    }
+                    Tasks.whenAllComplete(profileTasks).addOnCompleteListener(allDone -> {
+                        try {
+                            Map<String, String> avatarByUid = new HashMap<>();
+                            for (int i = 0; i < uniqueAuthorUids.size(); i++) {
+                                Task<DocumentSnapshot> pt = profileTasks.get(i);
+                                if (pt.isSuccessful() && pt.getResult() != null && pt.getResult().exists()) {
+                                    String av = pt.getResult().getString("avatarUrl");
+                                    if (av != null && !av.trim().isEmpty()) {
+                                        avatarByUid.put(uniqueAuthorUids.get(i), av.trim());
+                                    }
+                                }
+                            }
+                            JSONArray arr = new JSONArray();
+                            for (DocumentSnapshot snap : docs) {
+                                Map<String, Object> data = snap.getData();
+                                if (data == null) continue;
+                                String authorUid = data.get("authorUid") != null ? String.valueOf(data.get("authorUid")).trim() : "";
+                                JSONObject item = new JSONObject();
+                                item.put("id", snap.getId());
+                                item.put("authorUid", authorUid);
+                                item.put("authorName", data.get("authorName") != null ? String.valueOf(data.get("authorName")) : "");
+                                String av = avatarByUid.get(authorUid);
+                                item.put("authorAvatarUrl", av != null ? av : "");
+                                item.put("title", data.get("title") != null ? String.valueOf(data.get("title")) : "");
+                                item.put("language", data.get("language") != null ? String.valueOf(data.get("language")) : "ja");
+                                item.put("media", data.get("media") != null ? String.valueOf(data.get("media")) : "anime");
+                                item.put("avgComprehension", toDouble(data.get("avgComprehension"), 3.0));
+                                item.put("note", data.get("note") != null ? String.valueOf(data.get("note")) : "");
+                                item.put("createdAt", data.get("createdAt") != null ? String.valueOf(data.get("createdAt")) : "");
+                                arr.put(item);
+                            }
+                            callback.onResult(true, arr.toString(), currentUid, "");
+                        } catch (Throwable t) {
+                            callback.onResult(false, "[]", currentUid, "Gagal membaca rekomendasi media.");
+                        }
+                    });
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "[]", "", "Gagal menghubungi server komunitas.");
+        }
+    }
+
+    public static void createRecommendation(String payloadJson, SyncCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, notConfiguredMessage());
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                callback.onResult(false, "Silakan masuk ke Cloud Sync terlebih dahulu.");
+                return;
+            }
+            JSONObject obj = new JSONObject(payloadJson != null ? payloadJson : "{}");
+            double avgComp = Math.max(1.0, Math.min(5.0, obj.optDouble("avgComprehension", 3.0)));
+            String note = obj.optString("note", "").trim();
+            if (note.length() > 200) note = note.substring(0, 200);
+
+            Map<String, Object> doc = new HashMap<>();
+            doc.put("authorUid", user.getUid());
+            doc.put("authorName", clampString(obj.optString("authorName"), 40, "KotoLog Learner"));
+            doc.put("title", clampString(obj.optString("title"), 100, "Rekomendasi Media"));
+            doc.put("language", clampString(obj.optString("language"), 8, "ja"));
+            doc.put("media", clampString(obj.optString("media"), 40, "anime"));
+            doc.put("avgComprehension", avgComp);
+            doc.put("note", note);
+            doc.put("createdAt", formatIsoUtcNow());
+
+            FirebaseFirestore.getInstance()
+                .collection(COLLECTION_RECOMMENDATIONS)
+                .add(doc)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        callback.onResult(true, "");
+                    } else {
+                        callback.onResult(
+                            false,
+                            friendlyFirestoreError(task.getException(), "Gagal membagikan rekomendasi media.")
+                        );
+                    }
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "Gagal memproses rekomendasi media.");
+        }
+    }
+
+    public static void deleteRecommendation(String recId, SyncCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, notConfiguredMessage());
+            return;
+        }
+        if (recId == null || recId.trim().isEmpty()) {
+            callback.onResult(false, "ID rekomendasi tidak valid.");
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                callback.onResult(false, "Silakan masuk ke Cloud Sync terlebih dahulu.");
+                return;
+            }
+            FirebaseFirestore.getInstance()
+                .collection(COLLECTION_RECOMMENDATIONS)
+                .document(recId.trim())
+                .delete()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        callback.onResult(true, "");
+                    } else {
+                        callback.onResult(
+                            false,
+                            friendlyFirestoreError(task.getException(), "Gagal menghapus rekomendasi.")
+                        );
+                    }
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "Gagal menghubungi server komunitas.");
+        }
+    }
+
+    private static double toDouble(Object val, double fallback) {
+        if (val instanceof Number) {
+            return ((Number) val).doubleValue();
+        }
+        return fallback;
     }
 
     private static int toInt(Object val) {

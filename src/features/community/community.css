@@ -2167,3 +2167,114 @@
 .AppShell--light .CommunityOwnerTag__text {
   color: #b45309;
 }
+
+/* ===== KTL-059: Community Media Recommendations Styles (Dark, Midnight, Light) ===== */
+.CommunityRecList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.CommunityRecCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px;
+  border-radius: 14px;
+  background-color: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-sizing: border-box;
+}
+
+.CommunityRecCard__top {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.CommunityRecCard__titleMeta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.CommunityRecCard__title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.CommunityRecCard__badges {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.CommunityRecBadge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.CommunityRecBadge__text {
+  font-size: 10px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.CommunityRecBadge--comp {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.CommunityRecBadge__compText {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+.CommunityRecCard__footer {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+/* Midnight overrides */
+.AppShell--midnight .CommunityRecCard {
+  background-color: rgba(2, 6, 23, 0.85);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+/* Light overrides */
+.AppShell--light .CommunityRecCard {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityRecCard__title {
+  color: #0f172a;
+}
+
+.AppShell--light .CommunityRecBadge {
+  background-color: #e2e8f0;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityRecBadge__text {
+  color: #334155;
+}
+
+.AppShell--light .CommunityRecBadge--comp {
+  background-color: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.AppShell--light .CommunityRecBadge__compText {
+  color: #b45309;
+}
