@@ -49,6 +49,21 @@ public final class CommunitySyncManager {
         return Math.max(min, Math.min(max, value));
     }
 
+    private static String friendlyFirestoreError(Exception ex, String fallback) {
+        String raw = ex != null && ex.getMessage() != null ? ex.getMessage().trim() : "";
+        String upper = raw.toUpperCase(Locale.US);
+        if (upper.contains("PERMISSION_DENIED")) {
+            return "Akses komunitas belum aktif di server. Pastikan aturan Firestore (firestore.rules) sudah dipublikasikan.";
+        }
+        if (upper.contains("UNAVAILABLE") || upper.contains("NETWORK") || upper.contains("DEADLINE_EXCEEDED")) {
+            return "Koneksi ke server komunitas bermasalah. Periksa jaringan lalu coba lagi.";
+        }
+        if (upper.contains("UNAUTHENTICATED")) {
+            return "Sesi login telah berakhir. Silakan masuk kembali ke Cloud Sync.";
+        }
+        return fallback;
+    }
+
     public static void syncPublicProfile(String payloadJson, SyncCallback callback) {
         if (!KotoLogApplication.isFirebaseInitialized()) {
             callback.onResult(false, notConfiguredMessage());
@@ -106,8 +121,10 @@ public final class CommunitySyncManager {
                     if (task.isSuccessful()) {
                         callback.onResult(true, "");
                     } else {
-                        Exception ex = task.getException();
-                        String msg = ex != null && ex.getMessage() != null ? ex.getMessage() : "Gagal menyimpan profil publik.";
+                        String msg = friendlyFirestoreError(
+                            task.getException(),
+                            "Gagal menyimpan profil publik. Silakan coba lagi."
+                        );
                         callback.onResult(false, msg);
                     }
                 });
@@ -140,8 +157,10 @@ public final class CommunitySyncManager {
                 .get()
                 .addOnCompleteListener(task -> {
                     if (!task.isSuccessful() || task.getResult() == null) {
-                        Exception ex = task.getException();
-                        String msg = ex != null && ex.getMessage() != null ? ex.getMessage() : "Gagal memuat papan peringkat.";
+                        String msg = friendlyFirestoreError(
+                            task.getException(),
+                            "Gagal memuat papan peringkat. Silakan coba lagi."
+                        );
                         callback.onResult(false, "[]", currentUid, msg);
                         return;
                     }

@@ -4,6 +4,7 @@ import avatarDefault from '../../../assets/avatar-default.png';
 import { AppButton } from '../../../shared/components/AppButton';
 import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { Icon } from '../../../shared/components/Icon';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
 import { TitleCrestBadge } from '../../../shared/components/TitleCrestBadge';
 import { ToastBanner } from '../../../shared/components/ToastBanner';
 import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
@@ -50,8 +51,10 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [boardError, setBoardError] = useState('');
   const [toast, setToast] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const [privacyPopoverOpen, setPrivacyPopoverOpen] = useState(false);
+  const [langDialogOpen, setLangDialogOpen] = useState(false);
 
   useBackDismissable(privacyPopoverOpen, () => setPrivacyPopoverOpen(false));
+  useBackDismissable(langDialogOpen, () => setLangDialogOpen(false));
 
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const isPublic = store.settings.communityPublicProfile === true;
@@ -269,11 +272,14 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
           bindtap={() => setPrivacyPopoverOpen(false)}
         >
           <view
-            data-testid="community-privacy-popover"
-            className="CommunityPrivacyPopover"
+            data-testid="community-privacy-dropdown"
+            className="CommunityPrivacyDropdown"
             catchtap={() => {}}
           >
-            <view className="CommunityPrivacyPopover__caret" />
+            <text className="CommunityPrivacyDropdown__title">
+              {STRINGS.community.myProfileTitle}
+            </text>
+            <view className="CommunityHairline" />
             <ToggleSwitch
               testId="community-tab-privacy-switch"
               checked={isPublic}
@@ -405,25 +411,45 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
           </view>
         ) : (
           <view className="Card CommunityBoardCard" data-testid="community-leaderboard-card">
-            <view className="RowBetween">
-              <view className="CommunityBoardHeading">
-                <text className="SectionTitle">{STRINGS.community.leaderboardTitle}</text>
-              </view>
-              <view
-                data-testid="community-refresh-btn"
-                className={
-                  loadingBoard
-                    ? 'CommunityRefreshPill CommunityRefreshPill--busy'
-                    : 'CommunityRefreshPill'
-                }
-                bindtap={() => {
-                  if (!loadingBoard) fetchBoard();
-                }}
-              >
-                <Icon name="reset" size={12} color={shieldColor} />
-                <text className="CommunityRefreshPill__text">
-                  {STRINGS.community.leaderboardRefresh}
-                </text>
+            <view className="RowBetween CommunityBoardHeaderRow">
+              <text className="SectionTitle">{STRINGS.community.leaderboardTitle}</text>
+              <view className="CommunityBoardHeaderActions">
+                <view
+                  data-testid="community-lang-filter-btn"
+                  className="CommunityLangTriggerBtn"
+                  bindtap={() => setLangDialogOpen(true)}
+                >
+                  {languageFilter !== 'all' && LANGUAGE_MAP[languageFilter] && (
+                    <image
+                      src={LANGUAGE_MAP[languageFilter].flag}
+                      mode="aspectFit"
+                      className="CommunityLangTriggerBtn__flag"
+                    />
+                  )}
+                  <text className="CommunityLangTriggerBtn__text">
+                    {languageFilter === 'all'
+                      ? STRINGS.common.scope.allLanguages
+                      : LANGUAGE_MAP[languageFilter]?.label ?? languageFilter}
+                  </text>
+                  <ExpandChevron
+                    expanded={langDialogOpen}
+                    size={10}
+                    theme={store.settings.theme}
+                  />
+                </view>
+                <view
+                  data-testid="community-refresh-btn"
+                  className={
+                    loadingBoard
+                      ? 'CommunityRefreshIconBtn CommunityRefreshIconBtn--busy'
+                      : 'CommunityRefreshIconBtn'
+                  }
+                  bindtap={() => {
+                    if (!loadingBoard) fetchBoard();
+                  }}
+                >
+                  <Icon name="reset" size={14} color={shieldColor} />
+                </view>
               </view>
             </view>
 
@@ -495,61 +521,19 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
               </view>
             </view>
 
-            <scroll-view scroll-x className="CommunityLangScroll">
-              <view className="CommunityLangChipRow">
-                <view
-                  className={
-                    languageFilter === 'all'
-                      ? 'CommunityLangChip CommunityLangChip--active'
-                      : 'CommunityLangChip'
-                  }
-                  bindtap={() => setLanguageFilter('all')}
-                >
-                  <text
-                    className={
-                      languageFilter === 'all'
-                        ? 'CommunityLangChip__text CommunityLangChip__text--active'
-                        : 'CommunityLangChip__text'
-                    }
-                  >
-                    {STRINGS.common.scope.allLanguages}
-                  </text>
-                </view>
-                {LANGUAGES.map((lang) => {
-                  const active = languageFilter === lang.id;
-                  return (
-                    <view
-                      key={lang.id}
-                      className={
-                        active
-                          ? 'CommunityLangChip CommunityLangChip--active'
-                          : 'CommunityLangChip'
-                      }
-                      bindtap={() => setLanguageFilter(lang.id)}
-                    >
-                      <image
-                        src={lang.flag}
-                        mode="aspectFit"
-                        className="CommunityLangChip__flag"
-                      />
-                      <text
-                        className={
-                          active
-                            ? 'CommunityLangChip__text CommunityLangChip__text--active'
-                            : 'CommunityLangChip__text'
-                        }
-                      >
-                        {lang.label}
-                      </text>
-                    </view>
-                  );
-                })}
-              </view>
-            </scroll-view>
-
             {boardError ? (
-              <view className="CommunityInlineState">
+              <view className="CommunityInlineState CommunityInlineState--error">
+                <view className="CommunityErrorIconWrap">
+                  <Icon name="shield" size={20} color="#f87171" />
+                </view>
                 <text className="CommunityErrorText">{boardError}</text>
+                <AppButton
+                  variant="secondary"
+                  size="sm"
+                  testId="community-retry-btn"
+                  label={STRINGS.community.retryBtn}
+                  onPress={fetchBoard}
+                />
               </view>
             ) : loadingBoard ? (
               <view className="CommunityInlineState">
@@ -716,6 +700,103 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         )}
       </view>
     </scroll-view>
+
+      {langDialogOpen && (
+        <view
+          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
+          {...OVERLAY_TOUCH_GUARD}
+        >
+          <view className="LanguageDialog ConfirmDialog--enter" {...OVERLAY_SURFACE_GUARD}>
+            <view className="LanguageDialog__header">
+              <view className="ModalHeader__titleWrap">
+                <text className="SectionTitle">{STRINGS.community.filterLanguageTitle}</text>
+                <text className="MutedText">{STRINGS.community.filterLanguageSubtitle}</text>
+              </view>
+              <view
+                className="FilterCloseIconBtn"
+                data-testid="community-lang-dialog-close-btn"
+                bindtap={() => setLangDialogOpen(false)}
+              >
+                <text className="FilterCloseIconBtn__text">✕</text>
+              </view>
+            </view>
+
+            <view className="LanguageList">
+              <view
+                data-testid="community-lang-option-all"
+                className={
+                  languageFilter === 'all'
+                    ? 'LanguageOption LanguageOption--active'
+                    : 'LanguageOption'
+                }
+                bindtap={() => {
+                  setLanguageFilter('all');
+                  setLangDialogOpen(false);
+                }}
+              >
+                <view className="LanguageOption__left">
+                  <view className="CommunityAllLangIcon">
+                    <Icon name="compass" size={16} color={shieldColor} />
+                  </view>
+                  <view className="LanguageOption__names">
+                    <text className="LanguageOption__label">
+                      {STRINGS.common.scope.allLanguages}
+                    </text>
+                    <text className="MutedText">{STRINGS.community.allLanguagesDesc}</text>
+                  </view>
+                </view>
+                {languageFilter === 'all' && (
+                  <text className="LanguageOption__check" style={{ color: shieldColor }}>
+                    ✓
+                  </text>
+                )}
+              </view>
+
+              {LANGUAGES.map((lang) => {
+                const selected = languageFilter === lang.id;
+                return (
+                  <view
+                    key={lang.id}
+                    data-testid={`community-lang-option-${lang.id}`}
+                    className={
+                      selected
+                        ? 'LanguageOption LanguageOption--active'
+                        : 'LanguageOption'
+                    }
+                    style={
+                      selected
+                        ? { borderColor: lang.color, backgroundColor: lang.softBg }
+                        : undefined
+                    }
+                    bindtap={() => {
+                      setLanguageFilter(lang.id);
+                      setLangDialogOpen(false);
+                    }}
+                  >
+                    <view className="LanguageOption__left">
+                      <image src={lang.flag} mode="aspectFit" className="LanguageOption__flag" />
+                      <view className="LanguageOption__names">
+                        <text
+                          className="LanguageOption__label"
+                          style={selected ? { color: isLight ? '#0f172a' : lang.color } : undefined}
+                        >
+                          {lang.label}
+                        </text>
+                        <text className="MutedText">{lang.nativeLabel}</text>
+                      </view>
+                    </view>
+                    {selected && (
+                      <text className="LanguageOption__check" style={{ color: lang.color }}>
+                        ✓
+                      </text>
+                    )}
+                  </view>
+                );
+              })}
+            </view>
+          </view>
+        </view>
+      )}
     </view>
   );
 }

@@ -9,7 +9,7 @@
   height: 100%;
 }
 
-/* Privacy Tooltip Popover */
+/* Privacy Dropdown Menu */
 .CommunityPopoverBackdrop {
   position: absolute;
   top: 0;
@@ -17,36 +17,31 @@
   right: 0;
   bottom: 0;
   z-index: 30;
-  background-color: rgba(2, 6, 23, 0.28);
+  background-color: rgba(2, 6, 23, 0.24);
 }
 
-.CommunityPrivacyPopover {
+.CommunityPrivacyDropdown {
   position: absolute;
-  top: calc(64px + env(safe-area-inset-top));
-  right: 16px;
+  top: calc(58px + env(safe-area-inset-top));
+  right: 18px;
   width: 288px;
-  max-width: calc(100% - 32px);
+  max-width: calc(100% - 36px);
   z-index: 35;
   padding: 14px;
-  border-radius: 16px;
+  border-radius: 14px;
   background-color: #1e293b;
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  border: 1px solid rgba(56, 189, 248, 0.3);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   box-sizing: border-box;
 }
 
-.CommunityPrivacyPopover__caret {
-  position: absolute;
-  top: -6px;
-  right: 24px;
-  width: 12px;
-  height: 12px;
-  transform: rotate(45deg);
-  background-color: #1e293b;
-  border-top: 1px solid rgba(56, 189, 248, 0.32);
-  border-left: 1px solid rgba(56, 189, 248, 0.32);
+.CommunityPrivacyDropdown__title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: #cbd5e1;
 }
 
 .CommunityScreen {
@@ -328,32 +323,68 @@
   gap: 12px;
 }
 
-.CommunityBoardHeading {
+.CommunityBoardHeaderRow {
+  align-items: center;
+  gap: 8px;
+}
+
+.CommunityBoardHeaderActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.CommunityLangTriggerBtn {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 6px;
-}
-
-.CommunityRefreshPill {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 11px;
+  height: 32px;
+  padding: 0 11px;
   border-radius: 999px;
-  background-color: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  background-color: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-sizing: border-box;
 }
 
-.CommunityRefreshPill--busy {
-  opacity: 0.55;
+.CommunityLangTriggerBtn__flag {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
 }
 
-.CommunityRefreshPill__text {
+.CommunityLangTriggerBtn__text {
   font-size: 11px;
   font-weight: 700;
-  color: #7dd3fc;
+  color: #e2e8f0;
+}
+
+.CommunityRefreshIconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background-color: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.CommunityRefreshIconBtn--busy {
+  opacity: 0.5;
+}
+
+.CommunityAllLangIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .CommunityFairnessBanner {
@@ -501,11 +532,31 @@
   max-width: 260px;
 }
 
+.CommunityInlineState--error {
+  border-radius: 14px;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  background-color: rgba(239, 68, 68, 0.08);
+  gap: 10px;
+}
+
+.CommunityErrorIconWrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 21px;
+  background-color: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .CommunityErrorText {
   font-size: 12px;
+  line-height: 17px;
   font-weight: 600;
-  color: #f87171;
+  color: #fca5a5;
   text-align: center;
+  max-width: 280px;
 }
 
 /* Podium (Top 3) */
@@ -790,8 +841,7 @@
   background-color: rgba(2, 6, 23, 0.42);
 }
 
-.AppShell--midnight .CommunityPrivacyPopover,
-.AppShell--midnight .CommunityPrivacyPopover__caret {
+.AppShell--midnight .CommunityPrivacyDropdown {
   background-color: #0f172a;
   border-color: rgba(56, 189, 248, 0.28);
 }
@@ -830,15 +880,36 @@
   background-color: rgba(15, 23, 42, 0.14);
 }
 
-.AppShell--light .CommunityPrivacyPopover {
+.AppShell--light .CommunityPrivacyDropdown {
   background-color: #ffffff;
   border-color: #cbd5e1;
 }
 
-.AppShell--light .CommunityPrivacyPopover__caret {
-  background-color: #ffffff;
-  border-top-color: #cbd5e1;
-  border-left-color: #cbd5e1;
+.AppShell--light .CommunityPrivacyDropdown__title {
+  color: #475569;
+}
+
+.AppShell--light .CommunityLangTriggerBtn {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityLangTriggerBtn__text {
+  color: #0f172a;
+}
+
+.AppShell--light .CommunityRefreshIconBtn {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+.AppShell--light .CommunityInlineState--error {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+.AppShell--light .CommunityErrorText {
+  color: #dc2626;
 }
 
 .AppShell--light .CommunityAppBar {
