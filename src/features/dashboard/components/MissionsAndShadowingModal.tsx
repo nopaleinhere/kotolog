@@ -57,6 +57,9 @@ export function MissionsAndShadowingModal({
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [savedTakeId, setSavedTakeId] = useState<string | null>(null);
   const [starPopKey, setStarPopKey] = useState(0);
+  const [compareSlotAId, setCompareSlotAId] = useState<string | null>(null);
+  const [compareSlotBId, setCompareSlotBId] = useState<string | null>(null);
+  const [activeCompareSlot, setActiveCompareSlot] = useState<'A' | 'B'>('A');
   const [playingTarget, setPlayingTarget] = useState<
     { kind: 'main' } | { kind: 'favorite'; takeId: string } | null
   >(null);
@@ -495,8 +498,9 @@ export function MissionsAndShadowingModal({
                         <IconButton
                           variant="delete"
                           icon="trash"
-                          iconSize={15}
+                          iconSize={16}
                           iconColor={deleteIconColor}
+                          className="ShadowingDeleteIconBtn"
                           testId="shadowing-delete-btn"
                           onPress={() => {
                             setPlayingTarget(null);
@@ -566,8 +570,35 @@ export function MissionsAndShadowingModal({
                 if (langTakes.length === 0) return null;
                 const playIconColor = store.settings.theme === 'light' ? '#0284c7' : '#38bdf8';
                 const pauseIconColor = store.settings.theme === 'light' ? '#059669' : '#34d399';
-                const oldestPlaying = pair ? activeFavoriteId === pair.oldest.id : false;
-                const latestPlaying = pair ? activeFavoriteId === pair.latest.id : false;
+                const slotA =
+                  langTakes.find((t) => t.id === compareSlotAId) ??
+                  pair?.oldest ??
+                  langTakes[0] ??
+                  null;
+                const slotB =
+                  langTakes.length >= 2
+                    ? langTakes.find((t) => t.id === compareSlotBId && t.id !== slotA?.id) ??
+                      (pair?.latest && pair.latest.id !== slotA?.id ? pair.latest : null) ??
+                      langTakes.find((t) => t.id !== slotA?.id) ??
+                      null
+                    : null;
+                const slotAPlaying = slotA ? activeFavoriteId === slotA.id : false;
+                const slotBPlaying = slotB ? activeFavoriteId === slotB.id : false;
+
+                const assignTakeToCompare = (takeId: string) => {
+                  if (activeCompareSlot === 'A') {
+                    if (slotB && takeId === slotB.id && slotA) {
+                      setCompareSlotBId(slotA.id);
+                    }
+                    setCompareSlotAId(takeId);
+                  } else {
+                    if (slotA && takeId === slotA.id && slotB) {
+                      setCompareSlotAId(slotB.id);
+                    }
+                    setCompareSlotBId(takeId);
+                  }
+                };
+
                 return (
                   <view className="ShadowingFavCard">
                     <view className="RowBetween">
@@ -580,137 +611,139 @@ export function MissionsAndShadowingModal({
                       <text className="ShadowingFavCard__speedTag">{`${playbackSpeed}x`}</text>
                     </view>
 
-                    {pair && (
+                    {slotA && (
                       <view className="ShadowingCompareGrid">
                         <view
-                          className={
-                            oldestPlaying
-                              ? 'ShadowingCompareTile ShadowingCompareTile--playing'
-                              : 'ShadowingCompareTile'
-                          }
-                          bindtap={() => handleToggleFavoritePlay(pair.oldest)}
+                          className={[
+                            'ShadowingCompareTile',
+                            slotAPlaying ? 'ShadowingCompareTile--playing' : '',
+                            activeCompareSlot === 'A' ? 'ShadowingCompareTile--target' : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
+                          bindtap={() => setActiveCompareSlot('A')}
                         >
                           <view className="ShadowingCompareTile__meta">
                             <text className="ShadowingCompareTile__tag">
-                              {STRINGS.dashboard.missions.compareOld.toUpperCase()}
+                              {`A • ${slotA.label}`}
                             </text>
                             <text
                               className={
-                                oldestPlaying
+                                slotAPlaying
                                   ? 'ShadowingCompareTile__dur ShadowingFavRow__dur--playing'
                                   : 'ShadowingCompareTile__dur'
                               }
                             >
                               {formatAudioSeconds(
-                                oldestPlaying ? favRemainingSeconds : pair.oldest.durationSeconds,
+                                slotAPlaying ? favRemainingSeconds : slotA.durationSeconds,
                               )}
                             </text>
-                            <text className="MutedText">{pair.oldest.dateKey.slice(5)}</text>
+                            <text className="MutedText">{slotA.dateKey.slice(5)}</text>
                           </view>
                           <IconButton
                             variant="tts"
-                            active={oldestPlaying}
-                            icon={oldestPlaying ? 'pause' : 'play'}
+                            active={slotAPlaying}
+                            icon={slotAPlaying ? 'pause' : 'play'}
                             iconSize={13}
-                            iconColor={oldestPlaying ? pauseIconColor : playIconColor}
+                            iconColor={slotAPlaying ? pauseIconColor : playIconColor}
                             stopPropagation
-                            onPress={() => handleToggleFavoritePlay(pair.oldest)}
+                            onPress={() => handleToggleFavoritePlay(slotA)}
                           />
                         </view>
 
-                        <view
-                          className={
-                            latestPlaying
-                              ? 'ShadowingCompareTile ShadowingCompareTile--playing'
-                              : 'ShadowingCompareTile ShadowingCompareTile--latest'
-                          }
-                          bindtap={() => handleToggleFavoritePlay(pair.latest)}
-                        >
-                          <view className="ShadowingCompareTile__meta">
-                            <text className="ShadowingCompareTile__tag ShadowingCompareTile__tag--latest">
-                              {STRINGS.dashboard.missions.compareNew.toUpperCase()}
-                            </text>
-                            <text
-                              className={
-                                latestPlaying
-                                  ? 'ShadowingCompareTile__dur ShadowingFavRow__dur--playing'
-                                  : 'ShadowingCompareTile__dur'
-                              }
-                            >
-                              {formatAudioSeconds(
-                                latestPlaying ? favRemainingSeconds : pair.latest.durationSeconds,
-                              )}
-                            </text>
-                            <text className="MutedText">{pair.latest.dateKey.slice(5)}</text>
+                        {slotB && (
+                          <view
+                            className={[
+                              'ShadowingCompareTile',
+                              'ShadowingCompareTile--latest',
+                              slotBPlaying ? 'ShadowingCompareTile--playing' : '',
+                              activeCompareSlot === 'B' ? 'ShadowingCompareTile--target' : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' ')}
+                            bindtap={() => setActiveCompareSlot('B')}
+                          >
+                            <view className="ShadowingCompareTile__meta">
+                              <text className="ShadowingCompareTile__tag ShadowingCompareTile__tag--latest">
+                                {`B • ${slotB.label}`}
+                              </text>
+                              <text
+                                className={
+                                  slotBPlaying
+                                    ? 'ShadowingCompareTile__dur ShadowingFavRow__dur--playing'
+                                    : 'ShadowingCompareTile__dur'
+                                }
+                              >
+                                {formatAudioSeconds(
+                                  slotBPlaying ? favRemainingSeconds : slotB.durationSeconds,
+                                )}
+                              </text>
+                              <text className="MutedText">{slotB.dateKey.slice(5)}</text>
+                            </view>
+                            <IconButton
+                              variant="tts"
+                              active={slotBPlaying}
+                              icon={slotBPlaying ? 'pause' : 'play'}
+                              iconSize={13}
+                              iconColor={slotBPlaying ? pauseIconColor : playIconColor}
+                              stopPropagation
+                              onPress={() => handleToggleFavoritePlay(slotB)}
+                            />
                           </view>
-                          <IconButton
-                            variant="tts"
-                            active={latestPlaying}
-                            icon={latestPlaying ? 'pause' : 'play'}
-                            iconSize={13}
-                            iconColor={latestPlaying ? pauseIconColor : playIconColor}
-                            stopPropagation
-                            onPress={() => handleToggleFavoritePlay(pair.latest)}
-                          />
-                        </view>
+                        )}
                       </view>
                     )}
 
                     <view className="ShadowingFavList">
                       {langTakes.slice(0, 6).map((take) => {
-                        const isThisPlaying = activeFavoriteId === take.id;
+                        const selectedSlot =
+                          slotA?.id === take.id ? 'A' : slotB?.id === take.id ? 'B' : null;
                         return (
                           <view
                             key={take.id}
                             className={
-                              isThisPlaying
-                                ? 'ShadowingFavRow ShadowingFavRow--playing'
+                              selectedSlot
+                                ? 'ShadowingFavRow ShadowingFavRow--selected'
                                 : 'ShadowingFavRow'
                             }
+                            bindtap={() => assignTakeToCompare(take.id)}
                           >
                             <view className="ShadowingFavRow__info">
-                              <text className="ShadowingFavRow__title">{take.label}</text>
-                              <text
-                                className={
-                                  isThisPlaying
-                                    ? 'MutedText ShadowingFavRow__dur--playing'
-                                    : 'MutedText'
-                                }
-                              >
-                                {`${take.dateKey} • ${formatAudioSeconds(
-                                  isThisPlaying ? favRemainingSeconds : take.durationSeconds,
-                                )}`}
+                              <view className="ShadowingFavRow__titleRow">
+                                <text className="ShadowingFavRow__title">{take.label}</text>
+                                {selectedSlot && (
+                                  <text className="ShadowingFavSlotBadge">{selectedSlot}</text>
+                                )}
+                              </view>
+                              <text className="MutedText">
+                                {`${take.dateKey} • ${formatAudioSeconds(take.durationSeconds)}`}
                               </text>
                             </view>
-                            <view className="ShadowingFavRow__actions">
-                              <IconButton
-                                variant="tts"
-                                active={isThisPlaying}
-                                icon={isThisPlaying ? 'pause' : 'play'}
-                                iconSize={13}
-                                iconColor={isThisPlaying ? pauseIconColor : playIconColor}
-                                stopPropagation
-                                onPress={() => handleToggleFavoritePlay(take)}
-                              />
-                              <IconButton
-                                variant="delete"
-                                icon="trash"
-                                iconSize={13}
-                                iconColor={deleteIconColor}
-                                stopPropagation
-                                onPress={() => {
-                                  if (activeFavoriteId === take.id) {
-                                    stopShadowingPlay();
-                                    setPlayingTarget(null);
-                                  }
-                                  if (savedTakeId === take.id) {
-                                    setSavedTakeId(null);
-                                  }
-                                  deleteShadowingFavoriteTake(take.fileName);
-                                  store.deleteShadowingTake(take.id);
-                                }}
-                              />
-                            </view>
+                            <IconButton
+                              variant="delete"
+                              icon="trash"
+                              iconSize={14}
+                              iconColor={deleteIconColor}
+                              className="ShadowingDeleteIconBtn"
+                              stopPropagation
+                              onPress={() => {
+                                if (activeFavoriteId === take.id) {
+                                  stopShadowingPlay();
+                                  setPlayingTarget(null);
+                                }
+                                if (savedTakeId === take.id) {
+                                  setSavedTakeId(null);
+                                }
+                                if (compareSlotAId === take.id) {
+                                  setCompareSlotAId(null);
+                                }
+                                if (compareSlotBId === take.id) {
+                                  setCompareSlotBId(null);
+                                }
+                                deleteShadowingFavoriteTake(take.fileName);
+                                store.deleteShadowingTake(take.id);
+                              }}
+                            />
                           </view>
                         );
                       })}
