@@ -406,6 +406,35 @@
   color: #e2e8f0;
 }
 
+.CommunityScrollInner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+@keyframes communityPullSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.CommunityPullWrap {
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: height 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.CommunityPullWrap--dragging {
+  transition: none;
+}
+
 .CommunityPullIndicator {
   display: flex;
   flex-direction: row;
@@ -413,10 +442,22 @@
   justify-content: center;
   gap: 8px;
   padding: 8px 14px;
+  margin-bottom: 4px;
   border-radius: 999px;
   background-color: rgba(15, 23, 42, 0.72);
   border: 1px solid rgba(148, 163, 184, 0.22);
   align-self: center;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    opacity 0.24s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.CommunityPullIndicator--dragging {
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease;
 }
 
 .CommunityPullIndicator--ready {
@@ -424,10 +465,27 @@
   border-color: rgba(56, 189, 248, 0.45);
 }
 
+.CommunityPullIconWrap {
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.CommunityPullIconWrap--spinning {
+  animation: communityPullSpin 0.85s linear infinite;
+}
+
 .CommunityPullIndicator__text {
   font-size: 11px;
   font-weight: 700;
   color: #cbd5e1;
+}
+
+.CommunityPullIndicator__text--ready {
+  color: #7dd3fc;
 }
 
 .CommunityAllLangIcon {
@@ -1031,6 +1089,11 @@
   border-color: rgba(56, 189, 248, 0.22);
 }
 
+.AppShell--midnight .CommunityPullIndicator {
+  background-color: rgba(2, 6, 23, 0.88);
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
 .AppShell--midnight .CommunityMetricBar,
 .AppShell--midnight .CommunitySegment,
 .AppShell--midnight .CommunityRow,
@@ -1085,6 +1148,10 @@
 
 .AppShell--light .CommunityPullIndicator__text {
   color: #0f172a;
+}
+
+.AppShell--light .CommunityPullIndicator__text--ready {
+  color: #0369a1;
 }
 
 .AppShell--light .CommunityInlineState--error {

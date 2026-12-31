@@ -89,11 +89,21 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [submittingPost, setSubmittingPost] = useState(false);
   const [submittingReport, setSubmittingReport] = useState(false);
   const [pullDistance, setPullDistance] = useState(0);
+  const [isPulling, setIsPulling] = useState(false);
   const scrollTopRef = useRef(0);
   const pullStartYRef = useRef<number | null>(null);
   const lastAutoSyncedRef = useRef<string | null>(null);
   const silentSyncRef = useRef(false);
   const isRefreshing = loadingBoard || loadingFeed;
+  const PULL_THRESHOLD = 52;
+  const PULL_MAX = 84;
+  const REFRESHING_HEIGHT = 54;
+  const ptrHeight = isRefreshing ? REFRESHING_HEIGHT : pullDistance;
+  const pullProgress = Math.min(1, pullDistance / PULL_THRESHOLD);
+  const ptrReady = pullDistance >= PULL_THRESHOLD || isRefreshing;
+  const ptrOpacity = isRefreshing ? 1 : Math.min(1, Math.max(0, (pullDistance - 6) / 28));
+  const ptrScale = isRefreshing ? 1 : 0.84 + 0.16 * pullProgress;
+  const ptrRotateDeg = Math.round(pullProgress * 220);
 
   const handleRefreshAll = () => {
     if (!cloudSignedIn || !isOnline || isRefreshing) return;
@@ -575,8 +585,10 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         bindtouchstart={(e) => {
           if (scrollTopRef.current <= 2 && !isRefreshing && cloudSignedIn && isOnline) {
             pullStartYRef.current = getTouchY(e);
+            setIsPulling(true);
           } else {
             pullStartYRef.current = null;
+            setIsPulling(false);
           }
         }}
         bindtouchmove={(e) => {
@@ -584,45 +596,79 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
           const y = getTouchY(e);
           if (y === null) return;
           const delta = y - pullStartYRef.current;
-          if (delta > 8) {
-            setPullDistance(Math.min(72, Math.round(delta * 0.48)));
+          if (delta > 4) {
+            const damped = Math.min(
+              PULL_MAX,
+              Math.round(PULL_MAX * (1 - Math.exp(-(delta - 4) / 110))),
+            );
+            setPullDistance(damped);
           } else if (pullDistance > 0) {
             setPullDistance(0);
           }
         }}
         bindtouchend={() => {
-          if (pullDistance >= 48) {
+          setIsPulling(false);
+          if (pullDistance >= PULL_THRESHOLD) {
             handleRefreshAll();
           }
           pullStartYRef.current = null;
           setPullDistance(0);
         }}
         bindtouchcancel={() => {
+          setIsPulling(false);
           pullStartYRef.current = null;
           setPullDistance(0);
         }}
       >
-        <view className="ScreenContent CommunityScreen">
-          {(pullDistance > 0 || isRefreshing) && (
+        <view className="CommunityScrollInner">
+          <view
+            className={
+              isPulling ? 'CommunityPullWrap CommunityPullWrap--dragging' : 'CommunityPullWrap'
+            }
+            style={{ height: `${ptrHeight}px` }}
+          >
             <view
               data-testid="community-pull-indicator"
-              className={
-                pullDistance >= 48 || isRefreshing
-                  ? 'CommunityPullIndicator CommunityPullIndicator--ready'
-                  : 'CommunityPullIndicator'
-              }
+              className={[
+                'CommunityPullIndicator',
+                ptrReady ? 'CommunityPullIndicator--ready' : '',
+                isPulling ? 'CommunityPullIndicator--dragging' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={{
+                opacity: ptrOpacity,
+                transform: `scale(${ptrScale.toFixed(3)})`,
+              }}
             >
-              <Icon name="reset" size={14} color={shieldColor} />
-              <text className="CommunityPullIndicator__text">
+              <view
+                className={
+                  isRefreshing
+                    ? 'CommunityPullIconWrap CommunityPullIconWrap--spinning'
+                    : 'CommunityPullIconWrap'
+                }
+                style={isRefreshing ? undefined : { transform: `rotate(${ptrRotateDeg}deg)` }}
+              >
+                <Icon name="reset" size={14} color={ptrReady ? '#38bdf8' : shieldColor} />
+              </view>
+              <text
+                className={
+                  ptrReady
+                    ? 'CommunityPullIndicator__text CommunityPullIndicator__text--ready'
+                    : 'CommunityPullIndicator__text'
+                }
+              >
                 {isRefreshing
                   ? STRINGS.community.refreshing
-                  : pullDistance >= 48
+                  : ptrReady
                     ? STRINGS.community.releaseToRefresh
                     : STRINGS.community.pullToRefresh}
               </text>
             </view>
-          )}
-          <ToastBanner toast={toast} testId="community-toast" />
+          </view>
+
+          <view className="ScreenContent CommunityScreen">
+            <ToastBanner toast={toast} testId="community-toast" />
 
         {/* Hero Identity & Privacy Card */}
         <view className="Card CommunityHeroCard" data-testid="community-profile-card">
@@ -1294,6 +1340,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
           </>
         )}
       </view>
+        </view>
     </scroll-view>
 
       <ShareMilestoneSheet
