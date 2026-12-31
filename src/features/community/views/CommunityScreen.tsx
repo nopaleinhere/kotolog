@@ -1011,6 +1011,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                       const podiumTone =
                         rank === 1 ? 'gold' : rank === 2 ? 'silver' : 'bronze';
                       const rMeta = RARITY_META[entry.titleRarity] ?? RARITY_META.common;
+                      const langMeta = LANGUAGE_MAP[entry.primaryLanguage];
                       return (
                         <view
                           key={entry.uid}
@@ -1024,7 +1025,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                         >
                           {rank === 1 && (
                             <view className="CommunityPodiumCrown">
-                              <Icon name="crown" size={14} color="#fbbf24" />
+                              <Icon name="crown" size={16} color="#fbbf24" />
                             </view>
                           )}
                           <view
@@ -1039,11 +1040,23 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                             <text className="CommunityPodiumRank__text">{`#${rank}`}</text>
                           </view>
                           <text className="CommunityPodiumName">{entry.displayName}</text>
-                          <text className="CommunityPodiumMetric">
-                            {formatPrimaryMetric(entry)}
-                          </text>
+                          {langMeta && (
+                            <view className="CommunityPodiumLang">
+                              <image
+                                src={langMeta.flag}
+                                mode="aspectFit"
+                                className="CommunityPodiumLang__flag"
+                              />
+                              <text className="CommunityPodiumLang__text">{langMeta.label}</text>
+                            </view>
+                          )}
+                          <view className="CommunityPodiumMetricPill">
+                            <text className="CommunityPodiumMetric">
+                              {formatPrimaryMetric(entry)}
+                            </text>
+                          </view>
                           <view className="CommunityStreakInline">
-                            <Icon name="flame" size={10} color="#f59e0b" />
+                            <Icon name="flame" size={11} color="#f59e0b" />
                             <text className="CommunityStreakInline__text">
                               {formatString(STRINGS.community.streakValue, {
                                 days: entry.currentStreak,
@@ -1064,6 +1077,15 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                       const isMe = currentUid.length > 0 && entry.uid === currentUid;
                       const rMeta = RARITY_META[entry.titleRarity] ?? RARITY_META.common;
                       const langMeta = LANGUAGE_MAP[entry.primaryLanguage];
+                      const rowClasses = [
+                        'CommunityRow',
+                        rank === 1 ? 'CommunityRow--gold' : '',
+                        rank === 2 ? 'CommunityRow--silver' : '',
+                        rank === 3 ? 'CommunityRow--bronze' : '',
+                        isMe ? 'CommunityRow--me' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ');
                       const rankBadgeClass =
                         rank === 1
                           ? 'CommunityRankBadge CommunityRankBadge--gold'
@@ -1073,61 +1095,56 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                               ? 'CommunityRankBadge CommunityRankBadge--bronze'
                               : 'CommunityRankBadge';
                       return (
-                        <view
-                          key={entry.uid}
-                          className={
-                            isMe ? 'CommunityRow CommunityRow--me' : 'CommunityRow'
-                          }
-                        >
-                          <view className={rankBadgeClass}>
-                            <text className="CommunityRankBadge__text">{`#${rank}`}</text>
-                          </view>
-
-                          <view
-                            className="CommunityRow__avatar"
-                            style={{ borderColor: rMeta.color }}
-                          >
-                            <text className="CommunityRow__avatarText">
-                              {entry.avatarInitials}
-                            </text>
-                          </view>
-
-                          <view className="CommunityRow__info">
-                            <view className="CommunityRow__nameLine">
-                              <text className="CommunityRow__name">{entry.displayName}</text>
-                              {isMe && (
-                                <view className="CommunityYouBadge">
-                                  <text className="CommunityYouBadge__text">
-                                    {STRINGS.community.youBadge}
-                                  </text>
-                                </view>
+                        <view key={entry.uid} className={rowClasses}>
+                          <view className="CommunityRow__top">
+                            <view className={rankBadgeClass}>
+                              {rank === 1 && (
+                                <Icon name="crown" size={11} color="#fbbf24" />
                               )}
+                              <text className="CommunityRankBadge__text">{`#${rank}`}</text>
                             </view>
-                            <view className="CommunityRow__subLine">
+
+                            <view
+                              className="CommunityRow__avatar"
+                              style={{ borderColor: rank === 1 ? '#fbbf24' : rMeta.color }}
+                            >
+                              <text className="CommunityRow__avatarText">
+                                {entry.avatarInitials}
+                              </text>
+                            </view>
+
+                            <view className="CommunityRow__info">
+                              <view className="CommunityRow__nameLine">
+                                <text className="CommunityRow__name">{entry.displayName}</text>
+                                {isMe && (
+                                  <view className="CommunityYouBadge">
+                                    <text className="CommunityYouBadge__text">
+                                      {STRINGS.community.youBadge}
+                                    </text>
+                                  </view>
+                                )}
+                              </view>
                               <text
                                 className="CommunityRow__title"
                                 style={{ color: isLight ? rMeta.lightColor : rMeta.color }}
                               >
                                 {entry.titleName}
                               </text>
+                            </view>
+
+                            <view className="CommunityRow__topRight">
                               {langMeta && (
-                                <view className="CommunityRow__langMeta">
+                                <view className="CommunityRow__langPill">
                                   <image
                                     src={langMeta.flag}
                                     mode="aspectFit"
                                     className="CommunityRow__langFlag"
                                   />
-                                  <text className="MutedText">{langMeta.label}</text>
+                                  <text className="CommunityRow__langPillText">
+                                    {langMeta.label}
+                                  </text>
                                 </view>
                               )}
-                            </view>
-                          </view>
-
-                          <view className="CommunityRow__stats">
-                            <view className="CommunityRow__statsTop">
-                              <text className="CommunityRow__primaryStat">
-                                {formatPrimaryMetric(entry)}
-                              </text>
                               {!isMe && (
                                 <view
                                   data-testid={`community-profile-more-${entry.uid}`}
@@ -1145,10 +1162,24 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                                 </view>
                               )}
                             </view>
-                            <view className="CommunityRow__secondaryLine">
-                              <text className="MutedText">{formatSecondaryMetric(entry)}</text>
+                          </view>
+
+                          <view className="CommunityRow__metricsBar">
+                            <view className="CommunityRow__metricItem">
+                              <text className="CommunityRow__primaryStat">
+                                {formatPrimaryMetric(entry)}
+                              </text>
+                            </view>
+                            <view className="CommunityRow__metricDivider" />
+                            <view className="CommunityRow__metricItem">
+                              <text className="CommunityRow__secondaryStat">
+                                {formatSecondaryMetric(entry)}
+                              </text>
+                            </view>
+                            <view className="CommunityRow__metricDivider" />
+                            <view className="CommunityRow__metricItem">
                               <view className="CommunityStreakInline">
-                                <Icon name="flame" size={11} color="#f59e0b" />
+                                <Icon name="flame" size={12} color="#f59e0b" />
                                 <text className="CommunityStreakInline__text">
                                   {formatString(STRINGS.community.streakValue, {
                                     days: entry.currentStreak,
