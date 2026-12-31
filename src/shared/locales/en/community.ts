@@ -99,6 +99,8 @@ export const enCommunity = {
     squadInviteCodeLabel: 'Invite Code',
     squadInviteCopiedToast: 'Invite code: {code}',
     squadChallengeTitle: 'Squad Challenge: {days}d · {minutes}m/day',
+    squadChallengeHeading: 'Squad Challenge:',
+    squadChallengeSchedule: '{days} Days · {minutes}m/day',
     squadProgressSummary: '{achieved} / {target}',
     squadActiveMembers: '{active}/{total} active this week',
     squadLeaderboardTitle: 'Member Ranking',

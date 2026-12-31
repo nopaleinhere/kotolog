@@ -99,6 +99,8 @@ export const idCommunity = {
     squadInviteCodeLabel: 'Kode Undangan',
     squadInviteCopiedToast: 'Kode undangan: {code}',
     squadChallengeTitle: 'Tantangan Kolektif: {days} Hari · {minutes}m/hr',
+    squadChallengeHeading: 'Tantangan Kolektif:',
+    squadChallengeSchedule: '{days} Hari · {minutes}m/hr',
     squadProgressSummary: '{achieved} / {target}',
     squadActiveMembers: '{active}/{total} aktif minggu ini',
     squadLeaderboardTitle: 'Peringkat Anggota',

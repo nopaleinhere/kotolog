@@ -1219,62 +1219,60 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                           data-testid={`community-rec-card-${rec.id}`}
                         >
                           <view className="CommunityRecCard__top">
-                            <view className="CommunityRecHeroLeft">
-                              <view
-                                className={`CommunityRecMedallion CommunityRecMedallion--${compTier}`}
-                              >
-                                <Icon
-                                  name={isReading ? 'tome' : 'play'}
-                                  size={20}
-                                  color={tierColor}
-                                />
-                              </view>
-                              <view className="CommunityRecCard__titleMeta">
+                            <view
+                              className={`CommunityRecMedallion CommunityRecMedallion--${compTier}`}
+                            >
+                              <Icon
+                                name={isReading ? 'tome' : 'play'}
+                                size={20}
+                                color={tierColor}
+                              />
+                            </view>
+                            <view className="CommunityRecCard__titleMeta">
+                              <view className="CommunityRecTitleRow">
                                 <text className="CommunityRecCard__title">{rec.title}</text>
+                                <view className="CommunityRecHeroRight">
+                                  <view className="CommunityRecRatingBadge">
+                                    <text className="CommunityRecRatingBadge__text">
+                                      {`★ ${rec.avgComprehension.toFixed(1)}`}
+                                    </text>
+                                  </view>
+                                  <view
+                                    data-testid={`community-rec-more-${rec.id}`}
+                                    className="CommunityMoreBtn CommunityMoreBtn--sm"
+                                    bindtap={() =>
+                                      setModTarget({
+                                        targetType: 'recommendation',
+                                        targetId: rec.id,
+                                        userUid: rec.authorUid,
+                                        displayName: rec.title,
+                                        isOwnPost: isOwn,
+                                      })
+                                    }
+                                  >
+                                    <text className="CommunityMoreBtn__text">⋯</text>
+                                  </view>
+                                </view>
                               </view>
-                            </view>
-
-                            <view className="CommunityRecHeroRight">
-                              <view className="CommunityRecRatingBadge">
-                                <text className="CommunityRecRatingBadge__text">
-                                  {`★ ${rec.avgComprehension.toFixed(1)}`}
-                                </text>
+                              <view className="CommunityRecMetaRow">
+                                {langMeta && (
+                                  <view className="CommunityRow__langPill CommunityNoWrapPill CommunityRecCompactPill">
+                                    <image
+                                      src={langMeta.flag}
+                                      mode="aspectFit"
+                                      className="CommunityRow__langFlag"
+                                    />
+                                    <text className="CommunityRow__langPillText CommunityNoWrapText">
+                                      {langMeta.label}
+                                    </text>
+                                  </view>
+                                )}
+                                <view className="CommunityRecBadge CommunityNoWrapPill CommunityRecCompactPill">
+                                  <text className="CommunityRecBadge__text CommunityNoWrapText">
+                                    {mediaLabel}
+                                  </text>
+                                </view>
                               </view>
-                              <view
-                                data-testid={`community-rec-more-${rec.id}`}
-                                className="CommunityMoreBtn CommunityMoreBtn--sm"
-                                bindtap={() =>
-                                  setModTarget({
-                                    targetType: 'recommendation',
-                                    targetId: rec.id,
-                                    userUid: rec.authorUid,
-                                    displayName: rec.title,
-                                    isOwnPost: isOwn,
-                                  })
-                                }
-                              >
-                                <text className="CommunityMoreBtn__text">⋯</text>
-                              </view>
-                            </view>
-                          </view>
-
-                          <view className="CommunityRecMetaRow">
-                            {langMeta && (
-                              <view className="CommunityRow__langPill CommunityNoWrapPill">
-                                <image
-                                  src={langMeta.flag}
-                                  mode="aspectFit"
-                                  className="CommunityRow__langFlag"
-                                />
-                                <text className="CommunityRow__langPillText CommunityNoWrapText">
-                                  {langMeta.label}
-                                </text>
-                              </view>
-                            )}
-                            <view className="CommunityRecBadge CommunityNoWrapPill">
-                              <text className="CommunityRecBadge__text CommunityNoWrapText">
-                                {mediaLabel}
-                              </text>
                             </view>
                           </view>
 
@@ -1493,12 +1491,17 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                             <view className="RowBetween">
                               <view className="CommunitySquadChallengeTitleRow">
                                 <Icon name="spark" size={14} color="#38bdf8" />
-                                <text className="CommunitySquadChallengeBox__title">
-                                  {formatString(STRINGS.community.squadChallengeTitle, {
-                                    days: squad.challengeDays,
-                                    minutes: squad.dailyTargetMinutes,
-                                  })}
-                                </text>
+                                <view className="CommunitySquadChallengeTitleStack">
+                                  <text className="CommunitySquadChallengeBox__heading">
+                                    {STRINGS.community.squadChallengeHeading}
+                                  </text>
+                                  <text className="CommunitySquadChallengeBox__title">
+                                    {formatString(STRINGS.community.squadChallengeSchedule, {
+                                      days: squad.challengeDays,
+                                      minutes: squad.dailyTargetMinutes,
+                                    })}
+                                  </text>
+                                </view>
                               </view>
                               <view className="CommunitySquadPctPill">
                                 <text className="CommunitySquadChallengeBox__pct">

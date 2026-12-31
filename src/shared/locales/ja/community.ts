@@ -99,6 +99,8 @@ export const jaCommunity = {
     squadInviteCodeLabel: '招待コード',
     squadInviteCopiedToast: '招待コード: {code}',
     squadChallengeTitle: '共同チャレンジ: {days}日 · {minutes}分/日',
+    squadChallengeHeading: '共同チャレンジ:',
+    squadChallengeSchedule: '{days}日間 · {minutes}分/日',
     squadProgressSummary: '{achieved} / {target}',
     squadActiveMembers: '今週アクティブ {active}/{total}人',
     squadLeaderboardTitle: 'メンバーランキング',

@@ -2065,16 +2065,28 @@
 .CommunitySquadChallengeTitleRow {
   display: flex;
   flex-direction: row;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 7px;
   flex: 1;
 }
 
-.CommunitySquadChallengeBox__title {
-  font-size: 12px;
-  font-weight: 700;
-  color: #e2e8f0;
+.CommunitySquadChallengeTitleStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   flex: 1;
+}
+
+.CommunitySquadChallengeBox__heading {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.CommunitySquadChallengeBox__title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #e2e8f0;
 }
 
 .CommunitySquadPctPill {
@@ -2303,6 +2315,10 @@
   border-color: #cbd5e1;
 }
 
+.AppShell--light .CommunitySquadChallengeBox__heading {
+  color: #64748b;
+}
+
 .AppShell--light .CommunitySquadChallengeBox__title {
   color: #0f172a;
 }
@@ -2406,12 +2422,27 @@
   color: #020617;
 }
 
-.CommunityRecMetaRow {
+.CommunityRecTitleRow {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 7px;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
+}
+
+.CommunityRecMetaRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.CommunityRecCompactPill {
+  padding: 2px 7px;
 }
 
 .CommunityRecFilterPanel {
