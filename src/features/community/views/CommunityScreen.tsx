@@ -52,9 +52,11 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [toast, setToast] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const [privacyPopoverOpen, setPrivacyPopoverOpen] = useState(false);
   const [langDialogOpen, setLangDialogOpen] = useState(false);
+  const [fairnessInfoOpen, setFairnessInfoOpen] = useState(false);
 
   useBackDismissable(privacyPopoverOpen, () => setPrivacyPopoverOpen(false));
   useBackDismissable(langDialogOpen, () => setLangDialogOpen(false));
+  useBackDismissable(fairnessInfoOpen, () => setFairnessInfoOpen(false));
 
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const isPublic = store.settings.communityPublicProfile === true;
@@ -412,7 +414,20 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         ) : (
           <view className="Card CommunityBoardCard" data-testid="community-leaderboard-card">
             <view className="RowBetween CommunityBoardHeaderRow">
-              <text className="SectionTitle">{STRINGS.community.leaderboardTitle}</text>
+              <view className="CommunityTitleWithInfo">
+                <text className="SectionTitle">{STRINGS.community.leaderboardTitle}</text>
+                <view
+                  data-testid="community-fairness-info-btn"
+                  className={
+                    fairnessInfoOpen
+                      ? 'CommunityInfoIconBtn CommunityInfoIconBtn--active'
+                      : 'CommunityInfoIconBtn'
+                  }
+                  bindtap={() => setFairnessInfoOpen((prev) => !prev)}
+                >
+                  <text className="CommunityInfoIconBtn__text">i</text>
+                </view>
+              </view>
               <view className="CommunityBoardHeaderActions">
                 <view
                   data-testid="community-lang-filter-btn"
@@ -455,12 +470,19 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
               </view>
             </view>
 
-            <view className="CommunityFairnessBanner">
-              <Icon name="shield" size={13} color={isLight ? '#059669' : '#34d399'} />
-              <text className="CommunityFairnessBanner__text">
-                {STRINGS.community.leaderboardHint}
-              </text>
-            </view>
+            {fairnessInfoOpen && (
+              <view
+                data-testid="community-fairness-tooltip"
+                className="CommunityFairnessTooltip"
+                bindtap={() => setFairnessInfoOpen(false)}
+              >
+                <view className="CommunityFairnessTooltip__caret" />
+                <Icon name="shield" size={14} color={isLight ? '#059669' : '#34d399'} />
+                <text className="CommunityFairnessTooltip__text">
+                  {STRINGS.community.leaderboardHint}
+                </text>
+              </view>
+            )}
 
             {/* Compact 2-Row Filters */}
             <view className="CommunityFilterRow">

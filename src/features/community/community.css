@@ -320,7 +320,38 @@
 
 /* Leaderboard Card */
 .CommunityBoardCard {
+  position: relative;
   gap: 12px;
+}
+
+.CommunityTitleWithInfo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+}
+
+.CommunityInfoIconBtn {
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background-color: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.CommunityInfoIconBtn--active {
+  background-color: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+.CommunityInfoIconBtn__text {
+  font-size: 11px;
+  font-weight: 800;
+  color: #cbd5e1;
 }
 
 .CommunityBoardHeaderRow {
@@ -387,24 +418,38 @@
   justify-content: center;
 }
 
-.CommunityFairnessBanner {
+.CommunityFairnessTooltip {
+  position: relative;
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 8px;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 12px;
-  background-color: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(52, 211, 153, 0.24);
+  background-color: #11242b;
+  border: 1px solid rgba(52, 211, 153, 0.36);
   width: 100%;
   box-sizing: border-box;
+  z-index: 20;
 }
 
-.CommunityFairnessBanner__text {
+.CommunityFairnessTooltip__caret {
+  position: absolute;
+  top: -6px;
+  left: 118px;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background-color: #11242b;
+  border-top: 1px solid rgba(52, 211, 153, 0.36);
+  border-left: 1px solid rgba(52, 211, 153, 0.36);
+}
+
+.CommunityFairnessTooltip__text {
   flex: 1;
   font-size: 11px;
   font-weight: 600;
-  line-height: 15px;
+  line-height: 16px;
   color: #a7f3d0;
 }
 
@@ -1005,12 +1050,32 @@
   color: #0369a1;
 }
 
-.AppShell--light .CommunityFairnessBanner {
-  background-color: #ecfdf5;
-  border-color: #a7f3d0;
+.AppShell--light .CommunityInfoIconBtn {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
 }
 
-.AppShell--light .CommunityFairnessBanner__text {
+.AppShell--light .CommunityInfoIconBtn--active {
+  background-color: #d1fae5;
+  border-color: #10b981;
+}
+
+.AppShell--light .CommunityInfoIconBtn__text {
+  color: #334155;
+}
+
+.AppShell--light .CommunityFairnessTooltip {
+  background-color: #ecfdf5;
+  border-color: #6ee7b7;
+}
+
+.AppShell--light .CommunityFairnessTooltip__caret {
+  background-color: #ecfdf5;
+  border-top-color: #6ee7b7;
+  border-left-color: #6ee7b7;
+}
+
+.AppShell--light .CommunityFairnessTooltip__text {
   color: #047857;
 }
 
