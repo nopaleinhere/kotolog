@@ -909,15 +909,9 @@
   color: #f8fafc;
 }
 
-.CommunityYouBadge {
-  padding: 2px 6px;
-  border-radius: 6px;
-  background-color: rgba(56, 189, 248, 0.24);
-}
-
-.CommunityYouBadge__text {
-  font-size: 9px;
-  font-weight: 800;
+.CommunityYouText {
+  font-size: 12px;
+  font-weight: 700;
   color: #7dd3fc;
 }
 
@@ -1318,8 +1312,8 @@
   color: #0284c7;
 }
 
-.AppShell--light .CommunityYouBadge__text {
-  color: #0369a1;
+.AppShell--light .CommunityYouText {
+  color: #0284c7;
 }
 
 .AppShell--light .CommunityStreakInline__text {

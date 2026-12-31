@@ -808,11 +808,9 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                                 <view className="CommunityRow__nameLine">
                                   <text className="CommunityRow__name">{post.authorName}</text>
                                   {isOwn && (
-                                    <view className="CommunityYouBadge">
-                                      <text className="CommunityYouBadge__text">
-                                        {STRINGS.community.youBadge}
-                                      </text>
-                                    </view>
+                                  <text className="CommunityYouText">
+                                    {`(${STRINGS.community.youBadge})`}
+                                  </text>
                                   )}
                                 </view>
                                 <view className="CommunityPostCard__badges">
@@ -1171,11 +1169,9 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                               <view className="CommunityRow__nameLine">
                                 <text className="CommunityRow__name">{entry.displayName}</text>
                                 {isMe && (
-                                  <view className="CommunityYouBadge">
-                                    <text className="CommunityYouBadge__text">
-                                      {STRINGS.community.youBadge}
-                                    </text>
-                                  </view>
+                                  <text className="CommunityYouText">
+                                    {`(${STRINGS.community.youBadge})`}
+                                  </text>
                                 )}
                               </view>
                               <text
