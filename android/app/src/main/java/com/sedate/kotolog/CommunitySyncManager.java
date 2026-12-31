@@ -11,6 +11,7 @@ import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -25,8 +26,10 @@ public final class CommunitySyncManager {
     private static final String COLLECTION_FEED = "communityFeed";
     private static final String SUBCOLLECTION_CHEERS = "cheers";
     private static final String COLLECTION_REPORTS = "reports";
+    private static final String COLLECTION_SQUADS = "squads";
     private static final int LEADERBOARD_LIMIT = 60;
     private static final int FEED_LIMIT = 35;
+    private static final int SQUAD_LIMIT = 20;
 
     public interface SyncCallback {
         void onResult(boolean ok, String message);
@@ -38,6 +41,10 @@ public final class CommunitySyncManager {
 
     public interface FeedCallback {
         void onResult(boolean ok, String postsJson, String currentUid, String message);
+    }
+
+    public interface SquadsCallback {
+        void onResult(boolean ok, String squadsJson, String currentUid, String message);
     }
 
     private CommunitySyncManager() {}
@@ -535,6 +542,352 @@ public final class CommunitySyncManager {
                 });
         } catch (Throwable t) {
             callback.onResult(false, "Gagal memproses laporan.");
+        }
+    }
+
+    public static void fetchMySquads(SquadsCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, "[]", "", notConfiguredMessage());
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                callback.onResult(false, "[]", "", "Silakan masuk ke Cloud Sync terlebih dahulu.");
+                return;
+            }
+            String currentUid = user.getUid();
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+            db.collection(COLLECTION_SQUADS)
+                .whereArrayContains("memberUids", currentUid)
+                .limit(SQUAD_LIMIT)
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (!task.isSuccessful() || task.getResult() == null) {
+                        callback.onResult(
+                            false,
+                            "[]",
+                            currentUid,
+                            friendlyFirestoreError(task.getException(), "Gagal memuat Study Squad. Silakan coba lagi.")
+                        );
+                        return;
+                    }
+                    List<DocumentSnapshot> docs = task.getResult().getDocuments();
+                    if (docs.isEmpty()) {
+                        callback.onResult(true, "[]", currentUid, "");
+                        return;
+                    }
+                    List<String> uniqueMemberUids = new ArrayList<>();
+                    List<Task<DocumentSnapshot>> profileTasks = new ArrayList<>();
+                    for (DocumentSnapshot snap : docs) {
+                        Object rawUids = snap.get("memberUids");
+                        if (rawUids instanceof List) {
+                            for (Object u : (List<?>) rawUids) {
+                                String uid = u != null ? String.valueOf(u).trim() : "";
+                                if (!uid.isEmpty() && !uniqueMemberUids.contains(uid)) {
+                                    uniqueMemberUids.add(uid);
+                                    profileTasks.add(db.collection(COLLECTION_PUBLIC_PROFILES).document(uid).get());
+                                }
+                            }
+                        }
+                    }
+                    Tasks.whenAllComplete(profileTasks).addOnCompleteListener(allDone -> {
+                        try {
+                            Map<String, JSONObject> profileByUid = new HashMap<>();
+                            for (int i = 0; i < uniqueMemberUids.size(); i++) {
+                                String uid = uniqueMemberUids.get(i);
+                                Task<DocumentSnapshot> pt = profileTasks.get(i);
+                                if (pt.isSuccessful() && pt.getResult() != null && pt.getResult().exists()) {
+                                    Map<String, Object> pd = pt.getResult().getData();
+                                    if (pd != null) {
+                                        JSONObject pObj = new JSONObject();
+                                        pObj.put("uid", uid);
+                                        pObj.put("displayName", pd.get("displayName") != null ? String.valueOf(pd.get("displayName")) : "Anggota");
+                                        pObj.put("avatarInitials", pd.get("avatarInitials") != null ? String.valueOf(pd.get("avatarInitials")) : "AG");
+                                        pObj.put("avatarUrl", pd.get("avatarUrl") != null ? String.valueOf(pd.get("avatarUrl")) : "");
+                                        pObj.put("titleId", pd.get("titleId") != null ? String.valueOf(pd.get("titleId")) : "starter_wanderer");
+                                        pObj.put("titleName", pd.get("titleName") != null ? String.valueOf(pd.get("titleName")) : "Member");
+                                        pObj.put("titleRarity", pd.get("titleRarity") != null ? String.valueOf(pd.get("titleRarity")) : "common");
+                                        pObj.put("primaryLanguage", pd.get("primaryLanguage") != null ? String.valueOf(pd.get("primaryLanguage")) : "ja");
+                                        JSONArray langs = new JSONArray();
+                                        Object rawLangs = pd.get("languages");
+                                        if (rawLangs instanceof List) {
+                                            for (Object l : (List<?>) rawLangs) {
+                                                if (l != null) langs.put(String.valueOf(l));
+                                            }
+                                        }
+                                        pObj.put("languages", langs);
+                                        pObj.put("currentStreak", toInt(pd.get("currentStreak")));
+                                        pObj.put("weeklyVerifiedMinutes", toInt(pd.get("weeklyVerifiedMinutes")));
+                                        pObj.put("monthlyVerifiedMinutes", toInt(pd.get("monthlyVerifiedMinutes")));
+                                        pObj.put("weeklyActiveDays", toInt(pd.get("weeklyActiveDays")));
+                                        pObj.put("monthlyActiveDays", toInt(pd.get("monthlyActiveDays")));
+                                        pObj.put("isPublic", Boolean.TRUE.equals(pd.get("isPublic")));
+                                        pObj.put("updatedAt", pd.get("updatedAt") != null ? String.valueOf(pd.get("updatedAt")) : "");
+                                        profileByUid.put(uid, pObj);
+                                    }
+                                }
+                            }
+                            JSONArray arr = new JSONArray();
+                            for (DocumentSnapshot snap : docs) {
+                                Map<String, Object> data = snap.getData();
+                                if (data == null) continue;
+                                JSONObject item = new JSONObject();
+                                item.put("id", snap.getId());
+                                item.put("ownerUid", data.get("ownerUid") != null ? String.valueOf(data.get("ownerUid")) : "");
+                                item.put("name", data.get("name") != null ? String.valueOf(data.get("name")) : "");
+                                item.put("inviteCode", data.get("inviteCode") != null ? String.valueOf(data.get("inviteCode")) : "");
+                                item.put("language", data.get("language") != null ? String.valueOf(data.get("language")) : "all");
+                                item.put("dailyTargetMinutes", toInt(data.get("dailyTargetMinutes")));
+                                item.put("challengeDays", toInt(data.get("challengeDays")));
+                                item.put("createdAt", data.get("createdAt") != null ? String.valueOf(data.get("createdAt")) : "");
+                                item.put("updatedAt", data.get("updatedAt") != null ? String.valueOf(data.get("updatedAt")) : "");
+                                JSONArray memberUidsArr = new JSONArray();
+                                JSONArray membersArr = new JSONArray();
+                                Object rawUids = data.get("memberUids");
+                                if (rawUids instanceof List) {
+                                    for (Object u : (List<?>) rawUids) {
+                                        String uid = u != null ? String.valueOf(u).trim() : "";
+                                        if (uid.isEmpty()) continue;
+                                        memberUidsArr.put(uid);
+                                        JSONObject profileObj = profileByUid.get(uid);
+                                        if (profileObj == null) {
+                                            profileObj = new JSONObject();
+                                            profileObj.put("uid", uid);
+                                            profileObj.put("displayName", "Anggota");
+                                            profileObj.put("avatarInitials", "AG");
+                                            profileObj.put("titleId", "starter_wanderer");
+                                            profileObj.put("titleName", "Member");
+                                            profileObj.put("titleRarity", "common");
+                                            profileObj.put("primaryLanguage", "ja");
+                                            profileObj.put("languages", new JSONArray().put("ja"));
+                                            profileObj.put("currentStreak", 0);
+                                            profileObj.put("weeklyVerifiedMinutes", 0);
+                                            profileObj.put("monthlyVerifiedMinutes", 0);
+                                            profileObj.put("weeklyActiveDays", 0);
+                                            profileObj.put("monthlyActiveDays", 0);
+                                            profileObj.put("isPublic", false);
+                                            profileObj.put("updatedAt", "");
+                                        }
+                                        membersArr.put(profileObj);
+                                    }
+                                }
+                                item.put("memberUids", memberUidsArr);
+                                item.put("members", membersArr);
+                                arr.put(item);
+                            }
+                            callback.onResult(true, arr.toString(), currentUid, "");
+                        } catch (Throwable t) {
+                            callback.onResult(false, "[]", currentUid, "Gagal membaca data Study Squad.");
+                        }
+                    });
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "[]", "", "Gagal menghubungi server komunitas.");
+        }
+    }
+
+    public static void createSquad(String payloadJson, SyncCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, notConfiguredMessage());
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                callback.onResult(false, "Silakan masuk ke Cloud Sync terlebih dahulu.");
+                return;
+            }
+            JSONObject obj = new JSONObject(payloadJson != null ? payloadJson : "{}");
+            String now = formatIsoUtcNow();
+            String code = clampString(obj.optString("inviteCode"), 6, "KTL001").toUpperCase(Locale.US);
+            Map<String, Object> doc = new HashMap<>();
+            doc.put("ownerUid", user.getUid());
+            doc.put("name", clampString(obj.optString("name"), 50, "Study Squad"));
+            doc.put("inviteCode", code);
+            doc.put("language", clampString(obj.optString("language"), 8, "all"));
+            doc.put("memberUids", Collections.singletonList(user.getUid()));
+            doc.put("dailyTargetMinutes", clampInt(obj.optInt("dailyTargetMinutes", 20), 5, 360));
+            doc.put("challengeDays", clampInt(obj.optInt("challengeDays", 30), 7, 90));
+            doc.put("createdAt", now);
+            doc.put("updatedAt", now);
+
+            FirebaseFirestore.getInstance()
+                .collection(COLLECTION_SQUADS)
+                .add(doc)
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        callback.onResult(true, "");
+                    } else {
+                        callback.onResult(
+                            false,
+                            friendlyFirestoreError(task.getException(), "Gagal membuat Study Squad. Silakan coba lagi.")
+                        );
+                    }
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "Gagal memproses data Study Squad.");
+        }
+    }
+
+    public static void joinSquadByCode(String inviteCode, SyncCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, notConfiguredMessage());
+            return;
+        }
+        String normalized = inviteCode != null ? inviteCode.trim().toUpperCase(Locale.US).replaceAll("[^A-Z0-9]", "") : "";
+        if (normalized.length() != 6) {
+            callback.onResult(false, "Kode undangan harus 6 karakter huruf/angka.");
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                callback.onResult(false, "Silakan masuk ke Cloud Sync terlebih dahulu.");
+                return;
+            }
+            String uid = user.getUid();
+            FirebaseFirestore.getInstance()
+                .collection(COLLECTION_SQUADS)
+                .whereEqualTo("inviteCode", normalized)
+                .limit(1)
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (!task.isSuccessful() || task.getResult() == null) {
+                        callback.onResult(
+                            false,
+                            friendlyFirestoreError(task.getException(), "Gagal mencari Study Squad.")
+                        );
+                        return;
+                    }
+                    List<DocumentSnapshot> docs = task.getResult().getDocuments();
+                    if (docs.isEmpty()) {
+                        callback.onResult(false, "Squad dengan kode tersebut tidak ditemukan.");
+                        return;
+                    }
+                    DocumentSnapshot snap = docs.get(0);
+                    List<String> members = new ArrayList<>();
+                    Object rawUids = snap.get("memberUids");
+                    if (rawUids instanceof List) {
+                        for (Object u : (List<?>) rawUids) {
+                            if (u != null) members.add(String.valueOf(u));
+                        }
+                    }
+                    if (members.contains(uid)) {
+                        callback.onResult(true, "");
+                        return;
+                    }
+                    if (members.size() >= 20) {
+                        callback.onResult(false, "Squad sudah penuh (maksimal 20 anggota).");
+                        return;
+                    }
+                    members.add(uid);
+                    Map<String, Object> updates = new HashMap<>();
+                    updates.put("memberUids", members);
+                    updates.put("updatedAt", formatIsoUtcNow());
+                    snap.getReference().update(updates).addOnCompleteListener(ut -> {
+                        if (ut.isSuccessful()) {
+                            callback.onResult(true, "");
+                        } else {
+                            callback.onResult(
+                                false,
+                                friendlyFirestoreError(ut.getException(), "Gagal bergabung ke Study Squad.")
+                            );
+                        }
+                    });
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "Gagal menghubungi server komunitas.");
+        }
+    }
+
+    public static void leaveSquad(String squadId, SyncCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, notConfiguredMessage());
+            return;
+        }
+        if (squadId == null || squadId.trim().isEmpty()) {
+            callback.onResult(false, "ID squad tidak valid.");
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                callback.onResult(false, "Silakan masuk ke Cloud Sync terlebih dahulu.");
+                return;
+            }
+            String uid = user.getUid();
+            DocumentReference ref = FirebaseFirestore.getInstance()
+                .collection(COLLECTION_SQUADS)
+                .document(squadId.trim());
+            ref.get().addOnCompleteListener(task -> {
+                if (!task.isSuccessful() || task.getResult() == null || !task.getResult().exists()) {
+                    callback.onResult(false, friendlyFirestoreError(task.getException(), "Squad tidak ditemukan."));
+                    return;
+                }
+                DocumentSnapshot snap = task.getResult();
+                String ownerUid = snap.getString("ownerUid");
+                if (uid.equals(ownerUid)) {
+                    callback.onResult(false, "Pemilik squad harus membubarkan squad.");
+                    return;
+                }
+                List<String> members = new ArrayList<>();
+                Object rawUids = snap.get("memberUids");
+                if (rawUids instanceof List) {
+                    for (Object u : (List<?>) rawUids) {
+                        if (u != null && !uid.equals(String.valueOf(u))) {
+                            members.add(String.valueOf(u));
+                        }
+                    }
+                }
+                if (members.isEmpty()) {
+                    callback.onResult(false, "Tidak dapat meninggalkan squad kosong.");
+                    return;
+                }
+                Map<String, Object> updates = new HashMap<>();
+                updates.put("memberUids", members);
+                updates.put("updatedAt", formatIsoUtcNow());
+                ref.update(updates).addOnCompleteListener(ut -> {
+                    if (ut.isSuccessful()) {
+                        callback.onResult(true, "");
+                    } else {
+                        callback.onResult(false, friendlyFirestoreError(ut.getException(), "Gagal keluar dari squad."));
+                    }
+                });
+            });
+        } catch (Throwable t) {
+            callback.onResult(false, "Gagal menghubungi server komunitas.");
+        }
+    }
+
+    public static void deleteSquad(String squadId, SyncCallback callback) {
+        if (!KotoLogApplication.isFirebaseInitialized()) {
+            callback.onResult(false, notConfiguredMessage());
+            return;
+        }
+        if (squadId == null || squadId.trim().isEmpty()) {
+            callback.onResult(false, "ID squad tidak valid.");
+            return;
+        }
+        try {
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user == null) {
+                callback.onResult(false, "Silakan masuk ke Cloud Sync terlebih dahulu.");
+                return;
+            }
+            FirebaseFirestore.getInstance()
+                .collection(COLLECTION_SQUADS)
+                .document(squadId.trim())
+                .delete()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        callback.onResult(true, "");
+                    } else {
+                        callback.onResult(false, friendlyFirestoreError(task.getException(), "Gagal membubarkan squad."));
+                    }
+                });
+        } catch (Throwable t) {
+            callback.onResult(false, "Gagal menghubungi server komunitas.");
         }
     }
 

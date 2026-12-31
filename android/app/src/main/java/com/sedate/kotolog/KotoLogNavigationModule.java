@@ -46,6 +46,11 @@ public class KotoLogNavigationModule extends LynxModule {
         void onCommunityDeletePost(String postId);
         void onCommunityToggleCheer(String postId, String emoji);
         void onCommunitySubmitReport(String payloadJson);
+        void onCommunityFetchSquads();
+        void onCommunityCreateSquad(String payloadJson);
+        void onCommunityJoinSquad(String inviteCode);
+        void onCommunityLeaveSquad(String squadId);
+        void onCommunityDeleteSquad(String squadId);
         void onCheckAnkiDroidStatus();
         void onRequestAnkiDroidPermission();
         void onSendToAnkiDroid(
@@ -408,6 +413,46 @@ public class KotoLogNavigationModule extends LynxModule {
         Listener listener = listenerRef.get();
         if (listener != null) {
             listener.onCommunitySubmitReport(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void communityFetchSquads() {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityFetchSquads();
+        }
+    }
+
+    @LynxMethod
+    public void communityCreateSquad(String payloadJson) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityCreateSquad(payloadJson != null ? payloadJson : "{}");
+        }
+    }
+
+    @LynxMethod
+    public void communityJoinSquad(String inviteCode) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityJoinSquad(inviteCode != null ? inviteCode : "");
+        }
+    }
+
+    @LynxMethod
+    public void communityLeaveSquad(String squadId) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityLeaveSquad(squadId != null ? squadId : "");
+        }
+    }
+
+    @LynxMethod
+    public void communityDeleteSquad(String squadId) {
+        Listener listener = listenerRef.get();
+        if (listener != null) {
+            listener.onCommunityDeleteSquad(squadId != null ? squadId : "");
         }
     }
 

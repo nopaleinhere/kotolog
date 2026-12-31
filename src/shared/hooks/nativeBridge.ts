@@ -36,6 +36,11 @@ export interface KotoLogNavigationNativeModule {
   communityDeletePost?: (postId: string) => void;
   communityToggleCheer?: (postId: string, emoji: string) => void;
   communitySubmitReport?: (payloadJson: string) => void;
+  communityFetchSquads?: () => void;
+  communityCreateSquad?: (payloadJson: string) => void;
+  communityJoinSquad?: (inviteCode: string) => void;
+  communityLeaveSquad?: (squadId: string) => void;
+  communityDeleteSquad?: (squadId: string) => void;
   checkAnkiDroidStatus?: () => void;
   requestAnkiDroidPermission?: () => void;
   sendToAnkiDroid?: (
