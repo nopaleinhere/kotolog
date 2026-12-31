@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from '@lynx-js/react';
 import avatarDefault from '../../../assets/avatar-default.png';
 import { AppButton } from '../../../shared/components/AppButton';
 import { Icon } from '../../../shared/components/Icon';
+import { TitleCrestBadge } from '../../../shared/components/TitleCrestBadge';
 import { ToastBanner } from '../../../shared/components/ToastBanner';
 import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
 import { LANGUAGE_MAP, LANGUAGES } from '../../../shared/constants/immersion';
@@ -215,41 +216,47 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   };
 
   return (
-    <scroll-view scroll-y className="ScreenScroll">
-      <view className="ScreenContent CommunityScreen">
-        {/* Top Bar */}
-        <view className="CommunityTopBar">
-          <view className="CommunityTopBar__left">
-            <text className="CommunityTopBar__title">{STRINGS.community.title}</text>
-            <text className="CommunityTopBar__sub">{STRINGS.community.subtitle}</text>
+    <view className="CommunityPage">
+      {/* Dedicated Sticky Community AppBar */}
+      <view className="CommunityAppBar">
+        <view className="CommunityAppBar__left">
+          <view className="CommunityAppBar__iconWrap">
+            <Icon name="compass" size={19} color={shieldColor} />
           </view>
+          <view className="CommunityAppBar__textGroup">
+            <text className="CommunityAppBar__title">{STRINGS.community.title}</text>
+            <text className="CommunityAppBar__sub">{STRINGS.community.subtitle}</text>
+          </view>
+        </view>
+        <view
+          className={
+            isPublic
+              ? 'CommunityStatusPill CommunityStatusPill--public'
+              : 'CommunityStatusPill'
+          }
+        >
           <view
             className={
               isPublic
-                ? 'CommunityStatusPill CommunityStatusPill--public'
-                : 'CommunityStatusPill'
+                ? 'CommunityStatusPill__dot CommunityStatusPill__dot--public'
+                : 'CommunityStatusPill__dot'
+            }
+          />
+          <text
+            className={
+              isPublic
+                ? 'CommunityStatusPill__text CommunityStatusPill__text--public'
+                : 'CommunityStatusPill__text'
             }
           >
-            <view
-              className={
-                isPublic
-                  ? 'CommunityStatusPill__dot CommunityStatusPill__dot--public'
-                  : 'CommunityStatusPill__dot'
-              }
-            />
-            <text
-              className={
-                isPublic
-                  ? 'CommunityStatusPill__text CommunityStatusPill__text--public'
-                  : 'CommunityStatusPill__text'
-              }
-            >
-              {isPublic ? STRINGS.community.statusPublic : STRINGS.community.statusPrivate}
-            </text>
-          </view>
+            {isPublic ? STRINGS.community.statusPublic : STRINGS.community.statusPrivate}
+          </text>
         </view>
+      </view>
 
-        <ToastBanner toast={toast} testId="community-toast" />
+      <scroll-view scroll-y className="ScreenScroll">
+        <view className="ScreenContent CommunityScreen">
+          <ToastBanner toast={toast} testId="community-toast" />
 
         {/* Hero Identity & Privacy Card */}
         <view className="Card CommunityHeroCard" data-testid="community-profile-card">
@@ -281,16 +288,12 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
               </view>
 
               <view className="CommunityTitleLine">
-                <view className="CommunityCrestMini">
-                  <image
-                    src={activeRarityMeta.crestImage}
-                    mode="aspectFit"
-                    className="CommunityCrestMini__bg"
-                  />
-                  <view className="CommunityCrestMini__icon">
-                    <Icon name={activeTitle.icon} size={10} color={activeRarityMeta.color} />
-                  </view>
-                </view>
+                <TitleCrestBadge
+                  crestImage={activeRarityMeta.crestImage}
+                  icon={activeTitle.icon}
+                  color={activeRarityMeta.color}
+                  size="sm"
+                />
                 <text
                   className="CommunityIdentityTitle"
                   style={{ color: isLight ? activeRarityMeta.lightColor : activeRarityMeta.color }}
@@ -693,5 +696,6 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         )}
       </view>
     </scroll-view>
+    </view>
   );
 }

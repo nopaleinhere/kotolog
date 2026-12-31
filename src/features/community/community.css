@@ -1,36 +1,70 @@
 /* KotoLog Community Feature Styles (Dark, Midnight, Light) */
 
+.CommunityPage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
 .CommunityScreen {
   gap: 14px;
   padding-bottom: 24px;
 }
 
-/* Header */
-.CommunityTopBar {
+/* Dedicated Sticky Community AppBar */
+.CommunityAppBar {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   width: 100%;
   box-sizing: border-box;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) 18px 12px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-root);
 }
 
-.CommunityTopBar__left {
+.CommunityAppBar__left {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
   flex: 1;
 }
 
-.CommunityTopBar__title {
-  font-size: 22px;
+.CommunityAppBar__iconWrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  background-color: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.CommunityAppBar__textGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+}
+
+.CommunityAppBar__title {
+  font-size: 18px;
+  line-height: 22px;
   font-weight: 800;
   color: var(--text-primary);
 }
 
-.CommunityTopBar__sub {
-  font-size: 12px;
+.CommunityAppBar__sub {
+  font-size: 11px;
+  line-height: 15px;
   color: var(--text-secondary);
 }
 
@@ -152,27 +186,6 @@
   flex-direction: row;
   align-items: center;
   gap: 6px;
-}
-
-.CommunityCrestMini {
-  width: 18px;
-  height: 18px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.CommunityCrestMini__bg {
-  width: 18px;
-  height: 18px;
-  position: absolute;
-}
-
-.CommunityCrestMini__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .CommunityIdentityTitle {
@@ -745,6 +758,11 @@
 }
 
 /* Midnight Theme Overrides */
+.AppShell--midnight .CommunityAppBar {
+  background-color: #020617;
+  border-bottom-color: rgba(148, 163, 184, 0.14);
+}
+
 .AppShell--midnight .CommunityHeroCard {
   background-color: #070d1a;
   background-image: linear-gradient(145deg, #0b1324 0%, #030712 100%);
@@ -770,6 +788,16 @@
 }
 
 /* Light Theme Overrides */
+.AppShell--light .CommunityAppBar {
+  background-color: #ffffff;
+  border-bottom-color: #e2e8f0;
+}
+
+.AppShell--light .CommunityAppBar__iconWrap {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
 .AppShell--light .CommunityHeroCard {
   background-color: #ffffff;
   background-image: linear-gradient(145deg, #f0f9ff 0%, #ffffff 100%);

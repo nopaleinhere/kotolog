@@ -6,6 +6,7 @@ import { ToastBanner } from '../../../shared/components/ToastBanner';
 import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
 import { Icon } from '../../../shared/components/Icon';
 import { IconButton } from '../../../shared/components/IconButton';
+import { TitleCrestBadge } from '../../../shared/components/TitleCrestBadge';
 import { OemGuideSheet } from '../components/OemGuideSheet';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { DAILY_GOAL_OPTIONS, LANGUAGES } from '../../../shared/constants/immersion';
@@ -181,7 +182,12 @@ export function ProfileScreen({
                 className="EpicTitleBanner__bg"
               />
               <view className="EpicTitleBanner__content">
-                <Icon name={activeTitle.icon} size={13} color={rarityMeta.color} />
+                <TitleCrestBadge
+                  crestImage={rarityMeta.crestImage}
+                  icon={activeTitle.icon}
+                  color={rarityMeta.color}
+                  size="sm"
+                />
                 <text
                   className="EpicTitleBanner__text"
                   style={{ color: rarityMeta.color, textShadow: rarityMeta.textGlow }}

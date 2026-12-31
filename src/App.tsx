@@ -10,6 +10,7 @@ import {
   PageTransitionLayer,
   ShareCaptureSheet,
   SplashScreen,
+  TitleCrestBadge,
 } from './shared/components';
 import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from './shared/components/overlayTouchGuard';
 import { LANGUAGE_MAP, LANGUAGES } from './shared/constants/immersion';
@@ -407,61 +408,59 @@ export function App({ skipSplash = false, skipAuth = false }: AppProps) {
   return (
     <view className={`AppShell AppShell--${store.settings.theme}`}>
       <view className={appContentClass}>
-        <view className="TopHeader">
-          <view className="ProfileHeader" bindtap={() => setProfileView('profile')}>
-            <view className="ProfileAvatarFrame">
-              <view className="ProfileAvatarWrap" style={{ borderColor: rarityMeta.color }}>
-                <image src={store.avatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+        {activeTab !== 'community' && (
+          <view className="TopHeader">
+            <view className="ProfileHeader" bindtap={() => setProfileView('profile')}>
+              <view className="ProfileAvatarFrame">
+                <view className="ProfileAvatarWrap" style={{ borderColor: rarityMeta.color }}>
+                  <image src={store.avatarUri || avatarDefault} mode="aspectFill" className="ProfileAvatar" />
+                </view>
+                <view
+                  data-testid="header-auth-status-dot"
+                  className={
+                    isNetworkOnline
+                      ? 'ProfileStatusDot ProfileStatusDot--online'
+                      : 'ProfileStatusDot ProfileStatusDot--offline'
+                  }
+                />
               </view>
-              <view
-                data-testid="header-auth-status-dot"
-                className={
-                  isNetworkOnline
-                    ? 'ProfileStatusDot ProfileStatusDot--online'
-                    : 'ProfileStatusDot ProfileStatusDot--offline'
-                }
+              <view className="ProfileInfo">
+                <view className="ProfileNameRow">
+                  <TitleCrestBadge
+                    crestImage={rarityMeta.crestImage}
+                    icon={activeTitle.icon}
+                    color={rarityMeta.color}
+                    size="md"
+                  />
+                  <text className="ProfileName">{store.userName}</text>
+                </view>
+                <text
+                  className="ProfileTitleLabel"
+                  style={{
+                    color: headerTitleColor,
+                    textShadow: isLight ? 'none' : rarityMeta.textGlow,
+                  }}
+                >
+                  {activeTitle.title}
+                </text>
+              </view>
+            </view>
+
+            <view
+              data-testid="header-language-btn"
+              className="LanguagePill"
+              bindtap={() => setLanguageModalOpen(true)}
+            >
+              <image src={activeLanguage.flag} mode="aspectFit" className="LanguagePill__flag" />
+              <text className="LanguagePill__label">{activeLanguage.label}</text>
+              <ExpandChevron
+                expanded={languageModalOpen}
+                size={12}
+                theme={store.settings.theme}
               />
             </view>
-            <view className="ProfileInfo">
-              <view className="ProfileNameRow">
-                <view className="TitleCrestBadge">
-                  <image
-                    src={rarityMeta.crestImage}
-                    mode="aspectFit"
-                    className="TitleCrestBadge__bg"
-                  />
-                  <view className="TitleCrestBadge__content">
-                    <Icon name={activeTitle.icon} size={12} color={rarityMeta.color} />
-                  </view>
-                </view>
-                <text className="ProfileName">{store.userName}</text>
-              </view>
-              <text
-                className="ProfileTitleLabel"
-                style={{
-                  color: headerTitleColor,
-                  textShadow: isLight ? 'none' : rarityMeta.textGlow,
-                }}
-              >
-                {activeTitle.title}
-              </text>
-            </view>
           </view>
-
-          <view
-            data-testid="header-language-btn"
-            className="LanguagePill"
-            bindtap={() => setLanguageModalOpen(true)}
-          >
-            <image src={activeLanguage.flag} mode="aspectFit" className="LanguagePill__flag" />
-            <text className="LanguagePill__label">{activeLanguage.label}</text>
-            <ExpandChevron
-              expanded={languageModalOpen}
-              size={12}
-              theme={store.settings.theme}
-            />
-          </view>
-        </view>
+        )}
 
         <view className="MainBody">
           <view
