@@ -225,9 +225,6 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
       {/* Dedicated Sticky Community AppBar */}
       <view className="CommunityAppBar">
         <view className="CommunityAppBar__left">
-          <view className="CommunityAppBar__iconWrap">
-            <Icon name="compass" size={19} color={shieldColor} />
-          </view>
           <view className="CommunityAppBar__textGroup">
             <text className="CommunityAppBar__title">{STRINGS.community.title}</text>
             <text className="CommunityAppBar__sub">{STRINGS.community.subtitle}</text>
