@@ -12,6 +12,7 @@ import {
 import { sanitizeMediaLibrary } from '../../features/library/logic/mediaLibrary';
 import { DEFAULT_PACE_GOALS, sanitizePaceGoals } from '../../features/stats/logic/pacePredictor';
 import { sanitizePhrasebook } from '../../features/phrasebook/logic/phrasebook';
+import { sanitizeShadowingTakes } from '../../features/dashboard/logic/shadowingProgress';
 import {
   sanitizeCompletedRoutinesByDate,
   sanitizeDailyRoutines,
@@ -133,6 +134,7 @@ export function createDefaultPersistedState(): PersistedState {
     weeklyReflections: [],
     dailyRoutines: [],
     completedRoutinesByDate: {},
+    shadowingTakes: [],
   };
 }
 
@@ -372,6 +374,7 @@ export function migratePersistedState(raw: unknown): PersistedState {
   const weeklyReflections = sanitizeWeeklyReflections(parsed.weeklyReflections);
   const dailyRoutines = sanitizeDailyRoutines(parsed.dailyRoutines);
   const completedRoutinesByDate = sanitizeCompletedRoutinesByDate(parsed.completedRoutinesByDate);
+  const shadowingTakes = sanitizeShadowingTakes(parsed.shadowingTakes);
 
   return {
     schemaVersion: CURRENT_STORAGE_SCHEMA_VERSION,
@@ -396,5 +399,6 @@ export function migratePersistedState(raw: unknown): PersistedState {
     weeklyReflections,
     dailyRoutines,
     completedRoutinesByDate,
+    shadowingTakes,
   };
 }

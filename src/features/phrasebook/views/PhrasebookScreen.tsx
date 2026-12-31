@@ -1,3 +1,5 @@
+import { useState } from '@lynx-js/react';
+
 import { AppButton } from '../../../shared/components/AppButton';
 import { BottomSheet } from '../../../shared/components/BottomSheet';
 import { ConfirmDialog } from '../../../shared/components/ConfirmDialog';
@@ -12,6 +14,9 @@ import { LANGUAGE_MAP } from '../../../shared/constants/immersion';
 import { resolveMediaMeta } from '../../catalogs/logic/catalogManager';
 import { DictionaryLookupSheet } from '../components/DictionaryLookupSheet';
 import { FlashcardReviewSheet } from '../components/FlashcardReviewSheet';
+import { SubtitleImportSheet } from '../components/SubtitleImportSheet';
+import { getDuePhraseCount } from '../logic/flashcardReview';
+import { getLocalDateKey } from '../../../shared/services/analytics';
 import { PHRASE_STATUS_LABELS } from '../logic/phrasebook';
 import { usePhrasebookController } from '../logic/usePhrasebookController';
 import type { KotoLogStore } from '../../../state/useKotoLogStore';
@@ -89,6 +94,13 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
   const deleteIconColor = store.settings.theme === 'light' ? '#dc2626' : '#f87171';
   const ttsIdleColor = store.settings.theme === 'light' ? '#0284c7' : '#38bdf8';
   const ttsPlayingColor = store.settings.theme === 'light' ? '#059669' : '#34d399';
+  const [subtitleImportOpen, setSubtitleImportOpen] = useState(false);
+  const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
+  const dueCount = getDuePhraseCount(
+    store.phrasebook,
+    todayKey,
+    scope === 'active' ? store.selectedLanguage : undefined,
+  );
 
   return (
     <view className="SubScreen CatalogScreen" data-testid="phrasebook-screen">
@@ -191,7 +203,11 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
             className="PhraseBatchBtn--full"
             textClassName="PhraseBatchBtn__text"
             testId="phrasebook-review-btn"
-            label={STRINGS.phrasebook.screen.reviewBtn}
+            label={
+              dueCount > 0
+                ? `${STRINGS.phrasebook.screen.reviewBtn} (${dueCount})`
+                : STRINGS.phrasebook.screen.reviewBtn
+            }
             onPress={() => setReviewOpen(true)}
           />
           <view className="PhraseBatchBar__row">
@@ -203,6 +219,15 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
               testId="phrasebook-export-csv-btn"
               label={STRINGS.phrasebook.screen.exportCsvBtn}
               onPress={handleExportCsv}
+            />
+            <AppButton
+              variant="secondary"
+              size="sm"
+              flex
+              textClassName="PhraseBatchBtn__text"
+              testId="phrasebook-subtitle-import-btn"
+              label={STRINGS.phrasebook.subtitleImport.btn}
+              onPress={() => setSubtitleImportOpen(true)}
             />
             <AppButton
               variant="secondary"
@@ -636,9 +661,22 @@ export function PhrasebookScreen({ store, onBack }: PhrasebookScreenProps) {
         visible={reviewOpen}
         entries={store.phrasebook}
         language={scope === 'active' ? store.selectedLanguage : undefined}
+        todayKey={todayKey}
         theme={store.settings.theme}
-        onRateEntry={(id, nextStatus) => store.updatePhraseEntry(id, { status: nextStatus })}
+        onRateEntry={(id, patch) => store.updatePhraseEntry(id, patch)}
         onClose={() => setReviewOpen(false)}
+      />
+
+      <SubtitleImportSheet
+        visible={subtitleImportOpen}
+        store={store}
+        onImported={(count) =>
+          setNotice({
+            tone: 'success',
+            text: formatString(STRINGS.phrasebook.subtitleImport.savedToast, { count }),
+          })
+        }
+        onClose={() => setSubtitleImportOpen(false)}
       />
 
       <DictionaryLookupSheet

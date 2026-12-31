@@ -199,6 +199,26 @@ export function sanitizePhrasebook(raw: unknown): PhrasebookEntry[] {
         ? (item.status as PhraseMasteryStatus)
         : 'new';
     const now = new Date().toISOString();
+    const srsEaseFactor =
+      typeof item.srsEaseFactor === 'number' && Number.isFinite(item.srsEaseFactor)
+        ? Math.min(3.0, Math.max(1.3, item.srsEaseFactor))
+        : undefined;
+    const srsIntervalDays =
+      typeof item.srsIntervalDays === 'number' &&
+      Number.isFinite(item.srsIntervalDays) &&
+      item.srsIntervalDays >= 0
+        ? Math.round(item.srsIntervalDays)
+        : undefined;
+    const srsRepetitions =
+      typeof item.srsRepetitions === 'number' &&
+      Number.isFinite(item.srsRepetitions) &&
+      item.srsRepetitions >= 0
+        ? Math.round(item.srsRepetitions)
+        : undefined;
+    const nextReviewAt =
+      typeof item.nextReviewAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.nextReviewAt)
+        ? item.nextReviewAt
+        : undefined;
     out.push({
       id,
       sentence,
@@ -211,6 +231,10 @@ export function sanitizePhrasebook(raw: unknown): PhrasebookEntry[] {
       status,
       autoAudio: typeof item.autoAudio === 'boolean' ? item.autoAudio : true,
       exportedToAnki: Boolean(item.exportedToAnki),
+      ...(srsEaseFactor !== undefined ? { srsEaseFactor } : {}),
+      ...(srsIntervalDays !== undefined ? { srsIntervalDays } : {}),
+      ...(srsRepetitions !== undefined ? { srsRepetitions } : {}),
+      ...(nextReviewAt !== undefined ? { nextReviewAt } : {}),
       createdAt:
         typeof item.createdAt === 'string' && item.createdAt.trim().length > 0
           ? item.createdAt

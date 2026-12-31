@@ -50,6 +50,9 @@ export interface KotoLogNavigationNativeModule {
   startShadowingRecord?: (languageCode: string) => void;
   stopShadowingRecord?: () => void;
   playShadowingTake?: () => void;
+  playShadowingTakeWithOptions?: (speed: number, fileName: string) => void;
+  saveShadowingFavoriteTake?: (fileName: string) => void;
+  deleteShadowingFavoriteTake?: (fileName: string) => void;
   stopShadowingPlay?: () => void;
   deleteShadowingTake?: () => void;
   openExternalUrl?: (url: string) => void;

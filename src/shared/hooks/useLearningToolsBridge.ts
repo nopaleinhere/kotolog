@@ -181,6 +181,46 @@ export function playShadowingTake(): boolean {
   return false;
 }
 
+export function playShadowingTakeWithOptions(speed: number, fileName = ''): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.playShadowingTakeWithOptions === 'function') {
+      mod.playShadowingTakeWithOptions(speed, fileName);
+      return true;
+    }
+    return playShadowingTake();
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function saveShadowingFavoriteTake(fileName: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.saveShadowingFavoriteTake === 'function') {
+      mod.saveShadowingFavoriteTake(fileName);
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
+export function deleteShadowingFavoriteTake(fileName: string): boolean {
+  try {
+    const mod = getNavigationModule();
+    if (mod && typeof mod.deleteShadowingFavoriteTake === 'function') {
+      mod.deleteShadowingFavoriteTake(fileName);
+      return true;
+    }
+  } catch {
+    // No-op outside Android host
+  }
+  return false;
+}
+
 export function stopShadowingPlay(): boolean {
   try {
     const mod = getNavigationModule();

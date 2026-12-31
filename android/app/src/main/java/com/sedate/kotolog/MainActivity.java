@@ -1547,6 +1547,31 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
+    public void onPlayShadowingTakeWithOptions(double speed, String fileName) {
+        runOnUiThread(() -> ShadowingAudioManager.playRecording(this, (float) speed, fileName, this::sendShadowingStatus));
+    }
+
+    @Override
+    public void onSaveShadowingFavoriteTake(String fileName) {
+        runOnUiThread(() -> {
+            boolean saved = ShadowingAudioManager.saveFavoriteTake(this, fileName);
+            ShadowingAudioManager.emitStatus(
+                this,
+                this::sendShadowingStatus,
+                saved ? "Rekaman favorit tersimpan." : "Gagal menyimpan rekaman favorit."
+            );
+        });
+    }
+
+    @Override
+    public void onDeleteShadowingFavoriteTake(String fileName) {
+        runOnUiThread(() -> {
+            ShadowingAudioManager.deleteFavoriteTake(this, fileName);
+            ShadowingAudioManager.emitStatus(this, this::sendShadowingStatus, "");
+        });
+    }
+
+    @Override
     public void onStopShadowingPlay() {
         runOnUiThread(() -> ShadowingAudioManager.stopPlayback(this, this::sendShadowingStatus));
     }

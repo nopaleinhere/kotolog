@@ -12,6 +12,9 @@ import { DAILY_GOAL_OPTIONS, LANGUAGES } from '../../../shared/constants/immersi
 import { sendTestDailyReminder } from '../../../shared/hooks/useAndroidBackHandler';
 import { RARITY_META } from '../logic/achievements';
 import { formatDuration } from '../../../shared/services/analytics';
+import { useState } from '@lynx-js/react';
+
+import { CsvImportSheet } from '../components/CsvImportSheet';
 import { YouTubeImportSheet } from '../components/YouTubeImportSheet';
 import { formatSyncTimestamp } from '../logic/cloudSync';
 import {
@@ -123,6 +126,7 @@ export function ProfileScreen({
   const rarityMeta = RARITY_META[activeTitle.rarity];
   const isLight = settings.theme === 'light';
   const backIconColor = isLight ? '#0f172a' : '#f8fafc';
+  const [csvImportOpen, setCsvImportOpen] = useState(false);
 
   return (
     <view className="SubScreen">
@@ -731,6 +735,13 @@ export function ProfileScreen({
                 label={STRINGS.profile.ui.imporYoutubeTakeoutJson}
                 onPress={handleYouTubeImportPick}
               />
+              <AppButton
+                variant="secondary"
+                className="BackupImportBtn"
+                testId="profile-import-csv-btn"
+                label={STRINGS.profile.csvImport.btnTitle}
+                onPress={() => setCsvImportOpen(true)}
+              />
               {backupNotice && (
                 <text
                   data-testid="backup-status-notice"
@@ -934,6 +945,20 @@ export function ProfileScreen({
         endOfDayHour={store.settings.endOfDayHour}
         onClose={() => setPendingYouTube(null)}
         onConfirmImport={handleConfirmYouTubeImport}
+      />
+
+      <CsvImportSheet
+        visible={csvImportOpen}
+        store={store}
+        onImported={(added, skipped) => {
+          setCloudToast({
+            tone: 'success',
+            text: STRINGS.profile.csvImport.importedToast
+              .replace('{added}', String(added))
+              .replace('{skipped}', String(skipped)),
+          });
+        }}
+        onClose={() => setCsvImportOpen(false)}
       />
 
       <ToastBanner toast={cloudToast} testId="cloud-sync-toast" />

@@ -20,6 +20,12 @@ import {
   sanitizeChallenges,
 } from '../features/dashboard/logic/challenges';
 import {
+  createShadowingTake,
+  type CreateShadowingTakeInput,
+  deleteShadowingTakeInList,
+  sanitizeShadowingTakes,
+} from '../features/dashboard/logic/shadowingProgress';
+import {
   createDailyRoutineItem,
   type CreateDailyRoutineInput,
   deleteDailyRoutineItem,
@@ -85,8 +91,10 @@ import type {
   PaceGoalsConfig,
   PersistedState,
   PhrasebookEntry,
+  ReadingUnit,
   RefoldCategoryItem,
   SessionMetaInput,
+  ShadowingTakeItem,
   StreakProtectionConfig,
   WeeklyReflectionEntry,
 } from '../shared/types/immersion';
@@ -116,6 +124,7 @@ export interface AppDataState {
   weeklyReflections: WeeklyReflectionEntry[];
   dailyRoutines: DailyRoutineItem[];
   completedRoutinesByDate: Record<string, string[]>;
+  shadowingTakes: ShadowingTakeItem[];
 }
 
 export interface AppStoreState extends AppDataState {
@@ -197,6 +206,8 @@ export interface AppStoreState extends AppDataState {
   toggleDailyRoutineAutoLog: (dateKey: string, routineId: string) => void;
   toggleDailyRoutineCompleted: (dateKey: string, routineId: string) => void;
   completeRoutineAndLog: (dateKey: string, routine: DailyRoutineItem) => void;
+  addShadowingTake: (input: CreateShadowingTakeInput) => ShadowingTakeItem;
+  deleteShadowingTake: (id: string) => void;
   getPersistedStateSnapshot: () => PersistedState;
   importBackupState: (
     incoming: PersistedState,
@@ -231,6 +242,7 @@ function toAppDataState(initial: PersistedState, languageOverride?: LanguageCode
     weeklyReflections: sanitizeWeeklyReflections(initial.weeklyReflections),
     dailyRoutines: sanitizeDailyRoutines(initial.dailyRoutines),
     completedRoutinesByDate: sanitizeCompletedRoutinesByDate(initial.completedRoutinesByDate),
+    shadowingTakes: sanitizeShadowingTakes(initial.shadowingTakes),
   };
 }
 
@@ -258,6 +270,7 @@ function toPersistedSnapshot(state: AppDataState): PersistedState {
     weeklyReflections: state.weeklyReflections,
     dailyRoutines: state.dailyRoutines,
     completedRoutinesByDate: state.completedRoutinesByDate,
+    shadowingTakes: state.shadowingTakes,
   };
 }
 
@@ -617,6 +630,14 @@ export const appStore = createStore<AppStoreState>()((set, get) => ({
         source: 'quick_log',
       });
     }
+  },
+  addShadowingTake: (input) => {
+    const created = createShadowingTake(input);
+    set((s) => ({ shadowingTakes: [created, ...s.shadowingTakes] }));
+    return created;
+  },
+  deleteShadowingTake: (id) => {
+    set((s) => ({ shadowingTakes: deleteShadowingTakeInList(s.shadowingTakes, id) }));
   },
 
   getPersistedStateSnapshot: () => toPersistedSnapshot(get()),
