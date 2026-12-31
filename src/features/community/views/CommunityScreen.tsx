@@ -1526,7 +1526,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                           <view className="CommunitySquadChallengeBox">
                             <view className="RowBetween">
                               <view className="CommunitySquadChallengeTitleRow">
-                                <Icon name="spark" size={14} color="#38bdf8" />
+                                <Icon name="challenge-target" size={16} color="#38bdf8" />
                                 <view className="CommunitySquadChallengeTitleStack">
                                   <text className="CommunitySquadChallengeBox__heading">
                                     {STRINGS.community.squadChallengeHeading}

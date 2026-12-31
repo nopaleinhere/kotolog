@@ -1,5 +1,6 @@
 import backIcon from '../../assets/icons/back.png';
 import cameraIcon from '../../assets/icons/camera.png';
+import challengeTargetIcon from '../../assets/icons/challenge-target.png';
 import compassIcon from '../../assets/icons/compass.png';
 import crownIcon from '../../assets/icons/crown.png';
 import editIcon from '../../assets/icons/edit.png';
@@ -60,6 +61,7 @@ export type IconName =
   | 'reset'
   | 'globe'
   | 'squad'
+  | 'challenge-target'
   | 'media-anime'
   | 'media-movie'
   | 'media-video'
@@ -98,6 +100,7 @@ const ICON_ASSETS: Record<IconName, string> = {
   reset: resetIcon,
   globe: globeIcon,
   squad: squadIcon,
+  'challenge-target': challengeTargetIcon,
   'media-anime': mediaAnimeIcon,
   'media-movie': mediaMovieIcon,
   'media-video': mediaVideoIcon,
