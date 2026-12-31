@@ -53,7 +53,7 @@ public final class CommunitySyncManager {
         String raw = ex != null && ex.getMessage() != null ? ex.getMessage().trim() : "";
         String upper = raw.toUpperCase(Locale.US);
         if (upper.contains("PERMISSION_DENIED")) {
-            return "Akses komunitas belum aktif di server. Pastikan aturan Firestore (firestore.rules) sudah dipublikasikan.";
+            return "Akses papan peringkat belum aktif di server. Silakan coba lagi nanti.";
         }
         if (upper.contains("UNAVAILABLE") || upper.contains("NETWORK") || upper.contains("DEADLINE_EXCEEDED")) {
             return "Koneksi ke server komunitas bermasalah. Periksa jaringan lalu coba lagi.";

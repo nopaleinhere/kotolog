@@ -419,12 +419,14 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
                   className="CommunityLangTriggerBtn"
                   bindtap={() => setLangDialogOpen(true)}
                 >
-                  {languageFilter !== 'all' && LANGUAGE_MAP[languageFilter] && (
+                  {languageFilter !== 'all' && LANGUAGE_MAP[languageFilter] ? (
                     <image
                       src={LANGUAGE_MAP[languageFilter].flag}
                       mode="aspectFit"
                       className="CommunityLangTriggerBtn__flag"
                     />
+                  ) : (
+                    <Icon name="globe" size={13} color={shieldColor} />
                   )}
                   <text className="CommunityLangTriggerBtn__text">
                     {languageFilter === 'all'
@@ -736,7 +738,7 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
               >
                 <view className="LanguageOption__left">
                   <view className="CommunityAllLangIcon">
-                    <Icon name="compass" size={16} color={shieldColor} />
+                    <Icon name="globe" size={16} color={shieldColor} />
                   </view>
                   <view className="LanguageOption__names">
                     <text className="LanguageOption__label">
