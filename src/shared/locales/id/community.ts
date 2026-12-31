@@ -158,5 +158,10 @@ export const idCommunity = {
     recNoteLabel: 'Catatan Singkat (Opsional)',
     recNotePlaceholder: 'Kenapa media ini cocok untuk imersi?',
     recSubmitBtn: 'Bagikan Rekomendasi',
+    recFilterBtn: 'Filter',
+    recFilterSheetTitle: 'Filter Rekomendasi',
+    recFilterSheetSubtitle: 'Saring kurasi media berdasarkan jenis dan tingkat pemahaman.',
+    recFilterApplyBtn: 'Terapkan',
+    recFilterResetBtn: 'Reset',
   },
 } as const;

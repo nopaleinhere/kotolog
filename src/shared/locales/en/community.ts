@@ -158,5 +158,10 @@ export const enCommunity = {
     recNoteLabel: 'Short Note (Optional)',
     recNotePlaceholder: 'Why is this title great for immersion?',
     recSubmitBtn: 'Share Recommendation',
+    recFilterBtn: 'Filter',
+    recFilterSheetTitle: 'Filter Recommendations',
+    recFilterSheetSubtitle: 'Filter media picks by type and comprehension level.',
+    recFilterApplyBtn: 'Apply',
+    recFilterResetBtn: 'Reset',
   },
 } as const;

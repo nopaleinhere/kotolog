@@ -158,5 +158,10 @@ export const jaCommunity = {
     recNoteLabel: 'メモ（任意）',
     recNotePlaceholder: 'イマージョンにおすすめの理由',
     recSubmitBtn: 'おすすめを共有',
+    recFilterBtn: '絞り込み',
+    recFilterSheetTitle: 'おすすめを絞り込む',
+    recFilterSheetSubtitle: '種別や理解度でおすすめメディアを絞り込みます。',
+    recFilterApplyBtn: '適用',
+    recFilterResetBtn: 'リセット',
   },
 } as const;
