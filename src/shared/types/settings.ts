@@ -39,6 +39,7 @@ export interface AppSettings {
   mediaAutoDetectEnabled?: boolean;
   smartAutoPauseEnabled?: boolean;
   autoBackupEnabled?: boolean;
+  communityPublicProfile?: boolean;
   statsLayout?: StatsLayoutConfig;
   lastCloudSyncAt?: string | null;
 }

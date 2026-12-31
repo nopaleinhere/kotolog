@@ -1,0 +1,834 @@
+import { useEffect, useMemo, useState } from '@lynx-js/react';
+
+import avatarDefault from '../../../assets/avatar-default.png';
+import { AppButton } from '../../../shared/components/AppButton';
+import { ExpandChevron } from '../../../shared/components/ExpandChevron';
+import { Icon } from '../../../shared/components/Icon';
+import { OVERLAY_SURFACE_GUARD, OVERLAY_TOUCH_GUARD } from '../../../shared/components/overlayTouchGuard';
+import { TitleCrestBadge } from '../../../shared/components/TitleCrestBadge';
+import { ToastBanner } from '../../../shared/components/ToastBanner';
+import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
+import { LANGUAGE_MAP, LANGUAGES } from '../../../shared/constants/immersion';
+import {
+  cloudAuthGetUser,
+  communityFetchLeaderboard,
+  communitySyncPublicProfile,
+  useBackDismissable,
+  useCloudSyncListeners,
+  useCommunityListeners,
+} from '../../../shared/hooks/useAndroidBackHandler';
+import { formatString, STRINGS } from '../../../shared/locales';
+import { formatDuration, getLocalDateKey } from '../../../shared/services/analytics';
+import type { LanguageCode } from '../../../shared/types/immersion';
+import type { KotoLogStore } from '../../../state/useKotoLogStore';
+import { evaluateAchievements, getActiveTitle, RARITY_META } from '../../profile';
+import {
+  buildPublicProfilePayload,
+  computeVerifiedCommunityStats,
+  type LeaderboardMode,
+  type LeaderboardPeriod,
+  type PublicProfileRecord,
+  sanitizePublicProfile,
+  sortLeaderboardEntries,
+} from '../logic/communityStats';
+
+interface CommunityScreenProps {
+  store: KotoLogStore;
+  isOnline: boolean;
+  onOpenAuth: () => void;
+}
+
+export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreenProps) {
+  const [cloudSignedIn, setCloudSignedIn] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [currentUid, setCurrentUid] = useState('');
+  const [period, setPeriod] = useState<LeaderboardPeriod>('weekly');
+  const [mode, setMode] = useState<LeaderboardMode>('consistency');
+  const [languageFilter, setLanguageFilter] = useState<'all' | LanguageCode>('all');
+  const [entries, setEntries] = useState<PublicProfileRecord[]>([]);
+  const [loadingBoard, setLoadingBoard] = useState(false);
+  const [syncingProfile, setSyncingProfile] = useState(false);
+  const [boardError, setBoardError] = useState('');
+  const [toast, setToast] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+  const [privacyPopoverOpen, setPrivacyPopoverOpen] = useState(false);
+  const [langDialogOpen, setLangDialogOpen] = useState(false);
+  const [fairnessInfoOpen, setFairnessInfoOpen] = useState(false);
+
+  useBackDismissable(privacyPopoverOpen, () => setPrivacyPopoverOpen(false));
+  useBackDismissable(langDialogOpen, () => setLangDialogOpen(false));
+  useBackDismissable(fairnessInfoOpen, () => setFairnessInfoOpen(false));
+
+  const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
+  const isPublic = store.settings.communityPublicProfile === true;
+  const isLight = store.settings.theme === 'light';
+  const activeLangMeta = LANGUAGE_MAP[store.selectedLanguage];
+
+  const achievements = useMemo(
+    () => evaluateAchievements(store.logs, todayKey, store.dailyGoalMinutes),
+    [store.logs, todayKey, store.dailyGoalMinutes],
+  );
+  const activeTitle = useMemo(
+    () => getActiveTitle(achievements, store.equippedTitleId),
+    [achievements, store.equippedTitleId],
+  );
+  const verifiedStats = useMemo(
+    () =>
+      computeVerifiedCommunityStats(store.logs, {
+        todayKey,
+        streakProtection: store.streakProtection,
+      }),
+    [store.logs, todayKey, store.streakProtection],
+  );
+
+  const showToast = (text: string, tone: 'success' | 'error') => {
+    setToast({ text, tone });
+    setTimeout(() => {
+      setToast((prev) => (prev && prev.text === text ? null : prev));
+    }, 3200);
+  };
+
+  useCloudSyncListeners({
+    onAuthState: (signedIn) => {
+      setCloudSignedIn(signedIn);
+      setAuthChecked(true);
+    },
+    onPullResult: () => {},
+    onPushResult: () => {},
+  });
+
+  useCommunityListeners({
+    onProfileSyncResult: (ok, message) => {
+      setSyncingProfile(false);
+      if (ok) {
+        showToast(
+          isPublic
+            ? STRINGS.community.syncSuccessToast
+            : STRINGS.community.syncPrivateToast,
+          'success',
+        );
+        if (cloudSignedIn && isOnline) {
+          fetchBoard();
+        }
+      } else {
+        showToast(message || STRINGS.community.syncFailedToast, 'error');
+      }
+    },
+    onLeaderboardResult: (ok, entriesJson, uid, message) => {
+      setLoadingBoard(false);
+      if (uid) setCurrentUid(uid);
+      if (!ok) {
+        setBoardError(message || STRINGS.community.errorLoadLeaderboard);
+        return;
+      }
+      setBoardError('');
+      try {
+        const parsed: unknown = JSON.parse(entriesJson);
+        if (!Array.isArray(parsed)) {
+          setEntries([]);
+          return;
+        }
+        const cleaned = parsed
+          .map((item) => sanitizePublicProfile(item))
+          .filter((item): item is PublicProfileRecord => item !== null);
+        setEntries(cleaned);
+      } catch {
+        setEntries([]);
+      }
+    },
+  });
+
+  const fetchBoard = () => {
+    setLoadingBoard(true);
+    setBoardError('');
+    const ok = communityFetchLeaderboard(languageFilter, period, mode);
+    if (!ok) {
+      setLoadingBoard(false);
+    }
+  };
+
+  useEffect(() => {
+    const called = cloudAuthGetUser();
+    if (!called) {
+      setAuthChecked(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (cloudSignedIn && isOnline) {
+      fetchBoard();
+    }
+  }, [cloudSignedIn, isOnline]);
+
+  const syncProfile = (nextPublic: boolean) => {
+    const payload = buildPublicProfilePayload({
+      userName: store.userName,
+      titleId: activeTitle.id,
+      titleName: activeTitle.title,
+      titleRarity: activeTitle.rarity,
+      primaryLanguage: store.selectedLanguage,
+      stats: verifiedStats,
+      isPublic: nextPublic,
+    });
+    if (!cloudSignedIn || !isOnline) return;
+    setSyncingProfile(true);
+    const ok = communitySyncPublicProfile(JSON.stringify(payload));
+    if (!ok) {
+      setSyncingProfile(false);
+    }
+  };
+
+  const handleTogglePublic = (next: boolean) => {
+    store.updateSettings({ communityPublicProfile: next });
+    if (cloudSignedIn && isOnline) {
+      syncProfile(next);
+    }
+  };
+
+  const rankedEntries = useMemo(
+    () =>
+      sortLeaderboardEntries(entries, {
+        period,
+        mode,
+        language: languageFilter,
+      }),
+    [entries, period, mode, languageFilter],
+  );
+
+  const showPodium = rankedEntries.length >= 3;
+  const podiumEntries = showPodium
+    ? [
+        { entry: rankedEntries[1], rank: 2 },
+        { entry: rankedEntries[0], rank: 1 },
+        { entry: rankedEntries[2], rank: 3 },
+      ]
+    : [];
+  const listEntries = showPodium ? rankedEntries.slice(3) : rankedEntries;
+
+  const activeRarityMeta = RARITY_META[activeTitle.rarity];
+  const shieldColor = isLight ? '#0284c7' : '#38bdf8';
+
+  const formatPrimaryMetric = (entry: PublicProfileRecord) => {
+    const activeDays = period === 'weekly' ? entry.weeklyActiveDays : entry.monthlyActiveDays;
+    const verifiedMinutes =
+      period === 'weekly' ? entry.weeklyVerifiedMinutes : entry.monthlyVerifiedMinutes;
+    return mode === 'consistency'
+      ? formatString(STRINGS.community.activeDaysValue, { days: activeDays })
+      : formatDuration(verifiedMinutes);
+  };
+
+  const formatSecondaryMetric = (entry: PublicProfileRecord) => {
+    const activeDays = period === 'weekly' ? entry.weeklyActiveDays : entry.monthlyActiveDays;
+    const verifiedMinutes =
+      period === 'weekly' ? entry.weeklyVerifiedMinutes : entry.monthlyVerifiedMinutes;
+    return mode === 'consistency'
+      ? formatDuration(verifiedMinutes)
+      : formatString(STRINGS.community.activeDaysValue, { days: activeDays });
+  };
+
+  return (
+    <view className="CommunityPage">
+      {/* Dedicated Sticky Community AppBar */}
+      <view className="CommunityAppBar">
+        <view className="CommunityAppBar__left">
+          <view className="CommunityAppBar__textGroup">
+            <text className="CommunityAppBar__title">{STRINGS.community.title}</text>
+            <text className="CommunityAppBar__sub">{STRINGS.community.subtitle}</text>
+          </view>
+        </view>
+        <view
+          data-testid="community-privacy-pill"
+          className={
+            isPublic
+              ? 'CommunityStatusPill CommunityStatusPill--public'
+              : 'CommunityStatusPill'
+          }
+          bindtap={() => setPrivacyPopoverOpen((prev) => !prev)}
+        >
+          <view
+            className={
+              isPublic
+                ? 'CommunityStatusPill__dot CommunityStatusPill__dot--public'
+                : 'CommunityStatusPill__dot'
+            }
+          />
+          <text
+            className={
+              isPublic
+                ? 'CommunityStatusPill__text CommunityStatusPill__text--public'
+                : 'CommunityStatusPill__text'
+            }
+          >
+            {isPublic ? STRINGS.community.statusPublic : STRINGS.community.statusPrivate}
+          </text>
+          <ExpandChevron
+            expanded={privacyPopoverOpen}
+            size={10}
+            theme={store.settings.theme}
+          />
+        </view>
+      </view>
+
+      {privacyPopoverOpen && (
+        <view
+          className="CommunityPopoverBackdrop"
+          bindtap={() => setPrivacyPopoverOpen(false)}
+        >
+          <view
+            data-testid="community-privacy-dropdown"
+            className="CommunityPrivacyDropdown"
+            catchtap={() => {}}
+          >
+            <text className="CommunityPrivacyDropdown__title">
+              {STRINGS.community.myProfileTitle}
+            </text>
+            <view className="CommunityHairline" />
+            <ToggleSwitch
+              testId="community-tab-privacy-switch"
+              checked={isPublic}
+              label={STRINGS.community.privacyToggleLabel}
+              description={
+                isPublic
+                  ? STRINGS.community.myProfileHintPublic
+                  : STRINGS.community.myProfileHintPrivate
+              }
+              onChange={handleTogglePublic}
+            />
+            {cloudSignedIn && isOnline && (
+              <AppButton
+                variant="secondary"
+                size="sm"
+                testId="community-sync-btn"
+                disabled={syncingProfile}
+                label={
+                  syncingProfile
+                    ? STRINGS.community.syncingBtn
+                    : STRINGS.community.syncNowBtn
+                }
+                onPress={() => syncProfile(isPublic)}
+              />
+            )}
+          </view>
+        </view>
+      )}
+
+      <scroll-view scroll-y className="ScreenScroll">
+        <view className="ScreenContent CommunityScreen">
+          <ToastBanner toast={toast} testId="community-toast" />
+
+        {/* Hero Identity & Privacy Card */}
+        <view className="Card CommunityHeroCard" data-testid="community-profile-card">
+          <view className="CommunityIdentityRow">
+            <view
+              className="CommunityAvatarRing"
+              style={{ borderColor: activeRarityMeta.color }}
+            >
+              <image
+                src={store.avatarUri || avatarDefault}
+                mode="aspectFill"
+                className="CommunityAvatarImg"
+              />
+            </view>
+
+            <view className="CommunityIdentityMeta">
+              <view className="CommunityNameLine">
+                <text className="CommunityIdentityName">{store.userName}</text>
+                {activeLangMeta && (
+                  <view className="CommunityLangTag">
+                    <image
+                      src={activeLangMeta.flag}
+                      mode="aspectFit"
+                      className="CommunityLangTag__flag"
+                    />
+                    <text className="CommunityLangTag__text">{activeLangMeta.label}</text>
+                  </view>
+                )}
+              </view>
+
+              <view className="CommunityTitleLine">
+                <TitleCrestBadge
+                  crestImage={activeRarityMeta.crestImage}
+                  icon={activeTitle.icon}
+                  color={activeRarityMeta.color}
+                  size="sm"
+                />
+                <text
+                  className="CommunityIdentityTitle"
+                  style={{ color: isLight ? activeRarityMeta.lightColor : activeRarityMeta.color }}
+                >
+                  {activeTitle.title}
+                </text>
+              </view>
+            </view>
+          </view>
+
+          {/* 3-Column Metric Bar */}
+          <view className="CommunityMetricBar">
+            <view className="CommunityMetricCell">
+              <text className="CommunityMetricCell__value">{`${verifiedStats.weeklyActiveDays}/7`}</text>
+              <text className="CommunityMetricCell__label">{STRINGS.community.statWeekDays}</text>
+            </view>
+            <view className="CommunityMetricDivider" />
+            <view className="CommunityMetricCell">
+              <text className="CommunityMetricCell__value">
+                {formatDuration(verifiedStats.weeklyVerifiedMinutes)}
+              </text>
+              <text className="CommunityMetricCell__label">{STRINGS.community.statWeekMinutes}</text>
+            </view>
+            <view className="CommunityMetricDivider" />
+            <view className="CommunityMetricCell">
+              <view className="CommunityMetricStreakRow">
+                <Icon name="flame" size={14} color="#f59e0b" />
+                <text className="CommunityMetricCell__value CommunityMetricCell__value--amber">
+                  {`${verifiedStats.currentStreak}`}
+                </text>
+              </view>
+              <text className="CommunityMetricCell__label">{STRINGS.community.statStreak}</text>
+            </view>
+          </view>
+        </view>
+
+        {/* Offline / Auth Gate / Healthy Leaderboard */}
+        {!isOnline ? (
+          <view className="Card CommunityGateCard">
+            <view className="CommunityGateIconWrap">
+              <Icon name="compass" size={26} color={shieldColor} />
+            </view>
+            <text className="CommunityGateTitle">{STRINGS.community.offlineTitle}</text>
+            <text className="CommunityGateDesc">{STRINGS.community.offlineDesc}</text>
+          </view>
+        ) : authChecked && !cloudSignedIn ? (
+          <view className="Card CommunityGateCard" data-testid="community-auth-gate">
+            <view className="CommunityGateIconWrap">
+              <Icon name="shield" size={26} color={shieldColor} />
+            </view>
+            <text className="CommunityGateTitle">{STRINGS.community.loginTitle}</text>
+            <text className="CommunityGateDesc">{STRINGS.community.loginDesc}</text>
+            <AppButton
+              variant="primary"
+              className="CommunityGateBtn"
+              testId="community-open-auth-btn"
+              label={STRINGS.community.loginBtn}
+              onPress={onOpenAuth}
+            />
+          </view>
+        ) : (
+          <view className="Card CommunityBoardCard" data-testid="community-leaderboard-card">
+            <view className="RowBetween CommunityBoardHeaderRow">
+              <view className="CommunityTitleWithInfo">
+                <text className="SectionTitle">{STRINGS.community.leaderboardTitle}</text>
+                <view
+                  data-testid="community-fairness-info-btn"
+                  className={
+                    fairnessInfoOpen
+                      ? 'CommunityInfoIconBtn CommunityInfoIconBtn--active'
+                      : 'CommunityInfoIconBtn'
+                  }
+                  bindtap={() => setFairnessInfoOpen((prev) => !prev)}
+                >
+                  <text className="CommunityInfoIconBtn__text">i</text>
+                </view>
+              </view>
+              <view
+                data-testid="community-refresh-btn"
+                className={
+                  loadingBoard
+                    ? 'CommunityRefreshIconBtn CommunityRefreshIconBtn--busy'
+                    : 'CommunityRefreshIconBtn'
+                }
+                bindtap={() => {
+                  if (!loadingBoard) fetchBoard();
+                }}
+              >
+                <Icon name="reset" size={14} color={shieldColor} />
+              </view>
+            </view>
+
+            {fairnessInfoOpen && (
+              <>
+                <view
+                  className="CommunityLocalBackdrop"
+                  bindtap={() => setFairnessInfoOpen(false)}
+                />
+                <view
+                  data-testid="community-fairness-tooltip"
+                  className="CommunityFairnessTooltip"
+                  catchtap={() => setFairnessInfoOpen(false)}
+                >
+                  <view className="CommunityFairnessTooltip__caret" />
+                  <Icon name="shield" size={14} color={isLight ? '#059669' : '#34d399'} />
+                  <text className="CommunityFairnessTooltip__text">
+                    {STRINGS.community.leaderboardHint}
+                  </text>
+                </view>
+              </>
+            )}
+
+            {/* Sleek Full-Width Language Selector */}
+            <view
+              data-testid="community-lang-filter-btn"
+              className="CommunityLangSelectorBtn"
+              bindtap={() => setLangDialogOpen(true)}
+            >
+              <view className="CommunityLangSelectorBtn__left">
+                {languageFilter !== 'all' && LANGUAGE_MAP[languageFilter] ? (
+                  <image
+                    src={LANGUAGE_MAP[languageFilter].flag}
+                    mode="aspectFit"
+                    className="CommunityLangSelectorBtn__flag"
+                  />
+                ) : (
+                  <Icon name="globe" size={15} color={shieldColor} />
+                )}
+                <text className="CommunityLangSelectorBtn__text">
+                  {languageFilter === 'all'
+                    ? STRINGS.common.scope.allLanguages
+                    : LANGUAGE_MAP[languageFilter]?.label ?? languageFilter}
+                </text>
+              </view>
+              <ExpandChevron
+                expanded={langDialogOpen}
+                size={11}
+                theme={store.settings.theme}
+              />
+            </view>
+
+            {/* Compact 2-Column Filters */}
+            <view className="CommunityFilterRow">
+              <view className="CommunitySegment">
+                {(['weekly', 'monthly'] as const).map((p) => {
+                  const active = period === p;
+                  return (
+                    <view
+                      key={p}
+                      className={
+                        active
+                          ? 'CommunitySegment__item CommunitySegment__item--active'
+                          : 'CommunitySegment__item'
+                      }
+                      bindtap={() => setPeriod(p)}
+                    >
+                      <text
+                        className={
+                          active
+                            ? 'CommunitySegment__text CommunitySegment__text--active'
+                            : 'CommunitySegment__text'
+                        }
+                      >
+                        {p === 'weekly'
+                          ? STRINGS.community.periodWeekly
+                          : STRINGS.community.periodMonthly}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+
+              <view className="CommunitySegment">
+                {(['consistency', 'minutes'] as const).map((m) => {
+                  const active = mode === m;
+                  return (
+                    <view
+                      key={m}
+                      className={
+                        active
+                          ? 'CommunitySegment__item CommunitySegment__item--modeActive'
+                          : 'CommunitySegment__item'
+                      }
+                      bindtap={() => setMode(m)}
+                    >
+                      <text
+                        className={
+                          active
+                            ? 'CommunitySegment__text CommunitySegment__text--modeActive'
+                            : 'CommunitySegment__text'
+                        }
+                      >
+                        {m === 'consistency'
+                          ? STRINGS.community.modeConsistency
+                          : STRINGS.community.modeMinutes}
+                      </text>
+                    </view>
+                  );
+                })}
+              </view>
+            </view>
+
+            {boardError ? (
+              <view className="CommunityInlineState CommunityInlineState--error">
+                <view className="CommunityErrorIconWrap">
+                  <Icon name="shield" size={20} color="#f87171" />
+                </view>
+                <text className="CommunityErrorText">{boardError}</text>
+                <AppButton
+                  variant="secondary"
+                  size="sm"
+                  testId="community-retry-btn"
+                  label={STRINGS.community.retryBtn}
+                  onPress={fetchBoard}
+                />
+              </view>
+            ) : loadingBoard ? (
+              <view className="CommunityInlineState">
+                <text className="MutedText">{STRINGS.community.leaderboardLoading}</text>
+              </view>
+            ) : rankedEntries.length === 0 ? (
+              <view className="CommunityInlineState CommunityInlineState--empty">
+                <view className="CommunityGateIconWrap CommunityGateIconWrap--sm">
+                  <Icon name="compass" size={20} color={shieldColor} />
+                </view>
+                <text className="CommunityEmptyTitle">
+                  {STRINGS.community.leaderboardEmptyTitle}
+                </text>
+                <text className="CommunityEmptyDesc">
+                  {STRINGS.community.leaderboardEmptyDesc}
+                </text>
+              </view>
+            ) : (
+              <view className="CommunityBoardContent">
+                {/* Top 3 Podium */}
+                {showPodium && (
+                  <view className="CommunityPodium">
+                    {podiumEntries.map(({ entry, rank }) => {
+                      const isMe = currentUid.length > 0 && entry.uid === currentUid;
+                      const podiumTone =
+                        rank === 1 ? 'gold' : rank === 2 ? 'silver' : 'bronze';
+                      const rMeta = RARITY_META[entry.titleRarity] ?? RARITY_META.common;
+                      return (
+                        <view
+                          key={entry.uid}
+                          className={[
+                            'CommunityPodiumCard',
+                            `CommunityPodiumCard--${podiumTone}`,
+                            isMe ? 'CommunityPodiumCard--me' : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
+                        >
+                          {rank === 1 && (
+                            <view className="CommunityPodiumCrown">
+                              <Icon name="crown" size={14} color="#fbbf24" />
+                            </view>
+                          )}
+                          <view
+                            className={`CommunityPodiumAvatar CommunityPodiumAvatar--${podiumTone}`}
+                            style={{ borderColor: rank === 1 ? '#fbbf24' : rMeta.color }}
+                          >
+                            <text className="CommunityPodiumAvatar__text">
+                              {entry.avatarInitials}
+                            </text>
+                          </view>
+                          <view className={`CommunityPodiumRank CommunityPodiumRank--${podiumTone}`}>
+                            <text className="CommunityPodiumRank__text">{`#${rank}`}</text>
+                          </view>
+                          <text className="CommunityPodiumName">{entry.displayName}</text>
+                          <text className="CommunityPodiumMetric">
+                            {formatPrimaryMetric(entry)}
+                          </text>
+                          <view className="CommunityStreakInline">
+                            <Icon name="flame" size={10} color="#f59e0b" />
+                            <text className="CommunityStreakInline__text">
+                              {formatString(STRINGS.community.streakValue, {
+                                days: entry.currentStreak,
+                              })}
+                            </text>
+                          </view>
+                        </view>
+                      );
+                    })}
+                  </view>
+                )}
+
+                {/* Ranked Rows */}
+                {listEntries.length > 0 && (
+                  <view className="CommunityBoardList">
+                    {listEntries.map((entry, idx) => {
+                      const rank = showPodium ? idx + 4 : idx + 1;
+                      const isMe = currentUid.length > 0 && entry.uid === currentUid;
+                      const rMeta = RARITY_META[entry.titleRarity] ?? RARITY_META.common;
+                      const langMeta = LANGUAGE_MAP[entry.primaryLanguage];
+                      const rankBadgeClass =
+                        rank === 1
+                          ? 'CommunityRankBadge CommunityRankBadge--gold'
+                          : rank === 2
+                            ? 'CommunityRankBadge CommunityRankBadge--silver'
+                            : rank === 3
+                              ? 'CommunityRankBadge CommunityRankBadge--bronze'
+                              : 'CommunityRankBadge';
+                      return (
+                        <view
+                          key={entry.uid}
+                          className={
+                            isMe ? 'CommunityRow CommunityRow--me' : 'CommunityRow'
+                          }
+                        >
+                          <view className={rankBadgeClass}>
+                            <text className="CommunityRankBadge__text">{`#${rank}`}</text>
+                          </view>
+
+                          <view
+                            className="CommunityRow__avatar"
+                            style={{ borderColor: rMeta.color }}
+                          >
+                            <text className="CommunityRow__avatarText">
+                              {entry.avatarInitials}
+                            </text>
+                          </view>
+
+                          <view className="CommunityRow__info">
+                            <view className="CommunityRow__nameLine">
+                              <text className="CommunityRow__name">{entry.displayName}</text>
+                              {isMe && (
+                                <view className="CommunityYouBadge">
+                                  <text className="CommunityYouBadge__text">
+                                    {STRINGS.community.youBadge}
+                                  </text>
+                                </view>
+                              )}
+                            </view>
+                            <view className="CommunityRow__subLine">
+                              <text
+                                className="CommunityRow__title"
+                                style={{ color: isLight ? rMeta.lightColor : rMeta.color }}
+                              >
+                                {entry.titleName}
+                              </text>
+                              {langMeta && (
+                                <view className="CommunityRow__langMeta">
+                                  <image
+                                    src={langMeta.flag}
+                                    mode="aspectFit"
+                                    className="CommunityRow__langFlag"
+                                  />
+                                  <text className="MutedText">{langMeta.label}</text>
+                                </view>
+                              )}
+                            </view>
+                          </view>
+
+                          <view className="CommunityRow__stats">
+                            <text className="CommunityRow__primaryStat">
+                              {formatPrimaryMetric(entry)}
+                            </text>
+                            <view className="CommunityRow__secondaryLine">
+                              <text className="MutedText">{formatSecondaryMetric(entry)}</text>
+                              <view className="CommunityStreakInline">
+                                <Icon name="flame" size={11} color="#f59e0b" />
+                                <text className="CommunityStreakInline__text">
+                                  {formatString(STRINGS.community.streakValue, {
+                                    days: entry.currentStreak,
+                                  })}
+                                </text>
+                              </view>
+                            </view>
+                          </view>
+                        </view>
+                      );
+                    })}
+                  </view>
+                )}
+              </view>
+            )}
+          </view>
+        )}
+      </view>
+    </scroll-view>
+
+      {langDialogOpen && (
+        <view
+          className="ModalBackdrop ModalBackdrop--center ModalBackdrop--enter"
+          {...OVERLAY_TOUCH_GUARD}
+        >
+          <view className="LanguageDialog ConfirmDialog--enter" {...OVERLAY_SURFACE_GUARD}>
+            <view className="LanguageDialog__header">
+              <view className="ModalHeader__titleWrap">
+                <text className="SectionTitle">{STRINGS.community.filterLanguageTitle}</text>
+                <text className="MutedText">{STRINGS.community.filterLanguageSubtitle}</text>
+              </view>
+              <view
+                className="FilterCloseIconBtn"
+                data-testid="community-lang-dialog-close-btn"
+                bindtap={() => setLangDialogOpen(false)}
+              >
+                <text className="FilterCloseIconBtn__text">✕</text>
+              </view>
+            </view>
+
+            <view className="LanguageList">
+              <view
+                data-testid="community-lang-option-all"
+                className={
+                  languageFilter === 'all'
+                    ? 'LanguageOption LanguageOption--active'
+                    : 'LanguageOption'
+                }
+                bindtap={() => {
+                  setLanguageFilter('all');
+                  setLangDialogOpen(false);
+                }}
+              >
+                <view className="LanguageOption__left">
+                  <view className="CommunityAllLangIcon">
+                    <Icon name="globe" size={16} color={shieldColor} />
+                  </view>
+                  <view className="LanguageOption__names">
+                    <text className="LanguageOption__label">
+                      {STRINGS.common.scope.allLanguages}
+                    </text>
+                    <text className="MutedText">{STRINGS.community.allLanguagesDesc}</text>
+                  </view>
+                </view>
+                {languageFilter === 'all' && (
+                  <text className="LanguageOption__check" style={{ color: shieldColor }}>
+                    ✓
+                  </text>
+                )}
+              </view>
+
+              {LANGUAGES.map((lang) => {
+                const selected = languageFilter === lang.id;
+                return (
+                  <view
+                    key={lang.id}
+                    data-testid={`community-lang-option-${lang.id}`}
+                    className={
+                      selected
+                        ? 'LanguageOption LanguageOption--active'
+                        : 'LanguageOption'
+                    }
+                    style={
+                      selected
+                        ? { borderColor: lang.color, backgroundColor: lang.softBg }
+                        : undefined
+                    }
+                    bindtap={() => {
+                      setLanguageFilter(lang.id);
+                      setLangDialogOpen(false);
+                    }}
+                  >
+                    <view className="LanguageOption__left">
+                      <image src={lang.flag} mode="aspectFit" className="LanguageOption__flag" />
+                      <view className="LanguageOption__names">
+                        <text
+                          className="LanguageOption__label"
+                          style={selected ? { color: isLight ? '#0f172a' : lang.color } : undefined}
+                        >
+                          {lang.label}
+                        </text>
+                        <text className="MutedText">{lang.nativeLabel}</text>
+                      </view>
+                    </view>
+                    {selected && (
+                      <text className="LanguageOption__check" style={{ color: lang.color }}>
+                        ✓
+                      </text>
+                    )}
+                  </view>
+                );
+              })}
+            </view>
+          </view>
+        </view>
+      )}
+    </view>
+  );
+}

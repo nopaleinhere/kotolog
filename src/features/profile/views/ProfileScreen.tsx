@@ -6,10 +6,19 @@ import { ToastBanner } from '../../../shared/components/ToastBanner';
 import { ToggleSwitch } from '../../../shared/components/ToggleSwitch';
 import { Icon } from '../../../shared/components/Icon';
 import { IconButton } from '../../../shared/components/IconButton';
+import { TitleCrestBadge } from '../../../shared/components/TitleCrestBadge';
 import { OemGuideSheet } from '../components/OemGuideSheet';
 import { ProgressBar } from '../../../shared/components/ProgressBar';
 import { DAILY_GOAL_OPTIONS, LANGUAGES } from '../../../shared/constants/immersion';
-import { sendTestDailyReminder } from '../../../shared/hooks/useAndroidBackHandler';
+import {
+  communitySyncPublicProfile,
+  sendTestDailyReminder,
+} from '../../../shared/hooks/useAndroidBackHandler';
+import {
+  buildPublicProfilePayload,
+  computeVerifiedCommunityStats,
+} from '../../community/logic/communityStats';
+import { getLocalDateKey } from '../../../shared/services/analytics';
 import { RARITY_META } from '../logic/achievements';
 import { formatDuration } from '../../../shared/services/analytics';
 import { useState } from '@lynx-js/react';
@@ -173,7 +182,12 @@ export function ProfileScreen({
                 className="EpicTitleBanner__bg"
               />
               <view className="EpicTitleBanner__content">
-                <Icon name={activeTitle.icon} size={13} color={rarityMeta.color} />
+                <TitleCrestBadge
+                  crestImage={rarityMeta.crestImage}
+                  icon={activeTitle.icon}
+                  color={rarityMeta.color}
+                  size="sm"
+                />
                 <text
                   className="EpicTitleBanner__text"
                   style={{ color: rarityMeta.color, textShadow: rarityMeta.textGlow }}
@@ -695,6 +709,39 @@ export function ProfileScreen({
                   {cloudNotice.text}
                 </text>
               )}
+
+              <view className="SettingSubRow">
+                <ToggleSwitch
+                  testId="community-public-profile-switch"
+                  checked={settings.communityPublicProfile === true}
+                  label={STRINGS.community.privacyToggleLabel}
+                  description={
+                    settings.communityPublicProfile === true
+                      ? STRINGS.community.privacyToggleDescOn
+                      : STRINGS.community.privacyToggleDescOff
+                  }
+                  onChange={(next) => {
+                    updateSettings({ communityPublicProfile: next });
+                    if (cloudSignedIn) {
+                      const todayKey = getLocalDateKey(new Date(), settings.endOfDayHour);
+                      const stats = computeVerifiedCommunityStats(store.logs, {
+                        todayKey,
+                        streakProtection: store.streakProtection,
+                      });
+                      const payload = buildPublicProfilePayload({
+                        userName: store.userName,
+                        titleId: activeTitle.id,
+                        titleName: activeTitle.title,
+                        titleRarity: activeTitle.rarity,
+                        primaryLanguage: store.selectedLanguage,
+                        stats,
+                        isPublic: next,
+                      });
+                      communitySyncPublicProfile(JSON.stringify(payload));
+                    }
+                  }}
+                />
+              </view>
             </view>
 
             {/* Backup & Restore Data (Lokal JSON / CSV) */}

@@ -33,6 +33,8 @@ export type { ShareCaptureSheetProps } from './ShareCaptureSheet';
 export { SplashScreen } from './SplashScreen';
 export { StreakFlame, getStreakFlameTier } from './StreakFlame';
 export type { StreakFlameMeta, StreakFlameProps, StreakFlameTier } from './StreakFlame';
+export { TitleCrestBadge } from './TitleCrestBadge';
+export type { TitleCrestBadgeProps, TitleCrestBadgeSize } from './TitleCrestBadge';
 export { ToastBanner } from './ToastBanner';
 export type { ToastBannerPayload, ToastBannerProps } from './ToastBanner';
 export { ToggleSwitch } from './ToggleSwitch';

@@ -1365,6 +1365,50 @@ public class MainActivity extends AppCompatActivity
         FirebaseSyncManager.pushState(stateJson, logCount, schemaVersion, this::sendCloudPushEvent);
     }
 
+    private void sendCommunityProfileSyncEvent(boolean ok, String message) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCommunityProfileSyncResult", args);
+            }
+        });
+    }
+
+    private void sendCommunityLeaderboardEvent(
+        boolean ok,
+        String entriesJson,
+        String currentUid,
+        String message
+    ) {
+        runOnUiThread(() -> {
+            if (lynxView != null) {
+                JavaOnlyArray args = new JavaOnlyArray();
+                args.pushBoolean(ok);
+                args.pushString(entriesJson != null ? entriesJson : "[]");
+                args.pushString(currentUid != null ? currentUid : "");
+                args.pushString(message != null ? message : "");
+                lynxView.sendGlobalEvent("onCommunityLeaderboardResult", args);
+            }
+        });
+    }
+
+    @Override
+    public void onCommunitySyncPublicProfile(String payloadJson) {
+        CommunitySyncManager.syncPublicProfile(payloadJson, this::sendCommunityProfileSyncEvent);
+    }
+
+    @Override
+    public void onCommunityFetchLeaderboard(String language, String period, String mode) {
+        CommunitySyncManager.fetchLeaderboard(
+            language,
+            period,
+            mode,
+            this::sendCommunityLeaderboardEvent
+        );
+    }
+
     private void sendAnkiStatusEvent(boolean installed, boolean permitted) {
         runOnUiThread(() -> {
             if (lynxView != null) {

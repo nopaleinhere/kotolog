@@ -75,6 +75,7 @@ export const idCore = {
       track: 'Catat',
       history: 'Riwayat',
       stats: 'Statistik',
+      community: 'Komunitas',
     },
     splash: {
       versionLabel: 'Versi {version}',

@@ -5,6 +5,7 @@ import crownIcon from '../../assets/icons/crown.png';
 import editIcon from '../../assets/icons/edit.png';
 import flameIcon from '../../assets/icons/flame.png';
 import flaskIcon from '../../assets/icons/flask.png';
+import globeIcon from '../../assets/icons/globe.png';
 import historyIcon from '../../assets/icons/history.png';
 import homeIcon from '../../assets/icons/home.png';
 import pauseIcon from '../../assets/icons/pause.png';
@@ -46,6 +47,7 @@ export type IconName =
   | 'play'
   | 'pause'
   | 'reset'
+  | 'globe'
   | 'trend-up'
   | 'trend-down';
 
@@ -72,6 +74,7 @@ const ICON_ASSETS: Record<IconName, string> = {
   play: playIcon,
   pause: pauseIcon,
   reset: resetIcon,
+  globe: globeIcon,
   'trend-up': trendUpIcon,
   'trend-down': trendDownIcon,
 };

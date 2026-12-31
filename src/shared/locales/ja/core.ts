@@ -75,6 +75,7 @@ export const jaCore = {
       track: '記録',
       history: '履歴',
       stats: '統計',
+      community: 'コミュニティ',
     },
     splash: {
       versionLabel: 'バージョン {version}',

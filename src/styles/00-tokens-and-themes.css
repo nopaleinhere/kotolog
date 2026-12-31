@@ -326,7 +326,7 @@ text {
   display: flex;
   flex-direction: row;
   align-items: center;
-  height: 22px;
+  min-height: 24px;
   gap: 6px;
 }
 
@@ -335,9 +335,8 @@ text {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
   flex-shrink: 0;
+  overflow: visible;
 }
 
 .TitleCrestBadge__bg {
@@ -357,7 +356,6 @@ text {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-bottom: 4px;
   box-sizing: border-box;
 }
 
