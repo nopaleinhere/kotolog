@@ -1300,6 +1300,10 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
         visible={shareSheetOpen}
         candidates={shareCandidates}
         submitting={submittingPost}
+        userName={store.userName}
+        avatarUri={store.avatarUri}
+        titleName={activeTitle.title}
+        titleColor={isLight ? activeRarityMeta.lightColor : activeRarityMeta.color}
         onShare={handleShareMilestone}
         onClose={() => setShareSheetOpen(false)}
       />
