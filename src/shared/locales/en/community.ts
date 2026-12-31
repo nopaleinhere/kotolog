@@ -45,7 +45,7 @@ export const enCommunity = {
     releaseToRefresh: 'Release to refresh',
     refreshing: 'Refreshing...',
     tabLeaderboard: 'Leaderboard',
-    tabFeed: 'Activity Feed',
+    tabFeed: 'Feed',
     feedTitle: 'Milestone Feed',
     feedShareBtn: '+ Share',
     feedEmptyTitle: 'No milestone posts yet',

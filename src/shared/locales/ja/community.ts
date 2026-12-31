@@ -45,7 +45,7 @@ export const jaCommunity = {
     releaseToRefresh: '離して更新',
     refreshing: '更新中...',
     tabLeaderboard: 'ランキング',
-    tabFeed: 'アクティビティ',
+    tabFeed: 'フィード',
     feedTitle: '達成フィード',
     feedShareBtn: '+ 共有',
     feedEmptyTitle: '達成投稿がまだありません',

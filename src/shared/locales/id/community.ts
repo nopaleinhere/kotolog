@@ -45,7 +45,7 @@ export const idCommunity = {
     releaseToRefresh: 'Lepas untuk menyegarkan',
     refreshing: 'Menyegarkan...',
     tabLeaderboard: 'Peringkat',
-    tabFeed: 'Feed Aktivitas',
+    tabFeed: 'Feed',
     feedTitle: 'Feed Milestone',
     feedShareBtn: '+ Bagikan',
     feedEmptyTitle: 'Belum ada aktivitas milestone',
