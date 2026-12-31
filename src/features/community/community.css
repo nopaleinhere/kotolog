@@ -1,11 +1,52 @@
 /* KotoLog Community Feature Styles (Dark, Midnight, Light) */
 
 .CommunityPage {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100%;
+}
+
+/* Privacy Tooltip Popover */
+.CommunityPopoverBackdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background-color: rgba(2, 6, 23, 0.28);
+}
+
+.CommunityPrivacyPopover {
+  position: absolute;
+  top: calc(64px + env(safe-area-inset-top));
+  right: 16px;
+  width: 288px;
+  max-width: calc(100% - 32px);
+  z-index: 35;
+  padding: 14px;
+  border-radius: 16px;
+  background-color: #1e293b;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.CommunityPrivacyPopover__caret {
+  position: absolute;
+  top: -6px;
+  right: 24px;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background-color: #1e293b;
+  border-top: 1px solid rgba(56, 189, 248, 0.32);
+  border-left: 1px solid rgba(56, 189, 248, 0.32);
 }
 
 .CommunityScreen {
@@ -758,6 +799,16 @@
 }
 
 /* Midnight Theme Overrides */
+.AppShell--midnight .CommunityPopoverBackdrop {
+  background-color: rgba(2, 6, 23, 0.42);
+}
+
+.AppShell--midnight .CommunityPrivacyPopover,
+.AppShell--midnight .CommunityPrivacyPopover__caret {
+  background-color: #0f172a;
+  border-color: rgba(56, 189, 248, 0.28);
+}
+
 .AppShell--midnight .CommunityAppBar {
   background-color: #020617;
   border-bottom-color: rgba(148, 163, 184, 0.14);
@@ -788,6 +839,21 @@
 }
 
 /* Light Theme Overrides */
+.AppShell--light .CommunityPopoverBackdrop {
+  background-color: rgba(15, 23, 42, 0.14);
+}
+
+.AppShell--light .CommunityPrivacyPopover {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.AppShell--light .CommunityPrivacyPopover__caret {
+  background-color: #ffffff;
+  border-top-color: #cbd5e1;
+  border-left-color: #cbd5e1;
+}
+
 .AppShell--light .CommunityAppBar {
   background-color: #ffffff;
   border-bottom-color: #e2e8f0;

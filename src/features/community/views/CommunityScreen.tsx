@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from '@lynx-js/react';
 
 import avatarDefault from '../../../assets/avatar-default.png';
 import { AppButton } from '../../../shared/components/AppButton';
+import { ExpandChevron } from '../../../shared/components/ExpandChevron';
 import { Icon } from '../../../shared/components/Icon';
 import { TitleCrestBadge } from '../../../shared/components/TitleCrestBadge';
 import { ToastBanner } from '../../../shared/components/ToastBanner';
@@ -11,6 +12,7 @@ import {
   cloudAuthGetUser,
   communityFetchLeaderboard,
   communitySyncPublicProfile,
+  useBackDismissable,
   useCloudSyncListeners,
   useCommunityListeners,
 } from '../../../shared/hooks/useAndroidBackHandler';
@@ -47,6 +49,9 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
   const [syncingProfile, setSyncingProfile] = useState(false);
   const [boardError, setBoardError] = useState('');
   const [toast, setToast] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+  const [privacyPopoverOpen, setPrivacyPopoverOpen] = useState(false);
+
+  useBackDismissable(privacyPopoverOpen, () => setPrivacyPopoverOpen(false));
 
   const todayKey = getLocalDateKey(new Date(), store.settings.endOfDayHour);
   const isPublic = store.settings.communityPublicProfile === true;
@@ -229,11 +234,13 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
           </view>
         </view>
         <view
+          data-testid="community-privacy-pill"
           className={
             isPublic
               ? 'CommunityStatusPill CommunityStatusPill--public'
               : 'CommunityStatusPill'
           }
+          bindtap={() => setPrivacyPopoverOpen((prev) => !prev)}
         >
           <view
             className={
@@ -251,8 +258,53 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
           >
             {isPublic ? STRINGS.community.statusPublic : STRINGS.community.statusPrivate}
           </text>
+          <ExpandChevron
+            expanded={privacyPopoverOpen}
+            size={10}
+            theme={store.settings.theme}
+          />
         </view>
       </view>
+
+      {privacyPopoverOpen && (
+        <view
+          className="CommunityPopoverBackdrop"
+          bindtap={() => setPrivacyPopoverOpen(false)}
+        >
+          <view
+            data-testid="community-privacy-popover"
+            className="CommunityPrivacyPopover"
+            catchtap={() => {}}
+          >
+            <view className="CommunityPrivacyPopover__caret" />
+            <ToggleSwitch
+              testId="community-tab-privacy-switch"
+              checked={isPublic}
+              label={STRINGS.community.privacyToggleLabel}
+              description={
+                isPublic
+                  ? STRINGS.community.myProfileHintPublic
+                  : STRINGS.community.myProfileHintPrivate
+              }
+              onChange={handleTogglePublic}
+            />
+            {cloudSignedIn && isOnline && (
+              <AppButton
+                variant="secondary"
+                size="sm"
+                testId="community-sync-btn"
+                disabled={syncingProfile}
+                label={
+                  syncingProfile
+                    ? STRINGS.community.syncingBtn
+                    : STRINGS.community.syncNowBtn
+                }
+                onPress={() => syncProfile(isPublic)}
+              />
+            )}
+          </view>
+        </view>
+      )}
 
       <scroll-view scroll-y className="ScreenScroll">
         <view className="ScreenContent CommunityScreen">
@@ -328,35 +380,6 @@ export function CommunityScreen({ store, isOnline, onOpenAuth }: CommunityScreen
               <text className="CommunityMetricCell__label">{STRINGS.community.statStreak}</text>
             </view>
           </view>
-
-          <view className="CommunityHairline" />
-
-          <ToggleSwitch
-            testId="community-tab-privacy-switch"
-            checked={isPublic}
-            label={STRINGS.community.privacyToggleLabel}
-            description={
-              isPublic
-                ? STRINGS.community.myProfileHintPublic
-                : STRINGS.community.myProfileHintPrivate
-            }
-            onChange={handleTogglePublic}
-          />
-
-          {cloudSignedIn && isOnline && (
-            <AppButton
-              variant="secondary"
-              size="sm"
-              testId="community-sync-btn"
-              disabled={syncingProfile}
-              label={
-                syncingProfile
-                  ? STRINGS.community.syncingBtn
-                  : STRINGS.community.syncNowBtn
-              }
-              onPress={() => syncProfile(isPublic)}
-            />
-          )}
         </view>
 
         {/* Offline / Auth Gate / Healthy Leaderboard */}
